@@ -106,16 +106,16 @@ body {
 }
 
 
-/* 이메일 / 비밀번호 */
+/* =========================
+   이메일 / 비밀번호
+========================= */
 
 .input-group label {
     display: block;
 
-    height: 24px;
+    height: 19px;
 
-    padding-top: 5px;
-
-    margin-bottom: 40px;
+    margin-bottom: 24px;
 
     text-align: left;
 
@@ -128,7 +128,9 @@ body {
 }
 
 
-/* 입력창 */
+/* =========================
+   입력창
+========================= */
 
 .input-group input {
     display: block;
@@ -154,7 +156,9 @@ body {
 }
 
 
-/* placeholder */
+/* =========================
+   placeholder
+========================= */
 
 .input-group input::placeholder {
     color: #cfcfcf;
@@ -162,7 +166,9 @@ body {
 }
 
 
-/* 입력창 클릭했을 때 */
+/* =========================
+   입력창 클릭했을 때
+========================= */
 
 .input-group input:focus {
     border-bottom-color: #ffc800;
@@ -209,7 +215,9 @@ body {
 }
 
 
-/* 버튼에 마우스 올렸을 때 */
+/* =========================
+   버튼에 마우스 올렸을 때
+========================= */
 
 .login-button:hover {
     background-color: #f5bd00;

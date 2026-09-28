@@ -14,7 +14,7 @@ function Login() {
     e.preventDefault();
 
     // 이메일 형식 검사
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[^\s@]+@gsm\.hs\.kr$/;
 
     // 이메일이 비어 있거나 형식이 잘못된 경우
     if (!emailRegex.test(email)) {
