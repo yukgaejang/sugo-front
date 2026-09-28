@@ -1,53 +1,153 @@
+import { useState } from "react";
 import logo from "../../assets/su-go 로고.png";
 import "./login.css";
 
 function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [emailError, setEmailError] = useState(false);
+  const [passwordError, setPasswordError] = useState(false);
+  const [emailErrorMessage, setEmailErrorMessage] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // 이메일 형식 검사
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    // 이메일이 비어 있거나 형식이 잘못된 경우
+    if (!emailRegex.test(email)) {
+      setEmailError(true);
+      setEmailErrorMessage("이메일이 올바르지 않습니다");
+      setPasswordError(false);
+      return;
+    }
+
+    // 이메일이 정상인 경우
+    setEmailError(false);
+
+    // 테스트용 계정
+    const registeredEmail = "s25060@gsm.hs.kr";
+    const correctPassword = "yebin081!";
+
+    // 존재하지 않는 계정
+    if (email !== registeredEmail) {
+      setEmailError(true);
+      setEmailErrorMessage("존재하지 않는 계정입니다");
+      setPasswordError(false);
+      return;
+    }
+
+    // 비밀번호가 틀린 경우
+    if (password !== correctPassword) {
+      setPasswordError(true);
+      return;
+    }
+
+    // 로그인 성공
+    setPasswordError(false);
+
+    console.log("로그인 성공!");
+  };
+
   return (
     <div className="page">
       <div className="login-wrapper">
 
-        <img src={logo} alt="SU-GO 로고" />
+        {/* 로고 */}
+        <img
+          src={logo}
+          alt="SU-GO 로고"
+        />
 
+        {/* 로그인 카드 */}
         <div className="login-box">
-          <h1 className="login-title">LOGIN</h1>
 
-          <form>
+          {/* LOGIN 제목 */}
+          <h1 className="login-title">
+            LOGIN
+          </h1>
+
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+          >
+
+            {/* 이메일 */}
             <div className="input-group">
-              <label htmlFor="email">이메일</label>
+              <label htmlFor="email">
+                이메일
+              </label>
+
               <input
                 type="email"
                 id="email"
                 placeholder="이메일을 입력하세요"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setEmailError(false);
+                }}
               />
+
+              {emailError && (
+                <p className="error-message">
+                  {emailErrorMessage}
+                </p>
+              )}
             </div>
 
+            {/* 비밀번호 */}
             <div className="input-group">
-              <label htmlFor="password">비밀번호</label>
+              <label htmlFor="password">
+                비밀번호
+              </label>
+
               <input
                 type="password"
                 id="password"
                 placeholder="비밀번호를 입력하세요"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setPasswordError(false);
+                }}
               />
+
+              {passwordError && (
+                <p className="error-message">
+                  비밀번호가 올바르지 않습니다
+                </p>
+              )}
             </div>
 
-            <button type="submit" className="login-button">
+            {/* 로그인 버튼 */}
+            <button
+              type="submit"
+              className="login-button"
+            >
               LOGIN
             </button>
+
           </form>
 
+          {/* 회원가입 / 비밀번호 찾기 */}
           <div className="bottom-menu">
+
             <div>
-              <span>계정이 없으신가요?</span>
+              <span>계정이 없으신가요? </span>
               <a href="#">회원가입</a>
             </div>
 
             <div>
-              <span>비밀번호를 잊으셨나요?</span>
+              <span>비밀번호를 잊으셨나요? </span>
               <a href="#">비밀번호 찾기</a>
             </div>
-          </div>
-        </div>
 
+          </div>
+
+        </div>
       </div>
     </div>
   );
