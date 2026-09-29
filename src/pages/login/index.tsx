@@ -162,7 +162,7 @@ function Login() {
 
             <div>
               <span>비밀번호를 잊으셨나요? </span>
-              <a href="#">비밀번호 찾기</a>
+              <Link to="/reset-password">비밀번호 찾기</Link>
             </div>
 
           </div>
