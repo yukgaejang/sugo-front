@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import openEye from "../../assets/open_eye.png";
 import closeEye from "../../assets/close_eye.png";
 import { EMAIL_DOMAIN } from "./types";
@@ -24,12 +25,12 @@ function StepAccount({ form, setForm, onNext }: Props) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [agree, setAgree] = useState(false);
+  const [showPolicy, setShowPolicy] = useState(false);
 
   const [codeSent, setCodeSent] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(CODE_SECONDS);
 
   const [confirmError, setConfirmError] = useState(false);
-  const [codeError, setCodeError] = useState(false); // 인증번호 오류 상태 추가
 
   // 인증번호 타이머
   useEffect(() => {
@@ -37,6 +38,16 @@ function StepAccount({ form, setForm, onNext }: Props) {
     const t = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
     return () => clearTimeout(t);
   }, [codeSent, secondsLeft]);
+
+  // 팝업이 열려 있을 때 Esc 키로 닫기
+  useEffect(() => {
+    if (!showPolicy) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowPolicy(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showPolicy]);
 
   const update = (key: TextKey, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -47,7 +58,6 @@ function StepAccount({ form, setForm, onNext }: Props) {
     // TODO: 인증번호 발송 API 호출 (`${form.email}${EMAIL_DOMAIN}`)
     setCodeSent(true);
     setSecondsLeft(CODE_SECONDS);
-    setCodeError(false); // 재발송 시 에러 리셋
   };
 
   const canSendCode = form.email.trim() !== "";
@@ -67,19 +77,81 @@ function StepAccount({ form, setForm, onNext }: Props) {
       return;
     }
 
-    // TODO: 서버 인증번호 확인 API 연동
-    // 백엔드 연동 전 테스트용 조건문 (필요 시 수정/삭제)
-    const isCodeValid = form.code === "123456"; // 예시 인증번호
-
-    if (!isCodeValid) {
-      setCodeError(true);
-      return;
-    }
-
+    // TODO: 인증번호 확인 API 호출 후 성공하면 다음 단계로
     onNext();
   };
 
+  // 개인정보 수집 및 이용 안내 팝업
+  const policyModal =
+    showPolicy &&
+    createPortal(
+      <div className="modal-overlay" onClick={() => setShowPolicy(false)}>
+        <div
+          className="modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="policy-title"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="modal-close"
+            onClick={() => setShowPolicy(false)}
+            aria-label="닫기"
+          >
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path
+                d="M4 4l20 20M24 4L4 24"
+                stroke="#000"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+
+          <h2 id="policy-title" className="modal-title">
+            개인정보 수집 및 이용 안내
+          </h2>
+
+          <div className="modal-section">
+            <h3>1. 수집 항목</h3>
+            <p>이름, 이메일 주소, 비밀번호</p>
+          </div>
+
+          <div className="modal-section">
+            <h3>2. 수집 목적</h3>
+            <ul>
+              <li>회원 식별 및 관리</li>
+              <li>서비스 제공 및 공지사항 전달</li>
+            </ul>
+          </div>
+
+          <div className="modal-section">
+            <h3>3. 보유 및 이용 기간</h3>
+            <ul>
+              <li>회원 탈퇴 시까지</li>
+            </ul>
+          </div>
+
+          <div className="modal-section">
+            <h3>4. 이용약관 안내</h3>
+            <ul>
+              <li>타인의 명의를 도용하거나 불법적인 서비스 이용 금지</li>
+              <li>서버 점검이나 업데이트 시 서비스가 일시 중단될 수 있음</li>
+            </ul>
+          </div>
+
+          <p className="modal-note">
+            ※ 이용자는 개인정보 수집 및 이용에 대한 동의를 거부할 권리가
+            있으며, 동의를 거부할 경우 회원가입이 제한될 수 있습니다.
+          </p>
+        </div>
+      </div>,
+      document.body
+    );
+
   return (
+    <>
     <form onSubmit={handleSubmit} noValidate>
 
       {/* 이메일 + 인증번호 발송 */}
@@ -122,18 +194,12 @@ function StepAccount({ form, setForm, onNext }: Props) {
             placeholder="인증번호를 입력하세요"
             autoComplete="off"
             value={form.code}
-            onChange={(e) => {
-              update("code", e.target.value);
-              setCodeError(false); // 입력 변경 시 에러 초기화
-            }}
+            onChange={(e) => update("code", e.target.value)}
           />
           {codeSent && (
             <span className="timer">{formatTime(secondsLeft)}</span>
           )}
         </div>
-        {codeError && (
-          <p className="error-message">인증번호가 틀렸습니다</p>
-        )}
         {codeSent && (
           <button
             type="button"
@@ -212,7 +278,11 @@ function StepAccount({ form, setForm, onNext }: Props) {
           />
           <span className="agree-box" />
         </label>
-        <button type="button" className="agree-link">
+        <button
+          type="button"
+          className="agree-link"
+          onClick={() => setShowPolicy(true)}
+        >
           개인정보 처리방침
         </button>
         <span className="agree-suffix">에 동의합니다</span>
@@ -224,6 +294,8 @@ function StepAccount({ form, setForm, onNext }: Props) {
       </button>
 
     </form>
+    {policyModal}
+    </>
   );
 }
 
