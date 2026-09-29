@@ -42,6 +42,7 @@ body {
 }
 
 
+
 /* =========================
    로고
 ========================= */
@@ -49,6 +50,8 @@ body {
 .login-wrapper > img {
     width: 198px;
     height: 80px;
+
+    margin-bottom: 33px;
 
     object-fit: contain;
 }
