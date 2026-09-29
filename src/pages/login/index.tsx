@@ -1,10 +1,13 @@
 import { useState } from "react";
 import logo from "../../assets/su-go 로고.png";
+import openEye from "../../assets/open_eye.png";
+import closeEye from "../../assets/close_eye.png";
 import "./login.css";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [emailError, setEmailError] = useState(false);
   const [passwordError, setPasswordError] = useState(false);
@@ -104,16 +107,32 @@ function Login() {
                 비밀번호
               </label>
 
-              <input
-                type="password"
-                id="password"
-                placeholder="비밀번호를 입력하세요"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  setPasswordError(false);
-                }}
-              />
+              <div className="password-wrap">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  id="password"
+                  placeholder="비밀번호를 입력하세요"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setPasswordError(false);
+                  }}
+                />
+
+                {password.length > 0 && (
+                  <button
+                    type="button"
+                    className="eye-button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"}
+                  >
+                    <img
+                      src={showPassword ? openEye : closeEye}
+                      alt=""
+                    />
+                  </button>
+                )}
+              </div>
 
               {passwordError && (
                 <p className="error-message">
