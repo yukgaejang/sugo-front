@@ -56,6 +56,8 @@
     height: 43px;
 
     margin: 0;
+
+    font-size: 36px;
 }
 
 .back-button {
@@ -177,7 +179,7 @@
     background: none;
 
     font-family: "Pretendard", sans-serif;
-    font-size: 12px;
+    font-size: 16px;
 
     color: #333;
 
@@ -200,7 +202,8 @@
     margin-top: 17px;
 
     font-family: "Pretendard", sans-serif;
-    font-size: 14px;
+    font-size: 16px;
+    line-height: 20px;
 }
 
 .agree-check {
@@ -263,8 +266,9 @@
     background: none;
 
     font-family: "Pretendard", sans-serif;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
+    line-height: 20px;
 
     color: #000;
 
@@ -274,6 +278,8 @@
 }
 
 .agree-suffix {
+    font-weight: 400;
+
     color: #BDBDBD;
 }
 
@@ -332,4 +338,35 @@
     background-color: #FFCE01;
 
     color: white;
+}
+
+
+/* =========================
+   1단계 (StepAccount) 전용
+   카드 520 x 720 / 입력칸 440 / 글씨 16px
+========================= */
+
+.signup-box.step-account {
+    height: 720px;
+
+    padding-bottom: 48px;
+}
+
+/* 이메일 입력칸만 빼고 모두 가로 440 */
+.signup-box.step-account .input-group input {
+    width: 440px;
+    max-width: 100%;
+}
+
+.signup-box.step-account .input-group input.email-input {
+    width: 100%;
+}
+
+/* 오류 메시지, 다음 버튼 글씨도 16px */
+.signup-box.step-account .error-message {
+    font-size: 16px;
+}
+
+.signup-box.step-account .login-button {
+    font-size: 16px;
 }

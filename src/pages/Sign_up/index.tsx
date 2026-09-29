@@ -27,7 +27,11 @@ function Signup() {
         <img src={logo} alt="SU-GO 로고" />
 
         {/* 회원가입 카드 */}
-        <div className="login-box signup-box">
+        <div
+          className={`login-box signup-box ${
+            step === 1 ? "step-account" : "step-profile"
+          }`}
+        >
 
           {/* 제목 + 뒤로가기 (1단계에서만) */}
           <div className="signup-header">
@@ -38,9 +42,9 @@ function Signup() {
                 onClick={() => navigate("/login")}
                 aria-label="로그인으로 돌아가기"
               >
-                <svg width="12" height="20" viewBox="0 0 12 20" fill="none">
+                <svg width="14" height="24" viewBox="0 0 14 24" fill="none">
                   <path
-                    d="M10 2L2 10l8 8"
+                    d="M12 2L2 12l10 10"
                     stroke="#FFCE01"
                     strokeWidth="2.4"
                     strokeLinecap="round"
