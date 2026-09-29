@@ -29,6 +29,7 @@ function StepAccount({ form, setForm, onNext }: Props) {
   const [secondsLeft, setSecondsLeft] = useState(CODE_SECONDS);
 
   const [confirmError, setConfirmError] = useState(false);
+  const [codeError, setCodeError] = useState(false); // 인증번호 오류 상태 추가
 
   // 인증번호 타이머
   useEffect(() => {
@@ -46,6 +47,7 @@ function StepAccount({ form, setForm, onNext }: Props) {
     // TODO: 인증번호 발송 API 호출 (`${form.email}${EMAIL_DOMAIN}`)
     setCodeSent(true);
     setSecondsLeft(CODE_SECONDS);
+    setCodeError(false); // 재발송 시 에러 리셋
   };
 
   const canSendCode = form.email.trim() !== "";
@@ -65,7 +67,15 @@ function StepAccount({ form, setForm, onNext }: Props) {
       return;
     }
 
-    // TODO: 인증번호 확인 API 호출 후 성공하면 다음 단계로
+    // TODO: 서버 인증번호 확인 API 연동
+    // 백엔드 연동 전 테스트용 조건문 (필요 시 수정/삭제)
+    const isCodeValid = form.code === "123456"; // 예시 인증번호
+
+    if (!isCodeValid) {
+      setCodeError(true);
+      return;
+    }
+
     onNext();
   };
 
@@ -112,12 +122,18 @@ function StepAccount({ form, setForm, onNext }: Props) {
             placeholder="인증번호를 입력하세요"
             autoComplete="off"
             value={form.code}
-            onChange={(e) => update("code", e.target.value)}
+            onChange={(e) => {
+              update("code", e.target.value);
+              setCodeError(false); // 입력 변경 시 에러 초기화
+            }}
           />
           {codeSent && (
             <span className="timer">{formatTime(secondsLeft)}</span>
           )}
         </div>
+        {codeError && (
+          <p className="error-message">인증번호가 틀렸습니다</p>
+        )}
         {codeSent && (
           <button
             type="button"

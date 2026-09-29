@@ -179,9 +179,10 @@
     background: none;
 
     font-family: "Pretendard", sans-serif;
-    font-size: 16px;
+    font-size: 12px;
+    font-weight: 400;
 
-    color: #333;
+    color: #474343; 
 
     text-decoration: underline;
 
@@ -362,9 +363,10 @@
     width: 100%;
 }
 
-/* 오류 메시지 글씨 16px */
+/* 오류 메시지 글씨 12px, Regular */
 .signup-box.step-account .error-message {
-    font-size: 16px;
+    font-size: 12px;
+    font-weight: 400;
 }
 
 /* 다음 버튼: 440 x 60 / 미디움 20px */
