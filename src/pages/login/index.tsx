@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import logo from "../../assets/su-go 로고.png";
 import openEye from "../../assets/open_eye.png";
@@ -156,7 +157,7 @@ function Login() {
 
             <div>
               <span>계정이 없으신가요? </span>
-              <a href="#">회원가입</a>
+              <Link to="/signup">회원가입</Link>
             </div>
 
             <div>
