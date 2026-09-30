@@ -31,3 +31,12 @@
 
     cursor: not-allowed;
 }
+
+
+/* =========================
+   오류 메시지 글씨 16px
+========================= */
+
+.reset-box .error-message {
+    font-size: 16px;
+}
