@@ -5,7 +5,7 @@
 }
 
 body {
-    background-color: #202020;
+    background-color: #FFFEF9;
     font-family: "Pretendard", sans-serif;
 }
 
@@ -15,10 +15,10 @@ body {
 ========================= */
 
 .page {
-    width: calc(100% - 64px);
-    height: calc(100vh - 64px);
+    width: 100%;
+    height: 100vh;
 
-    margin: 32px;
+    margin: 0;
 
     background-color: #FFFEF9;
 
@@ -171,15 +171,6 @@ body {
     opacity: 1;
 }
 
-/* =========================
-   placeholder
-========================= */
-
-.input-group input::placeholder {
-    color: #cfcfcf;
-    opacity: 1;
-}
-
 
 /* =========================
    입력창 클릭했을 때
@@ -319,10 +310,10 @@ body {
 @media (max-width: 600px) {
 
     .page {
-        width: calc(100% - 30px);
-        height: calc(100vh - 30px);
+        width: 100%;
+        height: 100vh;
 
-        margin: 15px;
+        margin: 0;
     }
 
     .login-box {
