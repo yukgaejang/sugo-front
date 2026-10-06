@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import openEye from "../../assets/open_eye.png";
 import closeEye from "../../assets/close_eye.png";
-import { EMAIL_DOMAIN } from "./types";
 import type { SignupForm } from "./types";
 
 type Props = {
@@ -12,6 +11,9 @@ type Props = {
 };
 
 type TextKey = "email" | "code" | "password" | "passwordConfirm";
+
+// 이메일 형식 (도메인 상관없이 이메일 형식이면 통과)
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const CODE_SECONDS = 180; // 인증번호 유효시간 3분
 
@@ -55,14 +57,14 @@ function StepAccount({ form, setForm, onNext }: Props) {
 
   // 인증번호 발송 / 재발송
   const handleSendCode = () => {
-    // TODO: 인증번호 발송 API 호출 (`${form.email}${EMAIL_DOMAIN}`)
+    // TODO: 인증번호 발송 API 호출 (form.email)
     setCodeSent(true);
     setSecondsLeft(CODE_SECONDS);
   };
 
-  const canSendCode = form.email.trim() !== "";
+  const canSendCode = EMAIL_REGEX.test(form.email);
   const canNext =
-    form.email.trim() !== "" &&
+    EMAIL_REGEX.test(form.email) &&
     form.code.trim() !== "" &&
     form.password !== "" &&
     form.passwordConfirm !== "" &&
@@ -160,17 +162,16 @@ function StepAccount({ form, setForm, onNext }: Props) {
         <div className="input-row">
           <div className="field">
             <input
-              type="text"
+              type="email"
               id="email"
               className="email-input"
               placeholder="이메일을 입력하세요"
               autoComplete="off"
               value={form.email}
               onChange={(e) =>
-                update("email", e.target.value.replace(/[@\s]/g, ""))
+                update("email", e.target.value.replace(/\s/g, ""))
               }
             />
-            <span className="email-domain">{EMAIL_DOMAIN}</span>
           </div>
           <button
             type="button"
@@ -299,4 +300,4 @@ function StepAccount({ form, setForm, onNext }: Props) {
   );
 }
 
-export default StepAccount;
+export default StepAccount; 

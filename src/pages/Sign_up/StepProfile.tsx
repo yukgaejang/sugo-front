@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { EMAIL_DOMAIN } from "./types";
+ import { useState } from "react";
 import type { Role, SignupForm } from "./types";
 
 type Props = {
@@ -36,7 +35,7 @@ function StepProfile({ form, setForm }: Props) {
 
     // TODO: 회원가입 API 호출
     console.log("회원가입 요청", {
-      email: `${form.email}${EMAIL_DOMAIN}`,
+      email: form.email,
       name: form.name,
       role: form.role,
       ...(isStudent && { studentId }),

@@ -17,8 +17,8 @@ function Login() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // 이메일 형식 검사
-    const emailRegex = /^[^\s@]+@gsm\.hs\.kr$/;
+    // 이메일 형식 검사 (도메인 상관없이 이메일 형식이면 통과)
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     // 이메일이 비어 있거나 형식이 잘못된 경우
     if (!emailRegex.test(email)) {
