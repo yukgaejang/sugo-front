@@ -3,12 +3,20 @@ import { useNavigate } from "react-router-dom";
 import logo from "../../assets/su-go 로고.png";
 import openEye from "../../assets/open_eye.png";
 import closeEye from "../../assets/close_eye.png";
+import {
+  requestPasswordReset,
+  verifyPasswordCode,
+  resetPassword,
+} from "../../api/auth";
 import "../login/login.css";
 import "../Sign_up/signup.css";
 import "./reset.css";
 
-const EMAIL_REGEX = /^[^\s@]+@gsm\.hs\.kr$/;
-const CODE_SECONDS = 180; // 인증번호 유효시간 3분
+// 이메일 형식 (도메인 상관없이 이메일 형식이면 통과)
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CODE_SECONDS = 180; // 서버가 유효시간을 안 줬을 때 쓰는 기본값
+const CODE_LENGTH = 6; // 인증번호 6자리
+const NETWORK_ERROR = "서버에 연결할 수 없습니다";
 
 function formatTime(sec: number) {
   const m = Math.floor(sec / 60);
@@ -16,24 +24,31 @@ function formatTime(sec: number) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
+// 서버가 실패 이유(message)를 안 줬을 때 쓸 기본 문구
+const failMessage = (r: { message?: string }) =>
+  r.message || "요청에 실패했습니다";
+
 function ResetPassword() {
   const navigate = useNavigate();
 
   // 1단계: 이메일 인증 / 2단계: 새 비밀번호 설정
   const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false); // 서버 요청 중
 
   // 1단계
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [codeSent, setCodeSent] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(CODE_SECONDS);
+  const [emailError, setEmailError] = useState("");
+  const [codeError, setCodeError] = useState("");
 
   // 2단계
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [confirmError, setConfirmError] = useState(false);
+  const [resetError, setResetError] = useState("");
 
   // 인증번호 타이머 (1단계에서만 동작)
   useEffect(() => {
@@ -42,38 +57,84 @@ function ResetPassword() {
     return () => clearTimeout(t);
   }, [step, codeSent, secondsLeft]);
 
-  // 인증번호 발송 / 재발송
-  const handleSendCode = () => {
-    // TODO: 인증번호 발송 API 호출 (email)
-    setCodeSent(true);
-    setSecondsLeft(CODE_SECONDS);
-  };
-
   const canSendCode = EMAIL_REGEX.test(email);
-  const canNext = codeSent && code.trim() !== "";
+  const canNext = codeSent && code.length === CODE_LENGTH;
   const canReset = newPassword !== "" && confirmPassword !== "";
 
-  // 1단계 "다음": 인증번호가 맞으면 2단계로
-  const handleVerify = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canNext) return;
+  // 인증번호 발송 / 재발송  →  POST /api/auth/password/request
+  const handleSendCode = async () => {
+    if (loading) return;
+    setLoading(true);
+    setEmailError("");
+    try {
+      const result = await requestPasswordReset(email);
 
-    // TODO: 인증번호 확인 API 호출 → 성공하면 2단계로, 실패하면 오류 표시
-    setStep(2);
+      if (!result.success) {
+        setEmailError(failMessage(result));
+        return;
+      }
+
+      setCodeSent(true);
+      setCode("");
+      setCodeError("");
+      // 서버가 알려준 유효시간(초)으로 타이머 시작
+      setSecondsLeft(result.data?.expiresInSeconds ?? CODE_SECONDS);
+    } catch {
+      setEmailError(NETWORK_ERROR);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // 2단계 "완료": 비밀번호 재설정
-  const handleReset = (e: React.FormEvent) => {
+  // 1단계 "다음": 인증번호 확인  →  POST /api/auth/password/verify
+  const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canReset) return;
+    if (!canNext || loading) return;
+    setLoading(true);
+    setCodeError("");
+    try {
+      const result = await verifyPasswordCode(email, code);
+
+      if (!result.success) {
+        setCodeError(failMessage(result));
+        return;
+      }
+
+      setStep(2);
+    } catch {
+      setCodeError(NETWORK_ERROR);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 2단계 "완료": 비밀번호 변경  →  PUT /api/auth/password/reset
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canReset || loading) return;
 
     if (newPassword !== confirmPassword) {
-      setConfirmError(true);
+      setResetError("비밀번호가 일치하지 않습니다");
       return;
     }
 
-    // TODO: 비밀번호 재설정 API 호출 ({ email, code, newPassword })
-    navigate("/login");
+    setLoading(true);
+    setResetError("");
+    try {
+      const result = await resetPassword(email, newPassword);
+
+      if (!result.success) {
+        setResetError(failMessage(result));
+        return;
+      }
+
+      // 변경 완료: 로그인 화면으로
+      navigate("/login");
+    } catch {
+      setResetError(NETWORK_ERROR);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // 뒤로가기: 2단계면 1단계로, 1단계면 로그인으로
@@ -130,10 +191,12 @@ function ResetPassword() {
                       value={email}
                       onChange={(e) => {
                         setEmail(e.target.value.replace(/\s/g, ""));
+                        setEmailError("");
                         // 이메일을 고치면 발송 상태 초기화
                         if (codeSent) {
                           setCodeSent(false);
                           setCode("");
+                          setCodeError("");
                         }
                       }}
                     />
@@ -141,12 +204,15 @@ function ResetPassword() {
                   <button
                     type="button"
                     className="side-button"
-                    disabled={!canSendCode}
+                    disabled={!canSendCode || loading}
                     onClick={handleSendCode}
                   >
                     인증번호 발송
                   </button>
                 </div>
+                {emailError && (
+                  <p className="error-message">{emailError}</p>
+                )}
               </div>
 
               {/* 인증번호 (타이머 / 재발송) */}
@@ -155,21 +221,31 @@ function ResetPassword() {
                 <div className="field">
                   <input
                     type="text"
+                    inputMode="numeric"
                     id="code"
                     className="code-input"
                     placeholder="인증번호를 입력하세요"
                     autoComplete="off"
                     value={code}
-                    onChange={(e) => setCode(e.target.value)}
+                    onChange={(e) => {
+                      setCode(
+                        e.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH)
+                      );
+                      setCodeError("");
+                    }}
                   />
                   {codeSent && (
                     <span className="timer">{formatTime(secondsLeft)}</span>
                   )}
                 </div>
+                {codeError && (
+                  <p className="error-message">{codeError}</p>
+                )}
                 {codeSent && (
                   <button
                     type="button"
                     className="resend-button"
+                    disabled={loading}
                     onClick={handleSendCode}
                   >
                     인증번호 재발송
@@ -181,7 +257,7 @@ function ResetPassword() {
               <button
                 type="submit"
                 className="login-button"
-                disabled={!canNext}
+                disabled={!canNext || loading}
               >
                 다음
               </button>
@@ -202,7 +278,7 @@ function ResetPassword() {
                     value={newPassword}
                     onChange={(e) => {
                       setNewPassword(e.target.value);
-                      setConfirmError(false);
+                      setResetError("");
                     }}
                   />
                   {newPassword.length > 0 && (
@@ -229,7 +305,7 @@ function ResetPassword() {
                     value={confirmPassword}
                     onChange={(e) => {
                       setConfirmPassword(e.target.value);
-                      setConfirmError(false);
+                      setResetError("");
                     }}
                   />
                   {confirmPassword.length > 0 && (
@@ -245,8 +321,8 @@ function ResetPassword() {
                     </button>
                   )}
                 </div>
-                {confirmError && (
-                  <p className="error-message">비밀번호가 일치하지 않습니다</p>
+                {resetError && (
+                  <p className="error-message">{resetError}</p>
                 )}
               </div>
 
@@ -254,7 +330,7 @@ function ResetPassword() {
               <button
                 type="submit"
                 className="login-button"
-                disabled={!canReset}
+                disabled={!canReset || loading}
               >
                 완료
               </button>
