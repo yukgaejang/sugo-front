@@ -1,5 +1,5 @@
 // 백엔드 주소 (.env 파일의 VITE_API_BASE_URL). 프록시를 쓰면 비워둬도 됨
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
+const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 // 서버가 대부분의 응답에 공통으로 쓰는 모양
 export type ApiResponse<T> = {
