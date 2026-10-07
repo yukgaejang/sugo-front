@@ -1,4 +1,5 @@
- import { useState } from "react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import type { Role, SignupForm } from "./types";
 
 type Props = {
@@ -12,12 +13,12 @@ const ROLES: { value: Exclude<Role, "">; label: string }[] = [
 ];
 
 function StepProfile({ form, setForm }: Props) {
-  // 학번은 이 화면에서만 쓰니까 여기서 따로 관리
+  const navigate = useNavigate();
   const [studentId, setStudentId] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const isStudent = form.role === "student";
 
-  // 선생님: 이름 + 역할이면 가입 가능 / 학생: 학번까지 필요
   const canSubmit =
     form.name.trim() !== "" &&
     form.role !== "" &&
@@ -25,26 +26,37 @@ function StepProfile({ form, setForm }: Props) {
 
   const selectRole = (role: Exclude<Role, "">) => {
     setForm({ ...form, role });
-    // 선생님으로 바꾸면 입력해둔 학번은 지움
     if (role === "teacher") setStudentId("");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit) return;
+    if (!canSubmit || loading) return;
 
-    // TODO: 회원가입 API 호출
-    console.log("회원가입 요청", {
-      email: form.email,
-      name: form.name,
-      role: form.role,
-      ...(isStudent && { studentId }),
-    });
+    setLoading(true);
+
+    try {
+      // TODO: 실제 회원가입 API 호출
+      console.log("회원가입 요청", {
+        email: form.email,
+        name: form.name,
+        role: form.role,
+        ...(isStudent && { studentId }),
+      });
+
+      // 1. 성공 팝업 띄우기
+      alert("회원가입이 완료되었습니다!");
+      // 2. 로그인 페이지로 이동
+      navigate("/login");
+    } catch {
+      alert("회원가입 중 오류가 발생했습니다.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-
       {/* 이름 */}
       <div className="input-group">
         <label htmlFor="name">이름</label>
@@ -58,7 +70,7 @@ function StepProfile({ form, setForm }: Props) {
         />
       </div>
 
-      {/* 역할 선택 (학생이면 아래에 학번 칸이 붙으니 간격을 넓게) */}
+      {/* 역할 선택 */}
       <div
         className="input-group role-group"
         style={isStudent ? { marginBottom: 32 } : undefined}
@@ -79,7 +91,7 @@ function StepProfile({ form, setForm }: Props) {
         </div>
       </div>
 
-      {/* 학번 (학생을 선택했을 때만 나타남) */}
+      {/* 학번 */}
       {isStudent && (
         <div className="input-group" style={{ marginBottom: 14 }}>
           <label htmlFor="studentId">학번</label>
@@ -96,10 +108,13 @@ function StepProfile({ form, setForm }: Props) {
       )}
 
       {/* 가입 버튼 */}
-      <button type="submit" className="login-button" disabled={!canSubmit}>
-        Sign Up
+      <button
+        type="submit"
+        className="login-button"
+        disabled={!canSubmit || loading}
+      >
+        {loading ? "처리 중..." : "Sign Up"}
       </button>
-
     </form>
   );
 }
