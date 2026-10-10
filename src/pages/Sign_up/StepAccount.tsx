@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import openEye from "../../assets/open_eye.png";
 import closeEye from "../../assets/close_eye.png";
 import type { SignupForm } from "./types";
+import { sendSignupCode, resendSignupCode, verifySignup } from "../../api/auth";
 
 type Props = {
   form: SignupForm;
@@ -33,6 +34,7 @@ function StepAccount({ form, setForm, onNext }: Props) {
   const [secondsLeft, setSecondsLeft] = useState(CODE_SECONDS);
 
   const [confirmError, setConfirmError] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   // 인증번호 타이머
   useEffect(() => {
@@ -55,32 +57,61 @@ function StepAccount({ form, setForm, onNext }: Props) {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  // 인증번호 발송 / 재발송
-  const handleSendCode = () => {
-    // TODO: 인증번호 발송 API 호출 (form.email)
-    setCodeSent(true);
-    setSecondsLeft(CODE_SECONDS);
+  // 독립된 이메일 인증번호 발송 / 재발송 API 연동
+  const handleSendCode = async () => {
+    if (loading) return;
+
+    setLoading(true);
+    try {
+      if (!codeSent) {
+        // 1. 최초 발송 요청: 신규 독립 API sendSignupCode 호출
+        await sendSignupCode(form.email);
+      } else {
+        // 2. 재발송 요청
+        await resendSignupCode(form.email);
+      }
+
+      alert("인증번호가 발송되었습니다. 이메일을 확인해 주세요!");
+      setCodeSent(true);
+      setSecondsLeft(CODE_SECONDS);
+    } catch (error: any) {
+      console.error("인증번호 발송 오류:", error);
+      alert(error.message || "인증번호 발송에 실패했습니다.");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const canSendCode = EMAIL_REGEX.test(form.email);
+  const canSendCode = EMAIL_REGEX.test(form.email) && !loading;
   const canNext =
     EMAIL_REGEX.test(form.email) &&
     form.code.trim() !== "" &&
     form.password !== "" &&
     form.passwordConfirm !== "" &&
-    agree;
+    agree &&
+    !loading;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // 다음 버튼 클릭 시 인증번호 검증 API 호출
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canNext) return;
+    if (!canNext || loading) return;
 
     if (form.password !== form.passwordConfirm) {
       setConfirmError(true);
       return;
     }
 
-    // TODO: 인증번호 확인 API 호출 후 성공하면 다음 단계로
-    onNext();
+    setLoading(true);
+    try {
+      // 인증번호 코드 검증 API 호출
+      await verifySignup(form.email, form.code);
+      onNext();
+    } catch (error: any) {
+      console.error("인증번호 검증 오류:", error);
+      alert(error.message || "인증번호가 올바르지 않습니다.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   // 개인정보 수집 및 이용 안내 팝업
@@ -154,150 +185,148 @@ function StepAccount({ form, setForm, onNext }: Props) {
 
   return (
     <>
-    <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={handleSubmit} noValidate>
+        {/* 이메일 + 인증번호 발송 */}
+        <div className="input-group">
+          <label htmlFor="email">이메일</label>
+          <div className="input-row">
+            <div className="field">
+              <input
+                type="email"
+                id="email"
+                className="email-input"
+                placeholder="이메일을 입력하세요"
+                autoComplete="off"
+                value={form.email}
+                onChange={(e) =>
+                  update("email", e.target.value.replace(/\s/g, ""))
+                }
+              />
+            </div>
+            <button
+              type="button"
+              className="side-button"
+              disabled={!canSendCode}
+              onClick={handleSendCode}
+            >
+              인증번호 발송
+            </button>
+          </div>
+        </div>
 
-      {/* 이메일 + 인증번호 발송 */}
-      <div className="input-group">
-        <label htmlFor="email">이메일</label>
-        <div className="input-row">
+        {/* 인증번호 */}
+        <div className="input-group code-group">
+          <label htmlFor="code">인증번호</label>
           <div className="field">
             <input
-              type="email"
-              id="email"
-              className="email-input"
-              placeholder="이메일을 입력하세요"
+              type="text"
+              id="code"
+              className="code-input"
+              placeholder="인증번호를 입력하세요"
               autoComplete="off"
-              value={form.email}
-              onChange={(e) =>
-                update("email", e.target.value.replace(/\s/g, ""))
-              }
+              value={form.code}
+              onChange={(e) => update("code", e.target.value)}
             />
+            {codeSent && (
+              <span className="timer">{formatTime(secondsLeft)}</span>
+            )}
           </div>
-          <button
-            type="button"
-            className="side-button"
-            disabled={!canSendCode}
-            onClick={handleSendCode}
-          >
-            인증번호 발송
-          </button>
-        </div>
-      </div>
-
-      {/* 인증번호 */}
-      <div className="input-group code-group">
-        <label htmlFor="code">인증번호</label>
-        <div className="field">
-          <input
-            type="text"
-            id="code"
-            className="code-input"
-            placeholder="인증번호를 입력하세요"
-            autoComplete="off"
-            value={form.code}
-            onChange={(e) => update("code", e.target.value)}
-          />
           {codeSent && (
-            <span className="timer">{formatTime(secondsLeft)}</span>
+            <button
+              type="button"
+              className="resend-button"
+              onClick={handleSendCode}
+            >
+              인증번호 재발송
+            </button>
           )}
         </div>
-        {codeSent && (
+
+        {/* 비밀번호 */}
+        <div className="input-group">
+          <label htmlFor="password">비밀번호</label>
+          <div className="password-wrap">
+            <input
+              type={showPassword ? "text" : "password"}
+              id="password"
+              placeholder="비밀번호를 입력하세요"
+              value={form.password}
+              onChange={(e) => {
+                update("password", e.target.value);
+                setConfirmError(false);
+              }}
+            />
+            {form.password.length > 0 && (
+              <button
+                type="button"
+                className="eye-button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"}
+              >
+                <img src={showPassword ? openEye : closeEye} alt="" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* 비밀번호 확인 */}
+        <div className="input-group last">
+          <label htmlFor="passwordConfirm">비밀번호 확인</label>
+          <div className="password-wrap">
+            <input
+              type={showConfirm ? "text" : "password"}
+              id="passwordConfirm"
+              placeholder="비밀번호를 다시 입력해주세요"
+              value={form.passwordConfirm}
+              onChange={(e) => {
+                update("passwordConfirm", e.target.value);
+                setConfirmError(false);
+              }}
+            />
+            {form.passwordConfirm.length > 0 && (
+              <button
+                type="button"
+                className="eye-button"
+                onClick={() => setShowConfirm(!showConfirm)}
+                aria-label={showConfirm ? "비밀번호 숨기기" : "비밀번호 보기"}
+              >
+                <img src={showConfirm ? openEye : closeEye} alt="" />
+              </button>
+            )}
+          </div>
+          {confirmError && (
+            <p className="error-message">비밀번호가 일치하지 않습니다</p>
+          )}
+        </div>
+
+        {/* 개인정보 처리방침 동의 */}
+        <div className="agree">
+          <label className="agree-check">
+            <input
+              type="checkbox"
+              checked={agree}
+              onChange={(e) => setAgree(e.target.checked)}
+            />
+            <span className="agree-box" />
+          </label>
           <button
             type="button"
-            className="resend-button"
-            onClick={handleSendCode}
+            className="agree-link"
+            onClick={() => setShowPolicy(true)}
           >
-            인증번호 재발송
+            개인정보 처리방침
           </button>
-        )}
-      </div>
-
-      {/* 비밀번호 */}
-      <div className="input-group">
-        <label htmlFor="password">비밀번호</label>
-        <div className="password-wrap">
-          <input
-            type={showPassword ? "text" : "password"}
-            id="password"
-            placeholder="비밀번호를 입력하세요"
-            value={form.password}
-            onChange={(e) => {
-              update("password", e.target.value);
-              setConfirmError(false);
-            }}
-          />
-          {form.password.length > 0 && (
-            <button
-              type="button"
-              className="eye-button"
-              onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"}
-            >
-              <img src={showPassword ? openEye : closeEye} alt="" />
-            </button>
-          )}
+          <span className="agree-suffix">에 동의합니다</span>
         </div>
-      </div>
 
-      {/* 비밀번호 확인 */}
-      <div className="input-group last">
-        <label htmlFor="passwordConfirm">비밀번호 확인</label>
-        <div className="password-wrap">
-          <input
-            type={showConfirm ? "text" : "password"}
-            id="passwordConfirm"
-            placeholder="비밀번호를 다시 입력해주세요"
-            value={form.passwordConfirm}
-            onChange={(e) => {
-              update("passwordConfirm", e.target.value);
-              setConfirmError(false);
-            }}
-          />
-          {form.passwordConfirm.length > 0 && (
-            <button
-              type="button"
-              className="eye-button"
-              onClick={() => setShowConfirm(!showConfirm)}
-              aria-label={showConfirm ? "비밀번호 숨기기" : "비밀번호 보기"}
-            >
-              <img src={showConfirm ? openEye : closeEye} alt="" />
-            </button>
-          )}
-        </div>
-        {confirmError && (
-          <p className="error-message">비밀번호가 일치하지 않습니다</p>
-        )}
-      </div>
-
-      {/* 개인정보 처리방침 동의 */}
-      <div className="agree">
-        <label className="agree-check">
-          <input
-            type="checkbox"
-            checked={agree}
-            onChange={(e) => setAgree(e.target.checked)}
-          />
-          <span className="agree-box" />
-        </label>
-        <button
-          type="button"
-          className="agree-link"
-          onClick={() => setShowPolicy(true)}
-        >
-          개인정보 처리방침
+        {/* 다음 버튼 */}
+        <button type="submit" className="login-button" disabled={!canNext}>
+          {loading ? "처리 중..." : "다음"}
         </button>
-        <span className="agree-suffix">에 동의합니다</span>
-      </div>
-
-      {/* 다음 버튼 */}
-      <button type="submit" className="login-button" disabled={!canNext}>
-        다음
-      </button>
-
-    </form>
-    {policyModal}
+      </form>
+      {policyModal}
     </>
   );
 }
 
-export default StepAccount; 
+export default StepAccount;

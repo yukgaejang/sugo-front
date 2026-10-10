@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Role, SignupForm } from "./types";
+import { signup } from "../../api/auth";
 
 type Props = {
   form: SignupForm;
@@ -8,8 +9,8 @@ type Props = {
 };
 
 const ROLES: { value: Exclude<Role, "">; label: string }[] = [
-  { value: "teacher", label: "선생님" },
-  { value: "student", label: "학생" },
+  { value: "TEACHER", label: "선생님" },
+  { value: "STUDENT", label: "학생" },
 ];
 
 function StepProfile({ form, setForm }: Props) {
@@ -17,7 +18,7 @@ function StepProfile({ form, setForm }: Props) {
   const [studentId, setStudentId] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const isStudent = form.role === "student";
+  const isStudent = form.role === "STUDENT";
 
   const canSubmit =
     form.name.trim() !== "" &&
@@ -26,7 +27,7 @@ function StepProfile({ form, setForm }: Props) {
 
   const selectRole = (role: Exclude<Role, "">) => {
     setForm({ ...form, role });
-    if (role === "teacher") setStudentId("");
+    if (role === "TEACHER") setStudentId("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -36,20 +37,22 @@ function StepProfile({ form, setForm }: Props) {
     setLoading(true);
 
     try {
-      // TODO: 실제 회원가입 API 호출
-      console.log("회원가입 요청", {
+      // Step 3: 백엔드 최종 회원가입 API 호출
+      await signup({
         email: form.email,
+        password: form.password,
         name: form.name,
         role: form.role,
-        ...(isStudent && { studentId }),
+        ...(isStudent && studentId ? { studentNum: studentId } : {}),
       });
 
       // 1. 성공 팝업 띄우기
       alert("회원가입이 완료되었습니다!");
       // 2. 로그인 페이지로 이동
       navigate("/login");
-    } catch {
-      alert("회원가입 중 오류가 발생했습니다.");
+    } catch (error: any) {
+      console.error("회원가입 완료 오류:", error);
+      alert(error.message || "회원가입 중 오류가 발생했습니다.");
     } finally {
       setLoading(false);
     }

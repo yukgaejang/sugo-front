@@ -1,4 +1,4 @@
-export type Role = "" | "teacher" | "student";
+export type Role = "" | "TEACHER" | "STUDENT";
 
 export type SignupForm = {
   email: string;

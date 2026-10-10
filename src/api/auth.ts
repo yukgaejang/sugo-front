@@ -1,5 +1,6 @@
 // 백엔드 주소 (.env 파일의 VITE_API_BASE_URL). 프록시를 쓰면 비워둬도 됨
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+// 백엔드 클라우드타입 실제 주소를 직접 넣어 테스트
+const BASE_URL = "https://port-0-sugo-back-mttuiuotecd2bf28.sel3.cloudtype.app";
 
 // 서버가 대부분의 응답에 공통으로 쓰는 모양
 export type ApiResponse<T> = {
@@ -38,11 +39,13 @@ async function request<R>(
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-  // 실패해도 { success: false, message } 형태로 올 수 있어서 body를 먼저 읽음
   const json = await res.json().catch(() => null);
-  if (!json) throw new Error("서버 응답을 읽을 수 없습니다");
+  if (!res.ok || (json && json.success === false)) {
+    const errorMsg = json?.message || json?.data?.message || `요청 실패 (${res.status})`;
+    throw new Error(errorMsg);
+  }
 
-  return json;
+  return json as R;
 }
 
 /* =========================
@@ -88,21 +91,29 @@ export type SignupBody = {
   email: string;
   password: string;
   name: string;
-  role: string; // "STUDENT" (선생님 값은 백엔드에 확인 필요)
+  role: string; // "STUDENT", "TEACHER"
+  studentNum?: string; // 학번 필드 추가
 };
 
-// POST /api/auth/signup : 사용자 등록 + 인증번호 발송
-export const signup = (body: SignupBody) =>
-  request<ApiResponse<MessageData>>("POST", "/api/auth/signup", body);
+// POST /api/auth/signup/send-code : 이메일 중복 체크 후 인증번호 6자리 발송
+export const sendSignupCode = (email: string) =>
+  request<ApiResponse<MessageData>>("POST", "/api/auth/signup/send-code", {
+    email,
+  });
 
 // POST /api/auth/signup/resend-code : 인증번호 재발송 (3분에 한 번만 가능)
-// 주의: 이 API는 응답이 data로 감싸져 있지 않고 바로 { success, message, expiresInSeconds }
 export const resendSignupCode = (email: string) =>
-  request<MessageData>("POST", "/api/auth/signup/resend-code", { email });
+  request<ApiResponse<MessageData>>("POST", "/api/auth/signup/resend-code", {
+    email,
+  });
 
-// POST /api/auth/signup/verify : 인증번호 검증 + 회원가입 완료 (토큰도 같이 줌)
+// POST /api/auth/signup/verify : 이메일 인증번호 6자리 검증
 export const verifySignup = (email: string, code: string) =>
-  request<ApiResponse<LoginData>>("POST", "/api/auth/signup/verify", {
+  request<ApiResponse<MessageData>>("POST", "/api/auth/signup/verify", {
     email,
     code,
   });
+
+// POST /api/auth/signup : 최종 회원가입 완료 + JWT 발급
+export const signup = (body: SignupBody) =>
+  request<ApiResponse<LoginData>>("POST", "/api/auth/signup", body);
