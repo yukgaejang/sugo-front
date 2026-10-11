@@ -1,0 +1,332 @@
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import openEye from "../../assets/open_eye.png";
+import closeEye from "../../assets/close_eye.png";
+import type { SignupForm } from "./types";
+import { sendSignupCode, resendSignupCode, verifySignup } from "../../api/auth";
+
+type Props = {
+  form: SignupForm;
+  setForm: React.Dispatch<React.SetStateAction<SignupForm>>;
+  onNext: () => void;
+};
+
+type TextKey = "email" | "code" | "password" | "passwordConfirm";
+
+// 이메일 형식 (도메인 상관없이 이메일 형식이면 통과)
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const CODE_SECONDS = 180; // 인증번호 유효시간 3분
+
+function formatTime(sec: number) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function StepAccount({ form, setForm, onNext }: Props) {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [agree, setAgree] = useState(false);
+  const [showPolicy, setShowPolicy] = useState(false);
+
+  const [codeSent, setCodeSent] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(CODE_SECONDS);
+
+  const [confirmError, setConfirmError] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  // 인증번호 타이머
+  useEffect(() => {
+    if (!codeSent || secondsLeft <= 0) return;
+    const t = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [codeSent, secondsLeft]);
+
+  // 팝업이 열려 있을 때 Esc 키로 닫기
+  useEffect(() => {
+    if (!showPolicy) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowPolicy(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showPolicy]);
+
+  const update = (key: TextKey, value: string) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  };
+
+  // 독립된 이메일 인증번호 발송 / 재발송 API 연동
+  const handleSendCode = async () => {
+    if (loading) return;
+
+    setLoading(true);
+    try {
+      if (!codeSent) {
+        // 1. 최초 발송 요청: 신규 독립 API sendSignupCode 호출
+        await sendSignupCode(form.email);
+      } else {
+        // 2. 재발송 요청
+        await resendSignupCode(form.email);
+      }
+
+      alert("인증번호가 발송되었습니다. 이메일을 확인해 주세요!");
+      setCodeSent(true);
+      setSecondsLeft(CODE_SECONDS);
+    } catch (error: any) {
+      console.error("인증번호 발송 오류:", error);
+      alert(error.message || "인증번호 발송에 실패했습니다.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const canSendCode = EMAIL_REGEX.test(form.email) && !loading;
+  const canNext =
+    EMAIL_REGEX.test(form.email) &&
+    form.code.trim() !== "" &&
+    form.password !== "" &&
+    form.passwordConfirm !== "" &&
+    agree &&
+    !loading;
+
+  // 다음 버튼 클릭 시 인증번호 검증 API 호출
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canNext || loading) return;
+
+    if (form.password !== form.passwordConfirm) {
+      setConfirmError(true);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      // 인증번호 코드 검증 API 호출
+      await verifySignup(form.email, form.code);
+      onNext();
+    } catch (error: any) {
+      console.error("인증번호 검증 오류:", error);
+      alert(error.message || "인증번호가 올바르지 않습니다.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 개인정보 수집 및 이용 안내 팝업
+  const policyModal =
+    showPolicy &&
+    createPortal(
+      <div className="modal-overlay" onClick={() => setShowPolicy(false)}>
+        <div
+          className="modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="policy-title"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="modal-close"
+            onClick={() => setShowPolicy(false)}
+            aria-label="닫기"
+          >
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path
+                d="M4 4l20 20M24 4L4 24"
+                stroke="#000"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+
+          <h2 id="policy-title" className="modal-title">
+            개인정보 수집 및 이용 안내
+          </h2>
+
+          <div className="modal-section">
+            <h3>1. 수집 항목</h3>
+            <p>이름, 이메일 주소, 비밀번호</p>
+          </div>
+
+          <div className="modal-section">
+            <h3>2. 수집 목적</h3>
+            <ul>
+              <li>회원 식별 및 관리</li>
+              <li>서비스 제공 및 공지사항 전달</li>
+            </ul>
+          </div>
+
+          <div className="modal-section">
+            <h3>3. 보유 및 이용 기간</h3>
+            <ul>
+              <li>회원 탈퇴 시까지</li>
+            </ul>
+          </div>
+
+          <div className="modal-section">
+            <h3>4. 이용약관 안내</h3>
+            <ul>
+              <li>타인의 명의를 도용하거나 불법적인 서비스 이용 금지</li>
+              <li>서버 점검이나 업데이트 시 서비스가 일시 중단될 수 있음</li>
+            </ul>
+          </div>
+
+          <p className="modal-note">
+            ※ 이용자는 개인정보 수집 및 이용에 대한 동의를 거부할 권리가
+            있으며, 동의를 거부할 경우 회원가입이 제한될 수 있습니다.
+          </p>
+        </div>
+      </div>,
+      document.body
+    );
+
+  return (
+    <>
+      <form onSubmit={handleSubmit} noValidate>
+        {/* 이메일 + 인증번호 발송 */}
+        <div className="input-group">
+          <label htmlFor="email">이메일</label>
+          <div className="input-row">
+            <div className="field">
+              <input
+                type="email"
+                id="email"
+                className="email-input"
+                placeholder="이메일을 입력하세요"
+                autoComplete="off"
+                value={form.email}
+                onChange={(e) =>
+                  update("email", e.target.value.replace(/\s/g, ""))
+                }
+              />
+            </div>
+            <button
+              type="button"
+              className="side-button"
+              disabled={!canSendCode}
+              onClick={handleSendCode}
+            >
+              인증번호 발송
+            </button>
+          </div>
+        </div>
+
+        {/* 인증번호 */}
+        <div className="input-group code-group">
+          <label htmlFor="code">인증번호</label>
+          <div className="field">
+            <input
+              type="text"
+              id="code"
+              className="code-input"
+              placeholder="인증번호를 입력하세요"
+              autoComplete="off"
+              value={form.code}
+              onChange={(e) => update("code", e.target.value)}
+            />
+            {codeSent && (
+              <span className="timer">{formatTime(secondsLeft)}</span>
+            )}
+          </div>
+          {codeSent && (
+            <button
+              type="button"
+              className="resend-button"
+              onClick={handleSendCode}
+            >
+              인증번호 재발송
+            </button>
+          )}
+        </div>
+
+        {/* 비밀번호 */}
+        <div className="input-group">
+          <label htmlFor="password">비밀번호</label>
+          <div className="password-wrap">
+            <input
+              type={showPassword ? "text" : "password"}
+              id="password"
+              placeholder="비밀번호를 입력하세요"
+              value={form.password}
+              onChange={(e) => {
+                update("password", e.target.value);
+                setConfirmError(false);
+              }}
+            />
+            {form.password.length > 0 && (
+              <button
+                type="button"
+                className="eye-button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"}
+              >
+                <img src={showPassword ? openEye : closeEye} alt="" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* 비밀번호 확인 */}
+        <div className="input-group last">
+          <label htmlFor="passwordConfirm">비밀번호 확인</label>
+          <div className="password-wrap">
+            <input
+              type={showConfirm ? "text" : "password"}
+              id="passwordConfirm"
+              placeholder="비밀번호를 다시 입력해주세요"
+              value={form.passwordConfirm}
+              onChange={(e) => {
+                update("passwordConfirm", e.target.value);
+                setConfirmError(false);
+              }}
+            />
+            {form.passwordConfirm.length > 0 && (
+              <button
+                type="button"
+                className="eye-button"
+                onClick={() => setShowConfirm(!showConfirm)}
+                aria-label={showConfirm ? "비밀번호 숨기기" : "비밀번호 보기"}
+              >
+                <img src={showConfirm ? openEye : closeEye} alt="" />
+              </button>
+            )}
+          </div>
+          {confirmError && (
+            <p className="error-message">비밀번호가 일치하지 않습니다</p>
+          )}
+        </div>
+
+        {/* 개인정보 처리방침 동의 */}
+        <div className="agree">
+          <label className="agree-check">
+            <input
+              type="checkbox"
+              checked={agree}
+              onChange={(e) => setAgree(e.target.checked)}
+            />
+            <span className="agree-box" />
+          </label>
+          <button
+            type="button"
+            className="agree-link"
+            onClick={() => setShowPolicy(true)}
+          >
+            개인정보 처리방침
+          </button>
+          <span className="agree-suffix">에 동의합니다</span>
+        </div>
+
+        {/* 다음 버튼 */}
+        <button type="submit" className="login-button" disabled={!canNext}>
+          {loading ? "처리 중..." : "다음"}
+        </button>
+      </form>
+      {policyModal}
+    </>
+  );
+}
+
+export default StepAccount;

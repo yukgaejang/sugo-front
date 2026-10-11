@@ -1,0 +1,323 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #FFFEF9;
+    font-family: "Pretendard", sans-serif;
+}
+
+
+/* =======================
+   전체 화면
+========================= */
+
+.page {
+    width: 100%;
+    height: 100vh;
+
+    margin: 0;
+
+    background-color: #FFFEF9;
+
+    position: relative;
+}
+
+
+/* =========================
+   가운데 영역
+========================= */
+
+.login-wrapper {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+}
+
+
+
+/* =========================
+   로고
+========================= */
+
+.login-wrapper > img {
+    width: 198px;
+    height: 80px;
+
+    margin-bottom: 33px;
+
+    object-fit: contain;
+}
+
+
+/* =========================
+   로그인 카드
+========================= */
+
+.login-box {
+    width: 520px;
+    height: 544px;
+
+    background-color: white;
+
+    border-radius: 14px;
+
+    padding: 40px 40px 32px;
+
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.08),
+        0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+
+/* =========================
+   LOGIN 제목
+========================= */
+
+.login-title {
+    width: 107px;
+    height: 43px;
+
+    margin: 0 auto 45px;
+
+    text-align: center;
+
+    color: #FFCE01;
+
+    font-family: "Pretendard", sans-serif;
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 43px;
+}
+
+
+/* =========================
+   입력 영역
+========================= */
+
+.input-group {
+    margin-bottom: 30px;
+
+    text-align: left;
+}
+
+
+/* =========================
+   이메일 / 비밀번호
+========================= */
+
+.input-group label {
+    display: block;
+
+    height: 19px;
+
+    margin-bottom: 24px;
+
+    text-align: left;
+
+    transform: translateY(5px);
+
+    font-family: "Pretendard", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 19px;
+
+    color: #000000;
+}
+
+
+/* =========================
+   입력창
+========================= */
+
+.input-group input {
+    display: block;
+
+    width: 100%;
+    max-width: 440px;
+    height: 35px;
+
+    padding: 0;
+
+    border: none;
+    border-bottom: 2px solid #DBD5C2;
+
+    outline: none;
+
+    background-color: transparent;
+
+    font-family: "Pretendard", sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 19px;
+
+    color: #000000;
+}
+
+
+/* =========================
+   placeholder
+========================= */
+
+.input-group input::placeholder {
+    color: #cfcfcf;
+    opacity: 1;
+}
+
+
+/* =========================
+   입력창 클릭했을 때
+========================= */
+
+.input-group input:focus {
+    border-bottom-color: #FFCE01;
+}
+
+
+/* =========================
+   오류 메시지
+========================= */
+
+.error-message {
+    margin-top: 8px;
+
+    font-family: "Pretendard", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 19px;
+
+    color: #E61515;
+}
+
+
+/* =========================
+   로그인 버튼
+========================= */
+
+.login-button {
+    width: 100%;
+    max-width: 440px;
+    height: 60px;
+
+    margin-top: 8px;
+
+    border: none;
+    border-radius: 9px;
+
+    background-color: #ffc800;
+
+    color: white;
+
+    font-family: "Pretendard", sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+
+/* =========================
+   버튼에 마우스 올렸을 때
+========================= */
+
+.login-button:hover {
+    background-color: #f5bd00;
+}
+
+
+/* =========================
+   회원가입 / 비밀번호 찾기
+========================= */
+
+.bottom-menu {
+    margin-top: 27px;
+
+    text-align: center;
+
+    font-family: "Pretendard", sans-serif;
+    font-size: 16px;
+
+    line-height: 23px;
+}
+
+
+.bottom-menu span {
+    color: #BDBDBD;
+
+    font-weight: 400;
+}
+
+
+.bottom-menu a {
+    color: #474343;
+
+    font-weight: 600;
+
+    text-decoration: underline;
+
+    cursor: pointer;
+}
+
+
+/* =========================
+   비밀번호 눈 아이콘
+========================= */
+
+.password-wrap {
+    position: relative;
+}
+
+.password-wrap input {
+    padding-right: 32px;
+}
+
+.eye-button {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+    border: none;
+    background: none;
+
+    cursor: pointer;
+}
+
+.eye-button img {
+    width: 20px;
+    height: 20px;
+
+    object-fit: contain;
+}
+
+
+/* =========================
+   모바일 화면
+========================= */
+
+@media (max-width: 600px) {
+
+    .page {
+        width: 100%;
+        height: 100vh;
+
+        margin: 0;
+    }
+
+    .login-box {
+        width: calc(100% - 40px);
+        max-width: 520px;
+    }
+}

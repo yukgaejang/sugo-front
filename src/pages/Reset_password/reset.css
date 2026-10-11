@@ -1,0 +1,42 @@
+/* 나머지 스타일은 login.css / signup.css를 그대로 재사용하고,
+   이 화면에서 따로 필요한 것만 여기에 둠 */
+
+/* =========================
+   다음 버튼: 440 x 60 / 미디움 20px
+========================= */
+
+.reset-box .login-button {
+    width: 440px;
+    max-width: 100%;
+    height: 60px;
+
+    border: none;
+
+    background-color: #FFCE01;
+
+    color: white;
+
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.reset-box .login-button:hover {
+    background-color: #f5bd00;
+}
+
+/* 비활성 */
+.reset-box .login-button:disabled,
+.reset-box .login-button:disabled:hover {
+    background-color: #D8D8D5;
+
+    cursor: not-allowed;
+}
+
+
+/* =========================
+   오류 메시지 글씨 16px
+========================= */
+
+.reset-box .error-message {
+    font-size: 16px;
+}
