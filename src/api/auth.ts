@@ -1,6 +1,6 @@
 // 백엔드 주소 (.env 파일의 VITE_API_BASE_URL). 프록시를 쓰면 비워둬도 됨
 // 백엔드 클라우드타입 실제 주소를 직접 넣어 테스트
-const BASE_URL = "https://port-0-sugo-back-mttuiuotecd2bf28.sel3.cloudtype.app";
+const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 // 서버가 대부분의 응답에 공통으로 쓰는 모양
 export type ApiResponse<T> = {
@@ -92,7 +92,7 @@ export type SignupBody = {
   password: string;
   name: string;
   role: string; // "STUDENT", "TEACHER"
-  studentNum?: string; // 학번 필드 추가
+  studentNum?: number; // string -> number로 수정
 };
 
 // POST /api/auth/signup/send-code : 이메일 중복 체크 후 인증번호 6자리 발송

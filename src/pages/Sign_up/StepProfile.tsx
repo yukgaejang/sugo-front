@@ -43,7 +43,7 @@ function StepProfile({ form, setForm }: Props) {
         password: form.password,
         name: form.name,
         role: form.role,
-        ...(isStudent && studentId ? { studentNum: studentId } : {}),
+        ...(isStudent && studentId ? { studentNum: Number(studentId) } : {}),
       });
 
       // 1. 성공 팝업 띄우기
