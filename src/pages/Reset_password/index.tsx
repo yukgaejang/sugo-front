@@ -17,6 +17,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE_SECONDS = 180; // 서버가 유효시간을 안 줬을 때 쓰는 기본값
 const CODE_LENGTH = 6; // 인증번호 6자리
 const NETWORK_ERROR = "서버에 연결할 수 없습니다";
+const DEFAULT_ERROR = "요청에 실패했습니다";
 
 function formatTime(sec: number) {
   const m = Math.floor(sec / 60);
@@ -24,9 +25,14 @@ function formatTime(sec: number) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-// 서버가 실패 이유(message)를 안 줬을 때 쓸 기본 문구
-const failMessage = (r: { message?: string }) =>
-  r.message || "요청에 실패했습니다";
+// catch로 넘어온 에러에서 화면에 보여줄 문구를 뽑아냄
+const errorMessage = (e: unknown) => {
+  // fetch가 서버에 닿지 못하면 TypeError ("Failed to fetch")
+  if (e instanceof TypeError) return NETWORK_ERROR;
+  // request()가 던진 서버 메시지 ("계정이 없습니다" 등)
+  if (e instanceof Error && e.message) return e.message;
+  return DEFAULT_ERROR;
+};
 
 function ResetPassword() {
   const navigate = useNavigate();
@@ -62,6 +68,7 @@ function ResetPassword() {
   const canReset = newPassword !== "" && confirmPassword !== "";
 
   // 인증번호 발송 / 재발송  →  POST /api/auth/password/request
+  // 실패(계정 없음 등)하면 api의 request()가 서버 메시지를 담아 throw 함
   const handleSendCode = async () => {
     if (loading) return;
     setLoading(true);
@@ -69,18 +76,14 @@ function ResetPassword() {
     try {
       const result = await requestPasswordReset(email);
 
-      if (!result.success) {
-        setEmailError(failMessage(result));
-        return;
-      }
-
       setCodeSent(true);
       setCode("");
       setCodeError("");
       // 서버가 알려준 유효시간(초)으로 타이머 시작
       setSecondsLeft(result.data?.expiresInSeconds ?? CODE_SECONDS);
-    } catch {
-      setEmailError(NETWORK_ERROR);
+    } catch (e) {
+      setCodeSent(false);
+      setEmailError(errorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -93,16 +96,10 @@ function ResetPassword() {
     setLoading(true);
     setCodeError("");
     try {
-      const result = await verifyPasswordCode(email, code);
-
-      if (!result.success) {
-        setCodeError(failMessage(result));
-        return;
-      }
-
+      await verifyPasswordCode(email, code);
       setStep(2);
-    } catch {
-      setCodeError(NETWORK_ERROR);
+    } catch (err) {
+      setCodeError(errorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -121,17 +118,11 @@ function ResetPassword() {
     setLoading(true);
     setResetError("");
     try {
-      const result = await resetPassword(email, newPassword);
-
-      if (!result.success) {
-        setResetError(failMessage(result));
-        return;
-      }
-
+      await resetPassword(email, newPassword);
       // 변경 완료: 로그인 화면으로
       navigate("/login");
-    } catch {
-      setResetError(NETWORK_ERROR);
+    } catch (err) {
+      setResetError(errorMessage(err));
     } finally {
       setLoading(false);
     }

@@ -6,6 +6,18 @@ import closeEye from "../../assets/close_eye.png";
 import { login } from "../../api/auth";
 import "./login.css";
 
+const NETWORK_ERROR = "서버에 연결할 수 없습니다";
+const DEFAULT_ERROR = "로그인에 실패했습니다";
+
+// catch로 넘어온 에러에서 화면에 보여줄 문구를 뽑아냄
+const errorMessage = (e: unknown) => {
+  // fetch가 서버에 닿지 못하면 TypeError ("Failed to fetch")
+  if (e instanceof TypeError) return NETWORK_ERROR;
+  // request()가 던진 서버 메시지 ("존재하지 않는 계정입니다" 등)
+  if (e instanceof Error && e.message) return e.message;
+  return DEFAULT_ERROR;
+};
+
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -43,17 +55,11 @@ function Login() {
     setPasswordError(false);
 
     // 서버에 로그인 요청
+    // 실패(없는 계정, 비밀번호 오류 등)하면 api의 request()가
+    // 서버 메시지를 담아 throw 하므로 catch에서 처리함
     setLoading(true);
     try {
       const result = await login(email, password);
-
-      if (!result.success) {
-        // TODO: 서버 에러 코드(result.code)를 보고
-        //       이메일 오류 / 비밀번호 오류 / 이메일 미인증을 나눠서 보여주기
-        setPasswordError(true);
-        setPasswordErrorMessage(result.message);
-        return;
-      }
 
       // 로그인 성공: 토큰과 사용자 정보 저장
       const { token, userId, name, role } = result.data;
@@ -62,10 +68,10 @@ function Login() {
 
       // TODO: 메인 페이지로 이동 (navigate("/..."))
       console.log("로그인 성공!", result.data);
-    } catch {
-      // 서버가 꺼져 있거나 네트워크 문제
+    } catch (err) {
+      // 서버 메시지("계정이 없습니다" 등) 또는 네트워크 오류 문구
       setPasswordError(true);
-      setPasswordErrorMessage("서버에 연결할 수 없습니다");
+      setPasswordErrorMessage(errorMessage(err));
     } finally {
       setLoading(false);
     }
