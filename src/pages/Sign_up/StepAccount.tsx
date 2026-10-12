@@ -82,7 +82,8 @@ function StepAccount({ form, setForm, onNext }: Props) {
     }
   };
 
-  const canSendCode = EMAIL_REGEX.test(form.email) && !loading;
+  // 인증번호를 이미 발송했으면 발송 버튼 비활성화 (재발송은 아래 "인증번호 재발송" 버튼 사용)
+  const canSendCode = EMAIL_REGEX.test(form.email) && !loading && !codeSent;
   const canNext =
     EMAIL_REGEX.test(form.email) &&
     form.code.trim() !== "" &&
@@ -198,9 +199,15 @@ function StepAccount({ form, setForm, onNext }: Props) {
                 placeholder="이메일을 입력하세요"
                 autoComplete="off"
                 value={form.email}
-                onChange={(e) =>
-                  update("email", e.target.value.replace(/\s/g, ""))
-                }
+                onChange={(e) => {
+                  update("email", e.target.value.replace(/\s/g, ""));
+                  // 이메일을 고치면 발송 상태 초기화 → 발송 버튼 다시 활성화
+                  if (codeSent) {
+                    setCodeSent(false);
+                    setSecondsLeft(CODE_SECONDS);
+                    update("code", "");
+                  }
+                }}
               />
             </div>
             <button
@@ -235,6 +242,7 @@ function StepAccount({ form, setForm, onNext }: Props) {
             <button
               type="button"
               className="resend-button"
+              disabled={loading}
               onClick={handleSendCode}
             >
               인증번호 재발송

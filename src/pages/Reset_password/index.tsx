@@ -82,7 +82,6 @@ function ResetPassword() {
       // 서버가 알려준 유효시간(초)으로 타이머 시작
       setSecondsLeft(result.data?.expiresInSeconds ?? CODE_SECONDS);
     } catch (e) {
-      setCodeSent(false);
       setEmailError(errorMessage(e));
     } finally {
       setLoading(false);
@@ -195,7 +194,7 @@ function ResetPassword() {
                   <button
                     type="button"
                     className="side-button"
-                    disabled={!canSendCode || loading}
+                    disabled={!canSendCode || loading || codeSent}
                     onClick={handleSendCode}
                   >
                     인증번호 발송
