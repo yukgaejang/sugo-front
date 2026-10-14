@@ -18,6 +18,23 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const CODE_SECONDS = 180; // 인증번호 유효시간 3분
 
+// 개인정보 처리방침 내용 (여기만 고치면 팝업 내용이 바뀜)
+const POLICY_SECTIONS = [
+  { title: "수집 항목", items: ["이름, 이메일 주소, 비밀번호"] },
+  {
+    title: "수집 목적",
+    items: ["회원 식별 및 관리", "서비스 제공 및 공지사항 전달"],
+  },
+  { title: "보유 및 이용 기간", items: ["회원 탈퇴 시까지"] },
+  {
+    title: "이용약관 안내",
+    items: [
+      "타인의 명의를 도용하거나 불법적인 서비스 이용 금지",
+      "서버 점검이나 업데이트 시 서비스가 일시 중단될 수 있음",
+    ],
+  },
+];
+
 function formatTime(sec: number) {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
@@ -119,66 +136,68 @@ function StepAccount({ form, setForm, onNext }: Props) {
   const policyModal =
     showPolicy &&
     createPortal(
-      <div className="modal-overlay" onClick={() => setShowPolicy(false)}>
+      <div className="policy-overlay" onClick={() => setShowPolicy(false)}>
         <div
-          className="modal"
+          className="policy-modal"
           role="dialog"
           aria-modal="true"
           aria-labelledby="policy-title"
           onClick={(e) => e.stopPropagation()}
         >
-          <button
-            type="button"
-            className="modal-close"
-            onClick={() => setShowPolicy(false)}
-            aria-label="닫기"
-          >
-            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-              <path
-                d="M4 4l20 20M24 4L4 24"
-                stroke="#000"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-
-          <h2 id="policy-title" className="modal-title">
-            개인정보 수집 및 이용 안내
-          </h2>
-
-          <div className="modal-section">
-            <h3>1. 수집 항목</h3>
-            <p>이름, 이메일 주소, 비밀번호</p>
+          {/* 헤더 */}
+          <div className="policy-header">
+            <h2 id="policy-title" className="policy-title">
+              개인정보 수집 및 이용 안내
+            </h2>
+            <button
+              type="button"
+              className="policy-close"
+              onClick={() => setShowPolicy(false)}
+              aria-label="닫기"
+            >
+              <svg width="18" height="18" viewBox="0 0 28 28" fill="none">
+                <path
+                  d="M4 4l20 20M24 4L4 24"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
           </div>
 
-          <div className="modal-section">
-            <h3>2. 수집 목적</h3>
-            <ul>
-              <li>회원 식별 및 관리</li>
-              <li>서비스 제공 및 공지사항 전달</li>
-            </ul>
+          {/* 내용 (길어지면 이 영역만 스크롤) */}
+          <div className="policy-body">
+            {POLICY_SECTIONS.map((section, i) => (
+              <section className="policy-section" key={section.title}>
+                <h3 className="policy-heading">
+                  <span className="policy-num">{i + 1}</span>
+                  {section.title}
+                </h3>
+                <ul className="policy-list">
+                  {section.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+
+            <p className="policy-note">
+              이용자는 개인정보 수집 및 이용에 대한 동의를 거부할 권리가 있으며,
+              동의를 거부할 경우 회원가입이 제한될 수 있습니다.
+            </p>
           </div>
 
-          <div className="modal-section">
-            <h3>3. 보유 및 이용 기간</h3>
-            <ul>
-              <li>회원 탈퇴 시까지</li>
-            </ul>
+          {/* 하단 확인 버튼 */}
+          <div className="policy-footer">
+            <button
+              type="button"
+              className="policy-confirm"
+              onClick={() => setShowPolicy(false)}
+            >
+              확인
+            </button>
           </div>
-
-          <div className="modal-section">
-            <h3>4. 이용약관 안내</h3>
-            <ul>
-              <li>타인의 명의를 도용하거나 불법적인 서비스 이용 금지</li>
-              <li>서버 점검이나 업데이트 시 서비스가 일시 중단될 수 있음</li>
-            </ul>
-          </div>
-
-          <p className="modal-note">
-            ※ 이용자는 개인정보 수집 및 이용에 대한 동의를 거부할 권리가
-            있으며, 동의를 거부할 경우 회원가입이 제한될 수 있습니다.
-          </p>
         </div>
       </div>,
       document.body
