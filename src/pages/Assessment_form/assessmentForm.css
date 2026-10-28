@@ -1,0 +1,175 @@
+/* =========================
+   수행평가 등록 / 수정 폼
+========================= */
+
+.assessment-form {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 60px;
+
+    max-width: 914px;
+    margin: 48px auto 0;
+    padding: 40px 50px;
+}
+
+.form-left,
+.form-right {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.form-left {
+    gap: 30px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+
+    border: none;
+}
+
+.form-label {
+    margin-bottom: 20px;
+    padding: 0;
+
+    font-size: 18px;
+    font-weight: 600;
+    color: #6B6553;
+}
+
+.form-field input[type="text"],
+.form-field input[type="datetime-local"] {
+    width: 100%;
+    height: 32px;
+    padding: 0;
+
+    border: none;
+    border-bottom: 2px solid #DBD5C2;
+
+    outline: none;
+
+    background-color: transparent;
+
+    font-family: inherit;
+    font-size: 15px;
+    color: #000000;
+}
+
+.form-field input::placeholder {
+    color: #BDBDBD;
+}
+
+.form-field input.empty {
+    color: #BDBDBD;
+}
+
+.form-field input:focus {
+    border-bottom-color: #FFCE01;
+}
+
+.form-note {
+    margin: -12px 0 10px;
+
+    font-size: 11px;
+    color: #A39E8E;
+}
+
+.target-rooms {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.target-room {
+    font-size: 13px;
+    color: #C9A85C;
+}
+
+.target-room .checked {
+    color: #000000;
+}
+
+.form-content {
+    flex: 1;
+}
+
+.form-content textarea {
+    flex: 1;
+
+    min-height: 360px;
+    padding: 22px 24px;
+
+    border: 1.5px solid #EEEADC;
+    border-radius: 16px;
+
+    outline: none;
+    resize: vertical;
+
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #333333;
+}
+
+.form-content textarea::placeholder {
+    font-size: 13px;
+    color: #BDBDBD;
+}
+
+.form-content textarea:focus {
+    border-color: #FFCE01;
+}
+
+.form-right .inline-error {
+    margin: 12px 0 0;
+}
+
+.form-submit {
+    height: 54px;
+    margin-top: 24px;
+
+    border: none;
+    border-radius: 16px;
+
+    background-color: #FFCE01;
+
+    font-size: 16px;
+    font-weight: 600;
+    color: #FFFFFF;
+
+    cursor: pointer;
+}
+
+.form-submit:hover {
+    background-color: #F5BD00;
+}
+
+.form-submit:disabled {
+    background-color: #E0E0E0;
+    cursor: default;
+}
+
+
+/* =========================
+   태블릿 / 모바일 화면
+========================= */
+
+@media (max-width: 860px) {
+
+    .assessment-form {
+        grid-template-columns: 1fr;
+        gap: 36px;
+
+        padding: 30px 22px;
+    }
+
+    .form-content textarea {
+        min-height: 260px;
+    }
+}

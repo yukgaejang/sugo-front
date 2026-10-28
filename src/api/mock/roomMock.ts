@@ -1,0 +1,206 @@
+import type {
+  Answer,
+  Assessment,
+  Question,
+  RoomDetail,
+  ScoreItem,
+  SubmissionResult,
+  SubmitBody,
+} from "../room";
+import {
+  authorName,
+  className,
+  db,
+  fail,
+  findAssessment,
+  findRoom,
+  isOpen,
+  loginRequired,
+  me,
+  nextId,
+  ok,
+  roomTitle,
+  type DbQuestion,
+  type DbRoom,
+  type DbUser,
+} from "./db";
+
+// room.ts의 API 함수들과 같은 이름 / 같은 응답 모양의 더미 버전
+// (방 상세 / Q&A는 학생과 선생님이 같이 사용)
+
+// 이 방의 학생이거나 담당 선생님인지
+const isMember = (room: DbRoom, user: DbUser) =>
+  user.role === "TEACHER" ? room.teacherIds.includes(user.userId) : room.studentIds.includes(user.userId);
+
+// 로그인 + 방 참여 여부를 확인하고 통과하면 방을 돌려줌 (실패면 에러 문구)
+const accessRoom = (roomId: number): { room: DbRoom; user: DbUser } | string => {
+  const user = me();
+  if (!user) return "로그인이 필요합니다";
+  const room = findRoom(roomId);
+  if (!room) return "존재하지 않는 방입니다";
+  if (!isMember(room, user)) return "참여하지 않은 방입니다";
+  return { room, user };
+};
+
+const toQuestion = (q: DbQuestion): Question => ({
+  questionId: q.questionId,
+  content: q.content,
+  authorName: authorName(q.authorId),
+  createdAt: q.createdAt,
+  answers: q.answers.map((a) => ({
+    answerId: a.answerId,
+    content: a.content,
+    authorName: authorName(a.authorId),
+    createdAt: a.createdAt,
+  })),
+});
+
+const mySubmission = (assessmentId: number, studentId: number) =>
+  db.submissions.find((s) => s.assessmentId === assessmentId && s.studentId === studentId);
+
+/* =========================
+   방 정보 / 수행평가
+========================= */
+
+export const getRoom = (roomId: number) => {
+  const access = accessRoom(roomId);
+  if (typeof access === "string") return fail(access);
+
+  const { room } = access;
+  return ok<RoomDetail>({
+    roomId: room.roomId,
+    subject: room.subject,
+    title: roomTitle(room),
+    className: className(room),
+  });
+};
+
+export const getAssessments = (roomId: number) => {
+  const access = accessRoom(roomId);
+  if (typeof access === "string") return fail(access);
+
+  return ok<Assessment[]>(
+    db.assessments
+      .filter((a) => a.roomId === roomId)
+      .map((a) => ({
+        assessmentId: a.assessmentId,
+        title: a.title,
+        description: a.description,
+        dueAt: a.dueAt,
+        submitted: mySubmission(a.assessmentId, access.user.userId) !== undefined,
+      }))
+  );
+};
+
+/* =========================
+   제출 (학생)
+========================= */
+
+export const submitAssessment = (assessmentId: number, body: SubmitBody) => {
+  const user = me();
+  if (!user) return loginRequired();
+  if (user.role !== "STUDENT") return fail("학생만 제출할 수 있습니다");
+
+  const assessment = findAssessment(assessmentId);
+  const room = assessment && findRoom(assessment.roomId);
+  if (!assessment || !room) return fail("존재하지 않는 수행평가입니다");
+  if (!room.studentIds.includes(user.userId)) return fail("참여하지 않은 방입니다");
+  if (!isOpen(assessment.dueAt)) return fail("마감된 수행평가입니다");
+  if (!body.link && !body.file) return fail("링크나 파일을 제출하세요");
+
+  // 다시 제출하면 이전 제출물을 바꾸고 점수는 초기화 (선생님이 다시 채점)
+  const submission = {
+    submissionId: nextId(),
+    assessmentId,
+    studentId: user.userId,
+    link: body.link ?? null,
+    fileName: body.file?.name ?? null,
+    // 더미에서는 같은 브라우저 탭 안에서만 열리는 임시 주소 (실제 서버는 업로드한 파일 주소를 줌)
+    fileUrl: body.file ? URL.createObjectURL(body.file) : null,
+    submittedAt: new Date().toISOString(),
+    score: null,
+  };
+  db.submissions = [
+    ...db.submissions.filter((s) => !(s.assessmentId === assessmentId && s.studentId === user.userId)),
+    submission,
+  ];
+
+  return ok<SubmissionResult>({ submissionId: submission.submissionId, submittedAt: submission.submittedAt });
+};
+
+/* =========================
+   Q&A (학생 질문 / 선생님 답변 / 학생 답글)
+========================= */
+
+export const getQuestions = (roomId: number) => {
+  const access = accessRoom(roomId);
+  if (typeof access === "string") return fail(access);
+
+  return ok(db.questions.filter((q) => q.roomId === roomId).map(toQuestion));
+};
+
+export const createQuestion = (roomId: number, content: string) => {
+  const access = accessRoom(roomId);
+  if (typeof access === "string") return fail(access);
+
+  const question: DbQuestion = {
+    questionId: nextId(),
+    roomId,
+    authorId: access.user.userId,
+    content,
+    createdAt: new Date().toISOString(),
+    answers: [],
+  };
+  db.questions = [...db.questions, question];
+  return ok(toQuestion(question));
+};
+
+export const createAnswer = (questionId: number, content: string) => {
+  const question = db.questions.find((q) => q.questionId === questionId);
+  if (!question) return fail("존재하지 않는 질문입니다");
+
+  const access = accessRoom(question.roomId);
+  if (typeof access === "string") return fail(access);
+
+  const answer = {
+    answerId: nextId(),
+    authorId: access.user.userId,
+    content,
+    createdAt: new Date().toISOString(),
+  };
+  question.answers = [...question.answers, answer];
+
+  return ok<Answer>({
+    answerId: answer.answerId,
+    content,
+    authorName: authorName(answer.authorId),
+    createdAt: answer.createdAt,
+  });
+};
+
+/* =========================
+   점수 확인 (학생)
+========================= */
+
+export const getScores = (roomId: number) => {
+  const access = accessRoom(roomId);
+  if (typeof access === "string") return fail(access);
+
+  const { room, user } = access;
+  return ok<ScoreItem[]>(
+    db.assessments
+      .filter((a) => a.roomId === roomId)
+      .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
+      .map((a) => {
+        const mine = mySubmission(a.assessmentId, user.userId);
+        return {
+          assessmentId: a.assessmentId,
+          title: a.title,
+          submittedCount: db.submissions.filter((s) => s.assessmentId === a.assessmentId).length,
+          totalCount: room.studentIds.length,
+          submitted: mine !== undefined,
+          score: mine?.score ?? null,
+        };
+      })
+  );
+};

@@ -1,0 +1,188 @@
+/* =========================
+   채점 완료 현황
+========================= */
+
+.grading-stat {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    min-width: 166px;
+    margin-top: 40px;
+    padding: 16px 24px;
+
+    border-radius: 14px;
+}
+
+.grading-stat p {
+    font-size: 10px;
+    color: #8C8778;
+}
+
+.grading-stat strong {
+    font-size: 26px;
+    font-weight: 700;
+    color: #333333;
+}
+
+/* 모두 채점하면 초록색 */
+.grading-stat strong.done {
+    color: #5A9E32;
+}
+
+.grading-stat span {
+    font-size: 10px;
+    color: #A39E8E;
+}
+
+
+/* =========================
+   제출 목록 표
+========================= */
+
+.grading-table-card {
+    margin-top: 26px;
+    padding: 18px 40px 30px;
+}
+
+.grading-table-wrap {
+    overflow-x: auto;
+}
+
+.grading-table {
+    width: 100%;
+    min-width: 640px;
+
+    border-collapse: collapse;
+
+    font-size: 14px;
+}
+
+.grading-table th {
+    padding: 16px 4px;
+
+    border-bottom: 2px solid #DDD8C6;
+
+    text-align: left;
+
+    font-size: 13px;
+    font-weight: 400;
+    color: #8C8778;
+}
+
+.grading-table td {
+    padding: 18px 4px;
+
+    border-bottom: 1.5px solid #DDD8C6;
+
+    color: #222222;
+}
+
+.grading-table th:nth-child(1) { width: 22%; }
+.grading-table th:nth-child(2) { width: 35%; }
+.grading-table th:nth-child(3) { width: 30%; }
+
+.grading-table .score-col {
+    text-align: right;
+}
+
+.submission-cell {
+    max-width: 0; /* 칸 너비 안에서 말줄임 되도록 */
+
+    overflow: hidden;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.submission-cell a,
+.submit-summary a {
+    color: #3D7BE0;
+    text-decoration: underline;
+}
+
+.file-text,
+.date-cell {
+    color: #A39E8E;
+}
+
+.score-button {
+    padding: 4px 8px;
+
+    border: none;
+    border-radius: 6px;
+    background: none;
+
+    font-size: 14px;
+    color: #222222;
+
+    cursor: pointer;
+}
+
+.score-button:hover {
+    background-color: #FFFAE6;
+}
+
+.grade-button {
+    padding: 6px 12px;
+
+    border: none;
+    border-radius: 6px;
+
+    background-color: #FBF0C6;
+
+    font-size: 11px;
+    font-weight: 600;
+    color: #A08A3C;
+
+    cursor: pointer;
+}
+
+.grade-button:hover {
+    background-color: #F7E6A6;
+}
+
+.grading-empty {
+    min-height: 260px;
+}
+
+
+/* =========================
+   채점 팝업
+========================= */
+
+.score-input-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+
+    font-size: 18px;
+    color: #333333;
+}
+
+.score-input-wrap .score-input:placeholder-shown {
+    text-align: center;
+}
+
+/* 저장 / 저장하고 다음: 같은 너비로 나누고 글자가 줄바꿈되지 않게 */
+.grade-actions .join-button,
+.grade-actions .next-button {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+
+    white-space: nowrap;
+}
+
+
+/* =========================
+   모바일 화면
+========================= */
+
+@media (max-width: 600px) {
+
+    .grading-table-card {
+        padding: 12px 16px 22px;
+    }
+}

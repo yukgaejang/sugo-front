@@ -1,0 +1,176 @@
+import { getUser, type Role } from "../../utils/auth";
+
+// 서버 연동 전 화면 작업용 더미 "DB"
+// 실제 서버처럼 학생 / 선생님이 같은 데이터를 공유함
+//  - 선생님이 방을 만들면 그 초대 코드로 학생이 참여할 수 있고
+//  - 선생님이 수행평가를 등록하면 그 방 학생에게 보이고
+//  - 학생이 제출하면 선생님 채점 화면에 뜨고, 채점하면 학생 점수 확인에 뜸
+// "지금 로그인한 사람"은 로그인 때 저장한 user 정보(localStorage)로 판단 (실제 서버는 토큰으로 판단)
+// 바뀐 내용은 localStorage에 저장돼서 새로고침 / 학생↔선생님 전환 후에도 유지됨
+// (처음 상태로 되돌리려면 브라우저 localStorage의 "sugo-mock-db" 삭제)
+
+/* =========================
+   테이블 모양
+========================= */
+
+export type DbUser = { userId: number; name: string; role: Role };
+
+export type DbRoom = {
+  roomId: number;
+  grade: number;
+  classNum: number;
+  subject: string;
+  inviteCode: string; // 학생 / 공동 담당 교사 모두 이 코드로 참여
+  teacherIds: number[];
+  studentIds: number[];
+};
+
+export type DbAssessment = {
+  assessmentId: number;
+  roomId: number;
+  subject: string;
+  title: string;
+  description: string;
+  dueAt: string; // ISO
+};
+
+export type DbSubmission = {
+  submissionId: number;
+  assessmentId: number;
+  studentId: number;
+  link: string | null;
+  fileName: string | null;
+  fileUrl: string | null;
+  submittedAt: string;
+  score: number | null;
+};
+
+export type DbAnswer = { answerId: number; authorId: number; content: string; createdAt: string };
+
+export type DbQuestion = {
+  questionId: number;
+  roomId: number;
+  authorId: number;
+  content: string;
+  createdAt: string;
+  answers: DbAnswer[];
+};
+
+export type DbTodo = {
+  todoId: number;
+  userId: number;
+  content: string;
+  dueDate: string;
+  done: boolean;
+};
+
+/* =========================
+   초기 데이터 — 처음 사용하는 것처럼 비어 있음
+   (방 / 수행평가 / 제출 / Q&A / 할 일은 화면에서 직접 만들면 여기에 쌓임)
+========================= */
+
+let lastId = 0;
+export const nextId = () => ++lastId;
+
+export const db = {
+  users: [] as DbUser[], // 로그인하면 자동으로 추가됨 (아래 me())
+  rooms: [] as DbRoom[],
+  assessments: [] as DbAssessment[],
+  submissions: [] as DbSubmission[],
+  questions: [] as DbQuestion[],
+  todos: [] as DbTodo[],
+};
+
+/* =========================
+   저장 / 불러오기 (localStorage)
+========================= */
+
+const STORAGE_KEY = "sugo-mock-db";
+const STORAGE_VERSION = 2; // db 모양 / 초기 데이터를 바꾸면 올려서 예전 저장본을 무시
+
+const loadDb = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
+    if (saved?.version !== STORAGE_VERSION) return;
+    Object.assign(db, saved.db);
+    lastId = saved.lastId;
+  } catch {
+    // 저장본이 깨졌으면 초기 데이터로 시작
+  }
+};
+
+const saveDb = () => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: STORAGE_VERSION, lastId, db }));
+  } catch {
+    // 저장 공간이 꽉 찼거나 막혀 있으면 이번 화면에서만 유지
+  }
+};
+
+loadDb();
+
+/* =========================
+   공통 도우미
+========================= */
+
+export const className = (room: DbRoom) => `${room.grade}학년 ${room.classNum}반`;
+export const roomTitle = (room: DbRoom) => `${className(room)} ${room.subject}`;
+export const findRoom = (roomId: number) => db.rooms.find((r) => r.roomId === roomId);
+export const findAssessment = (assessmentId: number) =>
+  db.assessments.find((a) => a.assessmentId === assessmentId);
+export const isOpen = (dueAt: string) => new Date(dueAt).getTime() >= Date.now();
+
+// Q&A 작성자 표시: 학생은 익명, 선생님은 "OOO 선생님"
+export const authorName = (userId: number) => {
+  const user = db.users.find((u) => u.userId === userId);
+  return user?.role === "TEACHER" ? `${user.name} 선생님` : "익명";
+};
+
+export const userName = (userId: number) =>
+  db.users.find((u) => u.userId === userId)?.name ?? "알 수 없음";
+
+// 지금 로그인한 사람 (처음 보는 사람이면 DB에 추가 - 실제 로그인한 계정도 더미 데이터를 쓸 수 있게)
+export const me = (): DbUser | null => {
+  const user = getUser();
+  if (!user || !user.role) return null;
+
+  let found = db.users.find((u) => u.userId === user.userId);
+  if (!found) {
+    found = { userId: user.userId, name: user.name, role: user.role };
+    db.users.push(found);
+  }
+  return found;
+};
+
+// 영문 대문자 + 숫자 6자리 (헷갈리는 0/O, 1/I 제외), 겹치지 않게
+export const makeInviteCode = () => {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  do {
+    code = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+  } while (db.rooms.some((r) => r.inviteCode === code));
+  return code;
+};
+
+/* =========================
+   응답 흉내
+========================= */
+
+// 실제 서버처럼 { success, code, message, data } 모양으로, 약간 늦게, 항상 복사본을 돌려줌
+// (원본을 그대로 넘기면 db를 고칠 때 화면 state까지 같이 바뀌어 답글이 두 번 붙는 등의 문제가 생김)
+// 응답할 때마다 db를 저장해 둠 (바뀐 게 없어도 저장 - 더미라 단순하게)
+export const ok = <T>(data: T) => {
+  saveDb();
+  return new Promise<{ success: boolean; code: string; message: string; data: T }>((resolve) =>
+    setTimeout(
+      () => resolve({ success: true, code: "OK", message: "성공", data: structuredClone(data) }),
+      200
+    )
+  );
+};
+
+// 실제 서버의 실패 응답처럼 에러 메시지를 담아 throw
+export const fail = (message: string) =>
+  new Promise<never>((_, reject) => setTimeout(() => reject(new Error(message)), 200));
+
+export const loginRequired = () => fail("로그인이 필요합니다");
