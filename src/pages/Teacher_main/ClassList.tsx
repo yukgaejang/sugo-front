@@ -20,7 +20,7 @@ function ClassList({ rooms, onAdded }: Props) {
   const close = () => setPopup(null);
 
   return (
-    <section className="card room-card">
+    <section className="card room-card teacher-class-card">
       <div className="room-header">
         <h2 className="card-title">내 클래스</h2>
 
