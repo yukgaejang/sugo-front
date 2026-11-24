@@ -13,8 +13,12 @@
 .room-page.teacher-page {
     --px: clamp(0.75px, calc(100vw / 1728), 1px);
 
+    /* 헤더 아래 ~ 제목 위 여백 (디자인 89 → 아래로 치우쳐 보여서 줄임)
+       숫자만 바꾸면 됨. 한 화면 맞춤(아래)에서도 같은 값을 씀 */
+    --page-top: 48;
+
     max-width: calc(1506 * var(--px) + 80px);
-    padding-top: calc(89 * var(--px));
+    padding-top: calc(var(--page-top) * var(--px));
     padding-bottom: calc(30 * var(--px));
 }
 
@@ -74,7 +78,7 @@
         flex-direction: column;
 
         height: calc(100dvh - var(--header-h));
-        padding-top: min(calc(89 * var(--px)), 8.0vh);
+        padding-top: min(calc(var(--page-top) * var(--px)), 4.3vh);
         padding-bottom: min(calc(30 * var(--px)), 2.7vh);
     }
 
