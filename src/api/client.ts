@@ -32,10 +32,20 @@ export type ApiResponse<T> = {
 // 로그인이 풀렸을 때(401) 로그인 화면으로 보낼지 (로그인 / 회원가입 요청 자체는 제외)
 const isAuthRequest = (path: string) => path.startsWith("/api/auth/");
 
-// 응답이 { success, data } 모양인지
-// (명세상 인증 API는 이 모양으로 감싸서 주고, 학급 / 수행평가 / 제출 API는 data만 바로 줌)
-const isEnvelope = (json: unknown): json is ApiResponse<unknown> =>
-  typeof json === "object" && json !== null && "success" in json && "data" in json;
+// 응답이 서버 공통 모양 { success, code, message, data }으로 감싼 것인지
+// (인증 API와 오류 응답은 이 모양으로 감싸서 주고, 학급 / 수행평가 / 제출 API는 data만 바로 줌)
+// data만 주는 API가 우연히 success / data 키를 가진 객체를 돌려줘도 잘못 벗기지 않도록
+// 네 키가 모두 있고 success는 boolean, code는 string일 때만 감싼 응답으로 봄
+const isEnvelope = (json: unknown): json is ApiResponse<unknown> => {
+  if (typeof json !== "object" || json === null || Array.isArray(json)) return false;
+  const obj = json as Record<string, unknown>;
+  return (
+    typeof obj.success === "boolean" &&
+    typeof obj.code === "string" &&
+    "message" in obj &&
+    "data" in obj
+  );
+};
 
 // 모든 API가 공통으로 쓰는 요청 함수 (R = 서버 응답 전체의 모양)
 // - 로그인 때 저장한 토큰이 있으면 Authorization 헤더에 붙임
