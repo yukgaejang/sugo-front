@@ -248,7 +248,7 @@ function StepAccount({ form, setForm, onNext }: Props) {
             <input
               type="text"
               id="code"
-              className="code-input"
+              className="signup-code-input"
               placeholder="인증번호를 입력하세요"
               autoComplete="off"
               value={form.code}
