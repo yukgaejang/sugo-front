@@ -5,8 +5,8 @@ import PageStatus from "../../components/common/PageStatus";
 import QnA from "../Student_room/QnA";
 import AssessmentManager from "./AssessmentManager";
 import DeleteRoomModal from "./DeleteRoomModal";
-import { getQuestions, type Question } from "../../api/room";
-import { getRoomAssessments, getTeacherRoom } from "../../api/teacher";
+import type { Question } from "../../api/room";
+import { answerRoomQuestion, getRoomAssessments, getRoomQuestions, getTeacherRoom } from "../../api/teacher";
 import { useApi } from "../../hooks/useApi";
 import { daysUntil } from "../../utils/date";
 import "../Student_main/studentMain.css";
@@ -26,7 +26,7 @@ function TeacherRoomPage() {
     const [room, assessments, questions] = await Promise.all([
       getTeacherRoom(roomId),
       getRoomAssessments(roomId),
-      getQuestions(roomId),
+      getRoomQuestions(roomId),
     ]);
     return { room: room.data, assessments: assessments.data, questions: questions.data };
   }, [roomId]);
@@ -81,7 +81,7 @@ function TeacherRoomPage() {
           <div className="room-title">
             <h1>{room.title}</h1>
             <p>
-              진행중인 수행평가 {openCount}개 · 학생 {room.studentCount}명 · 초대 코드{" "}
+              진행중인 수행평가 {openCount}개 · 학생 {room.studentCount ?? "-"}명 · 초대 코드{" "}
               <button type="button" className="invite-inline" onClick={copyCode} title="복사">
                 {room.inviteCode}
               </button>
@@ -104,7 +104,13 @@ function TeacherRoomPage() {
           </div>
 
           <div className="room-column">
-            <QnA roomId={roomId} questions={questions} onChange={updateQuestions} mode="teacher" />
+            <QnA
+              roomId={roomId}
+              questions={questions}
+              onChange={updateQuestions}
+              mode="teacher"
+              answer={(questionId, content) => answerRoomQuestion(roomId, questionId, content)}
+            />
           </div>
         </div>
       </main>

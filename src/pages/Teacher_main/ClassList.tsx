@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  INVITE_CODE_LENGTH,
   findTeacherClassByCode,
   joinRoomAsTeacher,
   type TeacherRoom,
@@ -52,9 +53,9 @@ function ClassList({ rooms, onAdded }: Props) {
               >
                 <span className="room-subject">{room.className}</span>
                 <span className="room-due">
-                  학생 {room.studentCount}명
+                  학생 {room.studentCount ?? "-"}명
                 </span>
-                <span className="class-open-count">진행중 {room.openCount}개</span>
+                <span className="class-open-count">진행중 {room.openCount ?? "-"}개</span>
               </button>
             </li>
           ))}
@@ -65,6 +66,7 @@ function ClassList({ rooms, onAdded }: Props) {
         <JoinRoomModal
           joinedIds={rooms.map((r) => r.roomId)}
           findByCode={findTeacherClassByCode}
+          codeLength={INVITE_CODE_LENGTH}
           join={joinRoomAsTeacher}
           hint="공동 담당 교사로 참여할 클래스의 초대 코드를 입력하세요"
           onJoined={(room) => {
