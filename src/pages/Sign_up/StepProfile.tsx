@@ -50,9 +50,9 @@ function StepProfile({ form, setForm }: Props) {
       alert("회원가입이 완료되었습니다!");
       // 2. 로그인 페이지로 이동
       navigate("/login");
-    } catch (error: any) {
+    } catch (error) {
       console.error("회원가입 완료 오류:", error);
-      alert(error.message || "회원가입 중 오류가 발생했습니다.");
+      alert(error instanceof Error && error.message ? error.message : "회원가입 중 오류가 발생했습니다.");
     } finally {
       setLoading(false);
     }
