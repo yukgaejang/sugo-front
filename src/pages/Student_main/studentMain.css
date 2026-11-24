@@ -7,7 +7,7 @@
 
     background-color: #FFFEF9;
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     color: #333333;
 }
 
