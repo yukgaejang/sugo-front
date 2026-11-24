@@ -16,7 +16,7 @@ import { getErrorMessage } from "../../utils/error";
 import "../Student_main/studentMain.css";
 import "../Student_room/studentRoom.css";
 import "../Teacher_room/teacherRoom.css";
-import "../Teacher_room/teacherRoomPage.css";
+import "../Teacher_room/teacherPage.css";
 import "./assessmentForm.css";
 
 // 수행평가 등록: /teacher/room/:id/assessments/new
@@ -72,7 +72,8 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
   const [subject, setSubject] = useState(original?.subject ?? room.subject);
   const [title, setTitle] = useState(original?.title ?? "");
   const [dueAt, setDueAt] = useState(original ? toDateTimeInput(original.dueAt) : ""); // datetime-local 값
-  const [dateFocused, setDateFocused] = useState(false); // 마감일시 칸을 누른 상태 (안내 문구 → 날짜 칸)
+  // 날짜를 일부만 입력한 상태 (값은 아직 ""이지만 칸에 입력한 글자가 있음 → 안내 문구로 가리지 않음)
+  const [datePartial, setDatePartial] = useState(false);
   const [roomIds, setRoomIds] = useState<number[]>([room.roomId]);
   const [description, setDescription] = useState(original?.description ?? "");
 
@@ -130,7 +131,7 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
   };
 
   return (
-    <main className="room-page teacher-room assessment-form-page fit-screen">
+    <main className="room-page teacher-page assessment-form-page fit-screen">
       <div className="room-title">
         <h1>{isEdit ? "수행평가 수정" : "수행평가 등록"}</h1>
         <p>
@@ -165,29 +166,33 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
 
           <label className="form-field">
             <span className="form-label">마감일시</span>
-            {/* 비어 있을 땐 안내 문구가 보이는 글자 칸, 누르면 날짜·시간 선택 칸으로 바뀜
-                (날짜 칸은 placeholder를 지원하지 않아서) */}
-            <input
-              type={dueAt || dateFocused ? "datetime-local" : "text"}
-              placeholder="마감일시를 입력하세요"
-              value={dueAt}
-              min={isEdit ? undefined : toDateTimeInput(new Date().toISOString())}
-              onFocus={(e) => {
-                setDateFocused(true);
-                // 글자 칸 → 날짜 칸으로 바뀐 뒤 달력을 바로 띄움 (지원 안 하는 브라우저는 그냥 입력)
-                const input = e.currentTarget;
-                requestAnimationFrame(() => {
+            {/* 입력칸은 항상 날짜·시간 칸. 날짜 칸은 placeholder를 지원하지 않아서
+                비어 있고 포커스가 없을 때만 안내 문구를 위에 겹쳐 보여줌 (CSS: .date-field) */}
+            <span className="date-field">
+              <input
+                type="datetime-local"
+                value={dueAt}
+                min={isEdit ? undefined : toDateTimeInput(new Date().toISOString())}
+                // 마우스로 누르면 달력을 바로 띄움 (Tab 이동만으로는 열지 않음)
+                onClick={(e) => {
                   try {
-                    input.showPicker?.();
+                    e.currentTarget.showPicker?.();
                   } catch {
-                    // 사용자 동작으로 열린 게 아니라고 막히면 무시
+                    // 지원하지 않거나 막힌 브라우저는 그냥 직접 입력
                   }
-                });
-              }}
-              onBlur={() => setDateFocused(false)}
-              onChange={(e) => setDueAt(e.target.value)}
-              className={dueAt ? "" : "empty"}
-            />
+                }}
+                onChange={(e) => {
+                  setDueAt(e.target.value);
+                  setDatePartial(false);
+                }}
+                onBlur={(e) => setDatePartial(e.currentTarget.validity.badInput)}
+                className={dueAt || datePartial ? "" : "empty"}
+                aria-label="마감일시"
+              />
+              <span className="date-placeholder" aria-hidden="true">
+                마감일시를 입력하세요
+              </span>
+            </span>
           </label>
 
           <fieldset className="form-field">

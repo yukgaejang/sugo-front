@@ -7,7 +7,7 @@
     align-items: center;
     justify-content: space-between;
 
-    height: 68px;
+    height: var(--header-h);
     padding: 0 44px;
 
     border-bottom: 1px solid #EEEADC;
@@ -38,7 +38,7 @@
     border: none;
     background: none;
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     font-size: 13px;
     color: #555555;
     text-decoration: none;
