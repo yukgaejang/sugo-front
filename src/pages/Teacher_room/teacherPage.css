@@ -1,0 +1,84 @@
+/* =========================================================
+   선생님 페이지 공통 틀 (.teacher-page)
+   선생님 방(클래스 페이지)과 수행평가 등록/수정 페이지가 같이 씀.
+   페이지마다 다른 스타일은 각자 파일에 둠
+     - 선생님 방: teacherRoomPage.css (.teacher-room)
+     - 수행평가 등록/수정: Assessment_form/assessmentForm.css (.assessment-form-page)
+   → 선생님 방 스타일을 고쳐도 등록 페이지는 바뀌지 않음
+
+   --px = 디자인(1728px 화면)의 1px. 크기는 calc(디자인 숫자 * var(--px)) 로 씀
+     = 화면 너비 / 1728 (0.75px ~ 1px)
+========================================================= */
+
+.room-page.teacher-page {
+    --px: clamp(0.75px, calc(100vw / 1728), 1px);
+
+    max-width: calc(1506 * var(--px) + 80px);
+    padding-top: calc(89 * var(--px));
+    padding-bottom: calc(30 * var(--px));
+}
+
+
+/* =========================
+   제목
+========================= */
+
+.teacher-page .room-title h1 {
+    font-size: calc(52 * var(--px));
+    font-weight: 700;
+    line-height: 1.19;
+    color: #474343;
+}
+
+.teacher-page .room-title p {
+    margin-top: calc(15 * var(--px));
+
+    font-size: calc(18 * var(--px));
+    color: #B3A991;
+}
+
+
+/* =========================
+   카드
+========================= */
+
+.teacher-page .card {
+    border: 2px solid #F0E9DB;
+    border-radius: calc(30 * var(--px));
+}
+
+
+/* =========================
+   좁은 화면 (휴대폰)
+========================= */
+
+@media (max-width: 600px) {
+    .teacher-page .room-title h1 {
+        font-size: 30px;
+    }
+}
+
+
+/* =========================
+   한 화면 맞춤 - 바깥 틀 (넓고 너무 낮지 않은 화면)
+   페이지 높이 = 화면 높이 - 헤더(--header-h), 세로로 쌓음
+   제목 위 / 카드 위 같은 큰 여백은 화면 높이에 따라 줄어듦
+   (안쪽 카드가 남는 높이에 맞추는 건 각 페이지 파일에서)
+========================= */
+
+@media (min-width: 961px) and (min-height: 560px) {
+    .room-page.teacher-page.fit-screen {
+        --head-gap: min(calc(48 * var(--px)), 4.3vh);
+
+        display: flex;
+        flex-direction: column;
+
+        height: calc(100dvh - var(--header-h));
+        padding-top: min(calc(89 * var(--px)), 8.0vh);
+        padding-bottom: min(calc(30 * var(--px)), 2.7vh);
+    }
+
+    .teacher-page.fit-screen > .room-title {
+        flex: none;
+    }
+}

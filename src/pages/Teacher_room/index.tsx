@@ -12,6 +12,7 @@ import { daysUntil } from "../../utils/date";
 import "../Student_main/studentMain.css";
 import "../Student_room/studentRoom.css";
 import "./teacherRoom.css";
+import "./teacherPage.css";
 import "./teacherRoomPage.css";
 
 function TeacherRoomPage() {
@@ -75,7 +76,7 @@ function TeacherRoomPage() {
         />
       )}
 
-      <main className="room-page teacher-room fit-screen">
+      <main className="room-page teacher-page teacher-room fit-screen">
         <div className="teacher-room-head">
           <div className="room-title">
             <h1>{room.title}</h1>

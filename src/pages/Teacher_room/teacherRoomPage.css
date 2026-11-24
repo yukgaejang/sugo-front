@@ -3,38 +3,15 @@
    .teacher-room 안에서만 적용 → 학생 방 / 수행평가 등록 / 채점 페이지는 그대로
    색은 디자인 스크린샷에서 직접 뽑은 값.
 
-   크기는 선생님 메인과 같은 반응형 단위 --px 사용 (디자인 1px)
-     = 화면 너비 / 1728 (0.75px ~ 1px). 화면 높이로는 줄이지 않음.
-   스크롤 없이 한 화면에 넣는 건 맨 아래 "한 화면 맞춤"에서
-   큰 카드 높이와 큰 여백만 조절해서 처리
+   반응형 단위 --px / 제목 / 카드 테두리 / 한 화면 맞춤의 바깥 틀은
+   수행평가 등록 페이지와 같이 쓰는 teacherPage.css(.teacher-page)에 있음.
+   여기에는 클래스 페이지에만 필요한 것만 둠.
 ========================================================= */
-
-.room-page.teacher-room {
-    --px: clamp(0.75px, calc(100vw / 1728), 1px);
-
-    max-width: calc(1506 * var(--px) + 80px);
-    padding-top: calc(89 * var(--px));
-    padding-bottom: calc(30 * var(--px));
-}
 
 
 /* =========================
-   제목 + 수행평가 등록 버튼
+   초대 코드 + 수행평가 등록 버튼
 ========================= */
-
-.teacher-room .room-title h1 {
-    font-size: calc(52 * var(--px));
-    font-weight: 700;
-    line-height: 1.19;
-    color: #474343;
-}
-
-.teacher-room .room-title p {
-    margin-top: calc(15 * var(--px));
-
-    font-size: calc(18 * var(--px));
-    color: #B3A991;
-}
 
 .teacher-room .invite-inline {
     font-size: calc(18 * var(--px));
@@ -75,12 +52,6 @@
         padding-top: calc(5 * var(--px));
     }
 }
-
-.teacher-room .card {
-    border: 2px solid #F0E9DB;
-    border-radius: calc(30 * var(--px));
-}
-
 
 /* =========================
    수행평가 관리
@@ -404,10 +375,6 @@
 }
 
 @media (max-width: 600px) {
-    .teacher-room .room-title h1 {
-        font-size: 30px;
-    }
-
     .teacher-room .manage-card {
         padding: 22px 18px;
     }
@@ -424,28 +391,14 @@
 
 
 /* =========================================================
-   한 화면 맞춤 - 클래스 페이지 / 수행평가 등록·수정 페이지
-   (넓고 너무 낮지 않은 화면)
-   페이지 높이 = 화면 높이 - 헤더(69px), 세로로 쌓고
-   - 제목 위 / 카드 위 같은 큰 여백은 화면 높이에 따라 줄어듦
-   - 큰 카드(수행평가 관리, Q&A, 등록 폼)가 남는 높이에 맞춰 줄어들고
-     안의 목록 / 내용 입력칸이 카드 안에서 스크롤
+   한 화면 맞춤 - 클래스 페이지 (넓고 너무 낮지 않은 화면)
+   바깥 틀(페이지 높이, 위아래 여백, --head-gap)은 teacherPage.css에 있음
+   - 큰 카드(수행평가 관리, Q&A)가 남는 높이에 맞춰 줄어들고
+     안의 목록이 카드 안에서 스크롤
 ========================================================= */
 
 @media (min-width: 961px) and (min-height: 560px) {
-    .room-page.teacher-room.fit-screen {
-        --head-gap: min(calc(48 * var(--px)), 4.3vh);
-
-        display: flex;
-        flex-direction: column;
-
-        height: calc(100dvh - 69px);
-        padding-top: min(calc(89 * var(--px)), 8.0vh);
-        padding-bottom: min(calc(30 * var(--px)), 2.7vh);
-    }
-
-    .teacher-room.fit-screen .teacher-room-head,
-    .teacher-room.fit-screen > .room-title {
+    .teacher-room.fit-screen .teacher-room-head {
         flex: none;
     }
 
@@ -453,8 +406,6 @@
     .teacher-room.fit-screen .register-button {
         margin-bottom: calc(-1 * (var(--head-gap) - 7 * var(--px)));
     }
-
-    /* ---------- 클래스 페이지 ---------- */
 
     .teacher-room.fit-screen .teacher-room-layout {
         flex: 1 1 0;
@@ -497,75 +448,5 @@
 
         min-height: 0;
         padding-top: 0;
-    }
-
-    /* ---------- 수행평가 등록 / 수정 ---------- */
-
-    .assessment-form-page.fit-screen .assessment-form {
-        flex: 0 1 calc(700 * var(--px));
-        grid-template-rows: minmax(0, 1fr);
-
-        width: 100%;
-        min-height: 0;
-        margin-top: min(calc(53 * var(--px)), 4.7vh);
-        padding-top: min(calc(54 * var(--px)), 4.8vh);
-        padding-bottom: min(calc(30 * var(--px)), 2.7vh);
-    }
-
-    .assessment-form-page.fit-screen .form-left,
-    .assessment-form-page.fit-screen .form-right {
-        min-height: 0;
-    }
-
-    .assessment-form-page.fit-screen .form-left {
-        gap: min(calc(38 * var(--px)), 3.4vh);
-    }
-
-    .assessment-form-page.fit-screen .form-label {
-        margin-bottom: min(calc(29 * var(--px)), 2.6vh);
-    }
-
-    .assessment-form-page.fit-screen .form-content .form-label {
-        margin-bottom: min(calc(21 * var(--px)), 1.9vh);
-    }
-
-    /* 대상 반: 남는 높이만큼 보이고 반이 많으면 그 안에서 스크롤 */
-    .assessment-form-page.fit-screen fieldset.form-field {
-        flex: 1 1 0;
-
-        min-height: 0;
-        overflow: hidden;
-    }
-
-    /* 그래도 안 들어가는 아주 낮은 화면이면 왼쪽 칸 안에서 스크롤 */
-    .assessment-form-page.fit-screen .form-left {
-        overflow-y: auto;
-    }
-
-    .assessment-form-page.fit-screen .target-rooms {
-        flex: 1 1 0;
-
-        min-height: 0;
-        overflow-y: auto;
-    }
-
-    /* 내용 입력칸이 남는 높이를 다 씀 */
-    .assessment-form-page.fit-screen .form-content {
-        flex: 1 1 0;
-
-        min-height: 0;
-    }
-
-    .assessment-form-page.fit-screen .form-content textarea {
-        flex: 1 1 0;
-
-        height: auto;
-        min-height: 0;
-    }
-
-    .assessment-form-page.fit-screen .form-submit {
-        flex: none;
-
-        margin-top: min(calc(29 * var(--px)), 2.6vh);
     }
 }
