@@ -5,9 +5,8 @@ import PageStatus from "../../components/common/PageStatus";
 import QnA from "../Student_room/QnA";
 import AssessmentManager from "./AssessmentManager";
 import DeleteRoomModal from "./DeleteRoomModal";
-import { getQuestions, type Question } from "../../api/room";
-import { getRoomAssessments, getTeacherRoom } from "../../api/teacher";
-import { TEACHER_USE_MOCK } from "../../api/client";
+import type { Question } from "../../api/room";
+import { answerRoomQuestion, getRoomAssessments, getRoomQuestions, getTeacherRoom } from "../../api/teacher";
 import { useApi } from "../../hooks/useApi";
 import { daysUntil } from "../../utils/date";
 import "../Student_main/studentMain.css";
@@ -27,8 +26,7 @@ function TeacherRoomPage() {
     const [room, assessments, questions] = await Promise.all([
       getTeacherRoom(roomId),
       getRoomAssessments(roomId),
-      // ⚠️ 서버 Q&A는 방 단위가 아니라 수행평가 단위(댓글)라 아직 연동 전 → 실제 서버 모드에선 빈 목록
-      TEACHER_USE_MOCK ? getQuestions(roomId) : Promise.resolve({ data: [] as Question[] }),
+      getRoomQuestions(roomId),
     ]);
     return { room: room.data, assessments: assessments.data, questions: questions.data };
   }, [roomId]);
@@ -106,7 +104,13 @@ function TeacherRoomPage() {
           </div>
 
           <div className="room-column">
-            <QnA roomId={roomId} questions={questions} onChange={updateQuestions} mode="teacher" />
+            <QnA
+              roomId={roomId}
+              questions={questions}
+              onChange={updateQuestions}
+              mode="teacher"
+              answer={(questionId, content) => answerRoomQuestion(roomId, questionId, content)}
+            />
           </div>
         </div>
       </main>

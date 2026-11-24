@@ -1,4 +1,5 @@
 import { request, type ApiResponse } from "./client";
+import type { Answer, Question } from "./room";
 import type { ClassInfo } from "./student";
 import type {
   AssessmentBody,
@@ -15,8 +16,7 @@ import { toDateTimeInput } from "../utils/date";
    백엔드 명세: {VITE_API_BASE_URL}/swagger-ui/index.html  (Sugo API v0.1.0)
    - 서버 응답(Server* 타입)을 화면이 쓰는 모양(TeacherRoom 등)으로 바꿔서 돌려줌
      → 화면 코드는 목업일 때와 똑같이 res.data를 씀
-   - 백엔드에 아직 없는 API는 notReady()로 알기 쉬운 오류를 냄
-     (백엔드가 추가하면 그 함수만 채우면 됨, 목록은 맨 아래)
+   - 인증 API를 뺀 나머지는 서버가 data만 바로 줌 → client.request가 { success, data }로 감싸줌
 ========================================================= */
 
 /* =========================
@@ -30,12 +30,22 @@ type ServerClassroom = {
   teacherId: number;
   teacherName: string;
   createdAt: string;
+  studentCount?: number;
+  ongoingAssessmentCount?: number;
 };
 
 type ServerClassroomOverview = {
   classroom: ServerClassroom;
   notices: unknown[];
   ongoingAssessments: ServerAssessment[];
+};
+
+type ServerClassroomPreview = {
+  id: number;
+  name: string;
+  teacherName: string;
+  studentCount: number;
+  alreadyJoined: boolean;
 };
 
 type ServerAssessment = {
@@ -50,6 +60,20 @@ type ServerAssessment = {
   dueDate: string; // LocalDateTime "2026-11-27T23:59:00" (시간대 없음 = 한국 시간)
   targetClassNames: string[];
   createdAt: string;
+};
+
+// GET /api/assessments/grading - 내 모든 학급의 수행평가 + 제출 / 채점 현황
+type ServerGradingSummary = {
+  assessmentId: number;
+  classroomId: number;
+  classroomName: string;
+  subject: string;
+  title: string;
+  dueDate: string;
+  totalStudents: number;
+  submittedCount: number;
+  gradedCount: number;
+  pendingCount: number;
 };
 
 type ServerSubmission = {
@@ -67,18 +91,28 @@ type ServerSubmission = {
   updatedAt: string;
 };
 
-type ServerSubmissionStats = {
-  assessmentId: number;
-  submittedCount: number;
-  totalStudents: number;
-  submissionRatio: string;
+type ServerQna = {
+  id: number;
+  classroomId: number;
+  assessmentId: number | null;
+  assessmentTitle: string | null;
+  writerId: number;
+  writerName: string;
+  writerRole: string; // "STUDENT" | "TEACHER"
+  mine: boolean;
+  content: string;
+  anonymous: boolean;
+  secret: boolean;
+  parentId: number | null;
+  replies: ServerQna[] | null;
+  createdAt: string;
 };
 
 /* =========================
    변환 도우미
 ========================= */
 
-// 감싸지 않은 응답도 client.request가 { success, data }로 맞춰주므로 data만 바꿔서 다시 감쌈
+// data만 바꿔서 다시 감쌈
 const mapData = <S, T>(res: ApiResponse<S>, fn: (data: S) => T): ApiResponse<T> => ({
   ...res,
   data: fn(res.data),
@@ -97,17 +131,20 @@ const splitClassroomName = (name: string) => {
   return match ? { className: match[1], subject: match[2] } : { className: name, subject: "" };
 };
 
-const toTeacherRoom = (c: ServerClassroom, openCount: number | null = null): TeacherRoom => ({
+const toTeacherRoom = (c: ServerClassroom): TeacherRoom => ({
   roomId: c.id,
   title: c.name,
   ...splitClassroomName(c.name),
-  studentCount: null, // ⚠️ 서버 응답에 학생 수가 없음
-  openCount,
+  studentCount: c.studentCount ?? null,
+  openCount: c.ongoingAssessmentCount ?? null,
   inviteCode: c.inviteCode,
 });
 
 type Counts = Pick<TeacherAssessment, "totalCount" | "submittedCount" | "gradedCount">;
 const NO_COUNTS: Counts = { totalCount: 0, submittedCount: 0, gradedCount: 0 };
+
+const toCounts = (g: ServerGradingSummary | undefined): Counts =>
+  g ? { totalCount: g.totalStudents, submittedCount: g.submittedCount, gradedCount: g.gradedCount } : NO_COUNTS;
 
 const toTeacherAssessment = (a: ServerAssessment, counts: Counts = NO_COUNTS): TeacherAssessment => ({
   assessmentId: a.id,
@@ -118,6 +155,17 @@ const toTeacherAssessment = (a: ServerAssessment, counts: Counts = NO_COUNTS): T
   description: a.content ?? "",
   dueAt: toIso(a.dueDate),
   ...counts,
+});
+
+const gradingToAssessment = (g: ServerGradingSummary): TeacherAssessment => ({
+  assessmentId: g.assessmentId,
+  roomId: g.classroomId,
+  className: splitClassroomName(g.classroomName ?? "").className,
+  subject: g.subject,
+  title: g.title,
+  description: "", // 채점 현황 응답에는 내용이 없음 (메인 화면에서는 안 씀)
+  dueAt: toIso(g.dueDate),
+  ...toCounts(g),
 });
 
 const toSubmission = (s: ServerSubmission): Submission => ({
@@ -133,133 +181,111 @@ const toSubmission = (s: ServerSubmission): Submission => ({
 // 임시 저장(DRAFT)은 채점 대상이 아님
 const isSubmitted = (s: ServerSubmission) => s.status === "SUBMITTED";
 
-const notReady = (feature: string): never => {
-  throw new Error(`${feature} 기능은 아직 서버에 준비되지 않았어요`);
-};
+// Q&A 작성자 표시: 선생님은 "OOO 선생님", 익명 학생은 "익명"
+const qnaAuthor = (q: ServerQna) =>
+  q.writerRole?.toUpperCase().includes("TEACHER")
+    ? `${q.writerName} 선생님`
+    : q.anonymous
+      ? "익명"
+      : q.writerName;
+
+const byCreatedAt = (a: ServerQna, b: ServerQna) => a.createdAt.localeCompare(b.createdAt);
+
+const toAnswer = (q: ServerQna): Answer => ({
+  answerId: q.id,
+  content: q.content,
+  authorName: qnaAuthor(q),
+  createdAt: toIso(q.createdAt),
+});
+
+const toQuestion = (q: ServerQna): Question => ({
+  questionId: q.id,
+  content: q.content,
+  authorName: qnaAuthor(q),
+  createdAt: toIso(q.createdAt),
+  answers: [...(q.replies ?? [])].sort(byCreatedAt).map(toAnswer),
+});
 
 /* =========================
-   제출 / 채점 현황
-   - 제출 수 / 반 학생 수: GET /api/submissions/assessment/{id}/stats
-   - 채점 완료 수: 제출 목록에서 점수가 있는 것 (stats에 없어서 목록을 같이 받음)
+   채점 현황 (제출 수 / 채점 완료 수)
+   GET /api/assessments/grading 한 번으로 내 모든 수행평가의 현황을 받음
 ========================= */
 
-const fetchSubmissions = (assessmentId: number) =>
-  request<ApiResponse<ServerSubmission[]>>("GET", `/api/submissions/assessment/${assessmentId}`);
+const fetchGrading = () => request<ApiResponse<ServerGradingSummary[]>>("GET", "/api/assessments/grading");
 
-const fetchCounts = async (assessmentId: number): Promise<Counts> => {
-  const [stats, list] = await Promise.all([
-    request<ApiResponse<ServerSubmissionStats>>("GET", `/api/submissions/assessment/${assessmentId}/stats`),
-    fetchSubmissions(assessmentId),
-  ]);
-  const submitted = list.data.filter(isSubmitted);
-  return {
-    totalCount: stats.data.totalStudents,
-    submittedCount: submitted.length,
-    gradedCount: submitted.filter((s) => s.score !== null).length,
-  };
+const gradingById = async () => {
+  const res = await fetchGrading();
+  return new Map(res.data.map((g) => [g.assessmentId, g]));
 };
-
-const withCounts = async (list: ServerAssessment[]) =>
-  Promise.all(list.map(async (a) => toTeacherAssessment(a, await fetchCounts(a.id))));
-
-/* =========================
-   수행평가 모으기
-   - 진행중: GET /api/assessments/classroom/{id}/ongoing (방마다)
-   - 종료된 것: ⚠️ 방별 전체 목록 API가 없어서 달력 API로 지난달~다음달만 가져옴
-     GET /api/assessments/calendar?year&month
-========================= */
-
-const fetchMyClassrooms = () => request<ApiResponse<ServerClassroom[]>>("GET", "/api/classrooms/my");
-
-const fetchOngoing = (classroomId: number) =>
-  request<ApiResponse<ServerAssessment[]>>("GET", `/api/assessments/classroom/${classroomId}/ongoing`);
-
-const fetchCalendarAround = async () => {
-  const now = new Date();
-  const months = [-1, 0, 1].map((diff) => new Date(now.getFullYear(), now.getMonth() + diff, 1));
-  const results = await Promise.all(
-    months.map((m) =>
-      request<ApiResponse<ServerAssessment[]>>(
-        "GET",
-        `/api/assessments/calendar?year=${m.getFullYear()}&month=${m.getMonth() + 1}`
-      )
-    )
-  );
-  return results.flatMap((r) => r.data);
-};
-
-const uniqueById = (list: ServerAssessment[]) => [...new Map(list.map((a) => [a.id, a])).values()];
 
 /* =========================
    내 클래스 / 방
 ========================= */
 
 export const getTeacherRooms = async (): Promise<ApiResponse<TeacherRoom[]>> => {
-  const res = await fetchMyClassrooms();
-  // 진행중 수행평가 수는 방마다 진행중 목록을 받아서 셈
-  const ongoing = await Promise.all(res.data.map((c) => fetchOngoing(c.id)));
-  return mapData(res, (list) => list.map((c, i) => toTeacherRoom(c, ongoing[i].data.length)));
+  const res = await request<ApiResponse<ServerClassroom[]>>("GET", "/api/classrooms/my");
+  return mapData(res, (list) => list.map(toTeacherRoom));
 };
 
 export const getTeacherRoom = async (roomId: number): Promise<ApiResponse<TeacherRoom>> => {
   const res = await request<ApiResponse<ServerClassroomOverview>>("GET", `/api/classrooms/${roomId}/overview`);
-  return mapData(res, (o) => toTeacherRoom(o.classroom, o.ongoingAssessments.length));
+  return mapData(res, (o) => toTeacherRoom(o.classroom));
 };
 
 // 서버는 방 이름 하나만 받음 → "2학년 1반 수학"으로 합쳐서 보냄
 export const createRoom = async (body: CreateRoomBody): Promise<ApiResponse<TeacherRoom>> => {
   const name = `${body.grade}학년 ${body.classNum}반 ${body.subject}`;
   const res = await request<ApiResponse<ServerClassroom>>("POST", "/api/classrooms", { name });
-  return mapData(res, (c) => ({ ...toTeacherRoom(c, 0), studentCount: 0 }));
+  // 막 만든 방이라 서버가 수를 안 주면 0
+  return mapData(res, (c) => ({
+    ...toTeacherRoom(c),
+    studentCount: c.studentCount ?? 0,
+    openCount: c.ongoingAssessmentCount ?? 0,
+  }));
 };
 
-export const deleteRoom = async (roomId: number): Promise<ApiResponse<null>> => {
-  void roomId;
-  return notReady("방 삭제");
-};
+export const deleteRoom = (roomId: number) =>
+  request<ApiResponse<null>>("DELETE", `/api/classrooms/${roomId}`);
 
-// ⚠️ 초대 코드로 방을 미리 확인하는 API가 없음 (참여는 바로 가능)
 export const findTeacherClassByCode = async (code: string): Promise<ApiResponse<ClassInfo>> => {
-  void code;
-  return notReady("초대 코드 확인");
+  const res = await request<ApiResponse<ServerClassroomPreview>>(
+    "GET",
+    `/api/classrooms/preview?inviteCode=${encodeURIComponent(code)}`
+  );
+  return mapData(res, (p) => ({ roomId: p.id, name: p.name, subject: splitClassroomName(p.name).subject }));
 };
 
+// 선생님은 공동 담당 교사로 참여 (본인이 만든 방은 서버가 거절)
 export const joinRoomAsTeacher = async (inviteCode: string): Promise<ApiResponse<TeacherRoom>> => {
   const res = await request<ApiResponse<ServerClassroom>>("POST", "/api/classrooms/join", { inviteCode });
-  return mapData(res, (c) => toTeacherRoom(c));
+  return mapData(res, toTeacherRoom);
 };
 
 /* =========================
    수행평가
 ========================= */
 
-// 메인 달력 / 채점 대기: 내 방들의 진행중 + 지난달~다음달 수행평가
+// 메인 달력 / 채점 대기: 채점 현황 API가 내 모든 수행평가를 현황과 함께 줌
 export const getTeacherAssessments = async (): Promise<ApiResponse<TeacherAssessment[]>> => {
-  const rooms = await fetchMyClassrooms();
-  const roomIds = new Set(rooms.data.map((c) => c.id));
-  const [ongoing, calendar] = await Promise.all([
-    Promise.all(rooms.data.map((c) => fetchOngoing(c.id))),
-    fetchCalendarAround(),
-  ]);
-  const list = uniqueById([...ongoing.flatMap((r) => r.data), ...calendar]).filter((a) =>
-    roomIds.has(a.classroomId)
-  );
-  return { ...rooms, data: await withCounts(list) };
+  const res = await fetchGrading();
+  return mapData(res, (list) => list.map(gradingToAssessment));
 };
 
-// 방 하나: 진행중 + 지난달~다음달 중 이 방 것
+// 방 하나: 전체(진행중 + 종료) 목록 + 채점 현황
 export const getRoomAssessments = async (roomId: number): Promise<ApiResponse<TeacherAssessment[]>> => {
-  const [ongoing, calendar] = await Promise.all([fetchOngoing(roomId), fetchCalendarAround()]);
-  const list = uniqueById([...ongoing.data, ...calendar.filter((a) => a.classroomId === roomId)]);
-  return { ...ongoing, data: await withCounts(list) };
+  const [res, grading] = await Promise.all([
+    request<ApiResponse<ServerAssessment[]>>("GET", `/api/assessments/classroom/${roomId}?status=all`),
+    gradingById(),
+  ]);
+  return mapData(res, (list) => list.map((a) => toTeacherAssessment(a, toCounts(grading.get(a.id)))));
 };
 
 export const getAssessment = async (assessmentId: number): Promise<ApiResponse<TeacherAssessment>> => {
-  const [res, counts] = await Promise.all([
+  const [res, grading] = await Promise.all([
     request<ApiResponse<ServerAssessment>>("GET", `/api/assessments/${assessmentId}`),
-    fetchCounts(assessmentId),
+    gradingById(),
   ]);
-  return mapData(res, (a) => toTeacherAssessment(a, counts));
+  return mapData(res, (a) => toTeacherAssessment(a, toCounts(grading.get(a.id))));
 };
 
 const toServerAssessmentBody = (body: AssessmentBody) => ({
@@ -298,7 +324,7 @@ export const updateAssessment = async (
 
 // 최종 제출(SUBMITTED)만, 제출한 순
 export const getSubmissions = async (assessmentId: number): Promise<ApiResponse<Submission[]>> => {
-  const res = await fetchSubmissions(assessmentId);
+  const res = await request<ApiResponse<ServerSubmission[]>>("GET", `/api/submissions/assessment/${assessmentId}`);
   return mapData(res, (list) =>
     list
       .filter(isSubmitted)
@@ -314,13 +340,25 @@ export const gradeSubmission = async (submissionId: number, score: number): Prom
   return mapData(res, toSubmission);
 };
 
-/* =========================================================
-   ⚠️ 백엔드에 요청할 것 (지금은 아래처럼 처리 중)
-   - 방 삭제 API 없음                       → deleteRoom: 준비 중 오류
-   - 초대 코드로 방 미리보기 API 없음          → findTeacherClassByCode: 준비 중 오류
-   - 학급 응답에 학생 수 없음                  → studentCount: null (화면에 "-")
-   - 방별 수행평가 전체 목록 API 없음 (진행중만) → 달력 API로 지난달~다음달만 보충
-   - 제출 통계에 채점 완료 수 없음              → 제출 목록을 같이 받아서 셈
-   - Q&A가 방 단위가 아니라 수행평가 단위(댓글)   → 선생님 방 Q&A는 서버 연동 전 (빈 목록)
-   - 토큰이 없을 때 401 대신 403                → client.ts에서 Spring 기본 403도 로그인 만료로 처리
-========================================================= */
+/* =========================
+   방 Q&A (선생님 방)
+   서버는 최신순으로 주지만 화면은 오래된 순(새 글이 아래)이라 다시 정렬
+========================= */
+
+export const getRoomQuestions = async (roomId: number): Promise<ApiResponse<Question[]>> => {
+  const res = await request<ApiResponse<ServerQna[]>>("GET", `/api/classrooms/${roomId}/qna`);
+  return mapData(res, (list) => [...list].sort(byCreatedAt).map(toQuestion));
+};
+
+// 선생님 답변 = 질문(parentId)에 다는 글
+export const answerRoomQuestion = async (
+  roomId: number,
+  questionId: number,
+  content: string
+): Promise<ApiResponse<Answer>> => {
+  const res = await request<ApiResponse<ServerQna>>("POST", `/api/classrooms/${roomId}/qna`, {
+    content,
+    parentId: questionId,
+  });
+  return mapData(res, toAnswer);
+};

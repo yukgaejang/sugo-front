@@ -1,6 +1,7 @@
 import { TEACHER_USE_MOCK } from "./client";
 import * as mock from "./mock/teacherMock";
 import * as server from "./teacherServer";
+import { createAnswer, getQuestions } from "./room";
 
 // 선생님 화면용 API (내 클래스 / 방 만들기·참여 / 수행평가 관리 / 채점)
 // Q&A는 room.ts의 getQuestions / createAnswer를 같이 사용
@@ -68,18 +69,21 @@ export type Submission = {
    내 클래스 / 방 만들기 / 방 참여
 ========================= */
 
+// 초대 코드 자리 수 (서버는 4자리, 더미 데이터는 6자리)
+export const INVITE_CODE_LENGTH = TEACHER_USE_MOCK ? 6 : 4;
+
 /**
  * 내가 담당하는 방 목록
- * 서버: GET /api/classrooms/my (+ 방마다 GET /api/assessments/classroom/{id}/ongoing 으로 진행중 수)
- * Response: ApiResponse<TeacherRoom[]>  ※ 학생 수는 서버에 없어서 null
+ * 서버: GET /api/classrooms/my (학생 수 studentCount, 진행중 수 ongoingAssessmentCount 포함)
+ * Response: ApiResponse<TeacherRoom[]>
  */
 export const getTeacherRooms = () =>
   TEACHER_USE_MOCK ? mock.getTeacherRooms() : server.getTeacherRooms();
 
 /**
  * 방 정보 (선생님 토큰이면 초대 코드 / 학생 수 포함 — room.ts의 getRoom과 같은 주소)
- * 서버: GET /api/classrooms/{classroomId}/overview
- * Response: ApiResponse<TeacherRoom>  ※ 학생 수는 서버에 없어서 null
+ * 서버: GET /api/classrooms/{classroomId}/overview (classroom 부분)
+ * Response: ApiResponse<TeacherRoom>
  */
 export const getTeacherRoom = (roomId: number) =>
   TEACHER_USE_MOCK ? mock.getTeacherRoom(roomId) : server.getTeacherRoom(roomId);
@@ -94,21 +98,23 @@ export const createRoom = (body: CreateRoomBody) =>
 
 /**
  * 방 삭제 (방의 수행평가 / 제출물 / 점수 / Q&A도 함께 삭제, 참여 학생 화면에서도 사라짐)
- * 서버: ⚠️ API 없음 → 실제 서버 모드에서는 "준비되지 않았어요" 오류
+ * 서버: DELETE /api/classrooms/{classroomId} (수행평가 / 제출 / Q&A 등도 함께 삭제)
+ * Response: ApiResponse<null>
  */
 export const deleteRoom = (roomId: number) =>
   TEACHER_USE_MOCK ? mock.deleteRoom(roomId) : server.deleteRoom(roomId);
 
 /**
  * 초대 코드로 클래스 확인 (student.ts의 findClassByCode와 같은 API)
- * 서버: ⚠️ API 없음 → 실제 서버 모드에서는 "준비되지 않았어요" 오류
+ * 서버: GET /api/classrooms/preview?inviteCode=
+ * Response: ApiResponse<ClassInfo>
  */
 export const findTeacherClassByCode = (code: string) =>
   TEACHER_USE_MOCK ? mock.findTeacherClassByCode(code) : server.findTeacherClassByCode(code);
 
 /**
  * 공동 담당 교사로 참여 (선생님 토큰이면 담당 교사로 추가 — student.ts의 joinRoom과 같은 주소)
- * 서버: POST /api/classrooms/join  { inviteCode }  (명세에는 "학생 참여"로만 적혀 있어 선생님도 되는지 확인 필요)
+ * 서버: POST /api/classrooms/join  { inviteCode }  (선생님은 공동 담당 교사로 참여, 본인이 만든 방은 불가)
  * Response: ApiResponse<TeacherRoom>
  */
 export const joinRoomAsTeacher = (inviteCode: string) =>
@@ -120,8 +126,7 @@ export const joinRoomAsTeacher = (inviteCode: string) =>
 
 /**
  * 담당하는 모든 방의 수행평가 (메인 달력 / 채점 대기)
- * 서버: 방마다 GET /api/assessments/classroom/{id}/ongoing + GET /api/assessments/calendar (지난달~다음달)
- *       + 수행평가마다 제출 통계 / 제출 목록 (제출 수, 채점 완료 수)
+ * 서버: GET /api/assessments/grading (내 모든 학급 수행평가 + 반 학생 수 / 제출 수 / 채점 완료 수)
  * Response: ApiResponse<TeacherAssessment[]>
  */
 export const getTeacherAssessments = () =>
@@ -129,8 +134,7 @@ export const getTeacherAssessments = () =>
 
 /**
  * 방 하나의 수행평가 (선생님 토큰이면 제출 / 채점 현황 포함 — room.ts의 getAssessments와 같은 주소)
- * 서버: GET /api/assessments/classroom/{id}/ongoing + 달력(지난달~다음달) 중 이 방 것
- *       ⚠️ 방별 전체 목록 API가 없어서 오래전에 끝난 수행평가는 안 보임
+ * 서버: GET /api/assessments/classroom/{id}?status=all + 채점 현황(/api/assessments/grading)으로 제출 수
  * Response: ApiResponse<TeacherAssessment[]>
  */
 export const getRoomAssessments = (roomId: number) =>
@@ -138,7 +142,7 @@ export const getRoomAssessments = (roomId: number) =>
 
 /**
  * 수행평가 하나 (수정 / 채점 화면)
- * 서버: GET /api/assessments/{assessmentId} + 제출 통계 / 제출 목록
+ * 서버: GET /api/assessments/{assessmentId} + 채점 현황(/api/assessments/grading)으로 제출 수
  * Response: ApiResponse<TeacherAssessment>
  */
 export const getAssessment = (assessmentId: number) =>
@@ -179,3 +183,24 @@ export const getSubmissions = (assessmentId: number) =>
  */
 export const gradeSubmission = (submissionId: number, score: number) =>
   TEACHER_USE_MOCK ? mock.gradeSubmission(submissionId, score) : server.gradeSubmission(submissionId, score);
+
+/* =========================
+   방 Q&A (선생님 방)
+   더미일 때는 room.ts의 Q&A(학생 방과 같은 더미 데이터)를 그대로 씀
+========================= */
+
+/**
+ * 방 Q&A 목록 (질문 + 답변, 오래된 순)
+ * 서버: GET /api/classrooms/{classroomId}/qna (서버는 최신순 → 오래된 순으로 다시 정렬)
+ * Response: ApiResponse<Question[]>
+ */
+export const getRoomQuestions = (roomId: number) =>
+  TEACHER_USE_MOCK ? getQuestions(roomId) : server.getRoomQuestions(roomId);
+
+/**
+ * 질문에 답변 등록
+ * 서버: POST /api/classrooms/{classroomId}/qna  { content, parentId: questionId }
+ * Response: ApiResponse<Answer>
+ */
+export const answerRoomQuestion = (roomId: number, questionId: number, content: string) =>
+  TEACHER_USE_MOCK ? createAnswer(questionId, content) : server.answerRoomQuestion(roomId, questionId, content);

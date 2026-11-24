@@ -6,7 +6,8 @@ import { getErrorMessage } from "../../utils/error";
 import arrowLeftIcon from "../../assets/arrow-left.svg";
 import "./roomModal.css";
 
-const CODE_LENGTH = 6;
+// 초대 코드 길이 기본값 (더미 데이터는 6자리, 실제 서버는 4자리 → 쓰는 쪽에서 codeLength로 넘김)
+const DEFAULT_CODE_LENGTH = 6;
 
 // 학생 메인 / 선생님 메인에서 같이 사용
 // T = 참여 성공 시 서버가 돌려주는 방 정보 (학생: MyRoom, 선생님: TeacherRoom)
@@ -17,9 +18,18 @@ type Props<T> = {
   hint: string;
   onJoined: (room: T) => void;
   onClose: () => void;
+  codeLength?: number; // 초대 코드 자리 수 (다 입력하면 자동으로 방을 찾음)
 };
 
-function JoinRoomModal<T>({ joinedIds, findByCode, join, hint, onJoined, onClose }: Props<T>) {
+function JoinRoomModal<T>({
+  joinedIds,
+  findByCode,
+  join,
+  hint,
+  onJoined,
+  onClose,
+  codeLength = DEFAULT_CODE_LENGTH,
+}: Props<T>) {
   const [code, setCode] = useState("");
   const [found, setFound] = useState<ClassInfo | null>(null);
   const [error, setError] = useState("");
@@ -34,7 +44,7 @@ function JoinRoomModal<T>({ joinedIds, findByCode, join, hint, onJoined, onClose
 
   const handleChange = async (value: string) => {
     // 영문 대문자 + 숫자만, 6자리까지
-    const next = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LENGTH);
+    const next = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, codeLength);
     setCode(next);
     setFound(null);
     setError("");
@@ -42,7 +52,7 @@ function JoinRoomModal<T>({ joinedIds, findByCode, join, hint, onJoined, onClose
     const id = ++requestId.current;
 
     // 6자리를 다 입력하면 바로 확인
-    if (next.length < CODE_LENGTH) {
+    if (next.length < codeLength) {
       setChecking(false);
       return;
     }

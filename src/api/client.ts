@@ -37,16 +37,6 @@ const isAuthRequest = (path: string) => path.startsWith("/api/auth/");
 const isEnvelope = (json: unknown): json is ApiResponse<unknown> =>
   typeof json === "object" && json !== null && "success" in json && "data" in json;
 
-// Spring Security 기본 403 응답 (토큰이 없거나 잘못됐을 때 서버가 401 대신 403을 줌)
-//   { timestamp, status: 403, error: "Forbidden", path }
-// 서버가 직접 만든 권한 오류({ success: false, message })와 구분하려고 모양으로 확인
-const isSecurityForbidden = (status: number, json: unknown) =>
-  status === 403 &&
-  typeof json === "object" &&
-  json !== null &&
-  "error" in json &&
-  !("success" in json);
-
 // 모든 API가 공통으로 쓰는 요청 함수 (R = 서버 응답 전체의 모양)
 // - 로그인 때 저장한 토큰이 있으면 Authorization 헤더에 붙임
 // - body가 FormData(파일 업로드)면 Content-Type은 브라우저가 정하도록 비워둠
@@ -74,7 +64,7 @@ export async function request<R>(
   const json = await res.json().catch(() => null);
 
   // 토큰 만료 / 잘못된 토큰 → 로그인 정보 지우고 로그인 화면으로
-  if ((res.status === 401 || isSecurityForbidden(res.status, json)) && !isAuthRequest(path)) {
+  if (res.status === 401 && !isAuthRequest(path)) {
     clearAuth();
     window.location.replace("/login");
     throw new Error("로그인이 만료되었습니다. 다시 로그인해주세요");
