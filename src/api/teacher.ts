@@ -1,10 +1,12 @@
-import { request, USE_MOCK, type ApiResponse } from "./client";
-import type { ClassInfo } from "./student";
+import { TEACHER_USE_MOCK } from "./client";
 import * as mock from "./mock/teacherMock";
+import * as server from "./teacherServer";
 
 // 선생님 화면용 API (내 클래스 / 방 만들기·참여 / 수행평가 관리 / 채점)
 // Q&A는 room.ts의 getQuestions / createAnswer를 같이 사용
-// USE_MOCK이면 mock/teacherMock.ts의 더미 응답, 아니면 실제 서버 요청
+// TEACHER_USE_MOCK이면 mock/teacherMock.ts의 더미 응답,
+// 아니면 teacherServer.ts가 실제 서버에 요청하고 응답을 아래 타입 모양으로 바꿔서 돌려줌
+// (실제 서버 주소 / 응답 모양 / 아직 없는 API 목록은 teacherServer.ts 참고)
 
 /* =========================
    타입 (서버 응답의 data 모양)
@@ -17,8 +19,8 @@ export type TeacherRoom = {
   title: string; // "2학년 1반 역사"
   className: string; // "2학년 1반"
   subject: string; // "역사"
-  studentCount: number;
-  openCount: number; // 진행중 수행평가 수
+  studentCount: number | null; // 서버가 아직 안 줌 → null이면 화면에 "-"
+  openCount: number | null; // 진행중 수행평가 수
   inviteCode: string; // 학생 / 공동 담당 교사 초대 코드
 };
 
@@ -68,69 +70,49 @@ export type Submission = {
 
 /**
  * 내가 담당하는 방 목록
- * GET /api/teachers/me/rooms
- * Request : 없음
- * Response: ApiResponse<TeacherRoom[]>
+ * 서버: GET /api/classrooms/my (+ 방마다 GET /api/assessments/classroom/{id}/ongoing 으로 진행중 수)
+ * Response: ApiResponse<TeacherRoom[]>  ※ 학생 수는 서버에 없어서 null
  */
 export const getTeacherRooms = () =>
-  USE_MOCK
-    ? mock.getTeacherRooms()
-    : request<ApiResponse<TeacherRoom[]>>("GET", "/api/teachers/me/rooms");
+  TEACHER_USE_MOCK ? mock.getTeacherRooms() : server.getTeacherRooms();
 
 /**
  * 방 정보 (선생님 토큰이면 초대 코드 / 학생 수 포함 — room.ts의 getRoom과 같은 주소)
- * GET /api/rooms/{roomId}
- * Request : 없음
- * Response: ApiResponse<TeacherRoom>  /  담당하지 않는 방이면 실패 응답
+ * 서버: GET /api/classrooms/{classroomId}/overview
+ * Response: ApiResponse<TeacherRoom>  ※ 학생 수는 서버에 없어서 null
  */
 export const getTeacherRoom = (roomId: number) =>
-  USE_MOCK
-    ? mock.getTeacherRoom(roomId)
-    : request<ApiResponse<TeacherRoom>>("GET", `/api/rooms/${roomId}`);
+  TEACHER_USE_MOCK ? mock.getTeacherRoom(roomId) : server.getTeacherRoom(roomId);
 
 /**
  * 방 만들기 (만든 선생님이 담당, 초대 코드는 서버가 생성)
- * POST /api/rooms
- * Request : CreateRoomBody { grade, classNum, subject }
- * Response: ApiResponse<TeacherRoom>  /  같은 반·과목이 있으면 실패 응답
+ * 서버: POST /api/classrooms  { name: "2학년 1반 수학" } (학년·반·과목을 이름 하나로 합쳐서 보냄)
+ * Response: ApiResponse<TeacherRoom>  (초대 코드는 서버가 만든 4자리)
  */
 export const createRoom = (body: CreateRoomBody) =>
-  USE_MOCK
-    ? mock.createRoom(body)
-    : request<ApiResponse<TeacherRoom>>("POST", "/api/rooms", body);
+  TEACHER_USE_MOCK ? mock.createRoom(body) : server.createRoom(body);
 
 /**
  * 방 삭제 (방의 수행평가 / 제출물 / 점수 / Q&A도 함께 삭제, 참여 학생 화면에서도 사라짐)
- * DELETE /api/rooms/{roomId}
- * Request : 없음
- * Response: ApiResponse<null> (204 No Content여도 됨)  /  담당하지 않는 방이면 실패 응답
+ * 서버: ⚠️ API 없음 → 실제 서버 모드에서는 "준비되지 않았어요" 오류
  */
 export const deleteRoom = (roomId: number) =>
-  USE_MOCK
-    ? mock.deleteRoom(roomId)
-    : request<ApiResponse<null>>("DELETE", `/api/rooms/${roomId}`);
+  TEACHER_USE_MOCK ? mock.deleteRoom(roomId) : server.deleteRoom(roomId);
 
 /**
  * 초대 코드로 클래스 확인 (student.ts의 findClassByCode와 같은 API)
- * GET /api/rooms/invite/{code}
- * Request : 없음
- * Response: ApiResponse<ClassInfo>
+ * 서버: ⚠️ API 없음 → 실제 서버 모드에서는 "준비되지 않았어요" 오류
  */
 export const findTeacherClassByCode = (code: string) =>
-  USE_MOCK
-    ? mock.findTeacherClassByCode(code)
-    : request<ApiResponse<ClassInfo>>("GET", `/api/rooms/invite/${code}`);
+  TEACHER_USE_MOCK ? mock.findTeacherClassByCode(code) : server.findTeacherClassByCode(code);
 
 /**
  * 공동 담당 교사로 참여 (선생님 토큰이면 담당 교사로 추가 — student.ts의 joinRoom과 같은 주소)
- * POST /api/rooms/join
- * Request : { inviteCode: string }
+ * 서버: POST /api/classrooms/join  { inviteCode }  (명세에는 "학생 참여"로만 적혀 있어 선생님도 되는지 확인 필요)
  * Response: ApiResponse<TeacherRoom>
  */
 export const joinRoomAsTeacher = (inviteCode: string) =>
-  USE_MOCK
-    ? mock.joinRoomAsTeacher(inviteCode)
-    : request<ApiResponse<TeacherRoom>>("POST", "/api/rooms/join", { inviteCode });
+  TEACHER_USE_MOCK ? mock.joinRoomAsTeacher(inviteCode) : server.joinRoomAsTeacher(inviteCode);
 
 /* =========================
    수행평가
@@ -138,58 +120,45 @@ export const joinRoomAsTeacher = (inviteCode: string) =>
 
 /**
  * 담당하는 모든 방의 수행평가 (메인 달력 / 채점 대기)
- * GET /api/teachers/me/assessments
- * Request : 없음
+ * 서버: 방마다 GET /api/assessments/classroom/{id}/ongoing + GET /api/assessments/calendar (지난달~다음달)
+ *       + 수행평가마다 제출 통계 / 제출 목록 (제출 수, 채점 완료 수)
  * Response: ApiResponse<TeacherAssessment[]>
  */
 export const getTeacherAssessments = () =>
-  USE_MOCK
-    ? mock.getTeacherAssessments()
-    : request<ApiResponse<TeacherAssessment[]>>("GET", "/api/teachers/me/assessments");
+  TEACHER_USE_MOCK ? mock.getTeacherAssessments() : server.getTeacherAssessments();
 
 /**
  * 방 하나의 수행평가 (선생님 토큰이면 제출 / 채점 현황 포함 — room.ts의 getAssessments와 같은 주소)
- * GET /api/rooms/{roomId}/assessments
- * Request : 없음
+ * 서버: GET /api/assessments/classroom/{id}/ongoing + 달력(지난달~다음달) 중 이 방 것
+ *       ⚠️ 방별 전체 목록 API가 없어서 오래전에 끝난 수행평가는 안 보임
  * Response: ApiResponse<TeacherAssessment[]>
  */
 export const getRoomAssessments = (roomId: number) =>
-  USE_MOCK
-    ? mock.getRoomAssessments(roomId)
-    : request<ApiResponse<TeacherAssessment[]>>("GET", `/api/rooms/${roomId}/assessments`);
+  TEACHER_USE_MOCK ? mock.getRoomAssessments(roomId) : server.getRoomAssessments(roomId);
 
 /**
  * 수행평가 하나 (수정 / 채점 화면)
- * GET /api/assessments/{assessmentId}
- * Request : 없음
+ * 서버: GET /api/assessments/{assessmentId} + 제출 통계 / 제출 목록
  * Response: ApiResponse<TeacherAssessment>
  */
 export const getAssessment = (assessmentId: number) =>
-  USE_MOCK
-    ? mock.getAssessment(assessmentId)
-    : request<ApiResponse<TeacherAssessment>>("GET", `/api/assessments/${assessmentId}`);
+  TEACHER_USE_MOCK ? mock.getAssessment(assessmentId) : server.getAssessment(assessmentId);
 
 /**
  * 수행평가 등록 (선택한 반마다 하나씩 생성)
- * POST /api/assessments
- * Request : { roomIds: number[], subject, title, description, dueAt }
+ * 서버: POST /api/assessments  { classroomIds, subject, title, content, dueDate }
  * Response: ApiResponse<TeacherAssessment[]>
  */
 export const createAssessment = (roomIds: number[], body: AssessmentBody) =>
-  USE_MOCK
-    ? mock.createAssessment(roomIds, body)
-    : request<ApiResponse<TeacherAssessment[]>>("POST", "/api/assessments", { roomIds, ...body });
+  TEACHER_USE_MOCK ? mock.createAssessment(roomIds, body) : server.createAssessment(roomIds, body);
 
 /**
  * 수행평가 수정
- * PUT /api/assessments/{assessmentId}
- * Request : AssessmentBody { subject, title, description, dueAt }
+ * 서버: PUT /api/assessments/{assessmentId}  { subject, title, content, dueDate }
  * Response: ApiResponse<TeacherAssessment>
  */
 export const updateAssessment = (assessmentId: number, body: AssessmentBody) =>
-  USE_MOCK
-    ? mock.updateAssessment(assessmentId, body)
-    : request<ApiResponse<TeacherAssessment>>("PUT", `/api/assessments/${assessmentId}`, body);
+  TEACHER_USE_MOCK ? mock.updateAssessment(assessmentId, body) : server.updateAssessment(assessmentId, body);
 
 /* =========================
    채점
@@ -197,22 +166,16 @@ export const updateAssessment = (assessmentId: number, body: AssessmentBody) =>
 
 /**
  * 수행평가 제출물 목록 (제출한 순)
- * GET /api/assessments/{assessmentId}/submissions
- * Request : 없음
- * Response: ApiResponse<Submission[]>
+ * 서버: GET /api/submissions/assessment/{assessmentId} (임시 저장 DRAFT는 빼고 최종 제출만)
+ * Response: ApiResponse<Submission[]>  ※ 서버는 파일 없이 링크만 받음
  */
 export const getSubmissions = (assessmentId: number) =>
-  USE_MOCK
-    ? mock.getSubmissions(assessmentId)
-    : request<ApiResponse<Submission[]>>("GET", `/api/assessments/${assessmentId}/submissions`);
+  TEACHER_USE_MOCK ? mock.getSubmissions(assessmentId) : server.getSubmissions(assessmentId);
 
 /**
  * 점수 입력 / 수정 (0~100 정수)
- * PATCH /api/submissions/{submissionId}/score
- * Request : { score: number }
+ * 서버: PUT /api/submissions/{submissionId}/score  { score }
  * Response: ApiResponse<Submission>
  */
 export const gradeSubmission = (submissionId: number, score: number) =>
-  USE_MOCK
-    ? mock.gradeSubmission(submissionId, score)
-    : request<ApiResponse<Submission>>("PATCH", `/api/submissions/${submissionId}/score`, { score });
+  TEACHER_USE_MOCK ? mock.gradeSubmission(submissionId, score) : server.gradeSubmission(submissionId, score);

@@ -1,12 +1,14 @@
 import { useEffect } from "react";
 import { Navigate, Outlet } from "react-router-dom";
-import { USE_MOCK } from "../../api/client";
+import { TEACHER_USE_MOCK, USE_MOCK } from "../../api/client";
 import { clearAuth, getUser, homePathFor, saveDevGuest, type Role } from "../../utils/auth";
 
 // ⚠️ 개발 중(npm run dev) + 더미 API일 때는 로그인 / 권한 제한을 풀어줌
 // → 주소창에 /student, /teacher/room/1 등을 바로 쳐도 그 역할의 게스트로 열림
-// (배포 빌드나 VITE_USE_MOCK=false일 때는 아래 원래 권한 체크가 그대로 동작)
-const DEV_BYPASS = import.meta.env.DEV && USE_MOCK;
+// (배포 빌드나 그 역할의 API가 실제 서버일 때는 아래 원래 권한 체크가 그대로 동작
+//  → 선생님 API만 실제 서버로 켜면(VITE_TEACHER_USE_MOCK=false) 선생님 화면은 실제 로그인이 필요)
+const isDevBypass = (role: Role) =>
+  import.meta.env.DEV && (role === "TEACHER" ? TEACHER_USE_MOCK : USE_MOCK);
 
 type Props = {
   role: Role;
@@ -19,7 +21,7 @@ function RequireRole({ role }: Props) {
 
   // 개발 모드: 로그인이 없거나 역할이 다르면 이 페이지 역할의 게스트로 바로 로그인
   // (자식 페이지가 데이터를 불러오기 전에 저장돼야 해서 렌더 중에 처리 - 같은 값이라 여러 번 불려도 안전)
-  if (DEV_BYPASS && user?.role !== role) {
+  if (isDevBypass(role) && user?.role !== role) {
     saveDevGuest(role);
     user = getUser();
   }

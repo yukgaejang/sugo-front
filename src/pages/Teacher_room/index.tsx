@@ -7,6 +7,7 @@ import AssessmentManager from "./AssessmentManager";
 import DeleteRoomModal from "./DeleteRoomModal";
 import { getQuestions, type Question } from "../../api/room";
 import { getRoomAssessments, getTeacherRoom } from "../../api/teacher";
+import { TEACHER_USE_MOCK } from "../../api/client";
 import { useApi } from "../../hooks/useApi";
 import { daysUntil } from "../../utils/date";
 import "../Student_main/studentMain.css";
@@ -26,7 +27,8 @@ function TeacherRoomPage() {
     const [room, assessments, questions] = await Promise.all([
       getTeacherRoom(roomId),
       getRoomAssessments(roomId),
-      getQuestions(roomId),
+      // ⚠️ 서버 Q&A는 방 단위가 아니라 수행평가 단위(댓글)라 아직 연동 전 → 실제 서버 모드에선 빈 목록
+      TEACHER_USE_MOCK ? getQuestions(roomId) : Promise.resolve({ data: [] as Question[] }),
     ]);
     return { room: room.data, assessments: assessments.data, questions: questions.data };
   }, [roomId]);
@@ -81,7 +83,7 @@ function TeacherRoomPage() {
           <div className="room-title">
             <h1>{room.title}</h1>
             <p>
-              진행중인 수행평가 {openCount}개 · 학생 {room.studentCount}명 · 초대 코드{" "}
+              진행중인 수행평가 {openCount}개 · 학생 {room.studentCount ?? "-"}명 · 초대 코드{" "}
               <button type="button" className="invite-inline" onClick={copyCode} title="복사">
                 {room.inviteCode}
               </button>

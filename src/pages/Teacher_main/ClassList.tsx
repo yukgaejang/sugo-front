@@ -52,9 +52,9 @@ function ClassList({ rooms, onAdded }: Props) {
               >
                 <span className="room-subject">{room.className}</span>
                 <span className="room-due">
-                  학생 {room.studentCount}명
+                  학생 {room.studentCount ?? "-"}명
                 </span>
-                <span className="class-open-count">진행중 {room.openCount}개</span>
+                <span className="class-open-count">진행중 {room.openCount ?? "-"}개</span>
               </button>
             </li>
           ))}
