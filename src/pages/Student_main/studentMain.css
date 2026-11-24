@@ -566,7 +566,7 @@
     color: #000000;
 }
 
-.code-input {
+:where(.modal) .code-input {
     display: block;
 
     width: 100%;
@@ -589,17 +589,17 @@
 }
 
 /* 비어 있을 땐 placeholder를 왼쪽에 작게 */
-.code-input:placeholder-shown {
+:where(.modal) .code-input:placeholder-shown {
     text-align: left;
     letter-spacing: 0;
     font-size: 14px;
 }
 
-.code-input::placeholder {
+:where(.modal) .code-input::placeholder {
     color: #BDBDBD;
 }
 
-.code-input:focus {
+:where(.modal) .code-input:focus {
     border-bottom-color: #FFCE01;
 }
 
