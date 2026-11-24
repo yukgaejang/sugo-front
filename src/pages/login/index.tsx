@@ -1,9 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import logo from "../../assets/su-go 로고.png";
 import openEye from "../../assets/open_eye.png";
 import closeEye from "../../assets/close_eye.png";
 import { login } from "../../api/auth";
+import { getUser, homePathFor, isDevGuest, normalizeRole, saveAuth } from "../../utils/auth";
 import "./login.css";
 
 const NETWORK_ERROR = "서버에 연결할 수 없습니다";
@@ -19,6 +20,7 @@ const errorMessage = (e: unknown) => {
 };
 
 function Login() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -61,13 +63,16 @@ function Login() {
     try {
       const result = await login(email, password);
 
-      // 로그인 성공: 토큰과 사용자 정보 저장
-      const { token, userId, name, role } = result.data;
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify({ userId, email, name, role }));
+      // 학생 / 선생님이 아닌 계정이면 들어갈 화면이 없으므로 저장하지 않음
+      if (!normalizeRole(result.data.role)) {
+        setPasswordError(true);
+        setPasswordErrorMessage("학생 또는 선생님 계정으로 로그인해주세요");
+        return;
+      }
 
-      // TODO: 메인 페이지로 이동 (navigate("/..."))
-      console.log("로그인 성공!", result.data);
+      // 로그인 성공: 토큰과 사용자 정보 저장 후 역할에 맞는 메인으로 (선생님 → /teacher, 학생 → /student)
+      saveAuth({ ...result.data, email: result.data.email || email });
+      navigate(homePathFor(result.data.role), { replace: true });
     } catch (err) {
       // 서버 메시지("계정이 없습니다" 등) 또는 네트워크 오류 문구
       setPasswordError(true);
@@ -76,6 +81,13 @@ function Login() {
       setLoading(false);
     }
   };
+
+  // 이미 로그인한 상태로 로그인 화면에 오면 (뒤로가기 등) 자기 메인으로
+  // (개발용 게스트는 진짜 로그인을 해볼 수 있게 그대로 둠)
+  const currentUser = getUser();
+  if (currentUser?.role && !isDevGuest()) {
+    return <Navigate to={homePathFor(currentUser.role)} replace />;
+  }
 
   return (
     <div className="page">

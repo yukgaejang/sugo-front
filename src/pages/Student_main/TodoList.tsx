@@ -1,0 +1,162 @@
+import { useState } from "react";
+import type { Todo } from "../../api/student";
+import { formatShort } from "../../utils/date";
+import { getErrorMessage } from "../../utils/error";
+
+type Props = {
+  todos: Todo[];
+  onAdd: (content: string) => Promise<void>;
+  onToggle: (todoId: number, done: boolean) => Promise<void>;
+  onDelete: (todoId: number) => Promise<void>;
+};
+
+function TodoList({ todos, onAdd, onToggle, onDelete }: Props) {
+  const [text, setText] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [pendingIds, setPendingIds] = useState<number[]>([]); // 체크/삭제 요청 중인 할 일
+  const [error, setError] = useState("");
+
+  const handleAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const value = text.trim();
+    if (value === "" || adding) return;
+
+    setAdding(true);
+    setError("");
+    try {
+      await onAdd(value);
+      setText("");
+    } catch (err) {
+      setError(getErrorMessage(err, "할 일을 추가하지 못했습니다"));
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  // 체크 / 삭제 공통: 요청 중에는 같은 항목을 또 누르지 못하게 막음
+  const runFor = async (todoId: number, action: () => Promise<void>, fallback: string) => {
+    if (pendingIds.includes(todoId)) return;
+
+    setPendingIds((prev) => [...prev, todoId]);
+    setError("");
+    try {
+      await action();
+    } catch (err) {
+      setError(getErrorMessage(err, fallback));
+    } finally {
+      setPendingIds((prev) => prev.filter((id) => id !== todoId));
+    }
+  };
+
+  return (
+    <section className="card todo-card">
+      <h2 className="card-title">오늘의 할 일</h2>
+
+      {/* 입력 */}
+      <form className="todo-form" onSubmit={handleAdd}>
+        <input
+          type="text"
+          placeholder="할 일을 입력하세요"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={100}
+        />
+        <button
+          type="submit"
+          className="todo-add"
+          aria-label="할 일 추가"
+          disabled={adding || text.trim() === ""}
+        >
+          +
+        </button>
+      </form>
+
+      {error && <p className="inline-error">{error}</p>}
+
+      {/* 목록 (없으면 빈 화면) */}
+      {todos.length === 0 ? (
+        <div className="empty-state">
+          <svg width="100" height="90" viewBox="0 0 100 90" fill="none" aria-hidden="true">
+            <path
+              d="M4 14l9 9 15-17M4 47l9 9 15-17M4 80l9 9 15-17"
+              stroke="#C4C4C4"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M48 14h48M48 47h48M48 80h48"
+              stroke="#C4C4C4"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          </svg>
+          <p>아직 등록된 할 일이 없어요</p>
+        </div>
+      ) : (
+        <ul className="todo-list">
+          {todos.map((todo) => {
+            const pending = pendingIds.includes(todo.todoId);
+
+            return (
+              <li key={todo.todoId} className={`todo-item ${todo.done ? "done" : ""}`}>
+                <label className="todo-check">
+                  <input
+                    type="checkbox"
+                    checked={todo.done}
+                    disabled={pending}
+                    onChange={() =>
+                      runFor(
+                        todo.todoId,
+                        () => onToggle(todo.todoId, !todo.done),
+                        "할 일을 수정하지 못했습니다"
+                      )
+                    }
+                  />
+                  <span className="checkbox" aria-hidden="true">
+                    <svg width="12" height="10" viewBox="0 0 12 10" fill="none">
+                      <path
+                        d="M1.5 5l3 3 6-6"
+                        stroke="white"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+
+                  <span className="todo-text">
+                    <span className="todo-title">{todo.content}</span>
+                    <span className="todo-due">{formatShort(todo.dueDate)} 마감</span>
+                  </span>
+                </label>
+
+                <button
+                  type="button"
+                  className="todo-delete"
+                  disabled={pending}
+                  onClick={() =>
+                    runFor(todo.todoId, () => onDelete(todo.todoId), "할 일을 삭제하지 못했습니다")
+                  }
+                  aria-label="할 일 삭제"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export default TodoList;

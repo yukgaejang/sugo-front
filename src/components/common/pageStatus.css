@@ -1,0 +1,66 @@
+/* =========================
+   불러오는 중 / 에러 화면
+========================= */
+
+.page-status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+
+    padding: 80px 20px;
+
+    text-align: center;
+
+    font-family: "Pretendard", sans-serif;
+    font-size: 15px;
+    color: #A39E8E;
+}
+
+.page-spinner {
+    width: 28px;
+    height: 28px;
+
+    border: 3px solid #F3EFE2;
+    border-top-color: #FFCE01;
+    border-radius: 50%;
+
+    animation: page-spin 0.8s linear infinite;
+}
+
+@keyframes page-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.page-status-error {
+    color: #D23A3A;
+}
+
+.page-status-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.page-status-actions button,
+.page-status-actions a {
+    padding: 8px 18px;
+
+    border: 1.5px solid #E5E0CC;
+    border-radius: 8px;
+
+    background-color: #FFFFFF;
+
+    font-family: inherit;
+    font-size: 13px;
+    color: #555555;
+    text-decoration: none;
+
+    cursor: pointer;
+}
+
+.page-status-actions button:hover,
+.page-status-actions a:hover {
+    background-color: #FFFAE6;
+}
