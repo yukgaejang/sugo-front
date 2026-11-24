@@ -7,6 +7,7 @@ import {
 } from "../../api/teacher";
 import JoinRoomModal from "../Student_main/JoinRoomModal";
 import CreateRoomModal from "./CreateRoomModal";
+import classEmptyIcon from "../../assets/class-empty.svg";
 
 type Props = {
   rooms: TeacherRoom[];
@@ -36,12 +37,8 @@ function ClassList({ rooms, onAdded }: Props) {
 
       {/* 목록 (없으면 빈 화면) */}
       {rooms.length === 0 ? (
-        <div className="empty-state">
-          <svg width="92" height="84" viewBox="0 0 92 84" fill="none" aria-hidden="true">
-            <path d="M22 80V4h48v76" stroke="#C4C4C4" strokeWidth="4" />
-            <path d="M2 80h88" stroke="#C4C4C4" strokeWidth="4" />
-            <path d="M58 38v10" stroke="#C4C4C4" strokeWidth="4" />
-          </svg>
+        <div className="empty-state class-list-empty">
+          <img src={classEmptyIcon} className="class-list-empty-icon" alt="" aria-hidden="true" />
           <p>아직 등록된 방이 없어요</p>
         </div>
       ) : (

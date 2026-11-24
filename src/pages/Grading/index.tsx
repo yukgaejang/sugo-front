@@ -55,7 +55,7 @@ function Grading() {
     <div className="student-page">
       <Header homePath="/teacher" />
 
-      <main className="room-page">
+      <main className="room-page grading-page fit-screen">
         <div className="room-title">
           <h1>{assessment.title} 채점</h1>
           <p>

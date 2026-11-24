@@ -173,3 +173,159 @@
         min-height: 260px;
     }
 }
+
+
+/* =========================================================
+   선생님 수행평가 등록 / 수정 (디자인 스크린샷 기준, 1728px)
+   제목 / 반응형 단위(--px) / 카드 테두리는 Teacher_room/teacherRoomPage.css의
+   .teacher-room 규칙을 같이 씀. 위치·색은 스크린샷 픽셀을 재서 맞춤.
+     카드 1060 × 700 (가운데) / 왼쪽 302 + 간격 71 + 오른쪽 570
+========================================================= */
+
+.assessment-form-page .assessment-form {
+    grid-template-columns: calc(302 * var(--px)) 1fr;
+    gap: calc(71 * var(--px));
+
+    max-width: calc(1060 * var(--px));
+    margin-top: calc(53 * var(--px));
+    padding: calc(54 * var(--px)) calc(58 * var(--px)) calc(30 * var(--px));
+
+    border-radius: calc(20 * var(--px));
+}
+
+.assessment-form-page .form-left {
+    gap: calc(38 * var(--px));
+}
+
+/* 라벨: 과목명 / 수행평가 제목 / 마감일시 / 대상 반 / 내용 */
+.assessment-form-page .form-label {
+    margin-bottom: calc(29 * var(--px));
+
+    font-size: calc(24 * var(--px));
+    font-weight: 600;
+    line-height: 1.2;
+    color: #7A6F5C;
+}
+
+.assessment-form-page .form-content .form-label {
+    margin-bottom: calc(21 * var(--px));
+
+    font-weight: 500;
+}
+
+/* 밑줄 입력칸 */
+.assessment-form-page .form-field input[type="text"],
+.assessment-form-page .form-field input[type="datetime-local"] {
+    height: calc(34 * var(--px));
+
+    border-bottom: 2px solid #DBD5C2;
+
+    font-size: calc(20 * var(--px));
+    font-weight: 500;
+    color: #474343;
+}
+
+.assessment-form-page .form-field input::placeholder,
+.assessment-form-page .form-field input.empty {
+    color: #BDBDBD;
+}
+
+.assessment-form-page .form-field input:focus {
+    border-bottom-color: #FFCE01;
+}
+
+/* 대상 반 체크박스 (28, 줄 간격 10) */
+.assessment-form-page fieldset .form-label {
+    margin-bottom: calc(12 * var(--px));
+}
+
+.assessment-form-page .target-rooms {
+    gap: calc(10 * var(--px));
+}
+
+.assessment-form-page .target-room {
+    gap: calc(15 * var(--px));
+
+    font-size: calc(16 * var(--px));
+    font-weight: 600;
+    color: #C8B384;
+}
+
+.assessment-form-page .target-room .checked {
+    color: #474343;
+}
+
+.assessment-form-page .target-room .checkbox {
+    width: calc(28 * var(--px));
+    height: calc(28 * var(--px));
+
+    border: 2px solid #F0E9DB;
+    border-radius: calc(8 * var(--px));
+}
+
+.assessment-form-page .target-room .checkbox svg {
+    width: calc(16 * var(--px));
+    height: auto;
+}
+
+.assessment-form-page .form-note {
+    margin: calc(-6 * var(--px)) 0 calc(10 * var(--px));
+
+    font-size: max(calc(13 * var(--px)), 10px);
+    color: #B3A991;
+}
+
+/* 내용 (570 × 472) */
+.assessment-form-page .form-content {
+    flex: none;
+}
+
+.assessment-form-page .form-content textarea {
+    flex: none;
+
+    height: calc(472 * var(--px));
+    min-height: 0;
+    padding: calc(24 * var(--px)) calc(28 * var(--px));
+
+    border: 2px solid #F0E9DB;
+    border-radius: calc(20 * var(--px));
+
+    resize: none;
+
+    font-size: calc(18 * var(--px));
+    line-height: 1.6;
+    color: #474343;
+}
+
+.assessment-form-page .form-content textarea::placeholder {
+    font-size: calc(18 * var(--px));
+    color: #BDBDBD;
+}
+
+.assessment-form-page .form-content textarea:focus {
+    border-color: #FFCE01;
+}
+
+/* 등록하기 (570 × 64) */
+.assessment-form-page .form-submit {
+    height: calc(64 * var(--px));
+    margin-top: calc(29 * var(--px));
+
+    border-radius: calc(20 * var(--px));
+
+    font-size: calc(20 * var(--px));
+    font-weight: 700;
+}
+
+@media (max-width: 860px) {
+    .assessment-form-page .assessment-form {
+        grid-template-columns: 1fr;
+        gap: 36px;
+
+        padding: 30px 22px;
+    }
+
+    .assessment-form-page .form-content textarea {
+        height: 300px;
+    }
+}

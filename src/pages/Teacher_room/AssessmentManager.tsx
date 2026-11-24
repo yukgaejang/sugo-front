@@ -56,7 +56,7 @@ function AssessmentManager({ assessments }: Props) {
       )}
 
       {visible.length === 0 ? (
-        <div className="empty-state">
+        <div className="empty-state manage-empty">
           <svg width="80" height="96" viewBox="0 0 80 96" fill="none" aria-hidden="true">
             <rect x="4" y="10" width="72" height="82" rx="10" stroke="#C4C4C4" strokeWidth="4" />
             <rect x="26" y="2" width="28" height="16" rx="8" fill="#FFFFFF" stroke="#C4C4C4" strokeWidth="4" />
