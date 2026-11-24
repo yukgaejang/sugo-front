@@ -1,0 +1,415 @@
+/* =========================================================
+   학생 방 페이지 - 선생님 방(Teacher_room/teacherRoomPage.css)과 같은 비율로 맞춤
+   기본 스타일은 studentRoom.css를 그대로 쓰고, 여기서는 .student-room 안에서만 덮어씀
+   (선생님 방 / 수행평가 등록 / 채점 페이지에는 영향 없음)
+
+   크기는 선생님 방과 같은 반응형 단위 --px 사용 (디자인 1728px 기준의 1px)
+     = 화면 너비 / 1728 (0.75px ~ 1px)
+   960px 이하는 한 줄로 쌓이고, 넓은 화면은 맨 아래 "한 화면 맞춤"에서 화면 높이에 맞춤
+========================================================= */
+
+.room-page.student-room {
+    --px: clamp(0.75px, calc(100vw / 1728), 1px);
+
+    max-width: calc(1506 * var(--px) + 80px);
+    padding-top: calc(89 * var(--px));
+    padding-bottom: calc(30 * var(--px));
+}
+
+
+/* =========================
+   제목
+========================= */
+
+.student-room .room-title h1 {
+    font-size: calc(52 * var(--px));
+    font-weight: 700;
+    line-height: 1.19;
+    color: #474343;
+}
+
+.student-room .room-title p {
+    margin-top: calc(15 * var(--px));
+
+    font-size: calc(18 * var(--px));
+    color: #B3A991;
+}
+
+
+/* =========================
+   레이아웃: 왼쪽(수행평가 + 제출) / 오른쪽 481(Q&A + 점수)
+========================= */
+
+.student-room .room-layout {
+    gap: calc(56 * var(--px));
+
+    margin-top: calc(48 * var(--px));
+}
+
+@media (min-width: 961px) {
+    .student-room .room-layout {
+        grid-template-columns: 1fr calc(481 * var(--px));
+    }
+}
+
+.student-room .room-column {
+    gap: calc(24 * var(--px));
+}
+
+.student-room .card {
+    border: 2px solid #F0E9DB;
+    border-radius: calc(30 * var(--px));
+}
+
+.student-room .card-title {
+    font-size: calc(28 * var(--px));
+    font-weight: 700;
+    color: #474343;
+}
+
+
+/* =========================
+   수행평가 카드 (선생님 방 수행평가 항목과 같은 느낌)
+========================= */
+
+.student-room .assessment-list {
+    gap: calc(20 * var(--px));
+}
+
+.student-room .assessment-card {
+    grid-template-columns: calc(220 * var(--px)) 1fr;
+    gap: calc(28 * var(--px));
+
+    padding: calc(24 * var(--px)) calc(28 * var(--px));
+
+    border-radius: calc(20 * var(--px));
+
+    box-shadow: 0 calc(3 * var(--px)) calc(4 * var(--px)) rgba(71, 67, 67, 0.04);
+}
+
+.student-room .assessment-card.selected {
+    border-color: #FFCE01;
+}
+
+.student-room .assessment-summary {
+    gap: calc(12 * var(--px));
+}
+
+.student-room .assessment-badges {
+    gap: calc(8 * var(--px));
+}
+
+.student-room .badge {
+    display: inline-flex;
+    align-items: center;
+
+    height: calc(24 * var(--px));
+    padding: 0 calc(13 * var(--px));
+
+    font-size: max(calc(12 * var(--px)), 10px);
+    font-weight: 600;
+}
+
+.student-room .assessment-title {
+    font-size: calc(32 * var(--px));
+    line-height: 1.19;
+    color: #474343;
+}
+
+.student-room .assessment-due {
+    font-size: calc(14 * var(--px));
+    color: #BDBDBD;
+}
+
+.student-room .assessment-desc {
+    font-size: calc(16 * var(--px));
+    line-height: 1.4;
+}
+
+.student-room .more-button {
+    font-size: calc(15 * var(--px));
+    color: #C8B384;
+}
+
+.student-room .assessment-empty {
+    min-height: calc(314 * var(--px));
+}
+
+
+/* =========================
+   제출하기
+========================= */
+
+.student-room .submit-card {
+    padding: calc(29 * var(--px)) calc(33 * var(--px)) calc(30 * var(--px));
+}
+
+.student-room .submit-header {
+    gap: calc(12 * var(--px));
+
+    margin-bottom: calc(20 * var(--px));
+}
+
+.student-room .submit-target {
+    padding: calc(4 * var(--px)) calc(13 * var(--px));
+
+    background-color: #FAF2CF;
+
+    font-size: max(calc(12 * var(--px)), 10px);
+    color: #D59C56;
+}
+
+.student-room .submit-card form {
+    gap: calc(14 * var(--px));
+}
+
+.student-room .submit-link {
+    height: calc(44 * var(--px));
+    padding: 0 calc(11 * var(--px));
+
+    border: 2px solid #F0E9DB;
+    border-radius: calc(10 * var(--px));
+
+    font-size: calc(15 * var(--px));
+    color: #474343;
+}
+
+.student-room .submit-link:focus {
+    border-color: #FFCE01;
+}
+
+.student-room .file-box {
+    gap: calc(8 * var(--px));
+
+    height: calc(72 * var(--px));
+    padding: 0 calc(18 * var(--px));
+
+    border: 2px solid #F0E9DB;
+    border-radius: calc(10 * var(--px));
+
+    font-size: calc(16 * var(--px));
+}
+
+.student-room .file-box:hover {
+    border-color: #FFCE01;
+}
+
+.student-room .file-box.disabled:hover {
+    border-color: #F0E9DB;
+}
+
+.student-room .file-name {
+    font-size: calc(15 * var(--px));
+}
+
+.student-room .submit-button {
+    height: calc(44 * var(--px));
+
+    border-radius: calc(10 * var(--px));
+
+    font-size: calc(16 * var(--px));
+    font-weight: 700;
+}
+
+
+/* =========================
+   Q&A (선생님 방과 같은 치수)
+========================= */
+
+.student-room .qna-card {
+    min-height: calc(408 * var(--px));
+    padding: calc(29 * var(--px)) calc(32 * var(--px)) calc(30 * var(--px)) calc(33 * var(--px));
+}
+
+.student-room .qna-title {
+    margin: 0 0 calc(24 * var(--px)) calc(4 * var(--px));
+
+    font-size: calc(28 * var(--px));
+}
+
+.student-room .qna-list {
+    max-height: calc(360 * var(--px));
+}
+
+.student-room .qna-thread {
+    padding: calc(13 * var(--px)) 0 calc(11 * var(--px));
+
+    border-bottom: 1px solid #DBD5C2;
+}
+
+.student-room .qna-item {
+    padding: calc(6 * var(--px)) 0;
+}
+
+.student-room .qna-item + .qna-item {
+    padding-top: calc(8 * var(--px));
+}
+
+.student-room .qna-content {
+    font-size: calc(18 * var(--px));
+    font-weight: 500;
+    color: #474343;
+}
+
+.student-room .qna-meta {
+    margin-top: calc(8 * var(--px));
+
+    font-size: max(calc(12 * var(--px)), 10px);
+    font-weight: 500;
+    color: #C8B384;
+}
+
+.student-room .qna-reply {
+    margin-right: calc(14 * var(--px));
+    padding: 0;
+}
+
+.student-room .qna-reply-icon {
+    width: calc(28 * var(--px));
+    height: calc(28 * var(--px));
+}
+
+.student-room .qna-form {
+    gap: calc(17 * var(--px));
+
+    margin-top: calc(38 * var(--px));
+}
+
+.student-room .qna-form.reply {
+    margin: calc(4 * var(--px)) 0 calc(6 * var(--px));
+}
+
+.student-room .qna-form input {
+    height: calc(44 * var(--px));
+    padding: 0 calc(11 * var(--px));
+
+    border: 2px solid #F0E9DB;
+    border-radius: calc(10 * var(--px));
+
+    font-size: calc(15 * var(--px));
+    color: #474343;
+}
+
+.student-room .qna-form input:focus {
+    border-color: #FFCE01;
+}
+
+.student-room .qna-form button {
+    width: calc(70 * var(--px));
+    height: calc(44 * var(--px));
+
+    border-radius: calc(10 * var(--px));
+
+    font-size: calc(14 * var(--px));
+    font-weight: 700;
+}
+
+
+/* =========================
+   점수 확인 (Q&A 카드와 같은 여백)
+========================= */
+
+.student-room .score-card {
+    min-height: calc(176 * var(--px));
+    padding: calc(29 * var(--px)) calc(32 * var(--px)) calc(30 * var(--px)) calc(33 * var(--px));
+}
+
+.student-room .score-list {
+    margin-top: calc(12 * var(--px));
+}
+
+.student-room .score-item {
+    gap: calc(10 * var(--px));
+
+    padding: calc(16 * var(--px)) calc(6 * var(--px));
+
+    border-bottom: 1px solid #DBD5C2;
+}
+
+.student-room .score-title {
+    font-size: calc(18 * var(--px));
+    font-weight: 500;
+    color: #474343;
+}
+
+.student-room .score-count {
+    margin-top: calc(6 * var(--px));
+
+    font-size: max(calc(12 * var(--px)), 10px);
+    font-weight: 500;
+    color: #C8B384;
+}
+
+.student-room .score-value {
+    font-size: calc(24 * var(--px));
+    color: #474343;
+}
+
+.student-room .score-pending {
+    font-size: calc(15 * var(--px));
+}
+
+
+/* =========================
+   빈 화면 (수행평가 / Q&A / 점수 없을 때)
+========================= */
+
+.student-room .empty-state {
+    gap: calc(30 * var(--px));
+}
+
+.student-room .empty-state svg {
+    width: calc(100 * var(--px));
+    height: auto;
+}
+
+.student-room .empty-state p {
+    font-size: calc(20 * var(--px));
+    font-weight: 500;
+    color: #BDBDBD;
+}
+
+
+/* =========================
+   좁은 화면 (휴대폰)
+========================= */
+
+@media (max-width: 600px) {
+    .student-room .room-title h1 {
+        font-size: 30px;
+    }
+
+    .student-room .assessment-card {
+        grid-template-columns: 1fr;
+
+        padding: 14px 16px 18px;
+    }
+
+    .student-room .submit-card,
+    .student-room .qna-card,
+    .student-room .score-card {
+        padding: 22px 18px;
+    }
+}
+
+
+/* =========================
+   한 화면 맞춤 (넓고 너무 낮지 않은 화면)
+   카드 배치 / 스크롤은 studentRoom.css의 "한 화면 맞춤 - 학생 방"을 그대로 쓰고,
+   여기서는 큰 여백만 선생님 방과 같은 값으로 바꿈 (화면 높이에 따라 줄어듦)
+========================= */
+
+@media (min-width: 961px) and (min-height: 560px) {
+    .room-page.student-room.fit-screen {
+        padding-top: min(calc(89 * var(--px)), 8.0vh);
+        padding-bottom: min(calc(30 * var(--px)), 2.7vh);
+    }
+
+    .student-room.fit-screen .room-layout {
+        margin-top: min(calc(48 * var(--px)), 4.3vh);
+    }
+
+    .student-room.fit-screen .room-column {
+        gap: min(calc(24 * var(--px)), 2.2vh);
+    }
+}

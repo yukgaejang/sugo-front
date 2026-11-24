@@ -17,6 +17,7 @@ import { useApi } from "../../hooks/useApi";
 import { daysUntil } from "../../utils/date";
 import "../Student_main/studentMain.css";
 import "./studentRoom.css";
+import "./studentRoomPage.css";
 
 function StudentRoom() {
   const roomId = Number(useParams().id);
