@@ -133,7 +133,7 @@
     position: relative;
 }
 
-.code-input {
+.signup-code-input {
     padding-right: 60px !important;
 }
 
@@ -253,7 +253,7 @@
     font-weight: 600;
     line-height: 20px;
 
-    color: #000;
+    color: #222222;
 
     text-decoration: underline;
 
@@ -312,7 +312,7 @@
     font-size: 16px;
     font-weight: 600;
 
-    color: #000;
+    color: #222222;
 
     cursor: pointer;
 }
@@ -441,7 +441,7 @@
     font-weight: 700;
     text-align: center;
 
-    color: #111;
+    color: #222222;
 }
 
 .policy-close {
@@ -495,7 +495,7 @@
     font-size: 15px;
     font-weight: 700;
 
-    color: #111;
+    color: #222222;
 }
 
 .policy-num {
@@ -514,7 +514,7 @@
     font-size: 12px;
     font-weight: 700;
 
-    color: #000;
+    color: #222222;
 }
 
 .policy-list {
@@ -586,7 +586,7 @@
     font-size: 15px;
     font-weight: 700;
 
-    color: #000;
+    color: #222222;
 
     cursor: pointer;
 }
