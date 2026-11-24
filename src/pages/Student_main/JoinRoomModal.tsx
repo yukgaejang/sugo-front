@@ -3,6 +3,8 @@ import type { ApiResponse } from "../../api/client";
 import type { ClassInfo } from "../../api/student";
 import { useModal } from "../../hooks/useModal";
 import { getErrorMessage } from "../../utils/error";
+import arrowLeftIcon from "../../assets/arrow-left.svg";
+import "./roomModal.css";
 
 const CODE_LENGTH = 6;
 
@@ -84,9 +86,9 @@ function JoinRoomModal<T>({ joinedIds, findByCode, join, hint, onJoined, onClose
       : error;
 
   return (
-    <div className="modal-overlay" onClick={handleOverlayClick}>
+    <div className="modal-overlay room-modal-overlay" onClick={handleOverlayClick}>
       <div
-        className="modal"
+        className="modal room-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="join-title"
@@ -99,15 +101,7 @@ function JoinRoomModal<T>({ joinedIds, findByCode, join, hint, onJoined, onClose
           disabled={joining}
           aria-label="닫기"
         >
-          <svg width="10" height="16" viewBox="0 0 10 16" fill="none">
-            <path
-              d="M8 2L2 8l6 6"
-              stroke="#000000"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <img src={arrowLeftIcon} alt="" />
         </button>
 
         <h2 id="join-title" className="modal-title">방 참여</h2>

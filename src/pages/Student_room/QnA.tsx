@@ -14,8 +14,8 @@ type Props = {
 
 function ReplyIcon() {
   return (
-    <svg width="18" height="16" viewBox="0 0 18 16" fill="none" aria-hidden="true">
-      <path d="M16 2v6a2 2 0 01-2 2H3M7 6l-4 4 4 4" stroke="#000000" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <svg className="qna-reply-icon" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <path d="M22 7v6.5a2.5 2.5 0 01-2.5 2.5H6M10.5 11.5L6 16l4.5 4.5" stroke="#000000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -106,7 +106,7 @@ function QnA({ roomId, questions, onChange, mode = "student" }: Props) {
               key={q.questionId}
               className={`qna-thread ${isTeacher && replyTo === q.questionId ? "answering" : ""}`}
             >
-              {[q, ...q.answers].map((item) => (
+              {[q, ...q.answers].map((item, i, items) => (
                 <div key={"answerId" in item ? `a${item.answerId}` : `q${q.questionId}`} className="qna-item">
                   <div>
                     <p className="qna-content">{item.content}</p>
@@ -114,15 +114,18 @@ function QnA({ roomId, questions, onChange, mode = "student" }: Props) {
                       {item.authorName} · {timeAgo(item.createdAt)}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    className="qna-reply"
-                    onClick={() => toggleReply(q.questionId)}
-                    aria-label={isTeacher ? "이 질문에 답변하기" : "답글 달기"}
-                    aria-pressed={replyTo === q.questionId}
-                  >
-                    <ReplyIcon />
-                  </button>
+                  {/* 화살표는 질문/답변 묶음의 마지막 줄에만 */}
+                  {i === items.length - 1 && (
+                    <button
+                      type="button"
+                      className="qna-reply"
+                      onClick={() => toggleReply(q.questionId)}
+                      aria-label={isTeacher ? "이 질문에 답변하기" : "답글 달기"}
+                      aria-pressed={replyTo === q.questionId}
+                    >
+                      <ReplyIcon />
+                    </button>
+                  )}
                 </div>
               ))}
 
