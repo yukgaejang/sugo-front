@@ -4,6 +4,7 @@ import openEye from "../../assets/open_eye.png";
 import closeEye from "../../assets/close_eye.png";
 import type { SignupForm } from "./types";
 import { sendSignupCode, resendSignupCode, verifySignup } from "../../api/auth";
+import { getErrorMessage } from "../../utils/error";
 
 type Props = {
   form: SignupForm;
@@ -91,9 +92,9 @@ function StepAccount({ form, setForm, onNext }: Props) {
       alert("인증번호가 발송되었습니다. 이메일을 확인해 주세요!");
       setCodeSent(true);
       setSecondsLeft(CODE_SECONDS);
-    } catch (error: any) {
+    } catch (error) {
       console.error("인증번호 발송 오류:", error);
-      alert(error.message || "인증번호 발송에 실패했습니다.");
+      alert(getErrorMessage(error, "인증번호 발송에 실패했습니다."));
     } finally {
       setLoading(false);
     }
@@ -124,9 +125,9 @@ function StepAccount({ form, setForm, onNext }: Props) {
       // 인증번호 코드 검증 API 호출
       await verifySignup(form.email, form.code);
       onNext();
-    } catch (error: any) {
+    } catch (error) {
       console.error("인증번호 검증 오류:", error);
-      alert(error.message || "인증번호가 올바르지 않습니다.");
+      alert(getErrorMessage(error, "인증번호가 올바르지 않습니다."));
     } finally {
       setLoading(false);
     }

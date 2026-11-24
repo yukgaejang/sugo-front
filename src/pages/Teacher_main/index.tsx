@@ -38,7 +38,7 @@ function TeacherMain() {
     <div className="student-page">
       <Header showName />
 
-      <main className="student-main">
+      <main className="student-main teacher-main fit-screen">
         {/* 달력: 담당 수행평가의 마감일 */}
         <Calendar
           events={assessments.map((a) => ({

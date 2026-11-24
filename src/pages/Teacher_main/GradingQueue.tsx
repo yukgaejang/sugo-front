@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import type { TeacherAssessment } from "../../api/teacher";
 import { formatShort, toKey } from "../../utils/date";
+import gradingEmptyIcon from "../../assets/grading-empty.svg";
 
 type Props = {
   assessments: TeacherAssessment[];
@@ -45,11 +46,8 @@ function GradingQueue({ assessments }: Props) {
       <h2 className="card-title grading-title">채점 대기</h2>
 
       {groups.length === 0 ? (
-        <div className="empty-state">
-          <svg width="90" height="90" viewBox="0 0 90 90" fill="none" aria-hidden="true">
-            <circle cx="45" cy="45" r="42" stroke="#C4C4C4" strokeWidth="3.5" />
-            <path d="M28 46l12 12 22-24" stroke="#C4C4C4" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+        <div className="empty-state grading-queue-empty">
+          <img src={gradingEmptyIcon} className="grading-empty-icon" alt="" aria-hidden="true" />
           <p>채점할 게 없어요</p>
         </div>
       ) : (

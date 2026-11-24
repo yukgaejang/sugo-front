@@ -2,6 +2,9 @@ import { useState } from "react";
 import { createRoom, type TeacherRoom } from "../../api/teacher";
 import { useModal } from "../../hooks/useModal";
 import { getErrorMessage } from "../../utils/error";
+import arrowLeftIcon from "../../assets/arrow-left.svg";
+import copyDoneIcon from "../../assets/copy-done.svg";
+import "../Student_main/roomModal.css";
 
 const GRADES = [1, 2, 3];
 
@@ -53,47 +56,50 @@ function CreateRoomModal({ onCreated, onClose }: Props) {
   };
 
   return (
-    <div className="modal-overlay" onClick={handleOverlayClick}>
+    <div className="modal-overlay room-modal-overlay" onClick={handleOverlayClick}>
       <div
-        className="modal"
+        className="modal room-modal create-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-title"
         onClick={(e) => e.stopPropagation()}
       >
-        {!created && (
-          <button
-            type="button"
-            className="modal-back"
-            onClick={onClose}
-            disabled={loading}
-            aria-label="닫기"
-          >
-            <svg width="10" height="16" viewBox="0 0 10 16" fill="none">
-              <path d="M8 2L2 8l6 6" stroke="#000000" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        )}
+        <button
+          type="button"
+          className="modal-back"
+          onClick={onClose}
+          disabled={loading}
+          aria-label="닫기"
+        >
+          <img src={arrowLeftIcon} alt="" />
+        </button>
 
         {created ? (
-          /* 만들기 완료: 초대 코드 안내 */
+          /* 만들기 완료: 클래스명 + 초대 코드 */
           <>
-            <h2 id="create-title" className="modal-title">방이 만들어졌어요</h2>
-            <p className="created-room-name">{created.title}</p>
+            <h2 id="create-title" className="modal-title">방 만들기</h2>
 
-            <p className="modal-label">초대 코드</p>
-            <div className="invite-code-box">
-              <span className="invite-code">{created.inviteCode}</span>
-              <button type="button" className="copy-button" onClick={copyCode}>
-                {copied ? "복사됨" : "복사"}
-              </button>
+            <p className="modal-label">클래스명</p>
+            <p className="created-class-name">{created.title}</p>
+
+            <p className="created-share-hint">아래 코드를 학생들에게 공유하세요</p>
+            <div className="created-code-box">
+              <span>{created.inviteCode}</span>
             </div>
-            <p className={`code-message ${error ? "error" : ""}`}>
-              {error || "학생들에게 이 코드를 알려주세요"}
-            </p>
+
+            {error && <p className="created-error">{error}</p>}
+
+            <button
+              type="button"
+              className="copy-code-button"
+              onClick={copyCode}
+              aria-label={copied ? "복사됨" : "코드 복사하기"}
+            >
+              {copied ? <img src={copyDoneIcon} alt="" /> : "코드 복사하기"}
+            </button>
 
             <button type="button" className="join-button" onClick={onClose}>
-              확인
+              완료
             </button>
           </>
         ) : (

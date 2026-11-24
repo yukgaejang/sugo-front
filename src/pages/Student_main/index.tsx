@@ -15,6 +15,7 @@ import {
 import { useApi } from "../../hooks/useApi";
 import { todayKey } from "../../utils/date";
 import "./studentMain.css";
+import "./studentHome.css";
 
 function StudentMain() {
   // 할 일 / 내 방 목록 불러오기 (달력과 할 일 목록이 같은 todos를 봄)
@@ -64,7 +65,7 @@ function StudentMain() {
     <div className="student-page">
       <Header />
 
-      <main className="student-main">
+      <main className="student-main student-home fit-screen">
         <Calendar
           events={todos.map((t) => ({
             id: t.todoId,

@@ -186,3 +186,56 @@
         padding: 12px 16px 22px;
     }
 }
+
+
+/* =========================
+   한 화면 맞춤 - 채점 페이지 (넓고 너무 낮지 않은 화면)
+   제출 목록 표가 남는 높이에 맞춰 줄어들고, 학생이 많으면 표 안에서 스크롤
+   (표 머리줄은 스크롤해도 위에 붙어 있음)
+========================= */
+
+@media (min-width: 961px) and (min-height: 560px) {
+    .room-page.grading-page.fit-screen {
+        display: flex;
+        flex-direction: column;
+
+        height: calc(100dvh - 69px);
+        padding-top: min(40px, 5vh);
+        padding-bottom: min(40px, 4vh);
+    }
+
+    .grading-page.fit-screen .room-title {
+        flex: none;
+    }
+
+    .grading-page.fit-screen .grading-stat {
+        flex: none;
+        align-self: flex-start;
+
+        margin-top: min(40px, 4vh);
+    }
+
+    .grading-page.fit-screen .grading-table-card {
+        flex: 0 1 auto;
+        display: flex;
+        flex-direction: column;
+
+        min-height: 0;
+        margin-top: min(26px, 3vh);
+    }
+
+    .grading-page.fit-screen .grading-table-wrap {
+        flex: 1 1 auto;
+
+        min-height: 0;
+        overflow: auto;
+    }
+
+    .grading-page.fit-screen .grading-table th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+
+        background-color: #FFFFFF;
+    }
+}

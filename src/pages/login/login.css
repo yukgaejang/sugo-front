@@ -245,6 +245,7 @@ body {
     font-size: 16px;
 
     line-height: 23px;
+
 }
 
 
@@ -320,4 +321,20 @@ body {
         width: calc(100% - 40px);
         max-width: 520px;
     }
+}
+
+
+/* =========================
+   한 화면 맞춤 (낮은 화면)
+   로그인 카드는 공간이 있으면 디자인 높이(544px), 낮은 화면에서는 내용 높이까지 줄어듦
+   로고 아래 여백도 화면 높이에 따라 줄어듦
+========================= */
+
+.login-wrapper > img {
+    margin-bottom: min(33px, 3vh);
+}
+
+.login-box {
+    height: auto;
+    min-height: min(544px, calc(100vh - 140px));
 }

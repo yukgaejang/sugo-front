@@ -17,6 +17,7 @@ import { useApi } from "../../hooks/useApi";
 import { daysUntil } from "../../utils/date";
 import "../Student_main/studentMain.css";
 import "./studentRoom.css";
+import "./studentRoomPage.css";
 
 function StudentRoom() {
   const roomId = Number(useParams().id);
@@ -81,7 +82,7 @@ function StudentRoom() {
     <div className="student-page">
       <Header homePath="/student" />
 
-      <main className="room-page">
+      <main className="room-page student-room fit-screen">
         <div className="room-title">
           <h1>{room.title}</h1>
           <p>진행중인 수행평가 {openCount}개</p>

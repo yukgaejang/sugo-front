@@ -1,0 +1,455 @@
+/* =========================================================
+   학생 메인 - 선생님 메인(teacherMain.css)과 같은 비율로 맞춤
+   기본 스타일은 studentMain.css를 그대로 쓰고, 여기서는 .student-home 안에서만 덮어씀
+   (선생님 메인 / 학생 방 등 다른 화면에는 영향 없음)
+
+   --px = 디자인(1728 × 1025 화면)의 1px. 크기는 calc(숫자 * var(--px)) 로 씀
+   화면 너비 / 1728 과 (화면 높이 - 헤더 69) / 956 중 작은 값 (최대 1px, 최소 0.6px)
+   → 화면이 디자인보다 낮으면 가로도 같은 비율로 줄어서 디자인 비율이 유지됨
+     (너비로만 맞추면 가로는 그대로인데 세로만 눌려서 달력이 납작해짐)
+========================================================= */
+
+.student-main.student-home {
+    --px: clamp(0.6px, min(100vw / 1728, (100dvh - 69px) / 956), 1px);
+}
+
+
+/* =========================
+   전체 레이아웃
+   왼쪽 달력 / 오른쪽 592 (오늘의 할 일 + 수행평가 방 목록)
+========================= */
+
+.student-main.student-home {
+    /* 전체 콘텐츠 너비 (Figma 학생 메인 디자인 1520, 선생님 메인과 같음)
+       줄이면 달력 가로만 좁아짐. 오른쪽 카드(592)는 그대로 */
+    --content-width: 1520;
+
+    /* 달력 ↔ 오른쪽 카드 사이 간격 (디자인 38)
+       늘린 만큼 전체 너비도 같이 늘어나서 카드 크기는 그대로 */
+    --center-gap: 60;
+
+    column-gap: calc(var(--center-gap) * var(--px));
+
+    max-width: calc((var(--content-width) + var(--center-gap) - 38) * var(--px) + 80px); /* 콘텐츠 + 좌우 여백 40px씩 */
+    padding-top: calc(67 * var(--px));
+    padding-bottom: calc(30 * var(--px));
+}
+
+.student-home .student-side {
+    gap: calc(47 * var(--px));
+}
+
+@media (min-width: 961px) {
+    .student-main.student-home {
+        grid-template-columns: 1fr calc(592 * var(--px));
+    }
+}
+
+.student-home .card {
+    border: 2px solid #F0E9DB;
+    border-radius: calc(30 * var(--px));
+}
+
+.student-home .card-title {
+    font-size: calc(26 * var(--px));
+    font-weight: 700;
+    color: #474343;
+}
+
+
+/* =========================
+   달력 (선생님 메인과 같은 치수)
+========================= */
+
+.student-home .calendar-card {
+    padding: calc(37 * var(--px)) calc(40 * var(--px));
+}
+
+.student-home .calendar-header {
+    min-height: calc(36 * var(--px));
+    margin-bottom: calc(40 * var(--px));
+}
+
+.student-home .month-nav {
+    gap: calc(16 * var(--px));
+}
+
+.student-home .month-button {
+    width: calc(36 * var(--px));
+    height: calc(35 * var(--px));
+
+    border: 2px solid #EAE2D2;
+    border-radius: calc(10 * var(--px));
+
+    font-size: calc(20 * var(--px));
+    color: #8A7F6A;
+}
+
+.student-home .month-label {
+    min-width: 0;
+
+    font-size: calc(24 * var(--px));
+    color: #474343;
+}
+
+.student-home .calendar-grid {
+    gap: calc(16 * var(--px));
+}
+
+.student-home .calendar-grid.weekdays {
+    margin-bottom: calc(14 * var(--px));
+
+    font-size: calc(16 * var(--px));
+    font-weight: 700;
+    color: #9A8F78;
+}
+
+.student-home .day {
+    height: calc(92 * var(--px));
+
+    border-radius: calc(14 * var(--px));
+
+    font-size: calc(20 * var(--px));
+    font-weight: 700;
+    color: #2B2620;
+}
+
+/* 오늘: 조금 크고 진하게 */
+.student-home .day.today {
+    font-size: calc(22 * var(--px));
+    color: #000000;
+}
+
+/* 선택한 날: 노란 칸 + 글자는 어두운 색 그대로 */
+.student-home .day.selected,
+.student-home .day.selected:hover {
+    background-color: #FFCE01;
+    color: #3A3226;
+}
+
+.student-home .day-dot {
+    bottom: calc(14 * var(--px));
+
+    width: calc(10 * var(--px));
+    height: calc(10 * var(--px));
+
+    background-color: #EFB93E;
+}
+
+.student-home .day.selected .day-dot {
+    background-color: #FFFFFF;
+}
+
+.student-home .calendar-detail {
+    margin-top: calc(20 * var(--px));
+    padding-top: calc(20 * var(--px));
+
+    border-top: 2px dashed #EFE7D8;
+}
+
+.student-home .detail-date {
+    margin-bottom: calc(20 * var(--px));
+
+    font-size: calc(18 * var(--px));
+    color: #9A8F78;
+}
+
+.student-home .detail-list li,
+.student-home .detail-empty {
+    font-size: calc(18 * var(--px));
+    color: #B3A991;
+}
+
+/* 일정이 많아도 달력이 길어지지 않게 3줄 정도까지만 보이고 스크롤 */
+.student-home .detail-list {
+    max-height: calc(80 * var(--px));
+    overflow-y: auto;
+}
+
+/* 달력 높이 맞추기 (넓은 화면): 달력 카드는 오른쪽 카드 2개 높이에 맞추고,
+   남는/모자란 높이는 날짜 칸이 나눠 가짐. 날짜 칸은 최대 92까지만 커짐 */
+@media (min-width: 961px) {
+    .student-home .calendar-card {
+        display: flex;
+        flex-direction: column;
+
+        min-height: 0;
+    }
+
+    .student-home .calendar-grid.days {
+        flex: 1 1 0;
+        min-height: 0;
+
+        grid-auto-rows: minmax(0, 1fr);
+    }
+
+    .student-home .calendar-grid.days .day {
+        align-self: center;
+
+        height: 100%;
+        max-height: calc(92 * var(--px));
+    }
+}
+
+
+/* =========================
+   오늘의 할 일 (채점 대기 카드와 같은 크기)
+========================= */
+
+.student-home .todo-card {
+    min-height: calc(416 * var(--px));
+    padding: calc(41 * var(--px)) calc(52 * var(--px)) calc(30 * var(--px));
+}
+
+.student-home .todo-form {
+    gap: calc(16 * var(--px));
+
+    margin: calc(18 * var(--px)) 0 calc(24 * var(--px));
+}
+
+.student-home .todo-form input {
+    height: calc(48 * var(--px));
+    padding: 0 calc(14 * var(--px));
+
+    border: 2px solid #F0E9DB;
+    border-radius: calc(10 * var(--px));
+
+    font-size: max(calc(15 * var(--px)), 12px);
+}
+
+.student-home .todo-form input:focus {
+    border-color: #FFCE01;
+}
+
+.student-home .todo-add {
+    width: calc(48 * var(--px));
+    height: calc(48 * var(--px));
+
+    border-radius: calc(10 * var(--px));
+
+    font-size: calc(24 * var(--px));
+}
+
+.student-home .todo-list {
+    gap: calc(36 * var(--px));
+}
+
+.student-home .todo-check {
+    gap: calc(12 * var(--px));
+}
+
+.student-home .checkbox {
+    width: calc(34 * var(--px));
+    height: calc(34 * var(--px));
+
+    border: 2px solid #F0E9DB;
+    border-radius: calc(8 * var(--px));
+}
+
+.student-home .todo-text {
+    gap: calc(4 * var(--px));
+}
+
+.student-home .todo-title {
+    font-size: calc(16 * var(--px));
+    color: #474343;
+}
+
+.student-home .todo-due {
+    font-size: max(calc(12 * var(--px)), 10px);
+    font-weight: 500;
+    color: #C8B384;
+}
+
+
+/* =========================
+   수행평가 방 목록 (내 클래스 카드와 같은 크기)
+========================= */
+
+.student-home .room-card {
+    min-height: calc(416 * var(--px));
+    padding: calc(42 * var(--px)) calc(30 * var(--px)) calc(30 * var(--px));
+}
+
+.student-home .room-header {
+    margin-bottom: calc(14 * var(--px));
+}
+
+.student-home .room-join {
+    height: calc(28 * var(--px));
+    padding: 0 calc(13 * var(--px));
+
+    border-radius: calc(20 * var(--px));
+
+    background-color: #FAF2CF;
+
+    font-size: max(calc(12 * var(--px)), 10px);
+    font-weight: 600;
+    color: #D59C56;
+}
+
+.student-home .room-join:hover {
+    background-color: #F5E8B4;
+}
+
+.student-home .room-grid {
+    gap: calc(16 * var(--px));
+
+    max-height: calc(296 * var(--px)); /* 두 줄까지 보이고 넘치면 스크롤 */
+    overflow-y: auto;
+}
+
+.student-home .room-item {
+    justify-content: center;
+
+    height: calc(140 * var(--px));
+    padding: 0 calc(32 * var(--px));
+
+    border: 2px solid #F0E9DB;
+    border-radius: calc(10 * var(--px));
+}
+
+.student-home .room-item:hover {
+    border-color: #FFCE01;
+}
+
+.student-home .room-subject {
+    margin-bottom: calc(9 * var(--px));
+
+    font-size: calc(28 * var(--px));
+    font-weight: 700;
+    color: #474343;
+}
+
+.student-home .room-due {
+    font-size: max(calc(12 * var(--px)), 10px);
+    font-weight: 500;
+    color: #BDBDBD;
+}
+
+.student-home .room-status {
+    margin-top: calc(6 * var(--px));
+
+    font-size: max(calc(12 * var(--px)), 10px);
+}
+
+
+/* =========================
+   할 일 / 방이 없을 때
+========================= */
+
+.student-home .empty-state {
+    gap: calc(30 * var(--px));
+}
+
+.student-home .empty-state svg {
+    width: calc(100 * var(--px));
+    height: auto;
+}
+
+.student-home .empty-state p {
+    font-size: calc(20 * var(--px));
+    font-weight: 500;
+    color: #BDBDBD;
+}
+
+
+/* =========================
+   좁은 화면 (휴대폰)
+========================= */
+
+@media (max-width: 600px) {
+    .student-home .calendar-card,
+    .student-home .todo-card,
+    .student-home .room-card {
+        padding: 24px 18px;
+    }
+
+    .student-home .day {
+        height: 52px;
+        font-size: 16px;
+    }
+
+    .student-home .day-dot {
+        bottom: 6px;
+        width: 7px;
+        height: 7px;
+    }
+
+    .student-home .room-item {
+        height: 110px;
+        padding: 0 18px;
+    }
+
+    .student-home .room-subject {
+        font-size: 22px;
+    }
+}
+
+
+/* =========================
+   한 화면 맞춤 (넓고 너무 낮지 않은 화면)
+   페이지 높이 = 화면 높이 - 헤더(69px)로 고정하고
+   - 큰 여백은 화면 높이에 따라 줄어듦
+   - 달력은 날짜 칸이, 오른쪽 카드 2개는 반씩 나눠서 남는 높이에 맞춤
+   - 카드 안 목록이 길면 카드 안에서 스크롤
+========================= */
+
+@media (min-width: 961px) and (min-height: 560px) {
+    .student-main.student-home.fit-screen {
+        grid-template-rows: minmax(0, 1fr);
+
+        height: calc(100dvh - 69px);
+        padding-top: min(calc(67 * var(--px)), 6.0vh);
+        padding-bottom: min(calc(30 * var(--px)), 2.7vh);
+    }
+
+    .student-home.fit-screen .calendar-card {
+        padding-top: min(calc(37 * var(--px)), 3.3vh);
+        padding-bottom: min(calc(37 * var(--px)), 3.3vh);
+    }
+
+    .student-home.fit-screen .calendar-header {
+        margin-bottom: min(calc(40 * var(--px)), 3.6vh);
+    }
+
+    .student-home.fit-screen .calendar-detail {
+        margin-top: min(calc(20 * var(--px)), 1.8vh);
+        padding-top: min(calc(20 * var(--px)), 1.8vh);
+    }
+
+    .student-home.fit-screen .detail-date {
+        margin-bottom: min(calc(20 * var(--px)), 1.8vh);
+    }
+
+    /* 오른쪽: 할 일 / 방 목록이 남는 높이를 반씩 */
+    .student-home.fit-screen .student-side {
+        gap: min(calc(47 * var(--px)), 4.2vh);
+
+        min-height: 0;
+    }
+
+    .student-home.fit-screen .todo-card,
+    .student-home.fit-screen .room-card {
+        flex: 1 1 0;
+
+        min-height: 0;
+        padding-top: min(calc(41 * var(--px)), 3.7vh);
+        padding-bottom: min(calc(30 * var(--px)), 2.7vh);
+    }
+
+    .student-home.fit-screen .todo-list,
+    .student-home.fit-screen .room-grid {
+        flex: 1 1 0;
+
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+    }
+
+    /* 빈 화면 그림은 남는 공간 안에서 가운데 */
+    .student-home.fit-screen .empty-state {
+        min-height: 0;
+        padding: 0;
+    }
+}

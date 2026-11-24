@@ -293,6 +293,8 @@
 }
 
 .todo-check {
+    position: relative; /* 숨긴 체크박스(absolute)가 스크롤 목록 밖으로 튀어나가지 않게 */
+
     display: flex;
     align-items: center;
     gap: 8px;
