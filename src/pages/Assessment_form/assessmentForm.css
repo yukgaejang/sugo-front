@@ -209,49 +209,48 @@
    선생님 수행평가 등록 / 수정 (디자인 스크린샷 기준, 1728px)
    제목 / 반응형 단위(--px) / 카드 테두리 / 한 화면 맞춤의 바깥 틀은
    Teacher_room/teacherPage.css의 .teacher-page 규칙을 같이 씀 (선생님 방 스타일과는 분리). 위치·색은 스크린샷 픽셀을 재서 맞춤.
-     카드는 제목과 같은 왼쪽 줄에서 페이지 폭을 다 씀 (선생님 방 카드들과 같은 폭)
-     왼쪽 420 + 간격 80 + 오른쪽 나머지 / 높이 700
+     카드 1060 × 700 (가운데) / 왼쪽 302 + 간격 71 + 오른쪽 570
 ========================================================= */
 
 .assessment-form-page .assessment-form {
-    grid-template-columns: calc(420 * var(--px)) 1fr;
-    gap: calc(80 * var(--px));
+    grid-template-columns: calc(302 * var(--px)) 1fr;
+    gap: calc(71 * var(--px));
 
-    max-width: none;
-    margin: calc(53 * var(--px)) 0 0;
-    padding: calc(50 * var(--px)) calc(64 * var(--px)) calc(40 * var(--px));
+    max-width: calc(1060 * var(--px));
+    margin-top: calc(53 * var(--px));
+    padding: calc(54 * var(--px)) calc(58 * var(--px)) calc(30 * var(--px));
 
     border-radius: calc(20 * var(--px));
 }
 
 .assessment-form-page .form-left {
-    gap: calc(38 * var(--px));
+    gap: calc(40 * var(--px));
 }
 
 /* 라벨: 과목명 / 수행평가 제목 / 마감일시 / 대상 반 / 내용 */
 .assessment-form-page .form-label {
-    margin-bottom: calc(18 * var(--px));
+    margin-bottom: calc(29 * var(--px));
 
-    font-size: calc(20 * var(--px));
+    font-size: calc(24 * var(--px));
     font-weight: 600;
     line-height: 1.2;
     color: #7A6F5C;
 }
 
 .assessment-form-page .form-content .form-label {
-    margin-bottom: calc(18 * var(--px));
+    margin-bottom: calc(21 * var(--px));
 
-    font-weight: 600;
+    font-weight: 500;
 }
 
 /* 밑줄 입력칸 */
 .assessment-form-page .form-field input[type="text"],
 .assessment-form-page .form-field input[type="datetime-local"] {
-    height: calc(40 * var(--px));
+    height: calc(34 * var(--px));
 
     border-bottom: 2px solid #DBD5C2;
 
-    font-size: calc(17 * var(--px));
+    font-size: calc(20 * var(--px));
     font-weight: 500;
     color: #474343;
 }
@@ -266,11 +265,11 @@
 }
 
 .assessment-form-page .date-placeholder {
-    font-size: calc(17 * var(--px));
+    font-size: calc(20 * var(--px));
     font-weight: 500;
 }
 
-/* 대상 반 체크박스 (28, 줄 간격 10) */
+/* 대상 반 체크박스 (28, 줄 간격 10) / 라벨 아래 12 */
 .assessment-form-page fieldset .form-label {
     margin-bottom: calc(12 * var(--px));
 }
@@ -328,13 +327,13 @@
 
     resize: none;
 
-    font-size: calc(16 * var(--px));
+    font-size: calc(18 * var(--px));
     line-height: 1.6;
     color: #474343;
 }
 
 .assessment-form-page .form-content textarea::placeholder {
-    font-size: calc(16 * var(--px));
+    font-size: calc(18 * var(--px));
     color: #BDBDBD;
 }
 
@@ -344,12 +343,12 @@
 
 /* 등록하기 (570 × 64) */
 .assessment-form-page .form-submit {
-    height: calc(56 * var(--px));
-    margin-top: calc(24 * var(--px));
+    height: calc(64 * var(--px));
+    margin-top: calc(29 * var(--px));
 
-    border-radius: calc(16 * var(--px));
+    border-radius: calc(20 * var(--px));
 
-    font-size: calc(18 * var(--px));
+    font-size: calc(20 * var(--px));
     font-weight: 700;
 }
 
@@ -380,9 +379,9 @@
 
         width: 100%;
         min-height: 0;
-        margin-top: min(calc(53 * var(--px)), 4.7vh);
-        padding-top: min(calc(50 * var(--px)), 4.5vh);
-        padding-bottom: min(calc(40 * var(--px)), 3.6vh);
+        margin-top: min(calc(53 * var(--px)), 5.2vh);
+        padding-top: min(calc(54 * var(--px)), 5.3vh);
+        padding-bottom: min(calc(30 * var(--px)), 2.9vh);
     }
 
     .assessment-form-page.fit-screen .form-left,
@@ -391,15 +390,20 @@
     }
 
     .assessment-form-page.fit-screen .form-left {
-        gap: min(calc(38 * var(--px)), 3.4vh);
+        gap: min(calc(40 * var(--px)), 3.9vh);
     }
 
     .assessment-form-page.fit-screen .form-label {
-        margin-bottom: min(calc(18 * var(--px)), 1.7vh);
+        margin-bottom: min(calc(29 * var(--px)), 2.8vh);
     }
 
     .assessment-form-page.fit-screen .form-content .form-label {
-        margin-bottom: min(calc(18 * var(--px)), 1.7vh);
+        margin-bottom: min(calc(21 * var(--px)), 2vh);
+    }
+
+    /* 대상 반 라벨 아래는 체크박스까지 12 (위 규칙에 덮이지 않게) */
+    .assessment-form-page.fit-screen fieldset .form-label {
+        margin-bottom: calc(12 * var(--px));
     }
 
     /* 대상 반: 남는 높이만큼 보이고 반이 많으면 그 안에서 스크롤 */
@@ -439,6 +443,6 @@
     .assessment-form-page.fit-screen .form-submit {
         flex: none;
 
-        margin-top: min(calc(24 * var(--px)), 2.2vh);
+        margin-top: min(calc(29 * var(--px)), 2.8vh);
     }
 }
