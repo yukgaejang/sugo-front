@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Assessment } from "../../api/room";
 import { daysUntil, formatDateTime } from "../../utils/date";
+import Markdown from "../../components/common/Markdown";
 
 type Props = {
   assessments: Assessment[];
@@ -80,7 +81,8 @@ function AssessmentList({ assessments, selectedId, onSelect }: Props) {
 
             {/* 오른쪽: 설명 */}
             <div className="assessment-desc">
-              <p className={open ? "" : "clamped"}>{a.description}</p>
+              {/* 선생님이 마크다운으로 쓴 내용 (예전 일반 글도 줄바꿈 그대로 보임) */}
+              <Markdown className={open ? "" : "clamped"}>{a.description}</Markdown>
               {long && (
                 <button
                   type="button"

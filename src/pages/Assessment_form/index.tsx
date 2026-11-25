@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
+import Markdown from "../../components/common/Markdown";
 import {
   createAssessment,
   getAssessment,
@@ -76,6 +77,7 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
   const [datePartial, setDatePartial] = useState(false);
   const [roomIds, setRoomIds] = useState<number[]>([room.roomId]);
   const [description, setDescription] = useState(original?.description ?? "");
+  const [contentTab, setContentTab] = useState<"write" | "preview">("write"); // 내용 작성 / 미리보기
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -225,14 +227,50 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
 
         {/* 오른쪽: 내용 + 등록 버튼 */}
         <div className="form-right">
-          <label className="form-field form-content">
-            <span className="form-label">내용</span>
-            <textarea
-              placeholder="내용을 입력하세요"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </label>
+          {/* 내용: 마크다운으로 작성, 미리보기 탭에서 학생에게 보일 모양 확인 */}
+          <div className="form-field form-content">
+            <div className="content-head">
+              <label htmlFor="assessment-content" className="form-label">
+                내용
+              </label>
+              <div className="content-tabs" role="tablist" aria-label="내용 작성 / 미리보기">
+                {(["write", "preview"] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={contentTab === tab}
+                    className={`content-tab ${contentTab === tab ? "selected" : ""}`}
+                    onClick={() => setContentTab(tab)}
+                  >
+                    {tab === "write" ? "작성" : "미리보기"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {contentTab === "write" ? (
+              <textarea
+                id="assessment-content"
+                placeholder={"내용을 입력하세요 (마크다운 사용 가능)"}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            ) : (
+              <div className="content-preview" role="tabpanel">
+                {description.trim() ? (
+                  <Markdown>{description}</Markdown>
+                ) : (
+                  <p className="content-preview-empty">미리볼 내용이 없어요</p>
+                )}
+              </div>
+            )}
+
+            <p className="markdown-hint">
+              <code># 제목</code> <code>**굵게**</code> <code>- 목록</code> <code>1. 번호</code>{" "}
+              <code>[링크](주소)</code> <code>`코드`</code>
+            </p>
+          </div>
 
           {error && <p className="inline-error">{error}</p>}
 

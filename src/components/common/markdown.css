@@ -1,0 +1,178 @@
+/* =========================================================
+   마크다운 글 스타일 (.markdown 안에서만 적용)
+   글자 크기 / 색은 감싸는 곳(수행평가 설명, 미리보기 등)을 따라감 → em 단위
+========================================================= */
+
+.markdown {
+    min-width: 0;
+
+    overflow-wrap: anywhere; /* 긴 주소가 칸 밖으로 안 나가게 */
+}
+
+.markdown > :first-child {
+    margin-top: 0;
+}
+
+.markdown > :last-child {
+    margin-bottom: 0;
+}
+
+/* 줄바꿈은 remark-breaks가 <br>로 만들어 주므로, 감싸는 곳의 white-space: pre-line 때문에
+   두 번 바뀌지 않게 보통 글로 되돌림
+   (학생 방의 .assessment-desc p 규칙이 CSS 순서상 뒤에 와서, div.markdown으로 우선순위를 높임) */
+div.markdown p,
+div.markdown li {
+    white-space: normal;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol,
+.markdown blockquote,
+.markdown pre,
+.markdown table {
+    margin: 0 0 0.7em;
+}
+
+/* 제목 (# ## ###) */
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+    margin: 1em 0 0.5em;
+
+    font-weight: 700;
+    line-height: 1.3;
+    color: #474343;
+}
+
+.markdown h1 {
+    font-size: 1.45em;
+}
+
+.markdown h2 {
+    font-size: 1.25em;
+}
+
+.markdown h3,
+.markdown h4 {
+    font-size: 1.1em;
+}
+
+.markdown strong {
+    font-weight: 700;
+    color: #474343;
+}
+
+/* 목록 (- 1.) */
+.markdown ul,
+.markdown ol {
+    padding-left: 1.4em;
+}
+
+.markdown ul {
+    list-style: disc;
+}
+
+.markdown ol {
+    list-style: decimal;
+}
+
+.markdown li + li {
+    margin-top: 0.25em;
+}
+
+/* 체크박스 목록 (- [ ] / - [x]) */
+.markdown li:has(> input[type="checkbox"]) {
+    list-style: none;
+    margin-left: -1.4em;
+}
+
+.markdown li > input[type="checkbox"] {
+    margin-right: 0.4em;
+
+    accent-color: #FFCE01;
+    vertical-align: middle;
+}
+
+.markdown a {
+    color: #C29200;
+    text-decoration: underline;
+    word-break: break-all;
+}
+
+/* 인용 (>) */
+.markdown blockquote {
+    padding: 0.2em 0 0.2em 0.9em;
+
+    border-left: 3px solid #F0E9DB;
+
+    color: #8C8778;
+}
+
+/* 코드 (`코드`, ```블록```) */
+.markdown code {
+    padding: 0.1em 0.35em;
+
+    border-radius: 4px;
+
+    background-color: #F6F1E4;
+
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    color: #474343;
+}
+
+.markdown pre {
+    padding: 0.8em 1em;
+
+    border-radius: 8px;
+
+    background-color: #F6F1E4;
+
+    overflow-x: auto;
+}
+
+.markdown pre code {
+    padding: 0;
+
+    background: none;
+}
+
+/* 표 (| a | b |) */
+.markdown table {
+    display: block;
+
+    max-width: 100%;
+
+    border-collapse: collapse;
+
+    overflow-x: auto;
+}
+
+.markdown th,
+.markdown td {
+    padding: 0.35em 0.7em;
+
+    border: 1px solid #F0E9DB;
+
+    text-align: left;
+}
+
+.markdown th {
+    background-color: #FBF8EF;
+
+    font-weight: 700;
+    color: #474343;
+}
+
+.markdown hr {
+    margin: 1em 0;
+
+    border: none;
+    border-top: 1px solid #F0E9DB;
+}
+
+.markdown del {
+    color: #BDBDBD;
+}
