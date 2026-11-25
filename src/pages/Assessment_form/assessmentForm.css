@@ -156,6 +156,88 @@
     border-color: #FFCE01;
 }
 
+/* 내용: 라벨 + 작성/미리보기 탭 한 줄 */
+.content-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.content-tabs {
+    display: flex;
+    gap: 6px;
+
+    margin-bottom: 20px; /* 라벨 아래 여백과 맞춤 */
+}
+
+.content-tab {
+    padding: 4px 12px;
+
+    border: 1.5px solid #EEEADC;
+    border-radius: 999px;
+
+    background-color: #FFFFFF;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8C8778;
+
+    cursor: pointer;
+}
+
+.content-tab.selected {
+    border-color: #FFCE01;
+    background-color: #FFF4C6;
+    color: #8F4C2B;
+}
+
+/* 미리보기: 입력칸과 같은 크기의 상자 */
+.content-preview {
+    flex: 1;
+
+    min-height: 360px;
+    padding: 22px 24px;
+
+    border: 1.5px dashed #EEEADC;
+    border-radius: 16px;
+
+    background-color: #FFFEF9;
+
+    font-size: 15px;
+    line-height: 1.6;
+    color: #474343;
+
+    overflow-y: auto;
+}
+
+.content-preview-empty {
+    color: #BDBDBD;
+}
+
+/* 마크다운 사용법 안내 */
+.markdown-hint {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+
+    margin-top: 8px;
+
+    font-size: 11px;
+    color: #A39E8E;
+}
+
+.markdown-hint code {
+    padding: 1px 6px;
+
+    border-radius: 4px;
+
+    background-color: #F6F1E4;
+
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
 .form-right .inline-error {
     margin: 12px 0 0;
 }
@@ -199,7 +281,8 @@
         padding: 30px 22px;
     }
 
-    .form-content textarea {
+    .form-content textarea,
+    .content-preview {
         min-height: 260px;
     }
 }
@@ -332,6 +415,37 @@
     color: #474343;
 }
 
+.assessment-form-page .content-preview {
+    flex: none;
+
+    height: calc(472 * var(--px));
+    min-height: 0;
+    padding: calc(24 * var(--px)) calc(28 * var(--px));
+
+    border: 2px dashed #F0E9DB;
+    border-radius: calc(20 * var(--px));
+
+    font-size: calc(18 * var(--px));
+    line-height: 1.6;
+}
+
+.assessment-form-page .content-head .form-label,
+.assessment-form-page .content-tabs {
+    margin-bottom: calc(21 * var(--px));
+}
+
+.assessment-form-page .content-tab {
+    padding: calc(5 * var(--px)) calc(14 * var(--px));
+
+    font-size: max(calc(14 * var(--px)), 11px);
+}
+
+.assessment-form-page .markdown-hint {
+    margin-top: calc(10 * var(--px));
+
+    font-size: max(calc(13 * var(--px)), 11px);
+}
+
 .assessment-form-page .form-content textarea::placeholder {
     font-size: calc(18 * var(--px));
     color: #BDBDBD;
@@ -397,7 +511,8 @@
         margin-bottom: min(calc(29 * var(--px)), 2.8vh);
     }
 
-    .assessment-form-page.fit-screen .form-content .form-label {
+    .assessment-form-page.fit-screen .form-content .form-label,
+    .assessment-form-page.fit-screen .content-tabs {
         margin-bottom: min(calc(21 * var(--px)), 2vh);
     }
 
@@ -433,11 +548,17 @@
         min-height: 0;
     }
 
-    .assessment-form-page.fit-screen .form-content textarea {
+    .assessment-form-page.fit-screen .form-content textarea,
+    .assessment-form-page.fit-screen .content-preview {
         flex: 1 1 0;
 
         height: auto;
         min-height: 0;
+    }
+
+    .assessment-form-page.fit-screen .content-head,
+    .assessment-form-page.fit-screen .markdown-hint {
+        flex: none;
     }
 
     .assessment-form-page.fit-screen .form-submit {

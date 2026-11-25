@@ -147,12 +147,11 @@
     white-space: pre-line;
 }
 
-/* 6줄까지만 보이고 나머지는 숨김 */
-.assessment-desc p.clamped {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 6;
-    line-clamp: 6;
+/* 마크다운 내용: 접었을 때 6줄 높이까지만 보이고 나머지는 숨김
+   (제목 / 목록 등 여러 블록이라 줄 수 대신 높이로 자름) */
+.assessment-desc .markdown.clamped {
+    max-height: 7.5em; /* line-height 1.25 × 6줄 (lh 단위 미지원 브라우저용) */
+    max-height: 6lh;
 
     overflow: hidden;
 }
