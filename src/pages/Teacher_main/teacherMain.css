@@ -37,7 +37,7 @@
 
     max-width: calc((var(--content-width) + var(--center-gap) - 38) * var(--px) + 80px); /* 콘텐츠 + 좌우 여백 40px씩 */
     padding-top: calc(67 * var(--px));
-    padding-bottom: calc(30 * var(--px));
+    padding-bottom: calc(var(--page-bottom) * var(--px)); /* 페이지 아래 여백 (index.css) */
 }
 
 .teacher-main .student-side {
@@ -515,7 +515,7 @@
 
         height: calc(100dvh - var(--header-h));
         padding-top: min(calc(67 * var(--px)), 6.0vh);
-        padding-bottom: min(calc(30 * var(--px)), 2.7vh);
+        padding-bottom: min(calc(var(--page-bottom) * var(--px)), var(--page-bottom-max));
     }
 
     .teacher-main.fit-screen .calendar-card {

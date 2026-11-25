@@ -210,7 +210,7 @@
 
         height: calc(100dvh - var(--header-h));
         padding-top: min(40px, 5vh);
-        padding-bottom: min(40px, 4vh);
+        padding-bottom: min(calc(var(--page-bottom) * var(--wide-px)), var(--page-bottom-max));
     }
 
     .grading-page.fit-screen .room-title {
