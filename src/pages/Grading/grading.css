@@ -6,6 +6,12 @@
     max-width: var(--wide-page-max);
 }
 
+/* 제목 크기: 다른 페이지와 같은 값 (index.css의 --page-title)
+   선생님 방 / 학생 방과 같은 배율(화면 너비 / 1728)을 써서 낮은 화면에서도 크기가 같음 */
+.grading-page .room-title h1 {
+    font-size: calc(var(--page-title) * clamp(0.75px, calc(100vw / 1728), 1px));
+}
+
 
 /* =========================
    채점 완료 현황

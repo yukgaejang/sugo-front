@@ -205,6 +205,19 @@ export const updateAssessment = (assessmentId: number, body: AssessmentBody) => 
   return ok(toTeacherAssessment(target));
 };
 
+// 수행평가 삭제 (제출물 / 점수도 함께 삭제)
+export const deleteAssessment = (assessmentId: number) => {
+  const user = teacher();
+  if (typeof user === "string") return fail(user);
+
+  const target = findAssessment(assessmentId);
+  if (!target || !isMine(findRoom(target.roomId), user)) return fail("존재하지 않는 수행평가입니다");
+
+  db.submissions = db.submissions.filter((s) => s.assessmentId !== assessmentId);
+  db.assessments = db.assessments.filter((a) => a.assessmentId !== assessmentId);
+  return ok(null);
+};
+
 /* =========================
    채점
 ========================= */

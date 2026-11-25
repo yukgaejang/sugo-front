@@ -205,13 +205,14 @@
 }
 
 /* 수정하기 / 채점하기 */
+/* 수정하기 / 채점하기 / 삭제 (세 개가 한 줄에 들어가게 디자인 108·22보다 줄임) */
 .teacher-room .manage-actions {
-    gap: calc(22 * var(--px));
+    gap: calc(12 * var(--px));
 }
 
 .teacher-room .outline-button,
 .teacher-room .yellow-button {
-    width: calc(108 * var(--px));
+    width: calc(96 * var(--px));
     height: calc(44 * var(--px));
     padding: 0;
 
@@ -230,6 +231,30 @@
 
 .teacher-room .yellow-button {
     font-weight: 600;
+}
+
+/* 삭제: 빨간 글씨 테두리 버튼 (실수로 누르지 않게 다른 버튼보다 작고 연하게) */
+.teacher-room .delete-outline-button {
+    width: calc(64 * var(--px));
+    height: calc(44 * var(--px));
+    padding: 0;
+
+    border: 2px solid #F3D6D3;
+    border-radius: calc(14 * var(--px));
+
+    background-color: #FFFFFF;
+
+    font-family: inherit;
+    font-size: calc(16 * var(--px));
+    font-weight: 500;
+    color: #D23A3A;
+
+    cursor: pointer;
+}
+
+.teacher-room .delete-outline-button:hover {
+    border-color: #D23A3A;
+    background-color: #FDF3F2;
 }
 
 /* 수행평가 없을 때 (그림 152 + 문구, 탭 아래 166) */

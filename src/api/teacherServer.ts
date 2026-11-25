@@ -318,6 +318,10 @@ export const updateAssessment = async (
   return mapData(res, (a) => toTeacherAssessment(a));
 };
 
+// 수행평가 삭제 (서버가 제출물 / 점수도 함께 삭제)
+export const deleteAssessment = (assessmentId: number) =>
+  request<ApiResponse<null>>("DELETE", `/api/assessments/${assessmentId}`);
+
 /* =========================
    채점
 ========================= */

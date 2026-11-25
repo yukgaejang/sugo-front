@@ -100,7 +100,12 @@ function TeacherRoomPage() {
 
         <div className="room-layout teacher-room-layout">
           <div className="room-column">
-            <AssessmentManager assessments={assessments} />
+            <AssessmentManager
+              assessments={assessments}
+              onDeleted={(id) =>
+                setData((prev) => ({ ...prev, assessments: prev.assessments.filter((a) => a.assessmentId !== id) }))
+              }
+            />
           </div>
 
           <div className="room-column">
