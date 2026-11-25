@@ -204,7 +204,6 @@
     color: #474343;
 }
 
-/* 수정하기 / 채점하기 */
 /* 수정하기 / 채점하기 / 삭제 (세 개가 한 줄에 들어가게 디자인 108·22보다 줄임) */
 .teacher-room .manage-actions {
     gap: calc(12 * var(--px));
@@ -411,6 +410,12 @@
     .teacher-room .manage-actions button {
         flex: 1;
         width: auto;
+    }
+
+    /* 삭제는 좁은 화면에서도 작게 (실수로 누르지 않게) */
+    .teacher-room .manage-actions .delete-outline-button {
+        flex: none;
+        width: 64px;
     }
 }
 
