@@ -17,7 +17,7 @@
        숫자만 바꾸면 됨. 한 화면 맞춤(아래)에서도 같은 값을 씀 */
     --page-top: 48;
 
-    max-width: calc(1506 * var(--px) + 80px);
+    max-width: var(--wide-page-max); /* 선생님 메인과 같은 좌우 폭 (index.css) */
     padding-top: calc(var(--page-top) * var(--px));
     padding-bottom: calc(30 * var(--px));
 }
