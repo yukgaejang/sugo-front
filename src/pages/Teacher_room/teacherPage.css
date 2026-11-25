@@ -28,7 +28,7 @@
 ========================= */
 
 .teacher-page .room-title h1 {
-    font-size: calc(52 * var(--px));
+    font-size: calc(var(--page-title) * var(--px)); /* 제목 크기 (index.css) */
     font-weight: 700;
     line-height: 1.19;
     color: #474343;

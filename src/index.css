@@ -45,4 +45,8 @@ html, body, #root {
      → 아래가 너무 붙어 보이면 --page-bottom을 키우면 됨 */
   --page-bottom: 64;
   --page-bottom-max: 6vh;
+
+  /* 페이지 맨 위 굵은 제목 크기 (선생님 방 / 수행평가 등록 / 채점 / 학생 방 공통)
+     디자인 숫자, 각 페이지의 --px 배율이 곱해짐 (원래 디자인 값 52) */
+  --page-title: 40;
 }

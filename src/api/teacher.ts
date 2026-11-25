@@ -164,6 +164,14 @@ export const createAssessment = (roomIds: number[], body: AssessmentBody) =>
 export const updateAssessment = (assessmentId: number, body: AssessmentBody) =>
   TEACHER_USE_MOCK ? mock.updateAssessment(assessmentId, body) : server.updateAssessment(assessmentId, body);
 
+/**
+ * 수행평가 삭제 (제출물 / 점수도 함께 삭제, 학생 화면에서도 사라짐)
+ * 서버: DELETE /api/assessments/{assessmentId}
+ * Response: ApiResponse<null>
+ */
+export const deleteAssessment = (assessmentId: number) =>
+  TEACHER_USE_MOCK ? mock.deleteAssessment(assessmentId) : server.deleteAssessment(assessmentId);
+
 /* =========================
    채점
 ========================= */
