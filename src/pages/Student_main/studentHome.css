@@ -276,14 +276,14 @@
 }
 
 .student-home .room-join {
-    height: calc(28 * var(--px));
-    padding: 0 calc(13 * var(--px));
+    height: calc(36 * var(--px));
+    padding: 0 calc(17 * var(--px));
 
     border-radius: calc(20 * var(--px));
 
     background-color: #FAF2CF;
 
-    font-size: max(calc(12 * var(--px)), 10px);
+    font-size: max(calc(15 * var(--px)), 12px); /* 선생님 메인과 같게 (디자인 12 → 키움) */
     font-weight: 600;
     color: #D59C56;
 }
@@ -322,7 +322,7 @@
 }
 
 .student-home .room-due {
-    font-size: max(calc(12 * var(--px)), 10px);
+    font-size: max(calc(15 * var(--px)), 12px); /* 선생님 메인과 같게 */
     font-weight: 500;
     color: #BDBDBD;
 }
@@ -330,7 +330,7 @@
 .student-home .room-status {
     margin-top: calc(6 * var(--px));
 
-    font-size: max(calc(12 * var(--px)), 10px);
+    font-size: max(calc(15 * var(--px)), 12px); /* 선생님 메인과 같게 */
 }
 
 
