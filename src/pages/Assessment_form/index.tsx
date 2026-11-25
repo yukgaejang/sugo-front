@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
-import Markdown from "../../components/common/Markdown";
+import Markdown from "../../components/common/LazyMarkdown";
 import {
   createAssessment,
   getAssessment,
@@ -230,7 +230,7 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
           {/* 내용: 마크다운으로 작성, 미리보기 탭에서 학생에게 보일 모양 확인 */}
           <div className="form-field form-content">
             <div className="content-head">
-              <label htmlFor="assessment-content" className="form-label">
+              <label id="assessment-content-label" htmlFor="assessment-content" className="form-label">
                 내용
               </label>
               <div className="content-tabs" role="tablist" aria-label="내용 작성 / 미리보기">
@@ -239,7 +239,9 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
                     key={tab}
                     type="button"
                     role="tab"
+                    id={`assessment-content-tab-${tab}`}
                     aria-selected={contentTab === tab}
+                    aria-controls={tab === "write" ? "assessment-content" : "assessment-content-preview"}
                     className={`content-tab ${contentTab === tab ? "selected" : ""}`}
                     onClick={() => setContentTab(tab)}
                   >
@@ -249,22 +251,31 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
               </div>
             </div>
 
-            {contentTab === "write" ? (
-              <textarea
-                id="assessment-content"
-                placeholder={"내용을 입력하세요 (마크다운 사용 가능)"}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            ) : (
-              <div className="content-preview" role="tabpanel">
-                {description.trim() ? (
+            {/* 두 탭 칸은 항상 두고 안 보이는 쪽만 hidden (탭의 aria-controls가 늘 가리킬 수 있게) */}
+            <textarea
+              id="assessment-content"
+              role="tabpanel"
+              aria-labelledby="assessment-content-label assessment-content-tab-write"
+              hidden={contentTab !== "write"}
+              placeholder={"내용을 입력하세요 (마크다운 사용 가능)"}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+            <div
+              id="assessment-content-preview"
+              className="content-preview"
+              role="tabpanel"
+              aria-labelledby="assessment-content-label assessment-content-tab-preview"
+              hidden={contentTab !== "preview"}
+            >
+              {/* 마크다운은 미리보기를 열었을 때만 그림 (입력할 때마다 다시 그리지 않게) */}
+              {contentTab === "preview" &&
+                (description.trim() ? (
                   <Markdown>{description}</Markdown>
                 ) : (
                   <p className="content-preview-empty">미리볼 내용이 없어요</p>
-                )}
-              </div>
-            )}
+                ))}
+            </div>
 
             <p className="markdown-hint">
               <code># 제목</code> <code>**굵게**</code> <code>- 목록</code> <code>1. 번호</code>{" "}

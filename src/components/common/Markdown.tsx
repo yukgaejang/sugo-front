@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
@@ -19,14 +20,15 @@ const components: Components = {
   ),
 };
 
-type Props = {
+export type MarkdownProps = {
   children: string;
   className?: string;
+  ref?: Ref<HTMLDivElement>; // 바깥에서 높이를 재야 할 때 (학생 방 "더보기")
 };
 
-function Markdown({ children, className = "" }: Props) {
+function Markdown({ children, className = "", ref }: MarkdownProps) {
   return (
-    <div className={`markdown ${className}`.trim()}>
+    <div ref={ref} className={`markdown ${className}`.trim()}>
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} components={components}>
         {children}
       </ReactMarkdown>

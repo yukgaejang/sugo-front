@@ -1,20 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Assessment } from "../../api/room";
 import { daysUntil, formatDateTime } from "../../utils/date";
-import Markdown from "../../components/common/Markdown";
+import Markdown from "../../components/common/LazyMarkdown";
 
 type Props = {
   assessments: Assessment[];
   selectedId: number | null;
   onSelect: (id: number) => void;
 };
-
-// 설명이 이보다 길면 접어두고 "더보기" 표시
-const LONG_LINES = 6;
-const LONG_LENGTH = 180;
-
-const isLong = (text: string) =>
-  text.split("\n").length > LONG_LINES || text.length > LONG_LENGTH;
 
 // D-3 / D-Day / 마감
 const dDayLabel = (days: number) => {
@@ -23,14 +16,48 @@ const dDayLabel = (days: number) => {
   return `D-${days}`;
 };
 
+// 수행평가 설명: 접힌 높이(6줄)보다 실제로 그려진 내용이 길 때만 "더보기"
+// (마크다운은 제목 / 목록 여백 때문에 글자 수·줄 수로는 높이를 알 수 없어서 직접 잼)
+function AssessmentDesc({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const [overflow, setOverflow] = useState(false);
+  // 마크다운을 불러오는 동안 보이던 칸이 다 불러오면 새 칸으로 바뀌므로, 칸이 바뀔 때마다 다시 붙임
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!el || open) return; // 펼친 동안은 잴 수 없으니 접혀 있을 때 잰 값을 유지
+
+    const check = () => setOverflow(el.scrollHeight > el.clientHeight + 1);
+    // 처음 그려질 때 / 화면 폭이 바뀔 때 / 마크다운을 다 불러왔을 때 / 이미지가 늦게 뜰 때 다시 잼
+    const resize = new ResizeObserver(check);
+    resize.observe(el);
+    const content = new MutationObserver(check);
+    content.observe(el, { childList: true, subtree: true });
+    el.addEventListener("load", check, true);
+
+    return () => {
+      resize.disconnect();
+      content.disconnect();
+      el.removeEventListener("load", check, true);
+    };
+  }, [el, text, open]);
+
+  return (
+    <div className="assessment-desc">
+      {/* 선생님이 마크다운으로 쓴 내용 (예전 일반 글도 줄바꿈 그대로 보임) */}
+      <Markdown ref={setEl} className={open ? "" : "clamped"}>
+        {text}
+      </Markdown>
+      {(overflow || open) && (
+        <button type="button" className="more-button" onClick={() => setOpen(!open)}>
+          {open ? "접기" : "...더보기"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function AssessmentList({ assessments, selectedId, onSelect }: Props) {
-  // 펼쳐둔 카드 id
-  const [expanded, setExpanded] = useState<number[]>([]);
-
-  const toggleExpand = (id: number) => {
-    setExpanded(expanded.includes(id) ? expanded.filter((x) => x !== id) : [...expanded, id]);
-  };
-
   if (assessments.length === 0) {
     return (
       <section className="card assessment-empty">
@@ -51,8 +78,6 @@ function AssessmentList({ assessments, selectedId, onSelect }: Props) {
       {assessments.map((a) => {
         const days = daysUntil(a.dueAt);
         const closed = days < 0;
-        const open = expanded.includes(a.assessmentId);
-        const long = isLong(a.description);
 
         return (
           <li
@@ -80,19 +105,7 @@ function AssessmentList({ assessments, selectedId, onSelect }: Props) {
             </button>
 
             {/* 오른쪽: 설명 */}
-            <div className="assessment-desc">
-              {/* 선생님이 마크다운으로 쓴 내용 (예전 일반 글도 줄바꿈 그대로 보임) */}
-              <Markdown className={open ? "" : "clamped"}>{a.description}</Markdown>
-              {long && (
-                <button
-                  type="button"
-                  className="more-button"
-                  onClick={() => toggleExpand(a.assessmentId)}
-                >
-                  {open ? "접기" : "...더보기"}
-                </button>
-              )}
-            </div>
+            <AssessmentDesc text={a.description} />
           </li>
         );
       })}

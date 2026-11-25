@@ -156,16 +156,6 @@
     overflow: hidden;
 }
 
-/* 6줄까지만 보이고 나머지는 숨김 */
-.assessment-desc p.clamped {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 6;
-    line-clamp: 6;
-
-    overflow: hidden;
-}
-
 .more-button {
     float: right;
 

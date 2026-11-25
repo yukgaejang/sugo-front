@@ -176,3 +176,15 @@ div.markdown li {
 .markdown del {
     color: #BDBDBD;
 }
+
+
+/* 이미지: 칸 밖으로 넘치지 않게 */
+div.markdown img {
+    display: block;
+
+    max-width: 100%;
+    height: auto;
+    margin: 0.5em 0;
+
+    border-radius: 8px;
+}
