@@ -319,14 +319,14 @@
 }
 
 .teacher-class-card .room-join {
-    height: calc(28 * var(--px));
-    padding: 0 calc(13 * var(--px));
+    height: calc(36 * var(--px));
+    padding: 0 calc(17 * var(--px));
 
     border-radius: calc(20 * var(--px));
 
     background-color: #FAF2CF;
 
-    font-size: max(calc(12 * var(--px)), 10px);
+    font-size: max(calc(15 * var(--px)), 12px); /* 디자인 12 → 작아 보여서 키움 */
     font-weight: 600;
     color: #D59C56;
 }
@@ -365,7 +365,7 @@
 }
 
 .teacher-class-card .room-due {
-    font-size: max(calc(12 * var(--px)), 10px);
+    font-size: max(calc(15 * var(--px)), 12px); /* 학생 n명 (디자인 12 → 키움) */
     font-weight: 500;
     color: #BDBDBD;
 }
@@ -392,7 +392,7 @@
 .class-open-count {
     margin-top: calc(6 * var(--px, 1px));
 
-    font-size: max(calc(12 * var(--px, 1px)), 10px);
+    font-size: max(calc(15 * var(--px, 1px)), 12px); /* 진행중 n개 (디자인 12 → 키움) */
     font-weight: 600;
     color: #D59C56;
 }
