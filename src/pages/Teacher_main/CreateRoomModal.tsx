@@ -4,7 +4,7 @@ import { useModal } from "../../hooks/useModal";
 import { getErrorMessage } from "../../utils/error";
 import arrowLeftIcon from "../../assets/arrow-left.svg";
 import copyDoneIcon from "../../assets/copy-done.svg";
-import "../Student_main/roomModal.css";
+import "../../components/common/roomModal.css";
 
 const GRADES = [1, 2, 3];
 

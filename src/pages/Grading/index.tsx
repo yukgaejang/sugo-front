@@ -6,8 +6,6 @@ import GradeModal from "./GradeModal";
 import { getAssessment, getSubmissions, type Submission } from "../../api/teacher";
 import { useApi } from "../../hooks/useApi";
 import { formatDateTime, formatFullDateTime } from "../../utils/date";
-import "../Student_main/studentMain.css";
-import "../Student_room/studentRoom.css";
 import "../Teacher_room/teacherRoom.css";
 import "./grading.css";
 

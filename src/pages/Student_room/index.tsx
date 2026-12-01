@@ -4,7 +4,7 @@ import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
 import AssessmentList from "./AssessmentList";
 import SubmitForm from "./SubmitForm";
-import QnA from "./QnA";
+import QnA from "../../components/common/QnA";
 import ScoreList from "./ScoreList";
 import {
   getAssessments,
@@ -14,7 +14,6 @@ import {
 } from "../../api/room";
 import { useApi } from "../../hooks/useApi";
 import { daysUntil } from "../../utils/date";
-import "../Student_main/studentMain.css";
 import "./studentRoom.css";
 import "./studentRoomPage.css";
 

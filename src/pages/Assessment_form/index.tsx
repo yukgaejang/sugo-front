@@ -14,8 +14,6 @@ import {
 import { useApi } from "../../hooks/useApi";
 import { fromDateTimeInput, toDateTimeInput } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
-import "../Student_main/studentMain.css";
-import "../Student_room/studentRoom.css";
 import "../Teacher_room/teacherRoom.css";
 import "../Teacher_room/teacherPage.css";
 import "./assessmentForm.css";

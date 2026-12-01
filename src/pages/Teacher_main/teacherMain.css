@@ -1,4 +1,4 @@
-/* 레이아웃 / 카드 / 달력 / 방 카드 / 팝업 기본 스타일은 Student_main/studentMain.css를 그대로 재사용하고,
+/* 레이아웃 / 카드 / 방 카드 / 팝업 기본 스타일은 styles/common.css, 달력은 components/common/calendar.css를 쓰고,
    선생님 메인에서 따로 필요한 것만 여기에 둠.
    치수/색은 Figma "메인 페이지(선생님)" 디자인(1728px 기준) 값을 따름.
    모든 덮어쓰기는 .teacher-main 안에서만 적용돼서 학생 메인에는 영향 없음 */

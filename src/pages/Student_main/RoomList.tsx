@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { findClassByCode, INVITE_CODE_LENGTH, joinRoom, type MyRoom } from "../../api/student";
 import { formatShort, toKey } from "../../utils/date";
-import JoinRoomModal from "./JoinRoomModal";
+import JoinRoomModal from "../../components/common/JoinRoomModal";
 
 type Props = {
   rooms: MyRoom[];

@@ -1,0 +1,181 @@
+/* =========================================================
+   수행평가 달력 (Calendar.tsx - 학생 메인 / 선생님 메인 공용)
+   화면별 크기는 studentHome.css(.student-home) / teacherMain.css에서 덮어씀
+========================================================= */
+
+.calendar-header {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    min-height: 30px;
+    margin-bottom: 28px;
+}
+
+/* 제목과 상관없이 달력 카드 정가운데에 오도록 */
+.month-nav {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.month-button {
+    width: 26px;
+    height: 26px;
+
+    border: 1.5px solid #E5E0CC;
+    border-radius: 7px;
+
+    background-color: #FFFFFF;
+
+    font-size: 14px;
+    line-height: 1;
+    color: #8C8778;
+
+    cursor: pointer;
+}
+
+.month-button:hover {
+    background-color: #FFFAE6;
+}
+
+.month-label {
+    min-width: 92px;
+
+    text-align: center;
+
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px 12px;
+
+    text-align: center;
+}
+
+.calendar-grid.weekdays {
+    margin-bottom: 24px;
+
+    font-size: 12px;
+    font-weight: 600;
+    color: #8C8778;
+}
+
+.day {
+    position: relative;
+
+    height: 66px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: none;
+
+    font-size: 15px;
+    font-weight: 600;
+    color: #222222;
+
+    cursor: pointer;
+}
+
+.day:hover {
+    background-color: #FFFAE6;
+}
+
+.day.today {
+    color: #E0A800;
+}
+
+.day.selected,
+.day.selected:hover {
+    background-color: #FFCE01;
+    color: #FFFFFF;
+}
+
+.day-dot {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background-color: #FFCE01;
+}
+
+.day.selected .day-dot {
+    background-color: #FFFFFF;
+}
+
+.calendar-detail {
+    margin-top: 16px;
+    padding-top: 18px;
+
+    border-top: 2px dashed #E5E5E5;
+}
+
+.detail-date {
+    margin-bottom: 14px;
+
+    font-size: 13px;
+    font-weight: 700;
+    color: #8C8778;
+}
+
+.detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    list-style: none;
+}
+
+.detail-list li,
+.detail-empty {
+    font-size: 13px;
+    color: #A39E8E;
+}
+
+.detail-list li.done {
+    text-decoration: line-through;
+}
+
+
+
+@media (max-width: 600px) {
+
+    /* 좁은 화면에선 제목 아래로 내려서 가운데 정렬 */
+    .calendar-header {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .month-nav {
+        position: static;
+        transform: none;
+    }
+
+    .calendar-grid {
+        gap: 6px 4px;
+    }
+
+    .day {
+        height: 48px;
+    }
+
+    .day-dot {
+        bottom: 6px;
+    }
+}

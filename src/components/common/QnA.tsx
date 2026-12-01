@@ -3,6 +3,7 @@ import type { ApiResponse } from "../../api/client";
 import { createAnswer, createQuestion, type Answer, type Question } from "../../api/room";
 import { timeAgo } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
+import "./qna.css";
 
 type Props = {
   roomId: number;

@@ -1,3 +1,4 @@
+import { MOCK_INVITE_CODE_LENGTH } from "../client";
 import { getUser, type Role } from "../../utils/auth";
 
 // 서버 연동 전 화면 작업용 더미 "DB"
@@ -147,7 +148,7 @@ export const makeInviteCode = () => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "";
   do {
-    code = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    code = Array.from({ length: MOCK_INVITE_CODE_LENGTH }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
   } while (db.rooms.some((r) => r.inviteCode === code));
   return code;
 };

@@ -1,4 +1,4 @@
-/* 방 상세 레이아웃 / Q&A 스타일은 Student_room/studentRoom.css를 그대로 재사용하고,
+/* 방 상세 레이아웃은 styles/common.css, Q&A는 components/common/qna.css를 쓰고,
    선생님 방에서 따로 필요한 것만 여기에 둠 (수행평가 등록 / 채점 페이지에서도 사용) */
 
 /* =========================
