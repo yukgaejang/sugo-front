@@ -1,8 +1,7 @@
-import { USE_MOCK } from "./client";
+import { MOCK_INVITE_CODE_LENGTH, SERVER_INVITE_CODE_LENGTH, USE_MOCK } from "./client";
 import * as mock from "./mock/studentMock";
 import * as server from "./studentServer";
-import { MOCK_INVITE_CODE_LENGTH } from "./mock/db";
-import { findClassByCode as serverFindClassByCode, SERVER_INVITE_CODE_LENGTH } from "./serverCommon";
+import { findClassByCode as serverFindClassByCode } from "./serverCommon";
 
 // 학생 메인 화면용 API (할 일 / 내 방 목록 / 방 참여)
 // USE_MOCK이면 mock/studentMock.ts의 더미 응답,

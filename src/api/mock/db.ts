@@ -1,3 +1,4 @@
+import { MOCK_INVITE_CODE_LENGTH } from "../client";
 import { getUser, type Role } from "../../utils/auth";
 
 // 서버 연동 전 화면 작업용 더미 "DB"
@@ -141,9 +142,6 @@ export const me = (): DbUser | null => {
   }
   return found;
 };
-
-// 더미 데이터 초대 코드 자리 수 (실제 서버는 serverCommon.ts의 SERVER_INVITE_CODE_LENGTH)
-export const MOCK_INVITE_CODE_LENGTH = 6;
 
 // 영문 대문자 + 숫자 6자리 (헷갈리는 0/O, 1/I 제외), 겹치지 않게
 export const makeInviteCode = () => {
