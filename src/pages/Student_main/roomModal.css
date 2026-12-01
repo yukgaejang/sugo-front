@@ -110,6 +110,11 @@
     font-weight: 700;
 }
 
+/* 코드 입력 전 / 입력값이 부족할 때 (흰 글씨는 그대로) */
+.room-modal .join-button:disabled {
+    background-color: #F0EEEA;
+}
+
 .room-modal .modal-hint {
     margin-top: calc(23 * var(--u));
 

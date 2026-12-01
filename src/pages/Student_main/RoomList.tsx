@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { findClassByCode, joinRoom, type MyRoom } from "../../api/student";
+import { findClassByCode, INVITE_CODE_LENGTH, joinRoom, type MyRoom } from "../../api/student";
 import { formatShort, toKey } from "../../utils/date";
 import JoinRoomModal from "./JoinRoomModal";
 
@@ -74,6 +74,7 @@ function RoomList({ rooms, onJoined }: Props) {
           findByCode={findClassByCode}
           join={joinRoom}
           hint="코드를 모르시면 담당 선생님께 문의해주세요"
+          codeLength={INVITE_CODE_LENGTH}
           onJoined={(room) => {
             onJoined(room);
             setShowJoin(false);

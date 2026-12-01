@@ -1,6 +1,5 @@
 import { request, type ApiResponse } from "./client";
 import type { Answer, Question } from "./room";
-import type { ClassInfo } from "./student";
 import type {
   AssessmentBody,
   CreateRoomBody,
@@ -8,7 +7,18 @@ import type {
   TeacherAssessment,
   TeacherRoom,
 } from "./teacher";
-import { toDateTimeInput } from "../utils/date";
+import {
+  findClassByCode,
+  isSubmitted,
+  mapData,
+  splitClassroomName,
+  toIso,
+  toServerDate,
+  type ServerAssessment,
+  type ServerClassroom,
+  type ServerClassroomOverview,
+  type ServerSubmission,
+} from "./serverCommon";
 
 /* =========================================================
    선생님 화면 API - 실제 서버 버전 (teacher.ts에서 TEACHER_USE_MOCK이 false일 때 사용)
@@ -16,51 +26,12 @@ import { toDateTimeInput } from "../utils/date";
    백엔드 명세: {VITE_API_BASE_URL}/swagger-ui/index.html  (Sugo API v0.1.0)
    - 서버 응답(Server* 타입)을 화면이 쓰는 모양(TeacherRoom 등)으로 바꿔서 돌려줌
      → 화면 코드는 목업일 때와 똑같이 res.data를 씀
-   - 인증 API를 뺀 나머지는 서버가 data만 바로 줌 → client.request가 { success, data }로 감싸줌
+   - 학생 화면과 같이 쓰는 서버 응답 모양 / 변환 도우미는 serverCommon.ts
 ========================================================= */
 
 /* =========================
-   서버 응답 / 요청 모양 (명세 그대로)
+   서버 응답 모양 (선생님 화면에서만 쓰는 것)
 ========================= */
-
-type ServerClassroom = {
-  id: number;
-  name: string; // 방 만들기에서 "2학년 1반 수학"처럼 보냄
-  inviteCode: string;
-  teacherId: number;
-  teacherName: string;
-  createdAt: string;
-  studentCount?: number;
-  ongoingAssessmentCount?: number;
-};
-
-type ServerClassroomOverview = {
-  classroom: ServerClassroom;
-  notices: unknown[];
-  ongoingAssessments: ServerAssessment[];
-};
-
-type ServerClassroomPreview = {
-  id: number;
-  name: string;
-  teacherName: string;
-  studentCount: number;
-  alreadyJoined: boolean;
-};
-
-type ServerAssessment = {
-  id: number;
-  classroomId: number;
-  classroomName: string;
-  createdById: number;
-  createdByName: string;
-  subject: string;
-  title: string;
-  content: string | null;
-  dueDate: string; // LocalDateTime "2026-11-27T23:59:00" (시간대 없음 = 한국 시간)
-  targetClassNames: string[];
-  createdAt: string;
-};
 
 // GET /api/assessments/grading - 내 모든 학급의 수행평가 + 제출 / 채점 현황
 type ServerGradingSummary = {
@@ -74,61 +45,6 @@ type ServerGradingSummary = {
   submittedCount: number;
   gradedCount: number;
   pendingCount: number;
-};
-
-type ServerSubmission = {
-  id: number;
-  assessmentId: number;
-  assessmentTitle: string;
-  studentId: number;
-  studentName: string;
-  linkUrl: string | null;
-  memo: string | null;
-  status: "DRAFT" | "SUBMITTED";
-  score: number | null;
-  submittedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
-
-type ServerQna = {
-  id: number;
-  classroomId: number;
-  assessmentId: number | null;
-  assessmentTitle: string | null;
-  writerId: number;
-  writerName: string;
-  writerRole: string; // "STUDENT" | "TEACHER"
-  mine: boolean;
-  content: string;
-  anonymous: boolean;
-  secret: boolean;
-  parentId: number | null;
-  replies: ServerQna[] | null;
-  createdAt: string;
-};
-
-/* =========================
-   변환 도우미
-========================= */
-
-// data만 바꿔서 다시 감쌈
-const mapData = <S, T>(res: ApiResponse<S>, fn: (data: S) => T): ApiResponse<T> => ({
-  ...res,
-  data: fn(res.data),
-});
-
-// 서버 날짜(시간대 없는 한국 시간 또는 ISO) → 화면에서 쓰는 ISO 문자열
-const toIso = (serverDate: string | null) =>
-  serverDate ? new Date(serverDate).toISOString() : new Date(0).toISOString();
-
-// 화면 ISO → 서버 LocalDateTime "YYYY-MM-DDTHH:mm:00" (브라우저 시간 기준)
-const toServerDate = (iso: string) => `${toDateTimeInput(iso)}:00`;
-
-// "2학년 1반 수학" → { className: "2학년 1반", subject: "수학" } (형식이 다르면 이름 그대로)
-const splitClassroomName = (name: string) => {
-  const match = name.match(/^(\d+학년\s*\d+반)\s+(.+)$/);
-  return match ? { className: match[1], subject: match[2] } : { className: name, subject: "" };
 };
 
 const toTeacherRoom = (c: ServerClassroom): TeacherRoom => ({
@@ -178,34 +94,6 @@ const toSubmission = (s: ServerSubmission): Submission => ({
   score: s.score,
 });
 
-// 임시 저장(DRAFT)은 채점 대상이 아님
-const isSubmitted = (s: ServerSubmission) => s.status === "SUBMITTED";
-
-// Q&A 작성자 표시: 선생님은 "OOO 선생님", 익명 학생은 "익명"
-const qnaAuthor = (q: ServerQna) =>
-  q.writerRole?.toUpperCase().includes("TEACHER")
-    ? `${q.writerName} 선생님`
-    : q.anonymous
-      ? "익명"
-      : q.writerName;
-
-const byCreatedAt = (a: ServerQna, b: ServerQna) => a.createdAt.localeCompare(b.createdAt);
-
-const toAnswer = (q: ServerQna): Answer => ({
-  answerId: q.id,
-  content: q.content,
-  authorName: qnaAuthor(q),
-  createdAt: toIso(q.createdAt),
-});
-
-const toQuestion = (q: ServerQna): Question => ({
-  questionId: q.id,
-  content: q.content,
-  authorName: qnaAuthor(q),
-  createdAt: toIso(q.createdAt),
-  answers: [...(q.replies ?? [])].sort(byCreatedAt).map(toAnswer),
-});
-
 /* =========================
    채점 현황 (제출 수 / 채점 완료 수)
    GET /api/assessments/grading 한 번으로 내 모든 수행평가의 현황을 받음
@@ -247,13 +135,8 @@ export const createRoom = async (body: CreateRoomBody): Promise<ApiResponse<Teac
 export const deleteRoom = (roomId: number) =>
   request<ApiResponse<null>>("DELETE", `/api/classrooms/${roomId}`);
 
-export const findTeacherClassByCode = async (code: string): Promise<ApiResponse<ClassInfo>> => {
-  const res = await request<ApiResponse<ServerClassroomPreview>>(
-    "GET",
-    `/api/classrooms/preview?inviteCode=${encodeURIComponent(code)}`
-  );
-  return mapData(res, (p) => ({ roomId: p.id, name: p.name, subject: splitClassroomName(p.name).subject }));
-};
+// 학생 화면과 같은 API (GET /api/classrooms/preview?inviteCode=)
+export const findTeacherClassByCode = findClassByCode;
 
 // 선생님은 공동 담당 교사로 참여 (본인이 만든 방은 서버가 거절)
 export const joinRoomAsTeacher = async (inviteCode: string): Promise<ApiResponse<TeacherRoom>> => {
@@ -348,6 +231,48 @@ export const gradeSubmission = async (submissionId: number, score: number): Prom
    방 Q&A (선생님 방)
    서버는 최신순으로 주지만 화면은 오래된 순(새 글이 아래)이라 다시 정렬
 ========================= */
+
+type ServerQna = {
+  id: number;
+  classroomId: number;
+  assessmentId: number | null;
+  assessmentTitle: string | null;
+  writerId: number;
+  writerName: string;
+  writerRole: string; // "STUDENT" | "TEACHER"
+  mine: boolean;
+  content: string;
+  anonymous: boolean;
+  secret: boolean;
+  parentId: number | null;
+  replies: ServerQna[] | null;
+  createdAt: string;
+};
+
+// Q&A 작성자 표시: 선생님은 "OOO 선생님", 익명 학생은 "익명"
+const qnaAuthor = (q: ServerQna) =>
+  q.writerRole?.toUpperCase().includes("TEACHER")
+    ? `${q.writerName} 선생님`
+    : q.anonymous
+      ? "익명"
+      : q.writerName;
+
+const byCreatedAt = (a: ServerQna, b: ServerQna) => a.createdAt.localeCompare(b.createdAt);
+
+const toAnswer = (q: ServerQna): Answer => ({
+  answerId: q.id,
+  content: q.content,
+  authorName: qnaAuthor(q),
+  createdAt: toIso(q.createdAt),
+});
+
+const toQuestion = (q: ServerQna): Question => ({
+  questionId: q.id,
+  content: q.content,
+  authorName: qnaAuthor(q),
+  createdAt: toIso(q.createdAt),
+  answers: [...(q.replies ?? [])].sort(byCreatedAt).map(toAnswer),
+});
 
 export const getRoomQuestions = async (roomId: number): Promise<ApiResponse<Question[]>> => {
   const res = await request<ApiResponse<ServerQna[]>>("GET", `/api/classrooms/${roomId}/qna`);

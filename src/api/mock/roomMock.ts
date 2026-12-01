@@ -1,11 +1,12 @@
-import type {
-  Answer,
-  Assessment,
-  Question,
-  RoomDetail,
-  ScoreItem,
-  SubmissionResult,
-  SubmitBody,
+import {
+  GRADED_MESSAGE,
+  type Answer,
+  type Assessment,
+  type Question,
+  type RoomDetail,
+  type ScoreItem,
+  type SubmissionResult,
+  type SubmitBody,
 } from "../room";
 import {
   authorName,
@@ -82,13 +83,17 @@ export const getAssessments = (roomId: number) => {
   return ok<Assessment[]>(
     db.assessments
       .filter((a) => a.roomId === roomId)
-      .map((a) => ({
-        assessmentId: a.assessmentId,
-        title: a.title,
-        description: a.description,
-        dueAt: a.dueAt,
-        submitted: mySubmission(a.assessmentId, access.user.userId) !== undefined,
-      }))
+      .map((a) => {
+        const mine = mySubmission(a.assessmentId, access.user.userId);
+        return {
+          assessmentId: a.assessmentId,
+          title: a.title,
+          description: a.description,
+          dueAt: a.dueAt,
+          submitted: mine !== undefined,
+          graded: mine !== undefined && mine.score !== null,
+        };
+      })
   );
 };
 
@@ -107,8 +112,9 @@ export const submitAssessment = (assessmentId: number, body: SubmitBody) => {
   if (!room.studentIds.includes(user.userId)) return fail("참여하지 않은 방입니다");
   if (!isOpen(assessment.dueAt)) return fail("마감된 수행평가입니다");
   if (!body.link && !body.file) return fail("링크나 파일을 제출하세요");
+  if (mySubmission(assessmentId, user.userId)?.score != null) return fail(GRADED_MESSAGE);
 
-  // 다시 제출하면 이전 제출물을 바꾸고 점수는 초기화 (선생님이 다시 채점)
+  // 채점 전에 다시 제출하면 이전 제출물을 바꿈
   const submission = {
     submissionId: nextId(),
     assessmentId,
@@ -186,7 +192,7 @@ export const getScores = (roomId: number) => {
   const access = accessRoom(roomId);
   if (typeof access === "string") return fail(access);
 
-  const { room, user } = access;
+  const { user } = access;
   return ok<ScoreItem[]>(
     db.assessments
       .filter((a) => a.roomId === roomId)
@@ -196,8 +202,6 @@ export const getScores = (roomId: number) => {
         return {
           assessmentId: a.assessmentId,
           title: a.title,
-          submittedCount: db.submissions.filter((s) => s.assessmentId === a.assessmentId).length,
-          totalCount: room.studentIds.length,
           submitted: mine !== undefined,
           score: mine?.score ?? null,
         };

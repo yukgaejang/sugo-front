@@ -98,7 +98,9 @@ function AssessmentList({ assessments, selectedId, onSelect }: Props) {
                 <span className={`badge ${closed ? "badge-closed" : "badge-dday"}`}>
                   {dDayLabel(days)}
                 </span>
-                {a.submitted && <span className="badge badge-submitted">제출 완료</span>}
+                {a.submitted && (
+                  <span className="badge badge-submitted">{a.graded ? "채점 완료" : "제출 완료"}</span>
+                )}
               </span>
               <span className="assessment-title">{a.title}</span>
               <span className="assessment-due">{formatDateTime(a.dueAt)} 마감</span>
