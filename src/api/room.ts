@@ -28,6 +28,7 @@ export type Assessment = {
   description: string;
   dueAt: string; // ISO "2026-07-15T14:59:00.000Z"
   submitted: boolean; // 내가 제출했는지
+  graded: boolean; // 선생님이 채점했는지 (채점 후엔 다시 제출 불가)
 };
 
 // Q&A 답글
@@ -56,6 +57,9 @@ export type ScoreItem = {
   score: number | null;
 };
 
+// 채점이 끝난 수행평가를 다시 제출하려 할 때 문구
+export const GRADED_MESSAGE = "채점이 끝난 수행평가는 다시 제출할 수 없어요";
+
 // 파일 제출 가능 여부 (실제 서버는 링크만 받음 → 더미 데이터일 때만 파일 선택 보임)
 export const CAN_SUBMIT_FILE = USE_MOCK;
 
@@ -82,7 +86,7 @@ export type SubmissionResult = {
 export const getRoom = (roomId: number) => (USE_MOCK ? mock.getRoom(roomId) : server.getRoom(roomId));
 
 /**
- * 방의 수행평가 목록 (submitted = 내 제출 여부)
+ * 방의 수행평가 목록 (submitted = 내 제출 여부, graded = 채점 여부)
  * 서버: GET /api/assessments/classroom/{id}?status=all + GET /api/submissions/my
  * Response: ApiResponse<Assessment[]>
  */
@@ -94,9 +98,9 @@ export const getAssessments = (roomId: number) =>
 ========================= */
 
 /**
- * 수행평가 제출 (다시 제출하면 이전 제출물을 바꾸고 점수 초기화)
+ * 수행평가 제출 (채점 전에 다시 제출하면 이전 제출물을 바꿈)
  * 서버: POST /api/submissions  { assessmentId, linkUrl } (링크만, 파일 업로드 없음)
- * Response: ApiResponse<SubmissionResult>  /  마감 후면 실패 응답
+ * Response: ApiResponse<SubmissionResult>  /  마감 후, 채점 후면 실패 응답 (서버가 400으로 거절)
  */
 export const submitAssessment = (assessmentId: number, body: SubmitBody) =>
   USE_MOCK ? mock.submitAssessment(assessmentId, body) : server.submitAssessment(assessmentId, body);

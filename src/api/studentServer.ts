@@ -54,6 +54,9 @@ const isMineSubmitted = (subs: SubmissionMap, assessmentId: number) => {
   const mine = subs.get(assessmentId);
   return mine !== undefined && isSubmitted(mine);
 };
+
+const isMineGraded = (subs: SubmissionMap, assessmentId: number) =>
+  isMineSubmitted(subs, assessmentId) && subs.get(assessmentId)?.score != null;
 const fetchRoomAssessments = (roomId: number) =>
   request<ApiResponse<ServerAssessment[]>>("GET", `/api/assessments/classroom/${roomId}?status=all`);
 
@@ -182,12 +185,14 @@ export const getAssessments = async (roomId: number): Promise<ApiResponse<Assess
       description: a.content ?? "",
       dueAt: toIso(a.dueDate),
       submitted: isMineSubmitted(subs, a.id),
+      graded: isMineGraded(subs, a.id),
     }))
   );
 };
 
 /* =========================
    제출 - 서버는 링크(+메모)만 받음 (파일 업로드 없음)
+   채점이 끝난 뒤 다시 제출하면 서버가 400으로 거절 → 서버 메시지가 그대로 화면에 표시됨
 ========================= */
 
 export const submitAssessment = async (
