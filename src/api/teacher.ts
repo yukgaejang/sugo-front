@@ -1,12 +1,10 @@
-import { TEACHER_USE_MOCK } from "./client";
+import { MOCK_INVITE_CODE_LENGTH, SERVER_INVITE_CODE_LENGTH, TEACHER_USE_MOCK } from "./client";
 import * as mock from "./mock/teacherMock";
 import * as server from "./teacherServer";
-import { MOCK_INVITE_CODE_LENGTH } from "./mock/db";
 import * as roomMock from "./mock/roomMock";
 import {
   answerRoomQuestion as serverAnswerRoomQuestion,
   getRoomQuestions as serverGetRoomQuestions,
-  SERVER_INVITE_CODE_LENGTH,
 } from "./serverCommon";
 
 // 선생님 화면용 API (내 클래스 / 방 만들기·참여 / 수행평가 관리 / 채점)

@@ -11,9 +11,6 @@ import { toDateTimeInput } from "../utils/date";
    - 인증 API를 뺀 나머지는 서버가 data만 바로 줌 → client.request가 { success, data }로 감싸줌
 ========================================================= */
 
-// 실제 서버 초대 코드 자리 수 (숫자 4자리)
-export const SERVER_INVITE_CODE_LENGTH = 4;
-
 /* =========================
    서버 응답 모양 (명세 그대로)
 ========================= */
