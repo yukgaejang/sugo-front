@@ -2,10 +2,7 @@ import { MOCK_INVITE_CODE_LENGTH, SERVER_INVITE_CODE_LENGTH, TEACHER_USE_MOCK } 
 import * as mock from "./mock/teacherMock";
 import * as server from "./teacherServer";
 import * as roomMock from "./mock/roomMock";
-import {
-  answerRoomQuestion as serverAnswerRoomQuestion,
-  getRoomQuestions as serverGetRoomQuestions,
-} from "./serverCommon";
+import { fetchRoomQna, postRoomReply } from "./serverCommon";
 
 // 선생님 화면용 API (내 클래스 / 방 만들기·참여 / 수행평가 관리 / 채점)
 // Q&A는 학생 화면과 같은 API (실제 서버는 serverCommon.ts, 더미는 mock/roomMock.ts)
@@ -207,7 +204,7 @@ export const gradeSubmission = (submissionId: number, score: number) =>
  * Response: ApiResponse<Question[]>
  */
 export const getRoomQuestions = (roomId: number) =>
-  TEACHER_USE_MOCK ? roomMock.getQuestions(roomId) : serverGetRoomQuestions(roomId);
+  TEACHER_USE_MOCK ? roomMock.getQuestions(roomId) : fetchRoomQna(roomId);
 
 /**
  * 질문에 답변 등록
@@ -217,4 +214,4 @@ export const getRoomQuestions = (roomId: number) =>
 export const answerRoomQuestion = (roomId: number, questionId: number, content: string) =>
   TEACHER_USE_MOCK
     ? roomMock.createAnswer(questionId, content)
-    : serverAnswerRoomQuestion(roomId, questionId, content);
+    : postRoomReply(roomId, questionId, content);

@@ -1,7 +1,7 @@
 import { USE_MOCK } from "./client";
 import * as mock from "./mock/roomMock";
 import * as server from "./studentServer";
-import { answerRoomQuestion, createRoomQuestion, getRoomQuestions } from "./serverCommon";
+import { fetchRoomQna, postRoomQuestion, postRoomReply } from "./serverCommon";
 
 // 방 상세 화면용 API (방 정보 / 수행평가 / 제출 / Q&A / 점수)
 // 방 정보와 Q&A는 학생 / 선생님 화면이 같이 사용 — 서버가 토큰의 역할로 권한을 확인
@@ -46,6 +46,7 @@ export type Question = {
   content: string;
   authorName: string;
   createdAt: string; // ISO
+  secret: boolean; // 비밀글 (작성자와 선생님에게만 보임)
   answers: Answer[];
 };
 
@@ -116,7 +117,7 @@ export const submitAssessment = (assessmentId: number, body: SubmitBody) =>
  * Response: ApiResponse<Question[]>
  */
 export const getQuestions = (roomId: number) =>
-  USE_MOCK ? mock.getQuestions(roomId) : getRoomQuestions(roomId);
+  USE_MOCK ? mock.getQuestions(roomId) : fetchRoomQna(roomId);
 
 /**
  * 질문 등록 (학생)
@@ -124,7 +125,7 @@ export const getQuestions = (roomId: number) =>
  * Response: ApiResponse<Question>
  */
 export const createQuestion = (roomId: number, content: string) =>
-  USE_MOCK ? mock.createQuestion(roomId, content) : createRoomQuestion(roomId, content);
+  USE_MOCK ? mock.createQuestion(roomId, content) : postRoomQuestion(roomId, content);
 
 /**
  * 답글 등록 (학생) - 선생님 답변은 teacher.ts의 answerRoomQuestion
@@ -132,7 +133,7 @@ export const createQuestion = (roomId: number, content: string) =>
  * Response: ApiResponse<Answer>
  */
 export const createAnswer = (roomId: number, questionId: number, content: string) =>
-  USE_MOCK ? mock.createAnswer(questionId, content) : answerRoomQuestion(roomId, questionId, content);
+  USE_MOCK ? mock.createAnswer(questionId, content) : postRoomReply(roomId, questionId, content);
 
 /* =========================
    점수 (학생)

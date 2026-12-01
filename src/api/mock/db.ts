@@ -54,6 +54,7 @@ export type DbQuestion = {
   authorId: number;
   content: string;
   createdAt: string;
+  secret?: boolean; // 비밀글 (더미 데이터는 기본 false)
   answers: DbAnswer[];
 };
 

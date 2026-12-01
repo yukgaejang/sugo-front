@@ -149,22 +149,24 @@ const toQuestion = (q: ServerQna): Question => ({
   content: q.content,
   authorName: qnaAuthor(q),
   createdAt: toIso(q.createdAt),
+  secret: q.secret ?? false,
   answers: [...(q.replies ?? [])].sort(byCreatedAt).map(toAnswer),
 });
 
-export const getRoomQuestions = async (roomId: number): Promise<ApiResponse<Question[]>> => {
+export const fetchRoomQna = async (roomId: number): Promise<ApiResponse<Question[]>> => {
   const res = await request<ApiResponse<ServerQna[]>>("GET", `/api/classrooms/${roomId}/qna`);
   return mapData(res, (list) => [...list].sort(byCreatedAt).map(toQuestion));
 };
 
 // 질문 등록 (학생)
-export const createRoomQuestion = async (roomId: number, content: string): Promise<ApiResponse<Question>> => {
+// TODO: 비밀글 쓰기 - 화면에 비밀글 선택이 생기면 { content, isSecret } 로 보내기
+export const postRoomQuestion = async (roomId: number, content: string): Promise<ApiResponse<Question>> => {
   const res = await request<ApiResponse<ServerQna>>("POST", `/api/classrooms/${roomId}/qna`, { content });
   return mapData(res, toQuestion);
 };
 
 // 질문에 다는 글 (학생 답글 / 선생님 답변 공용, 서버가 토큰의 역할로 구분)
-export const answerRoomQuestion = async (
+export const postRoomReply = async (
   roomId: number,
   questionId: number,
   content: string

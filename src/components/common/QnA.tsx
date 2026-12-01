@@ -121,6 +121,8 @@ function QnA({
                   <div>
                     <p className="qna-content">{item.content}</p>
                     <p className="qna-meta">
+                      {/* 비밀글은 질문 줄에만 표시 (작성자와 선생님에게만 보이는 글) */}
+                      {i === 0 && q.secret && <span className="qna-secret">🔒 비밀글 · </span>}
                       {item.authorName} · {timeAgo(item.createdAt)}
                     </p>
                   </div>
