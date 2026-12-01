@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { WEEKDAYS, toKey, todayKey, formatLong } from "../../utils/date";
+import "./calendar.css";
 
 // 달력에 표시할 일정 (학생: 할 일 / 선생님: 수행평가 마감)
 export type CalendarEvent = {

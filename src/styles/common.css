@@ -1,0 +1,582 @@
+/* =========================================================
+   선생님 / 학생 화면 공통 스타일 (main.tsx에서 한 번 불러옴)
+   - 페이지 틀, 카드, 방 목록 카드, 체크박스, 빈 화면, 에러 문구, 팝업 기본
+   - 화면별로 크기·색을 바꾸는 건 각 페이지 CSS에서 앞에 페이지 클래스를 붙여 덮어씀
+     (학생: .student-home / .student-room, 선생님: .teacher-page / .teacher-room 등)
+   - 달력 / Q&A / 방 참여 팝업은 components/common의 각 컴포넌트 옆 CSS
+========================================================= */
+
+/* =========================
+   전체 화면
+========================= */
+
+.student-page {
+    min-height: 100vh;
+
+    background-color: #FFFEF9;
+
+    font-family: var(--font-sans);
+    color: #333333;
+}
+
+.student-page button {
+    font-family: inherit;
+}
+
+
+/* =========================
+   본문 (왼쪽 달력 / 오른쪽 할 일 + 방 목록)
+========================= */
+
+.student-main {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 34px;
+
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 48px 40px;
+}
+
+.student-side {
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+}
+
+
+/* =========================
+   공통 카드
+========================= */
+
+.card {
+    padding: 28px;
+
+    border: 1.5px solid #EEEADC;
+    border-radius: 24px;
+
+    background-color: #FFFFFF;
+}
+
+.student-side .card {
+    display: flex;
+    flex-direction: column;
+}
+
+.card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #333333;
+}
+
+
+
+/* =========================
+   방 상세 / 선생님 페이지 레이아웃 (제목 + 두 칸)
+========================= */
+
+.room-page {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 40px 40px 60px;
+}
+
+.room-title h1 {
+    font-size: 36px;
+    font-weight: 700;
+    color: #333333;
+}
+
+.room-title p {
+    margin-top: 14px;
+
+    font-size: 13px;
+    color: #A39E8E;
+}
+
+.room-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 40px;
+
+    margin-top: 28px;
+}
+
+.room-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    min-width: 0;
+}
+
+.room-column > .card {
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* =========================
+   수행평가 방 목록
+========================= */
+
+.room-card {
+    min-height: 298px;
+    padding: 28px 20px 20px;
+}
+
+.room-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 14px;
+}
+
+.room-join {
+    padding: 4px 10px;
+
+    border: none;
+    border-radius: 999px;
+
+    background-color: #FBF0C6;
+
+    font-size: 11px;
+    font-weight: 600;
+    color: #A08A3C;
+
+    cursor: pointer;
+}
+
+.room-join:hover {
+    background-color: #F7E6A6;
+}
+
+.room-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 12px;
+
+    list-style: none;
+}
+
+.room-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    width: 100%;
+    height: 100px;
+    padding: 20px 24px;
+
+    border: 1.5px solid #EEEADC;
+    border-radius: 6px;
+
+    background-color: #FFFFFF;
+
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.room-item:hover {
+    border-color: #FFCE01;
+}
+
+.room-subject {
+    margin-bottom: 8px;
+
+    font-size: 20px;
+    font-weight: 700;
+    color: #333333;
+}
+
+.room-due {
+    font-size: 11px;
+    color: #A39E8E;
+}
+
+.room-status {
+    margin-top: 6px;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.room-status.not-submitted {
+    color: #D23A3A;
+}
+
+.room-status.submitted {
+    color: #3C9A3C;
+}
+
+
+/* =========================
+   할 일 / 방이 없을 때
+========================= */
+
+.empty-state {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+
+    padding: 20px 0;
+}
+
+.empty-state p {
+    font-size: 14px;
+    color: #BDBDBD;
+}
+
+
+
+/* =========================
+   체크박스 (할 일 / 수행평가 등록의 대상 반)
+========================= */
+
+.todo-check {
+    position: relative; /* 숨긴 체크박스(absolute)가 스크롤 목록 밖으로 튀어나가지 않게 */
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    cursor: pointer;
+}
+
+/* 기본 체크박스는 숨기고 커스텀 박스로 표시 */
+.todo-check input {
+    position: absolute;
+
+    opacity: 0;
+    pointer-events: none;
+}
+
+.checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 24px;
+    height: 24px;
+
+    border: 1.5px solid #E5E0CC;
+    border-radius: 6px;
+
+    background-color: #FFFFFF;
+}
+
+.checkbox svg {
+    visibility: hidden;
+}
+
+.todo-check input:checked + .checkbox {
+    border-color: #FFCE01;
+    background-color: #FFCE01;
+}
+
+.todo-check input:checked + .checkbox svg {
+    visibility: visible;
+}
+
+.todo-check input:focus-visible + .checkbox {
+    outline: 2px solid #FFCE01;
+    outline-offset: 2px;
+}
+
+.todo-check input:disabled + .checkbox {
+    opacity: 0.5;
+    cursor: default;
+}
+
+
+/* =========================
+   방 참여 팝업
+========================= */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+.modal {
+    position: relative;
+
+    width: 100%;
+    max-width: 488px;
+    padding: 36px 36px 28px;
+
+    border-radius: 16px;
+
+    background-color: #FFFFFF;
+}
+
+.modal-back {
+    position: absolute;
+    top: 36px;
+    left: 30px;
+
+    display: flex;
+
+    padding: 4px;
+
+    border: none;
+    background: none;
+
+    cursor: pointer;
+}
+
+.modal-title {
+    margin-bottom: 40px;
+
+    text-align: center;
+
+    font-size: 26px;
+    font-weight: 700;
+    color: #222222;
+}
+
+.modal-label {
+    display: block;
+
+    margin-bottom: 20px;
+
+    font-size: 15px;
+    font-weight: 700;
+    color: #000000;
+}
+
+:where(.modal) .code-input {
+    display: block;
+
+    width: 100%;
+    height: 40px;
+    padding: 0;
+
+    border: none;
+    border-bottom: 2px solid #C9B88A;
+
+    outline: none;
+
+    background-color: transparent;
+
+    text-align: center;
+    letter-spacing: 1px;
+
+    font-family: inherit;
+    font-size: 24px;
+    color: #000000;
+}
+
+/* 비어 있을 땐 placeholder를 왼쪽에 작게 */
+:where(.modal) .code-input:placeholder-shown {
+    text-align: left;
+    letter-spacing: 0;
+    font-size: 14px;
+}
+
+:where(.modal) .code-input::placeholder {
+    color: #BDBDBD;
+}
+
+:where(.modal) .code-input:focus {
+    border-bottom-color: #FFCE01;
+}
+
+.code-message {
+    min-height: 16px;
+    margin: 10px 0 22px;
+
+    text-align: center;
+
+    font-size: 11px;
+    color: #A39E8E; /* "확인 중..." */
+}
+
+.code-message.success {
+    color: #3C9A3C;
+}
+
+.code-message.error {
+    color: #D23A3A;
+}
+
+.join-button {
+    width: 100%;
+    height: 60px;
+
+    border: none;
+    border-radius: 16px;
+
+    background-color: #FFCE01;
+
+    font-size: 16px;
+    font-weight: 600;
+    color: #FFFFFF;
+
+    cursor: pointer;
+}
+
+.join-button:hover {
+    background-color: #F5BD00;
+}
+
+.join-button:disabled {
+    background-color: #E9E3D3;
+    cursor: default;
+}
+
+.modal-hint {
+    margin-top: 24px;
+
+    text-align: center;
+
+    font-size: 11px;
+    color: #C9A85C;
+}
+
+
+.modal-back:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* 확인 팝업 요약 칸 (제출 확인 / 채점 팝업) */
+.submit-summary {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 12px 10px;
+
+    margin-bottom: 20px;
+    padding: 18px 20px;
+
+    border-radius: 10px;
+
+    background-color: #FDFBF3;
+
+    font-size: 14px;
+}
+
+.submit-summary dt {
+    font-weight: 700;
+    color: #8C8778;
+}
+
+.submit-summary dd {
+    min-width: 0;
+
+    color: #333333;
+}
+
+.submit-summary dd.ellipsis {
+    overflow: hidden;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* 확인 팝업 버튼 / 에러 (제출 확인, 방 / 수행평가 삭제, 채점) */
+.submit-modal-error {
+    margin-bottom: 16px;
+
+    text-align: center;
+
+    font-size: 12px;
+    color: #D23A3A;
+}
+
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.cancel-button {
+    flex: 0 0 34%;
+
+    height: 60px;
+
+    border: 1.5px solid #E5E0CC;
+    border-radius: 16px;
+
+    background-color: #FFFFFF;
+
+    font-size: 16px;
+    font-weight: 600;
+    color: #8C8778;
+
+    cursor: pointer;
+}
+
+.cancel-button:hover {
+    background-color: #FFFAE6;
+}
+
+
+/* =========================
+   카드 안 에러 문구
+   (페이지 전체 불러오는 중 / 에러 화면은 components/common/PageStatus)
+========================= */
+
+.inline-error {
+    margin-bottom: 10px;
+
+    font-size: 12px;
+    color: #D23A3A;
+}
+
+
+/* =========================
+   태블릿 / 모바일 화면
+========================= */
+
+@media (max-width: 960px) {
+
+    .student-main {
+        grid-template-columns: 1fr;
+        padding: 32px 20px;
+    }
+
+    .room-page {
+        padding: 32px 20px 48px;
+    }
+
+    .room-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .card {
+        padding: 22px 18px;
+    }
+
+    .modal {
+        padding: 30px 22px 24px;
+    }
+
+    .modal-back {
+        top: 30px;
+        left: 16px;
+    }
+
+    .room-title h1 {
+        font-size: 28px;
+    }
+}

@@ -1,7 +1,8 @@
 import { USE_MOCK } from "./client";
 import * as mock from "./mock/studentMock";
 import * as server from "./studentServer";
-import { findClassByCode as serverFindClassByCode } from "./serverCommon";
+import { MOCK_INVITE_CODE_LENGTH } from "./mock/db";
+import { findClassByCode as serverFindClassByCode, SERVER_INVITE_CODE_LENGTH } from "./serverCommon";
 
 // 학생 메인 화면용 API (할 일 / 내 방 목록 / 방 참여)
 // USE_MOCK이면 mock/studentMock.ts의 더미 응답,
@@ -85,8 +86,8 @@ export const deleteTodo = (todoId: number) =>
    내 방 목록 / 방 참여
 ========================= */
 
-// 초대 코드 자리 수 (서버는 숫자 4자리, 더미 데이터는 6자리)
-export const INVITE_CODE_LENGTH = USE_MOCK ? 6 : 4;
+// 초대 코드 자리 수 - 학생 API가 더미인지 실제 서버인지에 따라 (선생님 쪽은 teacher.ts, TEACHER_USE_MOCK 기준)
+export const INVITE_CODE_LENGTH = USE_MOCK ? MOCK_INVITE_CODE_LENGTH : SERVER_INVITE_CODE_LENGTH;
 
 /**
  * 내가 참여한 방 목록

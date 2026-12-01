@@ -142,12 +142,15 @@ export const me = (): DbUser | null => {
   return found;
 };
 
+// 더미 데이터 초대 코드 자리 수 (실제 서버는 serverCommon.ts의 SERVER_INVITE_CODE_LENGTH)
+export const MOCK_INVITE_CODE_LENGTH = 6;
+
 // 영문 대문자 + 숫자 6자리 (헷갈리는 0/O, 1/I 제외), 겹치지 않게
 export const makeInviteCode = () => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "";
   do {
-    code = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    code = Array.from({ length: MOCK_INVITE_CODE_LENGTH }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
   } while (db.rooms.some((r) => r.inviteCode === code));
   return code;
 };

@@ -1,6 +1,8 @@
 import { TEACHER_USE_MOCK } from "./client";
 import * as mock from "./mock/teacherMock";
 import * as server from "./teacherServer";
+import { MOCK_INVITE_CODE_LENGTH } from "./mock/db";
+import { SERVER_INVITE_CODE_LENGTH } from "./serverCommon";
 import { createAnswer, getQuestions } from "./room";
 
 // 선생님 화면용 API (내 클래스 / 방 만들기·참여 / 수행평가 관리 / 채점)
@@ -69,8 +71,8 @@ export type Submission = {
    내 클래스 / 방 만들기 / 방 참여
 ========================= */
 
-// 초대 코드 자리 수 (서버는 4자리, 더미 데이터는 6자리)
-export const INVITE_CODE_LENGTH = TEACHER_USE_MOCK ? 6 : 4;
+// 초대 코드 자리 수 - 선생님 API가 더미인지 실제 서버인지에 따라 (학생 쪽은 student.ts, USE_MOCK 기준)
+export const INVITE_CODE_LENGTH = TEACHER_USE_MOCK ? MOCK_INVITE_CODE_LENGTH : SERVER_INVITE_CODE_LENGTH;
 
 /**
  * 내가 담당하는 방 목록

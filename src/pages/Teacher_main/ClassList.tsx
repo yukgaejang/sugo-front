@@ -6,7 +6,7 @@ import {
   joinRoomAsTeacher,
   type TeacherRoom,
 } from "../../api/teacher";
-import JoinRoomModal from "../Student_main/JoinRoomModal";
+import JoinRoomModal from "../../components/common/JoinRoomModal";
 import CreateRoomModal from "./CreateRoomModal";
 import classEmptyIcon from "../../assets/class-empty.svg";
 
