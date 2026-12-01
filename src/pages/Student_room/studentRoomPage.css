@@ -332,14 +332,6 @@
     color: #474343;
 }
 
-.student-room .score-count {
-    margin-top: calc(6 * var(--px));
-
-    font-size: max(calc(12 * var(--px)), 10px);
-    font-weight: 500;
-    color: #C8B384;
-}
-
 .student-room .score-value {
     font-size: calc(24 * var(--px));
     color: #474343;

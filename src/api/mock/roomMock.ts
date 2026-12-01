@@ -186,7 +186,7 @@ export const getScores = (roomId: number) => {
   const access = accessRoom(roomId);
   if (typeof access === "string") return fail(access);
 
-  const { room, user } = access;
+  const { user } = access;
   return ok<ScoreItem[]>(
     db.assessments
       .filter((a) => a.roomId === roomId)
@@ -196,8 +196,6 @@ export const getScores = (roomId: number) => {
         return {
           assessmentId: a.assessmentId,
           title: a.title,
-          submittedCount: db.submissions.filter((s) => s.assessmentId === a.assessmentId).length,
-          totalCount: room.studentIds.length,
           submitted: mine !== undefined,
           score: mine?.score ?? null,
         };

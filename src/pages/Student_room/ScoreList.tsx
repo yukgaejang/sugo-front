@@ -28,12 +28,7 @@ function ScoreList({ scores }: Props) {
       <ul className="score-list">
         {scores.map((s) => (
           <li key={s.assessmentId} className="score-item">
-            <div>
-              <p className="score-title">{s.title}</p>
-              <p className="score-count">
-                {s.submittedCount} / {s.totalCount} 제출
-              </p>
-            </div>
+            <p className="score-title">{s.title}</p>
             {!s.submitted ? (
               <span className="score-pending">미제출</span>
             ) : s.score === null ? (

@@ -1,8 +1,11 @@
-import { request, USE_MOCK, type ApiResponse } from "./client";
+import { USE_MOCK } from "./client";
 import * as mock from "./mock/studentMock";
+import * as server from "./studentServer";
+import { findClassByCode as serverFindClassByCode } from "./serverCommon";
 
 // 학생 메인 화면용 API (할 일 / 내 방 목록 / 방 참여)
-// USE_MOCK이면 mock/studentMock.ts의 더미 응답, 아니면 실제 서버 요청
+// USE_MOCK이면 mock/studentMock.ts의 더미 응답,
+// 아니면 studentServer.ts가 실제 서버에 요청하고 응답을 아래 타입 모양으로 바꿔서 돌려줌
 
 /* =========================
    타입 (서버 응답의 data 모양)
@@ -49,75 +52,62 @@ export type ClassInfo = {
 
 /**
  * 내 할 일 목록
- * GET /api/todos
- * Request : 없음
+ * 서버: GET /api/todos/calendar?year=&month= (지난 3달 ~ 다음 6달을 한 번에 받아서 합침)
  * Response: ApiResponse<Todo[]>
  */
-export const getTodos = () =>
-  USE_MOCK ? mock.getTodos() : request<ApiResponse<Todo[]>>("GET", "/api/todos");
+export const getTodos = () => (USE_MOCK ? mock.getTodos() : server.getTodos());
 
 /**
  * 할 일 추가 (달력에서 선택한 날짜로)
- * POST /api/todos
- * Request : TodoBody { content, dueDate }
+ * 서버: POST /api/todos  { title, dueDate: "YYYY-MM-DDT23:59:00" }
  * Response: ApiResponse<Todo>
  */
 export const createTodo = (body: TodoBody) =>
-  USE_MOCK ? mock.createTodo(body) : request<ApiResponse<Todo>>("POST", "/api/todos", body);
+  USE_MOCK ? mock.createTodo(body) : server.createTodo(body);
 
 /**
  * 할 일 완료 체크 / 해제
- * PATCH /api/todos/{todoId}
- * Request : { done: boolean }
+ * 서버: PATCH /api/todos/{todoId}/completion  { completed }
  * Response: ApiResponse<Todo>
  */
 export const updateTodo = (todoId: number, done: boolean) =>
-  USE_MOCK
-    ? mock.updateTodo(todoId, done)
-    : request<ApiResponse<Todo>>("PATCH", `/api/todos/${todoId}`, { done });
+  USE_MOCK ? mock.updateTodo(todoId, done) : server.updateTodo(todoId, done);
 
 /**
  * 할 일 삭제
- * DELETE /api/todos/{todoId}
- * Request : 없음
- * Response: ApiResponse<null> (204 No Content여도 됨)
+ * 서버: DELETE /api/todos/{todoId}
+ * Response: ApiResponse<null>
  */
 export const deleteTodo = (todoId: number) =>
-  USE_MOCK
-    ? mock.deleteTodo(todoId)
-    : request<ApiResponse<null>>("DELETE", `/api/todos/${todoId}`);
+  USE_MOCK ? mock.deleteTodo(todoId) : server.deleteTodo(todoId);
 
 /* =========================
    내 방 목록 / 방 참여
 ========================= */
 
+// 초대 코드 자리 수 (서버는 숫자 4자리, 더미 데이터는 6자리)
+export const INVITE_CODE_LENGTH = USE_MOCK ? 6 : 4;
+
 /**
  * 내가 참여한 방 목록
- * GET /api/students/me/rooms
- * Request : 없음
+ * 서버: GET /api/classrooms/my + 방마다 GET /api/assessments/classroom/{id}/ongoing (가장 가까운 마감)
+ *       + GET /api/submissions/my (제출 여부)
  * Response: ApiResponse<MyRoom[]>
  */
-export const getMyRooms = () =>
-  USE_MOCK ? mock.getMyRooms() : request<ApiResponse<MyRoom[]>>("GET", "/api/students/me/rooms");
+export const getMyRooms = () => (USE_MOCK ? mock.getMyRooms() : server.getMyRooms());
 
 /**
  * 초대 코드로 클래스 확인 (참여 전 미리보기, 선생님 화면과 같은 API)
- * GET /api/rooms/invite/{code}
- * Request : 없음 (code = 영문 대문자 + 숫자 6자리)
- * Response: ApiResponse<ClassInfo>  /  없는 코드면 실패 응답 (message: "클래스를 찾지 못했습니다")
+ * 서버: GET /api/classrooms/preview?inviteCode=
+ * Response: ApiResponse<ClassInfo>  /  없는 코드면 실패 응답
  */
 export const findClassByCode = (code: string) =>
-  USE_MOCK
-    ? mock.findClassByCode(code)
-    : request<ApiResponse<ClassInfo>>("GET", `/api/rooms/invite/${code}`);
+  USE_MOCK ? mock.findClassByCode(code) : serverFindClassByCode(code);
 
 /**
  * 초대 코드로 방 참여 (학생 토큰이면 학생으로 참여)
- * POST /api/rooms/join
- * Request : { inviteCode: string }
+ * 서버: POST /api/classrooms/join  { inviteCode }
  * Response: ApiResponse<MyRoom>  /  이미 참여했으면 실패 응답
  */
 export const joinRoom = (inviteCode: string) =>
-  USE_MOCK
-    ? mock.joinRoom(inviteCode)
-    : request<ApiResponse<MyRoom>>("POST", "/api/rooms/join", { inviteCode });
+  USE_MOCK ? mock.joinRoom(inviteCode) : server.joinRoom(inviteCode);
