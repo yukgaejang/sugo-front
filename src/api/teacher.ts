@@ -2,11 +2,15 @@ import { TEACHER_USE_MOCK } from "./client";
 import * as mock from "./mock/teacherMock";
 import * as server from "./teacherServer";
 import { MOCK_INVITE_CODE_LENGTH } from "./mock/db";
-import { SERVER_INVITE_CODE_LENGTH } from "./serverCommon";
-import { createAnswer, getQuestions } from "./room";
+import * as roomMock from "./mock/roomMock";
+import {
+  answerRoomQuestion as serverAnswerRoomQuestion,
+  getRoomQuestions as serverGetRoomQuestions,
+  SERVER_INVITE_CODE_LENGTH,
+} from "./serverCommon";
 
 // 선생님 화면용 API (내 클래스 / 방 만들기·참여 / 수행평가 관리 / 채점)
-// Q&A는 room.ts의 getQuestions / createAnswer를 같이 사용
+// Q&A는 학생 화면과 같은 API (실제 서버는 serverCommon.ts, 더미는 mock/roomMock.ts)
 // TEACHER_USE_MOCK이면 mock/teacherMock.ts의 더미 응답,
 // 아니면 teacherServer.ts가 실제 서버에 요청하고 응답을 아래 타입 모양으로 바꿔서 돌려줌
 // (실제 서버 주소 / 응답 모양 / 아직 없는 API 목록은 teacherServer.ts 참고)
@@ -196,7 +200,7 @@ export const gradeSubmission = (submissionId: number, score: number) =>
 
 /* =========================
    방 Q&A (선생님 방)
-   더미일 때는 room.ts의 Q&A(학생 방과 같은 더미 데이터)를 그대로 씀
+   학생 방과 같은 API / 같은 더미 데이터 (실제 서버 요청은 serverCommon.ts)
 ========================= */
 
 /**
@@ -205,7 +209,7 @@ export const gradeSubmission = (submissionId: number, score: number) =>
  * Response: ApiResponse<Question[]>
  */
 export const getRoomQuestions = (roomId: number) =>
-  TEACHER_USE_MOCK ? getQuestions(roomId) : server.getRoomQuestions(roomId);
+  TEACHER_USE_MOCK ? roomMock.getQuestions(roomId) : serverGetRoomQuestions(roomId);
 
 /**
  * 질문에 답변 등록
@@ -213,4 +217,6 @@ export const getRoomQuestions = (roomId: number) =>
  * Response: ApiResponse<Answer>
  */
 export const answerRoomQuestion = (roomId: number, questionId: number, content: string) =>
-  TEACHER_USE_MOCK ? createAnswer(questionId, content) : server.answerRoomQuestion(roomId, questionId, content);
+  TEACHER_USE_MOCK
+    ? roomMock.createAnswer(questionId, content)
+    : serverAnswerRoomQuestion(roomId, questionId, content);

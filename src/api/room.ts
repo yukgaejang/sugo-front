@@ -1,12 +1,13 @@
-import { request, USE_MOCK, type ApiResponse } from "./client";
+import { USE_MOCK } from "./client";
 import * as mock from "./mock/roomMock";
 import * as server from "./studentServer";
+import { answerRoomQuestion, createRoomQuestion, getRoomQuestions } from "./serverCommon";
 
 // 방 상세 화면용 API (방 정보 / 수행평가 / 제출 / Q&A / 점수)
 // 방 정보와 Q&A는 학생 / 선생님 화면이 같이 사용 — 서버가 토큰의 역할로 권한을 확인
 // USE_MOCK이면 mock/roomMock.ts의 더미 응답,
 // 아니면 studentServer.ts가 실제 서버에 요청하고 응답을 아래 타입 모양으로 바꿔서 돌려줌
-// ※ Q&A는 백엔드 수정 중이라 아직 실제 서버와 연동 전 (예전 주소 그대로)
+// (Q&A 실제 서버 요청은 선생님 화면과 같이 쓰는 serverCommon.ts)
 
 /* =========================
    타입 (서버 응답의 data 모양)
@@ -35,7 +36,7 @@ export type Assessment = {
 export type Answer = {
   answerId: number;
   content: string;
-  authorName: string; // 학생은 "익명", 선생님은 "OOO 선생님"
+  authorName: string; // 실명 (선생님은 "OOO 선생님")
   createdAt: string; // ISO
 };
 
@@ -111,36 +112,27 @@ export const submitAssessment = (assessmentId: number, body: SubmitBody) =>
 
 /**
  * 방의 Q&A 목록 (답글 포함, 오래된 순)
- * GET /api/rooms/{roomId}/questions
- * Request : 없음
+ * 서버: GET /api/classrooms/{classroomId}/qna
  * Response: ApiResponse<Question[]>
  */
 export const getQuestions = (roomId: number) =>
-  USE_MOCK
-    ? mock.getQuestions(roomId)
-    : request<ApiResponse<Question[]>>("GET", `/api/rooms/${roomId}/questions`);
+  USE_MOCK ? mock.getQuestions(roomId) : getRoomQuestions(roomId);
 
 /**
  * 질문 등록 (학생)
- * POST /api/rooms/{roomId}/questions
- * Request : { content: string }
+ * 서버: POST /api/classrooms/{classroomId}/qna  { content }
  * Response: ApiResponse<Question>
  */
 export const createQuestion = (roomId: number, content: string) =>
-  USE_MOCK
-    ? mock.createQuestion(roomId, content)
-    : request<ApiResponse<Question>>("POST", `/api/rooms/${roomId}/questions`, { content });
+  USE_MOCK ? mock.createQuestion(roomId, content) : createRoomQuestion(roomId, content);
 
 /**
- * 답글 / 답변 등록 (학생 답글, 선생님 답변 공용 — 작성자 표시는 서버가 역할로 결정)
- * POST /api/questions/{questionId}/answers
- * Request : { content: string }
+ * 답글 등록 (학생) - 선생님 답변은 teacher.ts의 answerRoomQuestion
+ * 서버: POST /api/classrooms/{classroomId}/qna  { content, parentId: questionId }
  * Response: ApiResponse<Answer>
  */
-export const createAnswer = (questionId: number, content: string) =>
-  USE_MOCK
-    ? mock.createAnswer(questionId, content)
-    : request<ApiResponse<Answer>>("POST", `/api/questions/${questionId}/answers`, { content });
+export const createAnswer = (roomId: number, questionId: number, content: string) =>
+  USE_MOCK ? mock.createAnswer(questionId, content) : answerRoomQuestion(roomId, questionId, content);
 
 /* =========================
    점수 (학생)

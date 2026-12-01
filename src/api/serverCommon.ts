@@ -1,9 +1,10 @@
 import { request, type ApiResponse } from "./client";
+import type { Answer, Question } from "./room";
 import type { ClassInfo } from "./student";
 import { toDateTimeInput } from "../utils/date";
 
 /* =========================================================
-   실제 서버 API 공용 부분 (teacherServer.ts / studentServer.ts가 같이 사용)
+   실제 서버 API 공용 부분 (teacherServer.ts / studentServer.ts / Q&A는 room.ts·teacher.ts가 같이 사용)
 
    백엔드 명세: {VITE_API_BASE_URL}/swagger-ui/index.html  (Sugo API v0.1.0)
    - 서버 응답(Server* 타입)과 화면이 쓰는 모양으로 바꾸는 도우미
@@ -110,3 +111,70 @@ export const findClassByCode = async (code: string): Promise<ApiResponse<ClassIn
   return mapData(res, (p) => ({ roomId: p.id, name: p.name, subject: splitClassroomName(p.name).subject }));
 };
 
+/* =========================
+   방 Q&A (학생 / 선생님 공용)
+   GET  /api/classrooms/{id}/qna   질문 목록 (답글은 replies, 비밀글은 작성자와 선생님에게만 옴)
+   POST /api/classrooms/{id}/qna   { content, parentId? }  parentId 없으면 질문, 있으면 그 질문에 답글 / 답변
+   - 서버는 질문을 최신순으로 주지만 화면은 오래된 순(새 글이 아래)이라 다시 정렬
+   - 작성자는 실명으로 표시 (선생님은 "OOO 선생님")
+========================= */
+
+type ServerQna = {
+  id: number;
+  classroomId: number;
+  assessmentId: number | null;
+  assessmentTitle: string | null;
+  writerId: number;
+  writerName: string;
+  writerRole: string; // "STUDENT" | "TEACHER"
+  mine: boolean; // 내가 쓴 글인지 (수정 / 삭제 버튼용)
+  content: string;
+  secret: boolean; // 비밀글 (작성자와 선생님에게만 보임)
+  parentId: number | null; // 답글이면 질문 id
+  replies: ServerQna[] | null; // 답글 (오래된 순)
+  createdAt: string;
+};
+
+const qnaAuthor = (q: ServerQna) =>
+  q.writerRole?.toUpperCase().includes("TEACHER") ? `${q.writerName} 선생님` : q.writerName;
+
+const byCreatedAt = (a: ServerQna, b: ServerQna) => a.createdAt.localeCompare(b.createdAt);
+
+const toAnswer = (q: ServerQna): Answer => ({
+  answerId: q.id,
+  content: q.content,
+  authorName: qnaAuthor(q),
+  createdAt: toIso(q.createdAt),
+});
+
+const toQuestion = (q: ServerQna): Question => ({
+  questionId: q.id,
+  content: q.content,
+  authorName: qnaAuthor(q),
+  createdAt: toIso(q.createdAt),
+  answers: [...(q.replies ?? [])].sort(byCreatedAt).map(toAnswer),
+});
+
+export const getRoomQuestions = async (roomId: number): Promise<ApiResponse<Question[]>> => {
+  const res = await request<ApiResponse<ServerQna[]>>("GET", `/api/classrooms/${roomId}/qna`);
+  return mapData(res, (list) => [...list].sort(byCreatedAt).map(toQuestion));
+};
+
+// 질문 등록 (학생)
+export const createRoomQuestion = async (roomId: number, content: string): Promise<ApiResponse<Question>> => {
+  const res = await request<ApiResponse<ServerQna>>("POST", `/api/classrooms/${roomId}/qna`, { content });
+  return mapData(res, toQuestion);
+};
+
+// 질문에 다는 글 (학생 답글 / 선생님 답변 공용, 서버가 토큰의 역할로 구분)
+export const answerRoomQuestion = async (
+  roomId: number,
+  questionId: number,
+  content: string
+): Promise<ApiResponse<Answer>> => {
+  const res = await request<ApiResponse<ServerQna>>("POST", `/api/classrooms/${roomId}/qna`, {
+    content,
+    parentId: questionId,
+  });
+  return mapData(res, toAnswer);
+};
