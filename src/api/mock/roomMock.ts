@@ -48,6 +48,7 @@ const toQuestion = (q: DbQuestion): Question => ({
   content: q.content,
   authorName: authorName(q.authorId),
   createdAt: q.createdAt,
+  secret: q.secret ?? false,
   answers: q.answers.map((a) => ({
     answerId: a.answerId,
     content: a.content,

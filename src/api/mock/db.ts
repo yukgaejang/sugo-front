@@ -54,6 +54,7 @@ export type DbQuestion = {
   authorId: number;
   content: string;
   createdAt: string;
+  secret?: boolean; // 비밀글 (더미 데이터는 기본 false)
   answers: DbAnswer[];
 };
 
@@ -121,10 +122,11 @@ export const findAssessment = (assessmentId: number) =>
   db.assessments.find((a) => a.assessmentId === assessmentId);
 export const isOpen = (dueAt: string) => new Date(dueAt).getTime() >= Date.now();
 
-// Q&A 작성자 표시: 학생은 익명, 선생님은 "OOO 선생님"
+// Q&A 작성자 표시: 실명 (선생님은 "OOO 선생님") - 실제 서버와 같게
 export const authorName = (userId: number) => {
   const user = db.users.find((u) => u.userId === userId);
-  return user?.role === "TEACHER" ? `${user.name} 선생님` : "익명";
+  if (!user) return "알 수 없음";
+  return user.role === "TEACHER" ? `${user.name} 선생님` : user.name;
 };
 
 export const userName = (userId: number) =>

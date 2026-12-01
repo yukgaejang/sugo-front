@@ -51,6 +51,11 @@
     color: #C9A85C;
 }
 
+/* 비밀글 표시 (작성자와 선생님에게만 보이는 질문) */
+.qna-secret {
+    color: #8C8778;
+}
+
 .qna-reply {
     flex-shrink: 0;
 

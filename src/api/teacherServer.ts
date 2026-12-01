@@ -1,5 +1,4 @@
 import { request, type ApiResponse } from "./client";
-import type { Answer, Question } from "./room";
 import type {
   AssessmentBody,
   CreateRoomBody,
@@ -225,69 +224,4 @@ export const gradeSubmission = async (submissionId: number, score: number): Prom
     score,
   });
   return mapData(res, toSubmission);
-};
-
-/* =========================
-   방 Q&A (선생님 방)
-   서버는 최신순으로 주지만 화면은 오래된 순(새 글이 아래)이라 다시 정렬
-========================= */
-
-type ServerQna = {
-  id: number;
-  classroomId: number;
-  assessmentId: number | null;
-  assessmentTitle: string | null;
-  writerId: number;
-  writerName: string;
-  writerRole: string; // "STUDENT" | "TEACHER"
-  mine: boolean;
-  content: string;
-  anonymous: boolean;
-  secret: boolean;
-  parentId: number | null;
-  replies: ServerQna[] | null;
-  createdAt: string;
-};
-
-// Q&A 작성자 표시: 선생님은 "OOO 선생님", 익명 학생은 "익명"
-const qnaAuthor = (q: ServerQna) =>
-  q.writerRole?.toUpperCase().includes("TEACHER")
-    ? `${q.writerName} 선생님`
-    : q.anonymous
-      ? "익명"
-      : q.writerName;
-
-const byCreatedAt = (a: ServerQna, b: ServerQna) => a.createdAt.localeCompare(b.createdAt);
-
-const toAnswer = (q: ServerQna): Answer => ({
-  answerId: q.id,
-  content: q.content,
-  authorName: qnaAuthor(q),
-  createdAt: toIso(q.createdAt),
-});
-
-const toQuestion = (q: ServerQna): Question => ({
-  questionId: q.id,
-  content: q.content,
-  authorName: qnaAuthor(q),
-  createdAt: toIso(q.createdAt),
-  answers: [...(q.replies ?? [])].sort(byCreatedAt).map(toAnswer),
-});
-
-export const getRoomQuestions = async (roomId: number): Promise<ApiResponse<Question[]>> => {
-  const res = await request<ApiResponse<ServerQna[]>>("GET", `/api/classrooms/${roomId}/qna`);
-  return mapData(res, (list) => [...list].sort(byCreatedAt).map(toQuestion));
-};
-
-// 선생님 답변 = 질문(parentId)에 다는 글
-export const answerRoomQuestion = async (
-  roomId: number,
-  questionId: number,
-  content: string
-): Promise<ApiResponse<Answer>> => {
-  const res = await request<ApiResponse<ServerQna>>("POST", `/api/classrooms/${roomId}/qna`, {
-    content,
-    parentId: questionId,
-  });
-  return mapData(res, toAnswer);
 };
