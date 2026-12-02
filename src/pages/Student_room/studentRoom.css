@@ -1,50 +1,8 @@
-/* 카드 / 빈 화면 / 팝업 기본 스타일은 Student_main/studentMain.css를 그대로 재사용하고,
-   이 화면에서 따로 필요한 것만 여기에 둠 */
-
-/* =========================
-   전체 레이아웃
-========================= */
-
-.room-page {
-    max-width: 1160px;
-    margin: 0 auto;
-    padding: 40px 40px 60px;
-}
-
-.room-title h1 {
-    font-size: 36px;
-    font-weight: 700;
-    color: #333333;
-}
-
-.room-title p {
-    margin-top: 14px;
-
-    font-size: 13px;
-    color: #A39E8E;
-}
-
-.room-layout {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 40px;
-
-    margin-top: 28px;
-}
-
-.room-column {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-
-    min-width: 0;
-}
-
-.room-column > .card {
-    display: flex;
-    flex-direction: column;
-}
-
+/* =========================================================
+   학생 방 기본 스타일 - 수행평가 / 제출하기 / 점수 확인 / 제출 확인 팝업
+   (페이지 틀 / 카드 / 팝업 기본은 styles/common.css, Q&A는 components/common/qna.css)
+   디자인 크기는 studentRoomPage.css(.student-room)에서 덮어씀
+========================================================= */
 
 /* =========================
    수행평가 카드
@@ -147,12 +105,11 @@
     white-space: pre-line;
 }
 
-/* 6줄까지만 보이고 나머지는 숨김 */
-.assessment-desc p.clamped {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 6;
-    line-clamp: 6;
+/* 마크다운 내용: 접었을 때 6줄 높이까지만 보이고 나머지는 숨김
+   (제목 / 목록 등 여러 블록이라 줄 수 대신 높이로 자름) */
+.assessment-desc .markdown.clamped {
+    max-height: 7.5em; /* line-height 1.25 × 6줄 (lh 단위 미지원 브라우저용) */
+    max-height: 6lh;
 
     overflow: hidden;
 }
@@ -321,127 +278,6 @@
 }
 
 
-/* =========================
-   Q&A
-========================= */
-
-.qna-card {
-    min-height: 290px;
-    padding: 24px 22px;
-}
-
-.qna-title {
-    margin-bottom: 18px;
-
-    font-size: 20px;
-}
-
-.qna-list {
-    flex: 1;
-
-    max-height: 320px;
-    overflow-y: auto;
-
-    list-style: none;
-}
-
-.qna-thread {
-    padding: 8px 0;
-
-    border-bottom: 1px solid #DDDDDD;
-}
-
-.qna-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-
-    padding: 6px 0;
-}
-
-.qna-content {
-    font-size: 13px;
-    font-weight: 600;
-    color: #333333;
-}
-
-.qna-meta {
-    margin-top: 2px;
-
-    font-size: 10px;
-    color: #C9A85C;
-}
-
-.qna-reply {
-    flex-shrink: 0;
-
-    display: flex;
-
-    padding: 4px 8px;
-
-    border: none;
-    background: none;
-
-    cursor: pointer;
-}
-
-.qna-form {
-    display: flex;
-    gap: 12px;
-
-    margin-top: 24px;
-}
-
-.qna-form.reply {
-    margin: 4px 0 6px;
-}
-
-.qna-form input {
-    flex: 1;
-    min-width: 0;
-    height: 32px;
-    padding: 0 10px;
-
-    border: 1.5px solid #EEEADC;
-    border-radius: 6px;
-
-    outline: none;
-
-    font-family: inherit;
-    font-size: 11px;
-}
-
-.qna-form input::placeholder {
-    color: #BDBDBD;
-}
-
-.qna-form input:focus {
-    border-color: #FFCE01;
-}
-
-.qna-form button {
-    flex-shrink: 0;
-
-    width: 50px;
-    height: 32px;
-
-    border: none;
-    border-radius: 8px;
-
-    background-color: #FFCE01;
-
-    font-size: 11px;
-    font-weight: 600;
-    color: #FFFFFF;
-
-    cursor: pointer;
-}
-
-.qna-form button:hover {
-    background-color: #F5BD00;
-}
-
 
 /* =========================
    점수 확인
@@ -475,13 +311,6 @@
     color: #333333;
 }
 
-.score-count {
-    margin-top: 4px;
-
-    font-size: 10px;
-    color: #C9A85C;
-}
-
 .score-value {
     font-size: 18px;
     font-weight: 700;
@@ -502,80 +331,14 @@
     margin-bottom: 28px;
 }
 
-.submit-summary {
-    display: grid;
-    grid-template-columns: 72px 1fr;
-    gap: 12px 10px;
 
-    margin-bottom: 20px;
-    padding: 18px 20px;
-
-    border-radius: 10px;
-
-    background-color: #FDFBF3;
-
-    font-size: 14px;
-}
-
-.submit-summary dt {
-    font-weight: 700;
-    color: #8C8778;
-}
-
-.submit-summary dd {
-    min-width: 0;
-
-    color: #333333;
-}
-
-.submit-summary dd.ellipsis {
-    overflow: hidden;
-
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.submit-modal-warning,
-.submit-modal-error {
+.submit-modal-warning {
     margin-bottom: 16px;
 
     text-align: center;
 
     font-size: 12px;
-}
-
-.submit-modal-warning {
     color: #C9A85C;
-}
-
-.submit-modal-error {
-    color: #D23A3A;
-}
-
-.modal-actions {
-    display: flex;
-    gap: 10px;
-}
-
-.cancel-button {
-    flex: 0 0 34%;
-
-    height: 60px;
-
-    border: 1.5px solid #E5E0CC;
-    border-radius: 16px;
-
-    background-color: #FFFFFF;
-
-    font-size: 16px;
-    font-weight: 600;
-    color: #8C8778;
-
-    cursor: pointer;
-}
-
-.cancel-button:hover {
-    background-color: #FFFAE6;
 }
 
 .submit-done-icon {
@@ -603,149 +366,12 @@
 
 
 /* =========================
-   태블릿 / 모바일 화면
+   모바일 화면
 ========================= */
-
-@media (max-width: 960px) {
-
-    .room-page {
-        padding: 32px 20px 48px;
-    }
-
-    .room-layout {
-        grid-template-columns: 1fr;
-        gap: 20px;
-    }
-}
 
 @media (max-width: 600px) {
 
-    .room-title h1 {
-        font-size: 28px;
-    }
-
     .assessment-card {
         grid-template-columns: 1fr;
-    }
-}
-
-
-/* =========================
-   Q&A 선생님 모드 (답변할 질문 표시)
-========================= */
-
-.qna-thread.answering {
-    margin: 0 -10px;
-    padding: 8px 10px;
-
-    border-radius: 8px;
-
-    background-color: #FFFAE6;
-}
-
-.qna-target {
-    margin-top: 16px;
-
-    overflow: hidden;
-
-    font-size: 11px;
-    color: #8C8778;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.qna-target + .qna-form {
-    margin-top: 8px;
-}
-
-.qna-form input:disabled {
-    background-color: #FAFAFA;
-}
-
-.qna-form button:disabled {
-    background-color: #E9E3D3;
-    cursor: default;
-}
-
-
-/* =========================
-   한 화면 맞춤 - 학생 방 (넓고 너무 낮지 않은 화면)
-   페이지 높이 = 화면 높이 - 헤더(69px)
-   - 왼쪽: 수행평가 목록이 남는 높이를 쓰고 많으면 그 안에서 스크롤 (제출하기 카드는 그대로)
-   - 오른쪽: Q&A가 남는 높이를 쓰고 질문이 많으면 그 안에서 스크롤
-========================= */
-
-@media (min-width: 961px) and (min-height: 560px) {
-    .room-page.student-room.fit-screen {
-        display: flex;
-        flex-direction: column;
-
-        height: calc(100dvh - 69px);
-        padding-top: min(40px, 5vh);
-        padding-bottom: min(40px, 4vh);
-    }
-
-    .student-room.fit-screen .room-title {
-        flex: none;
-    }
-
-    .student-room.fit-screen .room-layout {
-        flex: 1 1 0;
-        grid-template-rows: minmax(0, 1fr);
-
-        min-height: 0;
-        margin-top: min(28px, 3vh);
-    }
-
-    .student-room.fit-screen .room-column {
-        gap: min(20px, 2vh);
-
-        min-height: 0;
-    }
-
-    .student-room.fit-screen .assessment-list {
-        flex: 0 1 auto;
-
-        min-height: 0;
-        overflow-y: auto;
-    }
-
-    .student-room.fit-screen .assessment-card {
-        flex-shrink: 0;
-    }
-
-    .student-room.fit-screen .assessment-empty {
-        flex: 1 1 auto;
-
-        min-height: 0;
-    }
-
-    .student-room.fit-screen .submit-card {
-        flex: none;
-    }
-
-    .student-room.fit-screen .qna-card {
-        flex: 0 1 auto;
-
-        min-height: 0;
-    }
-
-    .student-room.fit-screen .qna-list {
-        flex: 1 1 auto;
-
-        min-height: 0;
-        max-height: none;
-        overflow-y: auto;
-    }
-
-    .student-room.fit-screen .score-card {
-        flex: 0 1 auto;
-
-        min-height: 0;
-    }
-
-    .student-room.fit-screen .score-list {
-        min-height: 0;
-        overflow-y: auto;
     }
 }

@@ -3,38 +3,15 @@
    .teacher-room 안에서만 적용 → 학생 방 / 수행평가 등록 / 채점 페이지는 그대로
    색은 디자인 스크린샷에서 직접 뽑은 값.
 
-   크기는 선생님 메인과 같은 반응형 단위 --px 사용 (디자인 1px)
-     = 화면 너비 / 1728 (0.75px ~ 1px). 화면 높이로는 줄이지 않음.
-   스크롤 없이 한 화면에 넣는 건 맨 아래 "한 화면 맞춤"에서
-   큰 카드 높이와 큰 여백만 조절해서 처리
+   반응형 단위 --px / 제목 / 카드 테두리 / 한 화면 맞춤의 바깥 틀은
+   수행평가 등록 페이지와 같이 쓰는 teacherPage.css(.teacher-page)에 있음.
+   여기에는 클래스 페이지에만 필요한 것만 둠.
 ========================================================= */
-
-.room-page.teacher-room {
-    --px: clamp(0.75px, calc(100vw / 1728), 1px);
-
-    max-width: calc(1506 * var(--px) + 80px);
-    padding-top: calc(89 * var(--px));
-    padding-bottom: calc(30 * var(--px));
-}
 
 
 /* =========================
-   제목 + 수행평가 등록 버튼
+   초대 코드 + 수행평가 등록 버튼
 ========================= */
-
-.teacher-room .room-title h1 {
-    font-size: calc(52 * var(--px));
-    font-weight: 700;
-    line-height: 1.19;
-    color: #474343;
-}
-
-.teacher-room .room-title p {
-    margin-top: calc(15 * var(--px));
-
-    font-size: calc(18 * var(--px));
-    color: #B3A991;
-}
 
 .teacher-room .invite-inline {
     font-size: calc(18 * var(--px));
@@ -76,12 +53,6 @@
     }
 }
 
-.teacher-room .card {
-    border: 2px solid #F0E9DB;
-    border-radius: calc(30 * var(--px));
-}
-
-
 /* =========================
    수행평가 관리
 ========================= */
@@ -93,7 +64,7 @@
 }
 
 .teacher-room .manage-title {
-    font-size: calc(36 * var(--px));
+    font-size: calc(30 * var(--px));
     font-weight: 700;
     line-height: 1.19;
     color: #474343;
@@ -113,7 +84,7 @@
 
     background-color: #E9E9E9;
 
-    font-size: calc(16 * var(--px));
+    font-size: calc(15 * var(--px));
     font-weight: 500;
     color: #717171;
 }
@@ -189,7 +160,7 @@
 }
 
 .teacher-room .manage-heading h3 {
-    font-size: calc(36 * var(--px));
+    font-size: calc(26 * var(--px));
     font-weight: 700;
     line-height: 1.19;
     color: #474343;
@@ -220,27 +191,27 @@
 }
 
 .teacher-room .manage-stats dt {
-    margin-bottom: calc(8 * var(--px));
+    margin-bottom: calc(6 * var(--px));
 
-    font-size: calc(18 * var(--px));
+    font-size: calc(15 * var(--px));
     font-weight: 500;
     color: #474343;
 }
 
 .teacher-room .manage-stats dd {
-    font-size: calc(24 * var(--px));
+    font-size: calc(20 * var(--px));
     font-weight: 500;
     color: #474343;
 }
 
-/* 수정하기 / 채점하기 */
+/* 수정하기 / 채점하기 / 삭제 (세 개가 한 줄에 들어가게 디자인 108·22보다 줄임) */
 .teacher-room .manage-actions {
-    gap: calc(22 * var(--px));
+    gap: calc(12 * var(--px));
 }
 
 .teacher-room .outline-button,
 .teacher-room .yellow-button {
-    width: calc(108 * var(--px));
+    width: calc(96 * var(--px));
     height: calc(44 * var(--px));
     padding: 0;
 
@@ -259,6 +230,30 @@
 
 .teacher-room .yellow-button {
     font-weight: 600;
+}
+
+/* 삭제: 빨간 글씨 테두리 버튼 (실수로 누르지 않게 다른 버튼보다 작고 연하게) */
+.teacher-room .delete-outline-button {
+    width: calc(64 * var(--px));
+    height: calc(44 * var(--px));
+    padding: 0;
+
+    border: 2px solid #F3D6D3;
+    border-radius: calc(14 * var(--px));
+
+    background-color: #FFFFFF;
+
+    font-family: inherit;
+    font-size: calc(16 * var(--px));
+    font-weight: 500;
+    color: #D23A3A;
+
+    cursor: pointer;
+}
+
+.teacher-room .delete-outline-button:hover {
+    border-color: #D23A3A;
+    background-color: #FDF3F2;
 }
 
 /* 수행평가 없을 때 (그림 152 + 문구, 탭 아래 166) */
@@ -293,7 +288,7 @@
 .teacher-room .qna-title {
     margin: 0 0 calc(24 * var(--px)) calc(4 * var(--px));
 
-    font-size: calc(28 * var(--px));
+    font-size: calc(24 * var(--px));
     font-weight: 700;
     color: #474343;
 }
@@ -323,7 +318,7 @@
 }
 
 .teacher-room .qna-content {
-    font-size: calc(18 * var(--px));
+    font-size: calc(16 * var(--px));
     font-weight: 500;
     color: #474343;
 }
@@ -404,10 +399,6 @@
 }
 
 @media (max-width: 600px) {
-    .teacher-room .room-title h1 {
-        font-size: 30px;
-    }
-
     .teacher-room .manage-card {
         padding: 22px 18px;
     }
@@ -420,32 +411,24 @@
         flex: 1;
         width: auto;
     }
+
+    /* 삭제는 좁은 화면에서도 작게 (실수로 누르지 않게) */
+    .teacher-room .manage-actions .delete-outline-button {
+        flex: none;
+        width: 64px;
+    }
 }
 
 
 /* =========================================================
-   한 화면 맞춤 - 클래스 페이지 / 수행평가 등록·수정 페이지
-   (넓고 너무 낮지 않은 화면)
-   페이지 높이 = 화면 높이 - 헤더(69px), 세로로 쌓고
-   - 제목 위 / 카드 위 같은 큰 여백은 화면 높이에 따라 줄어듦
-   - 큰 카드(수행평가 관리, Q&A, 등록 폼)가 남는 높이에 맞춰 줄어들고
-     안의 목록 / 내용 입력칸이 카드 안에서 스크롤
+   한 화면 맞춤 - 클래스 페이지 (넓고 너무 낮지 않은 화면)
+   바깥 틀(페이지 높이, 위아래 여백, --head-gap)은 teacherPage.css에 있음
+   - 큰 카드(수행평가 관리, Q&A)가 남는 높이에 맞춰 줄어들고
+     안의 목록이 카드 안에서 스크롤
 ========================================================= */
 
 @media (min-width: 961px) and (min-height: 560px) {
-    .room-page.teacher-room.fit-screen {
-        --head-gap: min(calc(48 * var(--px)), 4.3vh);
-
-        display: flex;
-        flex-direction: column;
-
-        height: calc(100dvh - 69px);
-        padding-top: min(calc(89 * var(--px)), 8.0vh);
-        padding-bottom: min(calc(30 * var(--px)), 2.7vh);
-    }
-
-    .teacher-room.fit-screen .teacher-room-head,
-    .teacher-room.fit-screen > .room-title {
+    .teacher-room.fit-screen .teacher-room-head {
         flex: none;
     }
 
@@ -453,8 +436,6 @@
     .teacher-room.fit-screen .register-button {
         margin-bottom: calc(-1 * (var(--head-gap) - 7 * var(--px)));
     }
-
-    /* ---------- 클래스 페이지 ---------- */
 
     .teacher-room.fit-screen .teacher-room-layout {
         flex: 1 1 0;
@@ -497,75 +478,5 @@
 
         min-height: 0;
         padding-top: 0;
-    }
-
-    /* ---------- 수행평가 등록 / 수정 ---------- */
-
-    .assessment-form-page.fit-screen .assessment-form {
-        flex: 0 1 calc(700 * var(--px));
-        grid-template-rows: minmax(0, 1fr);
-
-        width: 100%;
-        min-height: 0;
-        margin-top: min(calc(53 * var(--px)), 4.7vh);
-        padding-top: min(calc(54 * var(--px)), 4.8vh);
-        padding-bottom: min(calc(30 * var(--px)), 2.7vh);
-    }
-
-    .assessment-form-page.fit-screen .form-left,
-    .assessment-form-page.fit-screen .form-right {
-        min-height: 0;
-    }
-
-    .assessment-form-page.fit-screen .form-left {
-        gap: min(calc(38 * var(--px)), 3.4vh);
-    }
-
-    .assessment-form-page.fit-screen .form-label {
-        margin-bottom: min(calc(29 * var(--px)), 2.6vh);
-    }
-
-    .assessment-form-page.fit-screen .form-content .form-label {
-        margin-bottom: min(calc(21 * var(--px)), 1.9vh);
-    }
-
-    /* 대상 반: 남는 높이만큼 보이고 반이 많으면 그 안에서 스크롤 */
-    .assessment-form-page.fit-screen fieldset.form-field {
-        flex: 1 1 0;
-
-        min-height: 0;
-        overflow: hidden;
-    }
-
-    /* 그래도 안 들어가는 아주 낮은 화면이면 왼쪽 칸 안에서 스크롤 */
-    .assessment-form-page.fit-screen .form-left {
-        overflow-y: auto;
-    }
-
-    .assessment-form-page.fit-screen .target-rooms {
-        flex: 1 1 0;
-
-        min-height: 0;
-        overflow-y: auto;
-    }
-
-    /* 내용 입력칸이 남는 높이를 다 씀 */
-    .assessment-form-page.fit-screen .form-content {
-        flex: 1 1 0;
-
-        min-height: 0;
-    }
-
-    .assessment-form-page.fit-screen .form-content textarea {
-        flex: 1 1 0;
-
-        height: auto;
-        min-height: 0;
-    }
-
-    .assessment-form-page.fit-screen .form-submit {
-        flex: none;
-
-        margin-top: min(calc(29 * var(--px)), 2.6vh);
     }
 }

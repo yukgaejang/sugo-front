@@ -58,7 +58,7 @@ function DeleteRoomModal({ room, assessmentCount, onDeleted, onClose }: Props) {
         <div id="delete-desc">
           <p className="delete-room-name">{room.title}</p>
           <ul className="delete-warning">
-            <li>학생 {room.studentCount}명 · 수행평가 {assessmentCount}개</li>
+            <li>학생 {room.studentCount ?? "-"}명 · 수행평가 {assessmentCount}개</li>
             <li>수행평가, 제출물, 점수, Q&amp;A가 모두 함께 삭제돼요.</li>
             <li>참여한 학생들의 화면에서도 사라지며 되돌릴 수 없어요.</li>
           </ul>

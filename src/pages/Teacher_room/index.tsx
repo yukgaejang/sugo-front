@@ -2,16 +2,15 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
-import QnA from "../Student_room/QnA";
+import QnA from "../../components/common/QnA";
 import AssessmentManager from "./AssessmentManager";
 import DeleteRoomModal from "./DeleteRoomModal";
-import { getQuestions, type Question } from "../../api/room";
-import { getRoomAssessments, getTeacherRoom } from "../../api/teacher";
+import type { Question } from "../../api/room";
+import { answerRoomQuestion, getRoomAssessments, getRoomQuestions, getTeacherRoom } from "../../api/teacher";
 import { useApi } from "../../hooks/useApi";
 import { daysUntil } from "../../utils/date";
-import "../Student_main/studentMain.css";
-import "../Student_room/studentRoom.css";
 import "./teacherRoom.css";
+import "./teacherPage.css";
 import "./teacherRoomPage.css";
 
 function TeacherRoomPage() {
@@ -25,7 +24,7 @@ function TeacherRoomPage() {
     const [room, assessments, questions] = await Promise.all([
       getTeacherRoom(roomId),
       getRoomAssessments(roomId),
-      getQuestions(roomId),
+      getRoomQuestions(roomId),
     ]);
     return { room: room.data, assessments: assessments.data, questions: questions.data };
   }, [roomId]);
@@ -75,12 +74,12 @@ function TeacherRoomPage() {
         />
       )}
 
-      <main className="room-page teacher-room fit-screen">
+      <main className="room-page teacher-page teacher-room fit-screen">
         <div className="teacher-room-head">
           <div className="room-title">
             <h1>{room.title}</h1>
             <p>
-              진행중인 수행평가 {openCount}개 · 학생 {room.studentCount}명 · 초대 코드{" "}
+              진행중인 수행평가 {openCount}개 · 학생 {room.studentCount ?? "-"}명 · 초대 코드{" "}
               <button type="button" className="invite-inline" onClick={copyCode} title="복사">
                 {room.inviteCode}
               </button>
@@ -99,11 +98,22 @@ function TeacherRoomPage() {
 
         <div className="room-layout teacher-room-layout">
           <div className="room-column">
-            <AssessmentManager assessments={assessments} />
+            <AssessmentManager
+              assessments={assessments}
+              onDeleted={(id) =>
+                setData((prev) => ({ ...prev, assessments: prev.assessments.filter((a) => a.assessmentId !== id) }))
+              }
+            />
           </div>
 
           <div className="room-column">
-            <QnA roomId={roomId} questions={questions} onChange={updateQuestions} mode="teacher" />
+            <QnA
+              roomId={roomId}
+              questions={questions}
+              onChange={updateQuestions}
+              mode="teacher"
+              answer={(questionId, content) => answerRoomQuestion(roomId, questionId, content)}
+            />
           </div>
         </div>
       </main>

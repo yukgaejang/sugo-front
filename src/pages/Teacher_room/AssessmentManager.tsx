@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { TeacherAssessment } from "../../api/teacher";
 import { daysUntil, formatDateTime } from "../../utils/date";
+import DeleteAssessmentModal from "./DeleteAssessmentModal";
 
 type Props = {
   assessments: TeacherAssessment[];
+  onDeleted: (assessmentId: number) => void; // 삭제 성공 → 목록에서 빼기
 };
 
 type Filter = "all" | "open" | "closed";
@@ -15,9 +17,10 @@ const EMPTY_TEXT: Record<Filter, string> = {
   closed: "종료된 수행평가가 없어요",
 };
 
-function AssessmentManager({ assessments }: Props) {
+function AssessmentManager({ assessments, onDeleted }: Props) {
   const navigate = useNavigate();
   const [filter, setFilter] = useState<Filter>("all");
+  const [deleting, setDeleting] = useState<TeacherAssessment | null>(null); // 삭제 확인 팝업을 연 수행평가
 
   // 마감 안 지났으면 진행중 (진행중 먼저, 그 안에선 마감 빠른 순)
   const isOpen = (a: TeacherAssessment) => daysUntil(a.dueAt) >= 0;
@@ -110,12 +113,31 @@ function AssessmentManager({ assessments }: Props) {
                     >
                       채점하기
                     </button>
+                    <button
+                      type="button"
+                      className="delete-outline-button"
+                      onClick={() => setDeleting(a)}
+                      aria-label={`${a.title} 삭제`}
+                    >
+                      삭제
+                    </button>
                   </div>
                 </div>
               </li>
             );
           })}
         </ul>
+      )}
+
+      {deleting && (
+        <DeleteAssessmentModal
+          assessment={deleting}
+          onDeleted={(id) => {
+            setDeleting(null);
+            onDeleted(id);
+          }}
+          onClose={() => setDeleting(null)}
+        />
       )}
     </section>
   );

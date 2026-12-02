@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createRoom, type TeacherRoom } from "../../api/teacher";
 import { useModal } from "../../hooks/useModal";
 import { getErrorMessage } from "../../utils/error";
 import arrowLeftIcon from "../../assets/arrow-left.svg";
 import copyDoneIcon from "../../assets/copy-done.svg";
-import "../Student_main/roomModal.css";
+import "../../components/common/roomModal.css";
 
 const GRADES = [1, 2, 3];
 
@@ -44,6 +44,13 @@ function CreateRoomModal({ onCreated, onClose }: Props) {
       setLoading(false);
     }
   };
+
+  // 복사 완료 아이콘은 2초 뒤 다시 "코드 복사하기"로 (다시 복사할 수 있게)
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   const copyCode = async () => {
     if (!created) return;

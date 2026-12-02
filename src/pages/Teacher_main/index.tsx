@@ -1,13 +1,12 @@
 import { useState } from "react";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
-import Calendar from "../Student_main/Calendar";
+import Calendar from "../../components/common/Calendar";
 import GradingQueue from "./GradingQueue";
 import ClassList from "./ClassList";
 import { getTeacherAssessments, getTeacherRooms, type TeacherRoom } from "../../api/teacher";
 import { useApi } from "../../hooks/useApi";
 import { toKey, todayKey } from "../../utils/date";
-import "../Student_main/studentMain.css";
 import "./teacherMain.css";
 
 function TeacherMain() {

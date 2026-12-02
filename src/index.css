@@ -1,4 +1,52 @@
+/* =========================
+   전역 기본 스타일 (모든 페이지)
+   예전에는 login.css에 있었는데, 페이지를 lazy 로딩하면 로그인 화면을 거치지 않은 페이지에
+   적용되지 않을 수 있어서 여기로 옮김
+========================= */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* 기본 글꼴 (Pretendard 가변 글꼴, main.tsx에서 불러옴) */
+  --font-sans: "Pretendard Variable", Pretendard, sans-serif;
+}
+
+body {
+  background-color: #FFFEF9;
+  font-family: var(--font-sans);
+}
+
 html, body, #root {
   width: 100%;
   height: 100%;
+}
+
+/* 상단 헤더 높이 (테두리 포함, 위의 전역 box-sizing: border-box 기준)
+   "한 화면 맞춤" 페이지들이 calc(100dvh - var(--header-h)) 로 남는 높이를 계산함
+   → 헤더 높이를 바꿀 때 여기 한 곳만 고치면 됨 */
+:root {
+  --header-h: 68px;
+
+  /* 넓은 페이지 최대 너비 = 선생님 메인과 같은 좌우 폭
+     (선생님 메인: 콘텐츠 1520 + 가운데 간격 60 - 디자인 간격 38 = 1542, 좌우 여백 40px씩)
+     단위 --wide-px도 선생님 메인 --px와 같은 식 (화면 너비 / 1728, 높이가 낮으면 같이 줄어듦)
+     → 선생님 방 / 수행평가 등록 / 채점 페이지가 이 값을 씀
+     ※ 선생님 메인의 --content-width / --center-gap을 바꾸면 여기 1542도 같이 맞춰야 함 */
+  --wide-px: clamp(0.6px, min(100vw / 1728, (100dvh - var(--header-h)) / 956), 1px);
+  --wide-page-max: calc(1542 * var(--wide-px) + 80px);
+
+  /* 페이지 아래 여백 (모든 메인 / 방 / 수행평가 등록 / 채점 페이지 공통)
+     --page-bottom: 디자인 숫자 (각 페이지의 --px 배율이 곱해짐, 원래 디자인 값 30)
+     --page-bottom-max: 화면이 낮을 때 최대 (한 화면 맞춤에서 화면 높이 비율로 줄어듦)
+     → 아래가 너무 붙어 보이면 --page-bottom을 키우면 됨 */
+  --page-bottom: 64;
+  --page-bottom-max: 6vh;
+
+  /* 페이지 맨 위 굵은 제목 크기 (선생님 방 / 수행평가 등록 / 채점 / 학생 방 공통)
+     디자인 숫자, 각 페이지의 --px 배율이 곱해짐 (원래 디자인 값 52) */
+  --page-title: 40;
 }

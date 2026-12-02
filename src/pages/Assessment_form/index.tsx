@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
+import Markdown from "../../components/common/LazyMarkdown";
 import {
   createAssessment,
   getAssessment,
@@ -13,10 +14,8 @@ import {
 import { useApi } from "../../hooks/useApi";
 import { fromDateTimeInput, toDateTimeInput } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
-import "../Student_main/studentMain.css";
-import "../Student_room/studentRoom.css";
 import "../Teacher_room/teacherRoom.css";
-import "../Teacher_room/teacherRoomPage.css";
+import "../Teacher_room/teacherPage.css";
 import "./assessmentForm.css";
 
 // 수행평가 등록: /teacher/room/:id/assessments/new
@@ -72,9 +71,11 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
   const [subject, setSubject] = useState(original?.subject ?? room.subject);
   const [title, setTitle] = useState(original?.title ?? "");
   const [dueAt, setDueAt] = useState(original ? toDateTimeInput(original.dueAt) : ""); // datetime-local 값
-  const [dateFocused, setDateFocused] = useState(false); // 마감일시 칸을 누른 상태 (안내 문구 → 날짜 칸)
+  // 날짜를 일부만 입력한 상태 (값은 아직 ""이지만 칸에 입력한 글자가 있음 → 안내 문구로 가리지 않음)
+  const [datePartial, setDatePartial] = useState(false);
   const [roomIds, setRoomIds] = useState<number[]>([room.roomId]);
   const [description, setDescription] = useState(original?.description ?? "");
+  const [contentTab, setContentTab] = useState<"write" | "preview">("write"); // 내용 작성 / 미리보기
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -130,7 +131,7 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
   };
 
   return (
-    <main className="room-page teacher-room assessment-form-page fit-screen">
+    <main className="room-page teacher-page assessment-form-page fit-screen">
       <div className="room-title">
         <h1>{isEdit ? "수행평가 수정" : "수행평가 등록"}</h1>
         <p>
@@ -165,29 +166,33 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
 
           <label className="form-field">
             <span className="form-label">마감일시</span>
-            {/* 비어 있을 땐 안내 문구가 보이는 글자 칸, 누르면 날짜·시간 선택 칸으로 바뀜
-                (날짜 칸은 placeholder를 지원하지 않아서) */}
-            <input
-              type={dueAt || dateFocused ? "datetime-local" : "text"}
-              placeholder="마감일시를 입력하세요"
-              value={dueAt}
-              min={isEdit ? undefined : toDateTimeInput(new Date().toISOString())}
-              onFocus={(e) => {
-                setDateFocused(true);
-                // 글자 칸 → 날짜 칸으로 바뀐 뒤 달력을 바로 띄움 (지원 안 하는 브라우저는 그냥 입력)
-                const input = e.currentTarget;
-                requestAnimationFrame(() => {
+            {/* 입력칸은 항상 날짜·시간 칸. 날짜 칸은 placeholder를 지원하지 않아서
+                비어 있고 포커스가 없을 때만 안내 문구를 위에 겹쳐 보여줌 (CSS: .date-field) */}
+            <span className="date-field">
+              <input
+                type="datetime-local"
+                value={dueAt}
+                min={isEdit ? undefined : toDateTimeInput(new Date().toISOString())}
+                // 마우스로 누르면 달력을 바로 띄움 (Tab 이동만으로는 열지 않음)
+                onClick={(e) => {
                   try {
-                    input.showPicker?.();
+                    e.currentTarget.showPicker?.();
                   } catch {
-                    // 사용자 동작으로 열린 게 아니라고 막히면 무시
+                    // 지원하지 않거나 막힌 브라우저는 그냥 직접 입력
                   }
-                });
-              }}
-              onBlur={() => setDateFocused(false)}
-              onChange={(e) => setDueAt(e.target.value)}
-              className={dueAt ? "" : "empty"}
-            />
+                }}
+                onChange={(e) => {
+                  setDueAt(e.target.value);
+                  setDatePartial(false);
+                }}
+                onBlur={(e) => setDatePartial(e.currentTarget.validity.badInput)}
+                className={dueAt || datePartial ? "" : "empty"}
+                aria-label="마감일시"
+              />
+              <span className="date-placeholder" aria-hidden="true">
+                마감일시를 입력하세요
+              </span>
+            </span>
           </label>
 
           <fieldset className="form-field">
@@ -220,14 +225,61 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
 
         {/* 오른쪽: 내용 + 등록 버튼 */}
         <div className="form-right">
-          <label className="form-field form-content">
-            <span className="form-label">내용</span>
+          {/* 내용: 마크다운으로 작성, 미리보기 탭에서 학생에게 보일 모양 확인 */}
+          <div className="form-field form-content">
+            <div className="content-head">
+              <label id="assessment-content-label" htmlFor="assessment-content" className="form-label">
+                내용
+              </label>
+              <div className="content-tabs" role="tablist" aria-label="내용 작성 / 미리보기">
+                {(["write", "preview"] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    id={`assessment-content-tab-${tab}`}
+                    aria-selected={contentTab === tab}
+                    aria-controls={tab === "write" ? "assessment-content" : "assessment-content-preview"}
+                    className={`content-tab ${contentTab === tab ? "selected" : ""}`}
+                    onClick={() => setContentTab(tab)}
+                  >
+                    {tab === "write" ? "작성" : "미리보기"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 두 탭 칸은 항상 두고 안 보이는 쪽만 hidden (탭의 aria-controls가 늘 가리킬 수 있게) */}
             <textarea
-              placeholder="내용을 입력하세요"
+              id="assessment-content"
+              role="tabpanel"
+              aria-labelledby="assessment-content-label assessment-content-tab-write"
+              hidden={contentTab !== "write"}
+              placeholder={"내용을 입력하세요 (마크다운 사용 가능)"}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
-          </label>
+            <div
+              id="assessment-content-preview"
+              className="content-preview"
+              role="tabpanel"
+              aria-labelledby="assessment-content-label assessment-content-tab-preview"
+              hidden={contentTab !== "preview"}
+            >
+              {/* 마크다운은 미리보기를 열었을 때만 그림 (입력할 때마다 다시 그리지 않게) */}
+              {contentTab === "preview" &&
+                (description.trim() ? (
+                  <Markdown>{description}</Markdown>
+                ) : (
+                  <p className="content-preview-empty">미리볼 내용이 없어요</p>
+                ))}
+            </div>
+
+            <p className="markdown-hint">
+              <code># 제목</code> <code>**굵게**</code> <code>- 목록</code> <code>1. 번호</code>{" "}
+              <code>[링크](주소)</code> <code>`코드`</code>
+            </p>
+          </div>
 
           {error && <p className="inline-error">{error}</p>}
 

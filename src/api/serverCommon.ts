@@ -1,0 +1,179 @@
+import { request, type ApiResponse } from "./client";
+import type { Answer, Question } from "./room";
+import type { ClassInfo } from "./student";
+import { toDateTimeInput } from "../utils/date";
+
+/* =========================================================
+   실제 서버 API 공용 부분 (teacherServer.ts / studentServer.ts / Q&A는 room.ts·teacher.ts가 같이 사용)
+
+   백엔드 명세: {VITE_API_BASE_URL}/swagger-ui/index.html  (Sugo API v0.1.0)
+   - 서버 응답(Server* 타입)과 화면이 쓰는 모양으로 바꾸는 도우미
+   - 인증 API를 뺀 나머지는 서버가 data만 바로 줌 → client.request가 { success, data }로 감싸줌
+========================================================= */
+
+/* =========================
+   서버 응답 모양 (명세 그대로)
+========================= */
+
+export type ServerClassroom = {
+  id: number;
+  name: string; // 방 만들기에서 "2학년 1반 수학"처럼 보냄
+  inviteCode: string;
+  teacherId: number;
+  teacherName: string;
+  createdAt: string;
+  studentCount?: number;
+  ongoingAssessmentCount?: number;
+};
+
+export type ServerClassroomOverview = {
+  classroom: ServerClassroom;
+  notices: unknown[];
+  ongoingAssessments: ServerAssessment[];
+};
+
+export type ServerClassroomPreview = {
+  id: number;
+  name: string;
+  teacherName: string;
+  studentCount: number;
+  alreadyJoined: boolean;
+};
+
+export type ServerAssessment = {
+  id: number;
+  classroomId: number;
+  classroomName: string;
+  createdById: number;
+  createdByName: string;
+  subject: string;
+  title: string;
+  content: string | null;
+  dueDate: string; // LocalDateTime "2026-11-27T23:59:00" (시간대 없음 = 한국 시간)
+  targetClassNames: string[];
+  createdAt: string;
+};
+
+export type ServerSubmission = {
+  id: number;
+  assessmentId: number;
+  assessmentTitle: string;
+  studentId: number;
+  studentName: string;
+  linkUrl: string | null;
+  memo: string | null;
+  status: "DRAFT" | "SUBMITTED";
+  score: number | null;
+  submittedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/* =========================
+   변환 도우미
+========================= */
+
+// data만 바꿔서 다시 감쌈
+export const mapData = <S, T>(res: ApiResponse<S>, fn: (data: S) => T): ApiResponse<T> => ({
+  ...res,
+  data: fn(res.data),
+});
+
+// 서버 날짜(시간대 없는 한국 시간 또는 ISO) → 화면에서 쓰는 ISO 문자열
+export const toIso = (serverDate: string | null) =>
+  serverDate ? new Date(serverDate).toISOString() : new Date(0).toISOString();
+
+// 화면 ISO → 서버 LocalDateTime "YYYY-MM-DDTHH:mm:00" (브라우저 시간 기준)
+export const toServerDate = (iso: string) => `${toDateTimeInput(iso)}:00`;
+
+// "2학년 1반 수학" → { className: "2학년 1반", subject: "수학" } (형식이 다르면 이름 그대로)
+export const splitClassroomName = (name: string) => {
+  const match = name.match(/^(\d+학년\s*\d+반)\s+(.+)$/);
+  return match ? { className: match[1], subject: match[2] } : { className: name, subject: "" };
+};
+
+// 임시 저장(DRAFT)이 아닌 최종 제출인지
+export const isSubmitted = (s: ServerSubmission) => s.status === "SUBMITTED";
+
+/* =========================
+   초대 코드로 학급 미리보기 (학생 / 선생님 공용)
+   GET /api/classrooms/preview?inviteCode=
+========================= */
+
+export const findClassByCode = async (code: string): Promise<ApiResponse<ClassInfo>> => {
+  const res = await request<ApiResponse<ServerClassroomPreview>>(
+    "GET",
+    `/api/classrooms/preview?inviteCode=${encodeURIComponent(code)}`
+  );
+  return mapData(res, (p) => ({ roomId: p.id, name: p.name, subject: splitClassroomName(p.name).subject }));
+};
+
+/* =========================
+   방 Q&A (학생 / 선생님 공용)
+   GET  /api/classrooms/{id}/qna   질문 목록 (답글은 replies, 비밀글은 작성자와 선생님에게만 옴)
+   POST /api/classrooms/{id}/qna   { content, parentId? }  parentId 없으면 질문, 있으면 그 질문에 답글 / 답변
+   - 서버는 질문을 최신순으로 주지만 화면은 오래된 순(새 글이 아래)이라 다시 정렬
+   - 작성자는 실명으로 표시 (선생님은 "OOO 선생님")
+========================= */
+
+type ServerQna = {
+  id: number;
+  classroomId: number;
+  assessmentId: number | null;
+  assessmentTitle: string | null;
+  writerId: number;
+  writerName: string;
+  writerRole: string; // "STUDENT" | "TEACHER"
+  mine: boolean; // 내가 쓴 글인지 (수정 / 삭제 버튼용)
+  content: string;
+  secret: boolean; // 비밀글 (작성자와 선생님에게만 보임)
+  parentId: number | null; // 답글이면 질문 id
+  replies: ServerQna[] | null; // 답글 (오래된 순)
+  createdAt: string;
+};
+
+const qnaAuthor = (q: ServerQna) =>
+  q.writerRole?.toUpperCase().includes("TEACHER") ? `${q.writerName} 선생님` : q.writerName;
+
+const byCreatedAt = (a: ServerQna, b: ServerQna) => a.createdAt.localeCompare(b.createdAt);
+
+const toAnswer = (q: ServerQna): Answer => ({
+  answerId: q.id,
+  content: q.content,
+  authorName: qnaAuthor(q),
+  createdAt: toIso(q.createdAt),
+});
+
+const toQuestion = (q: ServerQna): Question => ({
+  questionId: q.id,
+  content: q.content,
+  authorName: qnaAuthor(q),
+  createdAt: toIso(q.createdAt),
+  secret: q.secret ?? false,
+  answers: [...(q.replies ?? [])].sort(byCreatedAt).map(toAnswer),
+});
+
+export const fetchRoomQna = async (roomId: number): Promise<ApiResponse<Question[]>> => {
+  const res = await request<ApiResponse<ServerQna[]>>("GET", `/api/classrooms/${roomId}/qna`);
+  return mapData(res, (list) => [...list].sort(byCreatedAt).map(toQuestion));
+};
+
+// 질문 등록 (학생)
+// TODO: 비밀글 쓰기 - 화면에 비밀글 선택이 생기면 { content, isSecret } 로 보내기
+export const postRoomQuestion = async (roomId: number, content: string): Promise<ApiResponse<Question>> => {
+  const res = await request<ApiResponse<ServerQna>>("POST", `/api/classrooms/${roomId}/qna`, { content });
+  return mapData(res, toQuestion);
+};
+
+// 질문에 다는 글 (학생 답글 / 선생님 답변 공용, 서버가 토큰의 역할로 구분)
+export const postRoomReply = async (
+  roomId: number,
+  questionId: number,
+  content: string
+): Promise<ApiResponse<Answer>> => {
+  const res = await request<ApiResponse<ServerQna>>("POST", `/api/classrooms/${roomId}/qna`, {
+    content,
+    parentId: questionId,
+  });
+  return mapData(res, toAnswer);
+};

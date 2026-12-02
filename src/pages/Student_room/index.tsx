@@ -4,39 +4,38 @@ import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
 import AssessmentList from "./AssessmentList";
 import SubmitForm from "./SubmitForm";
-import QnA from "./QnA";
+import QnA from "../../components/common/QnA";
 import ScoreList from "./ScoreList";
 import {
   getAssessments,
   getQuestions,
   getRoom,
   getScores,
-  type Question,
 } from "../../api/room";
 import { useApi } from "../../hooks/useApi";
 import { daysUntil } from "../../utils/date";
-import "../Student_main/studentMain.css";
 import "./studentRoom.css";
 import "./studentRoomPage.css";
 
 function StudentRoom() {
   const roomId = Number(useParams().id);
 
-  // 방 정보 / 수행평가 / Q&A / 점수를 한 번에 불러옴 (방이 바뀌면 다시)
+  // 방 정보 / 수행평가 / 점수를 한 번에 불러옴 (방이 바뀌면 다시)
   const { data, error, reload, setData } = useApi(async () => {
-    const [room, assessments, questions, scores] = await Promise.all([
+    const [room, assessments, scores] = await Promise.all([
       getRoom(roomId),
       getAssessments(roomId),
-      getQuestions(roomId),
       getScores(roomId),
     ]);
     return {
       room: room.data,
       assessments: assessments.data,
-      questions: questions.data,
       scores: scores.data,
     };
   }, [roomId]);
+
+  // Q&A는 따로 불러옴 → 실패해도 Q&A 칸에만 에러를 보여주고 나머지(수행평가 / 제출 / 점수)는 그대로 씀
+  const qna = useApi(async () => (await getQuestions(roomId)).data, [roomId]);
 
   // 사용자가 고른 제출 대상 (안 골랐거나 이 방에 없는 id면 아래에서 첫 진행중 수행평가로)
   const [pickedId, setPickedId] = useState<number | null>(null);
@@ -50,7 +49,7 @@ function StudentRoom() {
     );
   }
 
-  const { room, assessments, questions, scores } = data;
+  const { room, assessments, scores } = data;
   const isOpen = (dueAt: string) => daysUntil(dueAt) >= 0;
   const openCount = assessments.filter((a) => isOpen(a.dueAt)).length;
 
@@ -74,10 +73,6 @@ function StudentRoom() {
     }
   };
 
-  const updateQuestions = (update: (prev: Question[]) => Question[]) => {
-    setData((prev) => ({ ...prev, questions: update(prev.questions) }));
-  };
-
   return (
     <div className="student-page">
       <Header homePath="/student" />
@@ -99,7 +94,15 @@ function StudentRoom() {
           </div>
 
           <div className="room-column">
-            <QnA roomId={roomId} questions={questions} onChange={updateQuestions} />
+            {qna.data ? (
+              <QnA roomId={roomId} questions={qna.data} onChange={qna.setData} />
+            ) : (
+              // Q&A만 불러오는 중 / 불러오지 못했을 때 (다시 시도는 Q&A만 다시 요청)
+              <section className="card qna-card">
+                <h2 className="card-title qna-title">Q&amp;A</h2>
+                <PageStatus error={qna.error && "Q&A를 불러오지 못했어요"} onRetry={qna.reload} />
+              </section>
+            )}
             <ScoreList scores={scores} />
           </div>
         </div>

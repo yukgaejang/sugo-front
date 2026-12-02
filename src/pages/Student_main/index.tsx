@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
-import Calendar from "./Calendar";
+import Calendar from "../../components/common/Calendar";
 import TodoList from "./TodoList";
 import RoomList from "./RoomList";
 import {

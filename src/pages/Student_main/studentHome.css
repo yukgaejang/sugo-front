@@ -4,13 +4,13 @@
    (선생님 메인 / 학생 방 등 다른 화면에는 영향 없음)
 
    --px = 디자인(1728 × 1025 화면)의 1px. 크기는 calc(숫자 * var(--px)) 로 씀
-   화면 너비 / 1728 과 (화면 높이 - 헤더 69) / 956 중 작은 값 (최대 1px, 최소 0.6px)
+   화면 너비 / 1728 과 (화면 높이 - 헤더) / 956 중 작은 값 (최대 1px, 최소 0.6px)
    → 화면이 디자인보다 낮으면 가로도 같은 비율로 줄어서 디자인 비율이 유지됨
      (너비로만 맞추면 가로는 그대로인데 세로만 눌려서 달력이 납작해짐)
 ========================================================= */
 
 .student-main.student-home {
-    --px: clamp(0.6px, min(100vw / 1728, (100dvh - 69px) / 956), 1px);
+    --px: clamp(0.6px, min(100vw / 1728, (100dvh - var(--header-h)) / 956), 1px);
 }
 
 
@@ -32,7 +32,7 @@
 
     max-width: calc((var(--content-width) + var(--center-gap) - 38) * var(--px) + 80px); /* 콘텐츠 + 좌우 여백 40px씩 */
     padding-top: calc(67 * var(--px));
-    padding-bottom: calc(30 * var(--px));
+    padding-bottom: calc(var(--page-bottom) * var(--px)); /* 페이지 아래 여백 (index.css) */
 }
 
 .student-home .student-side {
@@ -276,14 +276,14 @@
 }
 
 .student-home .room-join {
-    height: calc(28 * var(--px));
-    padding: 0 calc(13 * var(--px));
+    height: calc(36 * var(--px));
+    padding: 0 calc(17 * var(--px));
 
     border-radius: calc(20 * var(--px));
 
     background-color: #FAF2CF;
 
-    font-size: max(calc(12 * var(--px)), 10px);
+    font-size: max(calc(15 * var(--px)), 12px); /* 선생님 메인과 같게 (디자인 12 → 키움) */
     font-weight: 600;
     color: #D59C56;
 }
@@ -322,7 +322,7 @@
 }
 
 .student-home .room-due {
-    font-size: max(calc(12 * var(--px)), 10px);
+    font-size: max(calc(15 * var(--px)), 12px); /* 선생님 메인과 같게 */
     font-weight: 500;
     color: #BDBDBD;
 }
@@ -330,7 +330,7 @@
 .student-home .room-status {
     margin-top: calc(6 * var(--px));
 
-    font-size: max(calc(12 * var(--px)), 10px);
+    font-size: max(calc(15 * var(--px)), 12px); /* 선생님 메인과 같게 */
 }
 
 
@@ -389,7 +389,7 @@
 
 /* =========================
    한 화면 맞춤 (넓고 너무 낮지 않은 화면)
-   페이지 높이 = 화면 높이 - 헤더(69px)로 고정하고
+   페이지 높이 = 화면 높이 - 헤더(--header-h)로 고정하고
    - 큰 여백은 화면 높이에 따라 줄어듦
    - 달력은 날짜 칸이, 오른쪽 카드 2개는 반씩 나눠서 남는 높이에 맞춤
    - 카드 안 목록이 길면 카드 안에서 스크롤
@@ -399,9 +399,9 @@
     .student-main.student-home.fit-screen {
         grid-template-rows: minmax(0, 1fr);
 
-        height: calc(100dvh - 69px);
+        height: calc(100dvh - var(--header-h));
         padding-top: min(calc(67 * var(--px)), 6.0vh);
-        padding-bottom: min(calc(30 * var(--px)), 2.7vh);
+        padding-bottom: min(calc(var(--page-bottom) * var(--px)), var(--page-bottom-max));
     }
 
     .student-home.fit-screen .calendar-card {

@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { createAnswer, createQuestion, type Question } from "../../api/room";
+import type { ApiResponse } from "../../api/client";
+import { createAnswer, createQuestion, type Answer, type Question } from "../../api/room";
 import { timeAgo } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
+import "./qna.css";
 
 type Props = {
   roomId: number;
@@ -10,6 +12,8 @@ type Props = {
   // student: 아래 입력창 = 질문 등록, ↵ = 그 질문에 답글
   // teacher: ↵ = 답변할 질문 선택, 아래 입력창 = 선택한 질문에 답변
   mode?: "student" | "teacher";
+  // 답글 / 답변 등록 함수 (선생님 방은 teacher.ts의 answerRoomQuestion을 넘김, 안 넘기면 room.ts의 createAnswer)
+  answer?: (questionId: number, content: string) => Promise<ApiResponse<Answer>>;
 };
 
 function ReplyIcon() {
@@ -20,7 +24,13 @@ function ReplyIcon() {
   );
 }
 
-function QnA({ roomId, questions, onChange, mode = "student" }: Props) {
+function QnA({
+  roomId,
+  questions,
+  onChange,
+  mode = "student",
+  answer = (questionId, content) => createAnswer(roomId, questionId, content),
+}: Props) {
   const isTeacher = mode === "teacher";
 
   const [text, setText] = useState("");
@@ -59,7 +69,7 @@ function QnA({ roomId, questions, onChange, mode = "student" }: Props) {
     setLoading(true);
     setError("");
     try {
-      const res = await createAnswer(questionId, content);
+      const res = await answer(questionId, content);
       onChange((prev) =>
         prev.map((q) =>
           q.questionId === questionId ? { ...q, answers: [...q.answers, res.data] } : q
@@ -111,6 +121,8 @@ function QnA({ roomId, questions, onChange, mode = "student" }: Props) {
                   <div>
                     <p className="qna-content">{item.content}</p>
                     <p className="qna-meta">
+                      {/* 비밀글은 질문 줄에만 표시 (작성자와 선생님에게만 보이는 글) */}
+                      {i === 0 && q.secret && <span className="qna-secret">🔒 비밀글 · </span>}
                       {item.authorName} · {timeAgo(item.createdAt)}
                     </p>
                   </div>
