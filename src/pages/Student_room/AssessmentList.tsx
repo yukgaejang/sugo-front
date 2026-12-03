@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Assessment } from "../../api/room";
 import { daysUntil, formatDateTime } from "../../utils/date";
 import Markdown from "../../components/common/LazyMarkdown";
@@ -57,7 +57,69 @@ function AssessmentDesc({ text }: { text: string }) {
   );
 }
 
+// 한 화면 맞춤에서 수행평가는 한 장씩 보여줌 (studentRoomPage.css: 카드 하나 = 목록 칸 높이)
+// - 마우스 휠 한 번에 정확히 한 카드씩 이동
+//   (CSS scroll-snap만으로는 휠 한 칸(100px)이 다시 제자리로 돌아와서 직접 처리,
+//    스크롤바 / 터치 / 키보드는 CSS scroll-snap이 처리)
+// - 처음 열 때 고른 수행평가(첫 진행중)가 보이게 스크롤
+// - 목록이 스크롤되지 않는 화면(좁은 화면 등)에서는 아무것도 안 함
+function useOneByOne(selectedId: number | null) {
+  const [list, setList] = useState<HTMLUListElement | null>(null);
+  const scrolledRef = useRef(false);
+
+  useEffect(() => {
+    if (!list) return;
+
+    let busy = false;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 1 || list.scrollHeight <= list.clientHeight + 1) return;
+
+      const top = list.getBoundingClientRect().top;
+      const bottom = top + list.clientHeight;
+      const cards = [...list.children] as HTMLElement[];
+      // 지금 목록 맨 위에 걸쳐 있는 카드
+      const index = Math.max(
+        0,
+        cards.findIndex((card) => card.getBoundingClientRect().bottom > top + 1)
+      );
+      const rect = cards[index].getBoundingClientRect();
+
+      // "더보기"로 펼쳐서 목록보다 긴 카드는 끝까지는 그냥 스크롤
+      if (e.deltaY > 0 && rect.top <= top + 1 && rect.bottom > bottom + 1) return;
+      if (e.deltaY < 0 && rect.top < top - 1) return;
+
+      e.preventDefault();
+      if (busy) return;
+
+      const next = Math.min(cards.length - 1, Math.max(0, index + (e.deltaY > 0 ? 1 : -1)));
+      if (next === index) return;
+
+      busy = true;
+      list.scrollBy({ top: cards[next].getBoundingClientRect().top - top, behavior: "smooth" });
+      window.setTimeout(() => {
+        busy = false;
+      }, 450);
+    };
+
+    list.addEventListener("wheel", onWheel, { passive: false });
+    return () => list.removeEventListener("wheel", onWheel);
+  }, [list]);
+
+  useEffect(() => {
+    if (!list || scrolledRef.current) return;
+    scrolledRef.current = true;
+    const target = list.querySelector<HTMLElement>(".assessment-card.selected");
+    if (target) {
+      list.scrollBy({ top: target.getBoundingClientRect().top - list.getBoundingClientRect().top });
+    }
+  }, [list, selectedId]);
+
+  return setList;
+}
+
 function AssessmentList({ assessments, selectedId, onSelect }: Props) {
+  const setList = useOneByOne(selectedId);
+
   if (assessments.length === 0) {
     return (
       <section className="card assessment-empty">
@@ -74,7 +136,7 @@ function AssessmentList({ assessments, selectedId, onSelect }: Props) {
   }
 
   return (
-    <ul className="assessment-list">
+    <ul ref={setList} className="assessment-list">
       {assessments.map((a) => {
         const days = daysUntil(a.dueAt);
         const closed = days < 0;

@@ -390,7 +390,8 @@
    학생 방의 한 화면 맞춤 규칙은 모두 여기에만 있음 (studentRoom.css에는 없음)
    페이지 높이 = 화면 높이 - 헤더(--header-h)
    - 큰 여백은 선생님 방과 같은 값이고 화면 높이에 따라 줄어듦
-   - 왼쪽: 수행평가 목록이 남는 높이를 쓰고 많으면 그 안에서 스크롤 (제출하기 카드는 그대로)
+   - 왼쪽: 수행평가 목록이 남는 높이를 다 쓰고, 카드를 한 장씩 보여줌 (스크롤 / 휠 한 칸에 한 카드)
+     (휠 처리는 AssessmentList.tsx, 제출하기 카드는 그대로)
    - 오른쪽: Q&A가 남는 높이를 쓰고 질문이 많으면 그 안에서 스크롤
 ========================= */
 
@@ -423,14 +424,19 @@
     }
 
     .student-room.fit-screen .assessment-list {
-        flex: 0 1 auto;
+        flex: 1 1 0;
 
         min-height: 0;
         overflow-y: auto;
+        scroll-snap-type: y mandatory;
     }
 
+    /* 카드 하나 = 목록 칸 높이 (내용이 더 길면 늘어남), 스크롤하면 다음 카드 시작에 딱 멈춤 */
     .student-room.fit-screen .assessment-card {
-        flex-shrink: 0;
+        flex: 0 0 100%;
+        align-items: start;
+
+        scroll-snap-align: start;
     }
 
     .student-room.fit-screen .assessment-empty {
@@ -447,6 +453,22 @@
         flex: 0 1 auto;
 
         min-height: 0;
+    }
+
+    /* 질문이 없을 때 빈 화면 그림이 낮은 화면에서 같이 줄어들게 (입력창이 카드 밖으로 밀리지 않게) */
+    .student-room.fit-screen .qna-card .empty-state {
+        flex: 0 1 auto;
+
+        min-height: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .student-room.fit-screen .qna-card .empty-state svg {
+        flex: 0 1 auto;
+
+        min-height: 0;
+        max-height: 100%;
     }
 
     .student-room.fit-screen .qna-list {
