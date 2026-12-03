@@ -64,6 +64,27 @@ function AssessmentPager({
   const go = (i: number) => onSelect(assessments[i].assessmentId);
   const last = assessments.length - 1;
 
+  // 키보드 ← / → 로도 넘김
+  // (글 입력 중 / 팝업이나 상세 화면이 떠 있을 때 / Ctrl·Alt 등과 같이 누를 때는 무시)
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+
+      const t = e.target as HTMLElement | null;
+      if (t?.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (document.querySelector(".modal-overlay, .assessment-detail")) return;
+
+      const next = index + (e.key === "ArrowRight" ? 1 : -1);
+      if (next < 0 || next > last) return;
+      e.preventDefault();
+      onSelect(assessments[next].assessmentId);
+    };
+
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [assessments, index, last, onSelect]);
+
   return (
     <nav className="assessment-pager" aria-label="수행평가 넘기기">
       <button
