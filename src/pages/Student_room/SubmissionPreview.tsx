@@ -1,24 +1,38 @@
-import { useEffect, useState } from "react";
 import { getMySubmission, type MySubmission } from "../../api/room";
 import { useApi } from "../../hooks/useApi";
 
 /* =========================================================
-   제출한 내용 미리보기 (제출하기 칸에서 링크 / 파일 이름 대신)
-   - 파일: 이미지 / PDF / 동영상은 바로 보여주고, 그 밖의 파일은 아이콘 + 이름
-   - 링크: Google 문서·스프레드시트·프레젠테이션·Drive 파일, YouTube는 안에서 바로 보여줌
-           (Notion / GitHub 등은 다른 사이트 안에 띄우는 걸 막아서 사이트 카드로)
+   제출한 내용 미리보기 (제출하기 칸에서 입력칸 대신)
+   내용을 띄우지 않고, 어떤 파일 / 사이트인지만 알 수 있게
+   [색 아이콘] 종류(사진, PDF 문서, Google Drive, GitHub ...)
+               파일 이름 / 링크 주소
+               내려받기 / 열기
 ========================================================= */
 
-type FileKind = "image" | "pdf" | "video" | "other";
+type Kind = { label: string; tag: string; color: string };
 
-const extOf = (name: string) => name.split(".").pop()?.toLowerCase() ?? "";
+// 파일 확장자 → 종류
+const FILE_KINDS: [string[], string, string][] = [
+  [["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "heic", "avif"], "사진", "#3E9B6B"],
+  [["pdf"], "PDF 문서", "#D9534F"],
+  [["hwp", "hwpx"], "한글 문서", "#2F7DD1"],
+  [["doc", "docx"], "Word 문서", "#2B579A"],
+  [["xls", "xlsx", "csv"], "Excel 표", "#217346"],
+  [["ppt", "pptx"], "PowerPoint 발표", "#D24726"],
+  [["mp4", "mov", "webm", "avi", "mkv"], "동영상", "#8E44AD"],
+  [["mp3", "wav", "m4a"], "음성 파일", "#E67E22"],
+  [["zip", "7z", "rar"], "압축 파일", "#8A8170"],
+  [["txt", "md"], "텍스트", "#6F6A5E"],
+];
 
-const fileKind = (name: string): FileKind => {
-  const ext = extOf(name);
-  if (["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "avif"].includes(ext)) return "image";
-  if (ext === "pdf") return "pdf";
-  if (["mp4", "webm", "ogg", "mov"].includes(ext)) return "video";
-  return "other";
+const fileKind = (name: string): Kind => {
+  const ext = name.includes(".") ? name.split(".").pop()!.toLowerCase() : "";
+  const found = FILE_KINDS.find(([exts]) => exts.includes(ext));
+  return {
+    label: found?.[1] ?? "파일",
+    tag: (ext || "file").toUpperCase().slice(0, 4),
+    color: found?.[2] ?? "#B3A991",
+  };
 };
 
 // http(s) 주소만 링크로 씀 (javascript: 같은 주소는 무시)
@@ -31,156 +45,73 @@ const safeUrl = (link: string) => {
   }
 };
 
-// 사이트 안에 띄울 수 있는 링크면 미리보기 주소로 바꿈 (아니면 null)
-const embedUrl = (url: URL) => {
-  const host = url.hostname.replace(/^www\./, "");
+// 링크 주소 → 사이트 종류
+const linkKind = (url: URL | null): Kind => {
+  const host = url?.hostname.replace(/^www\./, "") ?? "";
+  const path = url?.pathname ?? "";
 
   if (host === "docs.google.com") {
-    const m = url.pathname.match(/^\/(document|spreadsheets|presentation)\/d\/([\w-]+)/);
-    if (m) return `https://docs.google.com/${m[1]}/d/${m[2]}/preview`;
+    if (path.startsWith("/document")) return { label: "Google 문서", tag: "Docs", color: "#4285F4" };
+    if (path.startsWith("/spreadsheets")) return { label: "Google 스프레드시트", tag: "Sheets", color: "#0F9D58" };
+    if (path.startsWith("/presentation")) return { label: "Google 프레젠테이션", tag: "Slides", color: "#E8A600" };
+    if (path.startsWith("/forms")) return { label: "Google 설문지", tag: "Forms", color: "#7248B9" };
   }
-  if (host === "drive.google.com") {
-    const m = url.pathname.match(/^\/file\/d\/([\w-]+)/);
-    if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
-  }
-  if (host === "youtube.com" || host === "m.youtube.com") {
-    const id = url.searchParams.get("v");
-    if (id && /^[\w-]+$/.test(id)) return `https://www.youtube.com/embed/${id}`;
-  }
-  if (host === "youtu.be") {
-    const id = url.pathname.slice(1);
-    if (/^[\w-]+$/.test(id)) return `https://www.youtube.com/embed/${id}`;
-  }
-  return null;
+  if (host === "drive.google.com") return { label: "Google Drive", tag: "Drive", color: "#1FA463" };
+  if (host === "github.com") return { label: "GitHub", tag: "Git", color: "#24292F" };
+  if (host.endsWith("notion.so") || host.endsWith("notion.site")) return { label: "Notion", tag: "N", color: "#37352F" };
+  if (host.endsWith("youtube.com") || host === "youtu.be") return { label: "YouTube", tag: "▶", color: "#E52D27" };
+  if (host.endsWith("figma.com")) return { label: "Figma", tag: "Figma", color: "#A259FF" };
+  if (host.endsWith("canva.com")) return { label: "Canva", tag: "Canva", color: "#00A6B4" };
+  return { label: host ? `웹 링크 · ${host}` : "링크", tag: "LINK", color: "#B3A991" };
 };
 
-// 사이트 카드에 보일 이름
-const siteName = (url: URL) => {
-  const host = url.hostname.replace(/^www\./, "");
-  if (host.endsWith("notion.so") || host.endsWith("notion.site")) return "Notion";
-  if (host === "github.com") return "GitHub";
-  if (host.endsWith("google.com")) return "Google";
-  if (host.endsWith("canva.com")) return "Canva";
-  if (host.endsWith("figma.com")) return "Figma";
-  return host;
-};
-
-// 더미 파일(data: 주소)은 iframe / 새 창에서 막히는 브라우저가 있어서 임시 blob 주소로 바꿔서 씀
-function useViewableUrl(fileUrl: string | null) {
-  const [blobUrl, setBlobUrl] = useState<{ from: string; url: string } | null>(null);
-
-  useEffect(() => {
-    if (!fileUrl?.startsWith("data:")) return;
-
-    let made: string | null = null;
-    let ignore = false;
-    fetch(fileUrl)
-      .then((res) => res.blob())
-      .then((blob) => {
-        if (ignore) return;
-        made = URL.createObjectURL(blob);
-        setBlobUrl({ from: fileUrl, url: made });
-      })
-      .catch(() => {});
-
-    return () => {
-      ignore = true;
-      if (made) URL.revokeObjectURL(made);
-    };
-  }, [fileUrl]);
-
-  if (!fileUrl) return null;
-  if (!fileUrl.startsWith("data:")) return fileUrl;
-  return blobUrl?.from === fileUrl ? blobUrl.url : null;
-}
-
-function FilePreview({ name, fileUrl }: { name: string; fileUrl: string | null }) {
-  const url = useViewableUrl(fileUrl);
-  const kind = fileKind(name);
-
-  let view;
-  if (url && kind === "image") view = <img src={url} alt={name} />;
-  else if (url && kind === "pdf") view = <iframe src={url} title={name} />;
-  else if (url && kind === "video") view = <video src={url} controls />;
-  else
-    view = (
-      <div className="preview-file-icon" aria-hidden="true">
-        <svg width="44" height="54" viewBox="0 0 44 54" fill="none">
-          <path d="M4 4h24l12 12v34H4z" fill="#FFFFFF" stroke="#D9CFB4" strokeWidth="2.5" strokeLinejoin="round" />
-          <path d="M28 4v12h12" stroke="#D9CFB4" strokeWidth="2.5" strokeLinejoin="round" />
-        </svg>
-        <span>{extOf(name).toUpperCase() || "FILE"}</span>
-      </div>
-    );
-
+function PreviewCard({ kind, name, action }: { kind: Kind; name: string; action?: { href: string; text: string; download?: string } }) {
   return (
-    <>
-      <div className={`preview-view ${kind === "other" || !url ? "preview-view-icon" : ""}`}>{view}</div>
-      <div className="preview-footer">
+    <div className="preview-card">
+      <span className="preview-tile" style={{ backgroundColor: kind.color }} aria-hidden="true">
+        {kind.tag}
+      </span>
+      <span className="preview-info">
+        <span className="preview-kind">{kind.label}</span>
         <span className="preview-name" title={name}>
           {name}
         </span>
-        {url && (
-          <a className="preview-open" href={url} download={name}>
-            내려받기
-          </a>
-        )}
-      </div>
-    </>
-  );
-}
-
-function LinkPreview({ link }: { link: string }) {
-  const url = safeUrl(link);
-  const embed = url && embedUrl(url);
-
-  return (
-    <>
-      {embed ? (
-        <div className="preview-view">
-          <iframe src={embed} title="제출한 링크 미리보기" allow="fullscreen" />
-        </div>
-      ) : (
-        <div className="preview-view preview-view-icon">
-          <div className="preview-site">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" stroke="#D9CFB4" strokeWidth="1.6" />
-              <path d="M3 12h18M12 3c2.5 2.7 3.6 5.7 3.6 9s-1.1 6.3-3.6 9c-2.5-2.7-3.6-5.7-3.6-9S9.5 5.7 12 3z" stroke="#D9CFB4" strokeWidth="1.6" />
-            </svg>
-            <strong>{url ? siteName(url) : "링크"}</strong>
-          </div>
-        </div>
+      </span>
+      {action && (
+        <a
+          className="preview-open"
+          href={action.href}
+          {...(action.download !== undefined
+            ? { download: action.download }
+            : { target: "_blank", rel: "noopener noreferrer" })}
+        >
+          {action.text}
+        </a>
       )}
-      <div className="preview-footer">
-        <span className="preview-name" title={link}>
-          {link}
-        </span>
-        {url && (
-          <a className="preview-open" href={url.href} target="_blank" rel="noopener noreferrer">
-            새 창에서 열기
-          </a>
-        )}
-      </div>
-    </>
+    </div>
   );
 }
 
 function PreviewBody({ submission }: { submission: MySubmission }) {
-  // 파일이 있으면 파일을, 없으면 링크를 보여줌 (둘 다면 아래에 링크도 한 줄)
-  if (submission.fileName) {
-    return (
-      <>
-        <FilePreview name={submission.fileName} fileUrl={submission.fileUrl} />
-        {submission.link && safeUrl(submission.link) && (
-          <a className="preview-extra-link" href={safeUrl(submission.link)!.href} target="_blank" rel="noopener noreferrer">
-            함께 낸 링크: {submission.link}
-          </a>
-        )}
-      </>
-    );
-  }
-  if (submission.link) return <LinkPreview link={submission.link} />;
-  return <p className="preview-message">제출한 내용이 비어 있어요</p>;
+  const { fileName, fileUrl, link } = submission;
+  const url = link ? safeUrl(link) : null;
+
+  if (!fileName && !link) return <p className="preview-message">제출한 내용이 비어 있어요</p>;
+
+  return (
+    <>
+      {fileName && (
+        <PreviewCard
+          kind={fileKind(fileName)}
+          name={fileName}
+          action={fileUrl ? { href: fileUrl, text: "내려받기", download: fileName } : undefined}
+        />
+      )}
+      {link && (
+        <PreviewCard kind={linkKind(url)} name={link} action={url ? { href: url.href, text: "열기" } : undefined} />
+      )}
+    </>
+  );
 }
 
 function SubmissionPreview({ assessmentId }: { assessmentId: number }) {
