@@ -111,6 +111,24 @@
     text-overflow: ellipsis;
 }
 
+/* 실제 서버 파일 이름 (누르면 내려받기 주소를 받아서 엶) - 링크처럼 보이게 */
+.submission-item .link-button {
+    max-width: 100%;
+    padding: 0;
+    overflow: hidden;
+
+    border: none;
+    background: none;
+
+    font: inherit;
+    color: #3D7BE0;
+    text-decoration: underline;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    cursor: pointer;
+}
+
 /* 링크 / 파일을 한 줄씩, 각각 길면 말줄임 (채점 표 칸 / 채점 팝업) */
 .submission-item {
     display: block;

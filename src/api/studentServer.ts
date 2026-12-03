@@ -1,5 +1,6 @@
 import { request, type ApiResponse } from "./client";
 import type { Assessment, MySubmission, RoomDetail, ScoreItem, SubmissionResult, SubmitBody } from "./room";
+import { FILE_TOO_BIG_MESSAGE, MAX_SUBMIT_FILE_SIZE, MAX_SUBMIT_FILES } from "./room";
 import type { MyRoom, Todo, TodoBody } from "./student";
 import {
   isSubmitted,
@@ -191,34 +192,56 @@ export const getAssessments = async (roomId: number): Promise<ApiResponse<Assess
 };
 
 /* =========================
-   제출 - 서버는 링크(+메모)만 받음 (파일 업로드 없음)
-   채점이 끝난 뒤 다시 제출하면 서버가 400으로 거절 → 서버 메시지가 그대로 화면에 표시됨
+   제출 - 링크 + 파일
+   1. 전에 올려 둔 파일(제출 취소 / 임시 저장 뒤 남은 것)을 지움 → 이번에 고른 파일만 남음 (서버도 제출당 5개 제한)
+   2. 파일 올리기: POST /api/submissions/my/{id}/files (multipart, files 필드) - 올리기만 하면 제출은 안 됨
+   3. 제출: POST /api/submissions (채점 전이면 덮어씀, 채점이 끝났으면 서버가 400 → 서버 메시지가 화면에 표시됨)
 ========================= */
 
 export const submitAssessment = async (
   assessmentId: number,
   body: SubmitBody
 ): Promise<ApiResponse<SubmissionResult>> => {
-  if (!body.link) throw new Error("링크를 입력해주세요 (파일 제출은 아직 지원하지 않아요)");
+  const files = body.files ?? [];
+  if (!body.link && files.length === 0) throw new Error("링크나 파일을 제출하세요");
+  if (files.length > MAX_SUBMIT_FILES) throw new Error(`파일은 ${MAX_SUBMIT_FILES}개까지 낼 수 있어요`);
+  if (files.some((f) => f.size > MAX_SUBMIT_FILE_SIZE)) throw new Error(FILE_TOO_BIG_MESSAGE);
 
+  // 1. 남아 있는 예전 파일 지우기 (제출한 적이 없으면 조회가 실패 → 지울 것 없음)
+  const prev = await request<ApiResponse<ServerSubmission>>("GET", `/api/submissions/my/${assessmentId}`).catch(
+    () => null
+  );
+  for (const f of prev?.data.files ?? []) {
+    await request("DELETE", `/api/submissions/my/${assessmentId}/files/${f.id}`);
+  }
+
+  // 2. 새 파일 올리기
+  if (files.length > 0) {
+    const form = new FormData();
+    files.forEach((f) => form.append("files", f));
+    await request("POST", `/api/submissions/my/${assessmentId}/files`, form);
+  }
+
+  // 3. 제출 (파일만 낼 때는 링크 생략)
   const res = await request<ApiResponse<ServerSubmission>>("POST", "/api/submissions", {
     assessmentId,
-    linkUrl: body.link,
+    ...(body.link ? { linkUrl: body.link } : {}),
   });
   return mapData(res, (s) => ({ submissionId: s.id, submittedAt: toIso(s.submittedAt ?? s.updatedAt) }));
 };
 
-// 내가 제출한 내용 (서버는 링크만 받음)
+// 내가 제출한 내용 (파일은 이름 / 크기 / 번호만, 내려받기 주소는 누를 때 받음)
 export const getMySubmission = async (assessmentId: number): Promise<ApiResponse<MySubmission>> => {
   const res = await request<ApiResponse<ServerSubmission>>("GET", `/api/submissions/my/${assessmentId}`);
   return mapData(res, (s) => ({
     link: s.linkUrl,
-    files: [],
+    files: (s.files ?? []).map((f) => ({ name: f.fileName, url: null, fileId: f.id, size: f.size })),
     submittedAt: toIso(s.submittedAt ?? s.updatedAt),
   }));
 };
 
-// 제출 취소: 서버가 내 제출을 임시 저장(DRAFT)으로 되돌림 (링크는 남지만 제출 / 점수 확인에서는 미제출로 보임)
+// 제출 취소: 서버가 내 제출을 임시 저장(DRAFT)으로 되돌림
+// (링크 / 파일은 서버에 남지만 제출 / 점수 확인에서는 미제출로 보임, 다시 제출할 때 남은 파일은 지우고 새로 올림)
 export const cancelSubmission = (assessmentId: number): Promise<ApiResponse<unknown>> =>
   request<ApiResponse<unknown>>("POST", `/api/submissions/my/${assessmentId}/cancel`);
 

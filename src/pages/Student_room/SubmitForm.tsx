@@ -1,5 +1,12 @@
 import { useId, useRef, useState } from "react";
-import { CAN_SUBMIT_FILE, CLOSED_MESSAGE, GRADED_MESSAGE, MAX_SUBMIT_FILES, type Assessment } from "../../api/room";
+import {
+  CLOSED_MESSAGE,
+  FILE_TOO_BIG_MESSAGE,
+  GRADED_MESSAGE,
+  MAX_SUBMIT_FILE_SIZE,
+  MAX_SUBMIT_FILES,
+  type Assessment,
+} from "../../api/room";
 import { daysUntil } from "../../utils/date";
 import CancelSubmitModal from "./CancelSubmitModal";
 import SubmitConfirmModal from "./SubmitConfirmModal";
@@ -15,13 +22,12 @@ type Props = {
   variant?: "default" | "side";
 };
 
-const DEFAULT_PLACEHOLDER = CAN_SUBMIT_FILE
-  ? "Google Docs, Drive, Notion, GitHub 등의 링크 또는 파일을 제출하세요."
-  : "Google Docs, Drive, Notion, GitHub 등의 링크를 제출하세요.";
+const DEFAULT_PLACEHOLDER = "Google Docs, Drive, Notion, GitHub 등의 링크 또는 파일을 제출하세요.";
 
 function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: Props) {
   const [link, setLink] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [tooBig, setTooBig] = useState<string[]>([]); // 10MB가 넘어서 뺀 파일 이름
   const [showConfirm, setShowConfirm] = useState(false);
   const [showCancel, setShowCancel] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -41,7 +47,9 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
   // 고른 파일을 목록에 더함 (같은 파일은 한 번만, 최대 MAX_SUBMIT_FILES개)
   const addFiles = (picked: FileList | null) => {
     // 아래에서 input을 비우면 FileList도 비워져서 먼저 배열로 복사
-    const list = picked ? Array.from(picked) : [];
+    const all = picked ? Array.from(picked) : [];
+    const list = all.filter((f) => f.size <= MAX_SUBMIT_FILE_SIZE);
+    setTooBig(all.filter((f) => f.size > MAX_SUBMIT_FILE_SIZE).map((f) => f.name));
     if (list.length > 0) {
       setFiles((prev) => {
         const next = [...prev];
@@ -59,6 +67,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
 
   const clearFiles = () => {
     setFiles([]);
+    setTooBig([]);
     if (fileInput.current) fileInput.current.value = "";
   };
 
@@ -112,8 +121,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
             />
           )}
 
-          {/* 파일 선택 (기본 input은 숨기고 영역 전체를 클릭하게) - 실제 서버는 링크만 받아서 숨김 */}
-          {CAN_SUBMIT_FILE && (
+          {/* 파일 선택 (기본 input은 숨기고 영역 전체를 클릭하게) */}
             <>
               <input
                 ref={fileInput}
@@ -168,8 +176,12 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
                   파일 선택 (여러 개 가능, 최대 {MAX_SUBMIT_FILES}개)
                 </label>
               )}
+              {tooBig.length > 0 && (
+                <p className="file-skip" role="alert">
+                  {FILE_TOO_BIG_MESSAGE} (뺀 파일: {tooBig.join(", ")})
+                </p>
+              )}
             </>
-          )}
           </>
         )}
 

@@ -4,7 +4,8 @@ type Props = {
   kind: Kind;
   name: string; // 파일 이름 / 링크 주소
   meta: string; // 아래 작은 줄 (예: "PDF 문서 · 1.2MB")
-  action?: { href: string; text: string; download?: string }; // 오른쪽 "내려받기" / "열기"
+  // 오른쪽 "내려받기" / "열기": href(주소가 있을 때) 또는 onClick(실제 서버 파일 - 누를 때 주소를 받음)
+  action?: { text: string; href?: string; download?: string; onClick?: () => void };
   onRemove?: () => void; // 오른쪽 ✕ (제출 전 고른 파일 빼기)
 };
 
@@ -24,7 +25,12 @@ function FileRow({ kind, name, meta, action, onRemove }: Props) {
         <span className="file-meta">{meta}</span>
       </span>
 
-      {action && (
+      {action?.onClick && (
+        <button type="button" className="file-action" onClick={action.onClick}>
+          {action.text}
+        </button>
+      )}
+      {action?.href && (
         <a
           className="file-action"
           href={action.href}

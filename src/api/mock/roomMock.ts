@@ -2,6 +2,8 @@ import {
   CLOSED_MESSAGE,
   GRADED_MESSAGE,
   MAX_SUBMIT_FILES,
+  MAX_SUBMIT_FILE_SIZE,
+  FILE_TOO_BIG_MESSAGE,
   type Answer,
   type Assessment,
   type MySubmission,
@@ -134,6 +136,7 @@ export const submitAssessment = async (assessmentId: number, body: SubmitBody) =
   const files = body.files ?? [];
   if (!body.link && files.length === 0) return fail("링크나 파일을 제출하세요");
   if (files.length > MAX_SUBMIT_FILES) return fail(`파일은 ${MAX_SUBMIT_FILES}개까지 낼 수 있어요`);
+  if (files.some((f) => f.size > MAX_SUBMIT_FILE_SIZE)) return fail(FILE_TOO_BIG_MESSAGE);
   if (mySubmission(assessmentId, user.userId)?.score != null) return fail(GRADED_MESSAGE); // 실패할 요청이면 파일을 읽기 전에
 
   const saved: DbFile[] = [];

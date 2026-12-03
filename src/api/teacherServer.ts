@@ -87,7 +87,7 @@ const toSubmission = (s: ServerSubmission): Submission => ({
   submissionId: s.id,
   studentName: s.studentName,
   link: s.linkUrl,
-  files: [], // 서버는 링크 / 메모만 받음 (파일 업로드 없음)
+  files: (s.files ?? []).map((f) => ({ name: f.fileName, url: null, fileId: f.id })),
   submittedAt: toIso(s.submittedAt ?? s.updatedAt),
   score: s.score,
 });

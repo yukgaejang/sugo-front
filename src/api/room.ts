@@ -65,13 +65,12 @@ export const GRADED_MESSAGE = "채점이 끝난 수행평가는 다시 제출할
 // 마감이 지난 수행평가에 제출 / 제출 취소하려 할 때 문구
 export const CLOSED_MESSAGE = "마감된 수행평가는 제출할 수 없어요";
 
-// 파일 제출 가능 여부 (실제 서버는 링크만 받음 → 더미 데이터일 때만 파일 선택 보임)
-export const CAN_SUBMIT_FILE = USE_MOCK;
-
-// 한 번에 낼 수 있는 파일 수
+// 한 번에 낼 수 있는 파일 수 / 파일 하나 크기 (서버 제한과 같음)
 export const MAX_SUBMIT_FILES = 5;
+export const MAX_SUBMIT_FILE_SIZE = 10 * 1024 * 1024;
+export const FILE_TOO_BIG_MESSAGE = "파일은 하나에 10MB까지 낼 수 있어요";
 
-// 제출할 때 보내는 값 (링크 / 파일 중 하나 이상, 실제 서버는 링크 필수)
+// 제출할 때 보내는 값 (링크 / 파일 중 하나 이상)
 export type SubmitBody = {
   link?: string;
   files?: File[];
@@ -80,14 +79,15 @@ export type SubmitBody = {
 // 제출한 파일 하나
 export type SubmittedFile = {
   name: string;
-  url: string | null; // 내려받기 주소 (없으면 이름만)
+  url: string | null; // 내려받기 주소 (더미 데이터)
+  fileId?: number; // 실제 서버 파일 번호 → 누를 때 openSubmissionFile로 주소를 받아 엶 (url, fileId 둘 다 없으면 이름만)
   size: number | null; // 바이트
 };
 
 // 내가 제출한 내용 (제출하기 칸의 미리보기)
 export type MySubmission = {
   link: string | null;
-  files: SubmittedFile[]; // 실제 서버는 파일 제출이 없어서 항상 []
+  files: SubmittedFile[];
   submittedAt: string; // ISO
 };
 
