@@ -1,0 +1,76 @@
+import { useEffect } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import Header from "../../components/layout/Header";
+import PageStatus from "../../components/common/PageStatus";
+import { getQuestions, getRoom } from "../../api/room";
+import { useApi } from "../../hooks/useApi";
+import QuestionList from "./QuestionList";
+import AskCard from "./AskCard";
+import "../Student_room/studentRoom.css";
+import "../Student_room/studentRoomPage.css";
+import "./studentQna.css";
+
+/* =========================================================
+   학생 Q&A 페이지 (/student/room/:id/qna, 방의 Q&A 칸 "전체 보기"로 들어옴)
+   위: "Q&A" + "< 방 이름" / 왼쪽: 질문 목록(탭) / 오른쪽: 새 질문 + AI에게 물어보기
+========================================================= */
+
+function StudentQna() {
+  const roomId = Number(useParams().id);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const room = useApi(async () => (await getRoom(roomId)).data, [roomId]);
+  // 질문 목록은 따로 불러옴 → 실패해도 오른쪽 새 질문 / AI는 그대로 씀
+  const qna = useApi(async () => (await getQuestions(roomId)).data, [roomId]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  // "< 방 이름": 방에서 들어왔으면 뒤로가기(히스토리에 Q&A가 안 남음), 주소로 바로 왔으면 방으로 바꿈
+  const openedFromRoom = (location.state as { fromRoom?: boolean } | null)?.fromRoom === true;
+  const backToRoom = () => {
+    if (openedFromRoom) navigate(-1);
+    else navigate(`/student/room/${roomId}`, { replace: true });
+  };
+
+  if (!room.data) {
+    return (
+      <div className="student-page">
+        <Header homePath="/student" />
+        <PageStatus error={room.error} onRetry={room.reload} homePath="/student" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="student-page">
+      <Header homePath="/student" />
+      <main className="room-page student-room fit-screen qna-page">
+        <div className="room-title">
+          <h1>Q&amp;A</h1>
+          <p>
+            <button type="button" className="detail-back" onClick={backToRoom}>
+              &lt; {room.data.title}
+            </button>
+          </p>
+        </div>
+
+        <div className="room-layout qna-layout">
+          {qna.data ? (
+            <QuestionList questions={qna.data} />
+          ) : (
+            <section className="card qna-list-card">
+              <h2 className="qna-card-title">질문</h2>
+              <PageStatus error={qna.error && "질문 목록을 불러오지 못했어요"} onRetry={qna.reload} />
+            </section>
+          )}
+          <AskCard roomId={roomId} onAsked={(q) => qna.data && qna.setData((prev) => [...prev, q])} />
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default StudentQna;
