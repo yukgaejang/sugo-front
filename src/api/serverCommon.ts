@@ -1,4 +1,4 @@
-import { BASE_URL, request, type ApiResponse } from "./client";
+import { request, type ApiResponse } from "./client";
 import type { Answer, Question } from "./room";
 import type { ClassInfo } from "./student";
 import { toDateTimeInput } from "../utils/date";
@@ -78,7 +78,7 @@ export type ServerSubmissionFile = {
 
 /* =========================
    제출 파일 열기 (학생 미리보기 / 선생님 채점 화면 공용)
-   GET /api/submissions/files/{fileId}/url → 5분 동안만 쓸 수 있는 내려받기 주소
+   GET /api/submissions/files/{fileId}/url → 5분 동안만 쓸 수 있는 내려받기 주소 (https://로 시작하는 전체 주소, 그대로 이동)
    - 주소가 금방 만료돼서 미리 받아 두지 않고, 누를 때마다 새로 받음
    - 주소를 기다린 뒤 새 창을 열면 팝업 차단에 걸려서, 누른 순간 빈 창을 먼저 열어 두고 주소가 오면 이동
 ========================= */
@@ -89,7 +89,7 @@ export const openSubmissionFile = async (fileId: number) => {
   const win = window.open("", "_blank");
   try {
     const res = await request<ApiResponse<ServerFileDownload>>("GET", `/api/submissions/files/${fileId}/url`);
-    const url = new URL(res.data.url, BASE_URL || window.location.origin).href;
+    const { url } = res.data;
     if (win) {
       win.opener = null;
       win.location.href = url;

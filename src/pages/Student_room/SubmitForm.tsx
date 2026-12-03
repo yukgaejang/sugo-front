@@ -1,11 +1,13 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   CLOSED_MESSAGE,
   FILE_TOO_BIG_MESSAGE,
   GRADED_MESSAGE,
   MAX_SUBMIT_FILE_SIZE,
   MAX_SUBMIT_FILES,
+  getMySubmission,
   type Assessment,
+  type SubmittedFile,
 } from "../../api/room";
 import { daysUntil } from "../../utils/date";
 import CancelSubmitModal from "./CancelSubmitModal";
@@ -27,6 +29,7 @@ const DEFAULT_PLACEHOLDER = "Google Docs, Drive, Notion, GitHub 등의 링크 �
 function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: Props) {
   const [link, setLink] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [kept, setKept] = useState<SubmittedFile[]>([]); // 제출 취소 뒤 서버에 남은 파일 (그대로 다시 낼 수 있음)
   const [tooBig, setTooBig] = useState<string[]>([]); // 10MB가 넘어서 뺀 파일 이름
   const [showConfirm, setShowConfirm] = useState(false);
   const [showCancel, setShowCancel] = useState(false);
@@ -40,7 +43,26 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
   const hasSubmission = target?.submitted ?? false;
   // 마감 전, 채점 전이면 제출 대신 "제출 취소하기" (다시 내려면 취소 후 제출)
   const submitted = !locked && hasSubmission;
-  const canSubmit = !locked && !submitted && (link.trim() !== "" || files.length > 0);
+  const fileCount = kept.length + files.length;
+  const canSubmit = !locked && !submitted && (link.trim() !== "" || fileCount > 0);
+
+  // 제출 취소(임시 저장)로 서버에 남은 링크 / 파일을 입력칸에 다시 채움 → 다시 올리지 않고 바로 재제출 가능
+  // (실제 서버만 해당, 남은 게 없거나 더미 데이터면 조회가 실패 → 빈 칸 그대로)
+  const draftFor = !hasSubmission && !locked && target ? target.assessmentId : null;
+  useEffect(() => {
+    if (draftFor === null) return;
+    let alive = true;
+    getMySubmission(draftFor)
+      .then(({ data }) => {
+        if (!alive) return;
+        setLink((prev) => prev || data.link || "");
+        setKept(data.files.filter((f) => f.fileId !== undefined).slice(0, MAX_SUBMIT_FILES));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [draftFor]);
 
   const placeholder = closed ? CLOSED_MESSAGE : target?.graded ? GRADED_MESSAGE : DEFAULT_PLACEHOLDER;
 
@@ -56,7 +78,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
         for (const f of list) {
           if (!next.some((x) => x.name === f.name && x.size === f.size)) next.push(f);
         }
-        return next.slice(0, MAX_SUBMIT_FILES);
+        return next.slice(0, MAX_SUBMIT_FILES - kept.length);
       });
     }
     // 같은 파일을 빼고 다시 고를 수 있게 input은 비움
@@ -64,9 +86,11 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
   };
 
   const removeFile = (index: number) => setFiles((prev) => prev.filter((_, i) => i !== index));
+  const removeKept = (fileId: number | undefined) => setKept((prev) => prev.filter((f) => f.fileId !== fileId));
 
   const clearFiles = () => {
     setFiles([]);
+    setKept([]);
     setTooBig([]);
     if (fileInput.current) fileInput.current.value = "";
   };
@@ -132,10 +156,23 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
                 onChange={(e) => addFiles(e.target.files)}
                 disabled={locked || submitted}
               />
-              {files.length > 0 ? (
+              {fileCount > 0 ? (
                 // 고른 파일 목록 (여러 개 가능) + 아래 "파일 추가"
                 <div className="file-box has-files">
                   <div className="file-list">
+                    {/* 제출 취소 뒤 서버에 남은 파일 (빼면 제출할 때 서버에서 지움) */}
+                    {kept.map((f) => {
+                      const kind = fileKind(f.name);
+                      return (
+                        <FileRow
+                          key={`kept-${f.fileId}`}
+                          kind={kind}
+                          name={f.name}
+                          meta={[kind.label, formatSize(f.size), "올려 둔 파일"].filter(Boolean).join(" · ")}
+                          onRemove={() => removeKept(f.fileId)}
+                        />
+                      );
+                    })}
                     {files.map((f, i) => {
                       const kind = fileKind(f.name);
                       return (
@@ -150,7 +187,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
                     })}
                   </div>
                   <div className="file-list-footer">
-                    {files.length < MAX_SUBMIT_FILES ? (
+                    {fileCount < MAX_SUBMIT_FILES ? (
                       <label htmlFor={fileInputId} className="file-add">
                         + 파일 추가
                       </label>
@@ -158,7 +195,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
                       <span className="file-limit">파일은 {MAX_SUBMIT_FILES}개까지 낼 수 있어요</span>
                     )}
                     <span className="file-limit">
-                      {files.length} / {MAX_SUBMIT_FILES}
+                      {fileCount} / {MAX_SUBMIT_FILES}
                     </span>
                   </div>
                 </div>
@@ -214,6 +251,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
           target={target}
           link={link.trim()}
           files={files}
+          keptFiles={kept}
           onDone={() => {
             onSubmitted(target.assessmentId);
             setLink("");

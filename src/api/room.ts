@@ -70,10 +70,11 @@ export const MAX_SUBMIT_FILES = 5;
 export const MAX_SUBMIT_FILE_SIZE = 10 * 1024 * 1024;
 export const FILE_TOO_BIG_MESSAGE = "파일은 하나에 10MB까지 낼 수 있어요";
 
-// 제출할 때 보내는 값 (링크 / 파일 중 하나 이상)
+// 제출할 때 보내는 값 (링크 / 새 파일 / 남겨 둔 파일 중 하나 이상)
 export type SubmitBody = {
   link?: string;
-  files?: File[];
+  files?: File[]; // 새로 올릴 파일
+  keepFileIds?: number[]; // 제출 취소 뒤 서버에 남은 파일 중 그대로 낼 것 (실제 서버만, 나머지 남은 파일은 지움)
 };
 
 // 제출한 파일 하나

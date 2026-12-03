@@ -193,7 +193,7 @@ export const getAssessments = async (roomId: number): Promise<ApiResponse<Assess
 
 /* =========================
    제출 - 링크 + 파일
-   1. 전에 올려 둔 파일(제출 취소 / 임시 저장 뒤 남은 것)을 지움 → 이번에 고른 파일만 남음 (서버도 제출당 5개 제한)
+   1. 제출 취소(임시 저장) 뒤 서버에 남은 파일 중 학생이 뺀 것만 지움 (keepFileIds에 있는 건 다시 올리지 않고 그대로 냄)
    2. 파일 올리기: POST /api/submissions/my/{id}/files (multipart, files 필드) - 올리기만 하면 제출은 안 됨
    3. 제출: POST /api/submissions (채점 전이면 덮어씀, 채점이 끝났으면 서버가 400 → 서버 메시지가 화면에 표시됨)
 ========================= */
@@ -203,15 +203,16 @@ export const submitAssessment = async (
   body: SubmitBody
 ): Promise<ApiResponse<SubmissionResult>> => {
   const files = body.files ?? [];
-  if (!body.link && files.length === 0) throw new Error("링크나 파일을 제출하세요");
-  if (files.length > MAX_SUBMIT_FILES) throw new Error(`파일은 ${MAX_SUBMIT_FILES}개까지 낼 수 있어요`);
+  const keep = new Set(body.keepFileIds ?? []);
+  if (!body.link && files.length === 0 && keep.size === 0) throw new Error("링크나 파일을 제출하세요");
+  if (files.length + keep.size > MAX_SUBMIT_FILES) throw new Error(`파일은 ${MAX_SUBMIT_FILES}개까지 낼 수 있어요`);
   if (files.some((f) => f.size > MAX_SUBMIT_FILE_SIZE)) throw new Error(FILE_TOO_BIG_MESSAGE);
 
-  // 1. 남아 있는 예전 파일 지우기 (제출한 적이 없으면 조회가 실패 → 지울 것 없음)
+  // 1. 남아 있는 파일 중 뺀 것 지우기 (제출한 적이 없으면 조회가 실패 → 지울 것 없음)
   const prev = await request<ApiResponse<ServerSubmission>>("GET", `/api/submissions/my/${assessmentId}`).catch(
     () => null
   );
-  for (const f of prev?.data.files ?? []) {
+  for (const f of (prev?.data.files ?? []).filter((x) => !keep.has(x.id))) {
     await request("DELETE", `/api/submissions/my/${assessmentId}/files/${f.id}`);
   }
 
@@ -241,7 +242,7 @@ export const getMySubmission = async (assessmentId: number): Promise<ApiResponse
 };
 
 // 제출 취소: 서버가 내 제출을 임시 저장(DRAFT)으로 되돌림
-// (링크 / 파일은 서버에 남지만 제출 / 점수 확인에서는 미제출로 보임, 다시 제출할 때 남은 파일은 지우고 새로 올림)
+// (링크 / 파일은 서버에 남아서 제출하기 칸에 다시 채워짐 → 그대로 다시 제출 가능, 선생님은 그동안 못 내려받음)
 export const cancelSubmission = (assessmentId: number): Promise<ApiResponse<unknown>> =>
   request<ApiResponse<unknown>>("POST", `/api/submissions/my/${assessmentId}/cancel`);
 

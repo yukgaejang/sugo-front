@@ -52,7 +52,7 @@ function CancelSubmitModal({ target, onDone, onClose }: Props) {
           <dd>{formatDateTime(target.dueAt)}</dd>
         </dl>
 
-        <p className="submit-modal-warning">제출이 취소되고 미제출로 바뀌어요. 마감 전까지 다시 제출할 수 있어요.</p>
+        <p className="submit-modal-warning">제출이 취소되고 미제출로 바뀌어요. 낸 링크와 파일은 제출하기 칸에 남아서, 마감 전까지 그대로 다시 제출할 수 있어요.</p>
         {error && <p className="submit-modal-error">{error}</p>}
 
         <div className="modal-actions">
