@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import {
+  CAN_SUBMIT_FILE,
   CLOSED_MESSAGE,
   FILE_TOO_BIG_MESSAGE,
   GRADED_MESSAGE,
@@ -24,7 +25,9 @@ type Props = {
   variant?: "default" | "side";
 };
 
-const DEFAULT_PLACEHOLDER = "Google Docs, Drive, Notion, GitHub 등의 링크 또는 파일을 제출하세요.";
+const DEFAULT_PLACEHOLDER = CAN_SUBMIT_FILE
+  ? "Google Docs, Drive, Notion, GitHub 등의 링크 또는 파일을 제출하세요."
+  : "Google Docs, Drive, Notion, GitHub 등의 링크를 제출하세요.";
 
 function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: Props) {
   const [link, setLink] = useState("");
@@ -145,7 +148,8 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
             />
           )}
 
-          {/* 파일 선택 (기본 input은 숨기고 영역 전체를 클릭하게) */}
+          {/* 파일 선택 (기본 input은 숨기고 영역 전체를 클릭하게) - 파일 저장소가 준비 안 된 실제 서버에서는 숨김 */}
+          {CAN_SUBMIT_FILE && (
             <>
               <input
                 ref={fileInput}
@@ -219,6 +223,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
                 </p>
               )}
             </>
+          )}
           </>
         )}
 

@@ -1,4 +1,4 @@
-import { USE_MOCK } from "./client";
+import { FILE_UPLOAD, USE_MOCK } from "./client";
 import * as mock from "./mock/roomMock";
 import * as server from "./studentServer";
 import { fetchRoomQna, postRoomQuestion, postRoomReply } from "./serverCommon";
@@ -64,6 +64,9 @@ export const GRADED_MESSAGE = "채점이 끝난 수행평가는 다시 제출할
 
 // 마감이 지난 수행평가에 제출 / 제출 취소하려 할 때 문구
 export const CLOSED_MESSAGE = "마감된 수행평가는 제출할 수 없어요";
+
+// 파일 제출 칸을 보일지 (실제 서버는 파일 저장소가 준비돼서 VITE_FILE_UPLOAD=true일 때만, client.ts 참고)
+export const CAN_SUBMIT_FILE = FILE_UPLOAD;
 
 // 한 번에 낼 수 있는 파일 수 / 파일 하나 크기 (서버 제한과 같음)
 export const MAX_SUBMIT_FILES = 5;

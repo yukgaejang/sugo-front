@@ -12,6 +12,9 @@ import { clearAuth, getToken } from "../utils/auth";
         (.env.local은 git에 올라가지 않아서 각자 컴퓨터에서만 적용됨)
    3. 각 API 함수(student.ts / room.ts / teacher.ts)의 Endpoint / Request / Response 주석을
       백엔드 명세와 비교해서 다르면 그 함수만 고치면 됨
+   4. FILE_UPLOAD : 실제 서버에서 학생 파일 제출을 켤지 (더미 데이터는 항상 켜짐)
+      - 백엔드 파일 저장소가 아직 설정 안 돼서 올리면 424 → 그동안은 파일 선택 칸을 숨기고 링크만 받음
+      - 저장소가 설정되면 .env / 배포 환경변수에 VITE_FILE_UPLOAD=true
    ========================================================= */
 
 export const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -20,6 +23,7 @@ export const TEACHER_USE_MOCK =
   import.meta.env.VITE_TEACHER_USE_MOCK === undefined
     ? USE_MOCK
     : import.meta.env.VITE_TEACHER_USE_MOCK !== "false";
+export const FILE_UPLOAD = USE_MOCK || import.meta.env.VITE_FILE_UPLOAD === "true";
 
 // 초대 코드 자리 수 (방 참여 창은 다 입력하면 바로 방을 찾음)
 // - 실제 서버: 숫자 4자리 / 더미 데이터(mock/db.ts): 영문 대문자 + 숫자 6자리
