@@ -1,5 +1,6 @@
 /* =========================================================
-   학생 방 페이지 - 선생님 방(Teacher_room/teacherRoomPage.css)과 같은 비율로 맞춤
+   학생 방 페이지 - 선생님 방(Teacher_room/teacherPage.css, teacherRoomPage.css)과 같은 틀 / 글씨 크기
+   (좌우 폭 --wide-page-max, 위 여백 --page-top, 제목 --page-title은 index.css 공통 변수)
    기본 스타일은 studentRoom.css를 그대로 쓰고, 여기서는 .student-room 안에서만 덮어씀
    (선생님 방 / 수행평가 등록 / 채점 페이지에는 영향 없음)
 
@@ -11,8 +12,8 @@
 .room-page.student-room {
     --px: clamp(0.75px, calc(100vw / 1728), 1px);
 
-    max-width: calc(1506 * var(--px) + 80px);
-    padding-top: calc(89 * var(--px));
+    max-width: var(--wide-page-max); /* 선생님 방과 같은 좌우 폭 (index.css) */
+    padding-top: calc(var(--page-top) * var(--px)); /* 선생님 방과 같은 위 여백 (index.css) */
     padding-bottom: calc(var(--page-bottom) * var(--px)); /* 페이지 아래 여백 (index.css) */
 }
 
@@ -62,7 +63,7 @@
 }
 
 .student-room .card-title {
-    font-size: calc(28 * var(--px));
+    font-size: calc(24 * var(--px)); /* 선생님 방 Q&A 제목과 같게 */
     font-weight: 700;
     color: #474343;
 }
@@ -107,11 +108,11 @@
     padding: 0 calc(13 * var(--px));
 
     font-size: max(calc(12 * var(--px)), 10px);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .student-room .assessment-title {
-    font-size: calc(32 * var(--px));
+    font-size: calc(26 * var(--px)); /* 선생님 방 수행평가 제목과 같게 */
     line-height: 1.19;
     color: #474343;
 }
@@ -224,7 +225,7 @@
 .student-room .qna-title {
     margin: 0 0 calc(24 * var(--px)) calc(4 * var(--px));
 
-    font-size: calc(28 * var(--px));
+    font-size: calc(24 * var(--px));
 }
 
 .student-room .qna-list {
@@ -246,7 +247,7 @@
 }
 
 .student-room .qna-content {
-    font-size: calc(18 * var(--px));
+    font-size: calc(16 * var(--px));
     font-weight: 500;
     color: #474343;
 }
@@ -327,18 +328,18 @@
 }
 
 .student-room .score-title {
-    font-size: calc(18 * var(--px));
+    font-size: calc(16 * var(--px)); /* Q&A 내용과 같게 */
     font-weight: 500;
     color: #474343;
 }
 
 .student-room .score-value {
-    font-size: calc(24 * var(--px));
+    font-size: calc(20 * var(--px)); /* 선생님 방 제출 수 숫자와 같게 */
     color: #474343;
 }
 
 .student-room .score-pending {
-    font-size: calc(15 * var(--px));
+    font-size: calc(14 * var(--px));
 }
 
 
@@ -401,7 +402,7 @@
         flex-direction: column;
 
         height: calc(100dvh - var(--header-h));
-        padding-top: min(calc(89 * var(--px)), 8.0vh);
+        padding-top: min(calc(var(--page-top) * var(--px)), 4.3vh); /* 선생님 방과 같게 */
         padding-bottom: min(calc(var(--page-bottom) * var(--px)), var(--page-bottom-max));
     }
 
