@@ -1,34 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Assessment } from "../../api/room";
-import { daysUntil, formatDateTime } from "../../utils/date";
+import { daysUntil } from "../../utils/date";
 import Markdown from "../../components/common/LazyMarkdown";
+import AssessmentHead from "./AssessmentHead";
 
 type Props = {
   assessments: Assessment[];
-  selectedId: number | null;
-  onSelect: (id: number) => void;
+  selectedId: number | null; // 지금 보이는 수행평가 (= 제출 대상)
+  onSelect: (id: number) => void; // 다른 수행평가로 넘김
+  onOpenDetail: (id: number) => void; // "더보기" → 전체 화면 상세
 };
 
-// D-3 / D-Day / 마감
-const dDayLabel = (days: number) => {
-  if (days < 0) return "마감";
-  if (days === 0) return "D-Day";
-  return `D-${days}`;
-};
-
-// 수행평가 설명: 접힌 높이(6줄)보다 실제로 그려진 내용이 길 때만 "더보기"
+// 수행평가 설명: 카드에 들어가는 만큼만 보이고, 넘칠 때만 아래를 흐리게 + "더보기"
 // (마크다운은 제목 / 목록 여백 때문에 글자 수·줄 수로는 높이를 알 수 없어서 직접 잼)
-function AssessmentDesc({ text }: { text: string }) {
-  const [open, setOpen] = useState(false);
+function AssessmentDesc({ text, onMore }: { text: string; onMore: () => void }) {
   const [overflow, setOverflow] = useState(false);
   // 마크다운을 불러오는 동안 보이던 칸이 다 불러오면 새 칸으로 바뀌므로, 칸이 바뀔 때마다 다시 붙임
   const [el, setEl] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!el || open) return; // 펼친 동안은 잴 수 없으니 접혀 있을 때 잰 값을 유지
+    if (!el) return;
 
     const check = () => setOverflow(el.scrollHeight > el.clientHeight + 1);
-    // 처음 그려질 때 / 화면 폭이 바뀔 때 / 마크다운을 다 불러왔을 때 / 이미지가 늦게 뜰 때 다시 잼
+    // 처음 그려질 때 / 화면 크기가 바뀔 때 / 마크다운을 다 불러왔을 때 / 이미지가 늦게 뜰 때 다시 잼
     const resize = new ResizeObserver(check);
     resize.observe(el);
     const content = new MutationObserver(check);
@@ -40,99 +34,80 @@ function AssessmentDesc({ text }: { text: string }) {
       content.disconnect();
       el.removeEventListener("load", check, true);
     };
-  }, [el, text, open]);
+  }, [el, text]);
 
   return (
     <div className="assessment-desc">
       {/* 선생님이 마크다운으로 쓴 내용 (예전 일반 글도 줄바꿈 그대로 보임) */}
-      {/* 접혀 있고 잘릴 때는 아래쪽을 흐리게 (잘린 줄이 어색하지 않게) */}
-      <Markdown ref={setEl} className={open ? "" : overflow ? "clamped faded" : "clamped"}>
+      <Markdown ref={setEl} className={overflow ? "clamped faded" : "clamped"}>
         {text}
       </Markdown>
-      {(overflow || open) && (
-        <button type="button" className="more-button" onClick={() => setOpen(!open)}>
-          {open ? "접기" : "...더보기"}
+      {overflow && (
+        <button type="button" className="more-button" onClick={onMore}>
+          ...더보기
         </button>
       )}
     </div>
   );
 }
 
-// 한 화면 맞춤에서 수행평가는 한 장씩 보여줌 (studentRoomPage.css: 카드 하나 = 목록 칸 높이)
-// - 마우스 휠 한 번에 정확히 한 카드씩 이동
-//   (CSS scroll-snap만으로는 휠 한 칸(100px)이 다시 제자리로 돌아와서 직접 처리,
-//    스크롤바 / 터치 / 키보드는 CSS scroll-snap이 처리)
-// - 처음 열 때 고른 수행평가(첫 진행중)가 보이게 스크롤
-// - 목록이 스크롤되지 않는 화면(좁은 화면 등)에서는 아무것도 안 함
-function useOneByOne(selectedId: number | null) {
-  const [list, setList] = useState<HTMLUListElement | null>(null);
-  const scrolledRef = useRef(false);
+// 수행평가 넘기기: ‹ ● ○ ○ › (숫자 대신 동그라미, 지금 보는 것만 노란색)
+function AssessmentPager({
+  assessments,
+  index,
+  onSelect,
+}: {
+  assessments: Assessment[];
+  index: number;
+  onSelect: (id: number) => void;
+}) {
+  const go = (i: number) => onSelect(assessments[i].assessmentId);
+  const last = assessments.length - 1;
 
-  useEffect(() => {
-    if (!list) return;
+  return (
+    <nav className="assessment-pager" aria-label="수행평가 넘기기">
+      <button
+        type="button"
+        className="pager-arrow"
+        onClick={() => go(index - 1)}
+        disabled={index === 0}
+        aria-label="이전 수행평가"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
 
-    let busy = false;
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < 1 || list.scrollHeight <= list.clientHeight + 1) return;
+      <span className="pager-dots">
+        {assessments.map((a, i) => (
+          <button
+            key={a.assessmentId}
+            type="button"
+            className={`pager-dot ${i === index ? "active" : ""}`}
+            onClick={() => go(i)}
+            aria-label={`${i + 1}번째 수행평가: ${a.title}`}
+            aria-current={i === index ? "true" : undefined}
+          />
+        ))}
+      </span>
 
-      const top = list.getBoundingClientRect().top;
-      const bottom = top + list.clientHeight;
-      const cards = [...list.children] as HTMLElement[];
-      // 지금 목록 맨 위에 걸쳐 있는 카드
-      const index = Math.max(
-        0,
-        cards.findIndex((card) => card.getBoundingClientRect().bottom > top + 1)
-      );
-      const rect = cards[index].getBoundingClientRect();
-
-      // "더보기"로 펼쳐서 목록보다 긴 카드는 끝까지는 그냥 스크롤
-      if (e.deltaY > 0 && rect.top <= top + 1 && rect.bottom > bottom + 1) return;
-      if (e.deltaY < 0 && rect.top < top - 1) return;
-
-      e.preventDefault();
-      if (busy) return;
-
-      const next = Math.min(cards.length - 1, Math.max(0, index + (e.deltaY > 0 ? 1 : -1)));
-      if (next === index) return;
-
-      busy = true;
-      list.scrollBy({ top: cards[next].getBoundingClientRect().top - top, behavior: "smooth" });
-      window.setTimeout(() => {
-        busy = false;
-      }, 450);
-    };
-
-    list.addEventListener("wheel", onWheel, { passive: false });
-
-    // 스크롤바 폭만큼 목록을 오른쪽으로 넓혀서(--scrollbar-w) 스크롤바는 카드 바깥 빈 공간에,
-    // 카드 폭은 아래 제출하기 카드와 똑같이 맞춤
-    const measure = () => {
-      list.style.setProperty("--scrollbar-w", `${list.offsetWidth - list.clientWidth}px`);
-    };
-    const resize = new ResizeObserver(measure);
-    resize.observe(list);
-
-    return () => {
-      list.removeEventListener("wheel", onWheel);
-      resize.disconnect();
-    };
-  }, [list]);
-
-  useEffect(() => {
-    if (!list || scrolledRef.current) return;
-    scrolledRef.current = true;
-    const target = list.querySelector<HTMLElement>(".assessment-card.selected");
-    if (target) {
-      list.scrollBy({ top: target.getBoundingClientRect().top - list.getBoundingClientRect().top });
-    }
-  }, [list, selectedId]);
-
-  return setList;
+      <button
+        type="button"
+        className="pager-arrow"
+        onClick={() => go(index + 1)}
+        disabled={index === last}
+        aria-label="다음 수행평가"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+    </nav>
+  );
 }
 
-function AssessmentList({ assessments, selectedId, onSelect }: Props) {
-  const setList = useOneByOne(selectedId);
-
+// 수행평가는 한 번에 하나만 보여주고, 여러 개면 아래 동그라미로 넘김 (보이는 수행평가 = 제출 대상)
+function AssessmentList({ assessments, selectedId, onSelect, onOpenDetail }: Props) {
   if (assessments.length === 0) {
     return (
       <section className="card assessment-empty">
@@ -148,44 +123,20 @@ function AssessmentList({ assessments, selectedId, onSelect }: Props) {
     );
   }
 
+  const index = Math.max(
+    0,
+    assessments.findIndex((a) => a.assessmentId === selectedId)
+  );
+  const a = assessments[index];
+  const closed = daysUntil(a.dueAt) < 0;
+
   return (
-    <ul ref={setList} className="assessment-list">
-      {assessments.map((a) => {
-        const days = daysUntil(a.dueAt);
-        const closed = days < 0;
-
-        return (
-          <li
-            key={a.assessmentId}
-            className={`card assessment-card ${
-              a.assessmentId === selectedId ? "selected" : ""
-            } ${closed ? "closed" : ""}`}
-          >
-            {/* 왼쪽: 클릭하면 제출 대상으로 선택 */}
-            <button
-              type="button"
-              className="assessment-summary"
-              onClick={() => onSelect(a.assessmentId)}
-              aria-pressed={a.assessmentId === selectedId}
-            >
-              <span className="assessment-badges">
-                <span className={`badge ${closed ? "badge-closed" : "badge-dday"}`}>
-                  {dDayLabel(days)}
-                </span>
-                {a.submitted && (
-                  <span className="badge badge-submitted">{a.graded ? "채점 완료" : "제출 완료"}</span>
-                )}
-              </span>
-              <span className="assessment-title">{a.title}</span>
-              <span className="assessment-due">{formatDateTime(a.dueAt)} 마감</span>
-            </button>
-
-            {/* 오른쪽: 설명 */}
-            <AssessmentDesc text={a.description} />
-          </li>
-        );
-      })}
-    </ul>
+    // key: 넘길 때마다 설명 길이를 새로 잼
+    <section key={a.assessmentId} className={`card assessment-card ${closed ? "closed" : ""}`}>
+      <AssessmentHead assessment={a} />
+      <AssessmentDesc text={a.description} onMore={() => onOpenDetail(a.assessmentId)} />
+      {assessments.length > 1 && <AssessmentPager assessments={assessments} index={index} onSelect={onSelect} />}
+    </section>
   );
 }
 

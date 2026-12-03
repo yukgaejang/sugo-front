@@ -73,23 +73,14 @@
    수행평가 카드 (선생님 방 수행평가 항목과 같은 느낌)
 ========================= */
 
-.student-room .assessment-list {
-    gap: calc(20 * var(--px));
-}
-
 .student-room .assessment-card {
-    grid-template-columns: 1fr; /* 위: 배지 / 제목 / 마감일, 아래: 설명 */
-    gap: calc(32 * var(--px)); /* 마감일 ~ 설명 사이 */
+    gap: calc(32 * var(--px)); /* 마감일 ~ 설명 ~ 넘기기 사이 */
 
     padding: calc(24 * var(--px)) calc(28 * var(--px));
 
     border-radius: calc(20 * var(--px));
 
     box-shadow: 0 calc(3 * var(--px)) calc(4 * var(--px)) rgba(71, 67, 67, 0.04);
-}
-
-.student-room .assessment-card.selected {
-    border-color: #FFCE01;
 }
 
 .student-room .assessment-summary {
@@ -140,6 +131,43 @@
 
 .student-room .assessment-empty {
     min-height: calc(314 * var(--px));
+}
+
+.student-room .assessment-pager {
+    gap: calc(14 * var(--px));
+}
+
+.student-room .pager-dots {
+    gap: calc(10 * var(--px));
+}
+
+.student-room .pager-dot {
+    width: calc(10 * var(--px));
+    height: calc(10 * var(--px));
+}
+
+/* 상세 화면은 body에 바로 붙어서 --px를 여기서 다시 정함 */
+.student-room.assessment-detail {
+    --px: clamp(0.75px, calc(100vw / 1728), 1px);
+}
+
+.student-room .assessment-detail-inner {
+    gap: calc(24 * var(--px));
+
+    max-width: calc(960 * var(--px) + 48px);
+    padding: calc(var(--page-top) * var(--px)) 24px calc(var(--page-bottom) * var(--px));
+}
+
+.student-room .detail-card {
+    gap: calc(32 * var(--px));
+
+    padding: calc(24 * var(--px)) calc(28 * var(--px));
+
+    border-radius: calc(20 * var(--px));
+}
+
+.student-room .detail-desc {
+    color: #6F6A5E; /* 전체 내용을 읽는 화면이라 목록 카드보다 진하게 */
 }
 
 
@@ -451,8 +479,7 @@
    학생 방의 한 화면 맞춤 규칙은 모두 여기에만 있음 (studentRoom.css에는 없음)
    페이지 높이 = 화면 높이 - 헤더(--header-h)
    - 큰 여백은 선생님 방과 같은 값이고 화면 높이에 따라 줄어듦
-   - 왼쪽: 수행평가 목록이 남는 높이를 다 쓰고, 카드를 한 장씩 보여줌 (스크롤 / 휠 한 칸에 한 카드)
-     (휠 처리는 AssessmentList.tsx, 제출하기 카드는 그대로)
+   - 왼쪽: 수행평가 카드(한 장씩, 아래 동그라미로 넘김)가 남는 높이를 다 씀
    - 오른쪽: Q&A가 남는 높이를 쓰고 질문이 많으면 그 안에서 스크롤
 ========================= */
 
@@ -484,38 +511,18 @@
         min-height: 0;
     }
 
-    .student-room.fit-screen .assessment-list {
+    /* 수행평가 카드: 왼쪽 칸에서 제출하기를 뺀 높이를 다 쓰고, 설명은 남는 만큼 보임
+       (넘치면 아래를 흐리게 + "...더보기" → 전체 화면 상세) */
+    .student-room.fit-screen .assessment-card {
         flex: 1 1 0;
 
         min-height: 0;
-        margin-right: calc(-1 * var(--scrollbar-w, 0px)); /* 스크롤바는 카드 바깥으로 (폭은 AssessmentList.tsx가 잼) */
-        overflow-y: auto;
-        scroll-snap-type: y mandatory;
     }
 
-    /* 카드 하나 = 목록 칸 높이 (내용이 더 길면 늘어남), 스크롤하면 다음 카드 시작에 딱 멈춤 */
-    .student-room.fit-screen .assessment-card {
-        flex: 0 0 100%;
-        align-content: start; /* 카드가 길어져도 제목 / 설명은 위에 붙어 있게 */
-        align-items: start;
-
-        scroll-snap-align: start;
-    }
-
-    /* 접혀 있을 때: 카드 높이는 목록 칸에 고정, 설명이 제목 아래 남는 높이를 다 씀
-       (6줄 제한 대신 칸에 들어가는 만큼 보이고, 넘치면 "...더보기") */
-    .student-room.fit-screen .assessment-card:has(.markdown.clamped) {
-        grid-template-rows: auto minmax(0, 1fr);
-        align-content: stretch;
-
-        min-height: 0;
-    }
-
-    .student-room.fit-screen .assessment-card:has(.markdown.clamped) .assessment-desc {
+    .student-room.fit-screen .assessment-card .assessment-desc {
         display: flex;
         flex-direction: column;
-
-        align-self: stretch;
+        flex: 1 1 0;
 
         min-height: 0;
     }
@@ -528,7 +535,11 @@
     }
 
     .student-room.fit-screen .assessment-desc .more-button {
-        align-self: flex-end;
+        flex: none;
+    }
+
+    .student-room.fit-screen .assessment-pager {
+        flex: none;
     }
 
     .student-room.fit-screen .assessment-empty {

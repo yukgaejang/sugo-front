@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
 import AssessmentList from "./AssessmentList";
+import AssessmentDetail from "./AssessmentDetail";
 import SubmitForm from "./SubmitForm";
 import QnA from "../../components/common/QnA";
 import ScoreList from "./ScoreList";
@@ -39,6 +40,9 @@ function StudentRoom() {
 
   // 사용자가 고른 제출 대상 (안 골랐거나 이 방에 없는 id면 아래에서 첫 진행중 수행평가로)
   const [pickedId, setPickedId] = useState<number | null>(null);
+  // "더보기"로 연 전체 화면 상세
+  const [detailOpen, setDetailOpen] = useState(false);
+  const closeDetail = useCallback(() => setDetailOpen(false), []);
 
   if (!data) {
     return (
@@ -53,9 +57,9 @@ function StudentRoom() {
   const isOpen = (dueAt: string) => daysUntil(dueAt) >= 0;
   const openCount = assessments.filter((a) => isOpen(a.dueAt)).length;
 
-  // 고른 수행평가 (마감된 것도 고를 수 있음 → 제출하기 칸은 회색으로 막힘)
+  // 보이는 수행평가 = 제출 대상 (처음엔 첫 진행중, 없으면 맨 앞 / 마감된 것은 제출하기 칸이 회색으로 막힘)
   const picked = assessments.find((a) => a.assessmentId === pickedId);
-  const selected = picked ?? assessments.find((a) => isOpen(a.dueAt)) ?? null;
+  const selected = picked ?? assessments.find((a) => isOpen(a.dueAt)) ?? assessments[0] ?? null;
 
   // 제출이 끝나면 화면에서도 제출 완료로 바꾸고, 점수 확인(미제출 → 채점 전)은 서버에서 다시 받아옴
   const markSubmitted = async (assessmentId: number) => {
@@ -107,6 +111,10 @@ function StudentRoom() {
               assessments={assessments}
               selectedId={selected?.assessmentId ?? null}
               onSelect={setPickedId}
+              onOpenDetail={(id) => {
+                setPickedId(id);
+                setDetailOpen(true);
+              }}
             />
             <SubmitForm target={selected} onSubmitted={markSubmitted} onCancelled={markCancelled} />
           </div>
@@ -124,6 +132,12 @@ function StudentRoom() {
             <ScoreList scores={scores} />
           </div>
         </div>
+
+        {detailOpen && selected && (
+          <AssessmentDetail target={selected} onClose={closeDetail}>
+            <SubmitForm target={selected} onSubmitted={markSubmitted} onCancelled={markCancelled} />
+          </AssessmentDetail>
+        )}
       </main>
     </div>
   );
