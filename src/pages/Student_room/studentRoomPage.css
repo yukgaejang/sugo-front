@@ -451,6 +451,31 @@
         flex: none;
     }
 
+    /* 왼쪽 칸 높이 나누기: 수행평가 4 : 제출하기 3 (fr 숫자만 바꾸면 비율이 바뀜)
+       파일 선택이 있을 때(더미 모드)만 - 제출하기 카드의 남는 높이는 파일 선택 칸이 채움
+       (실제 서버는 링크만 받아서 파일 선택이 없음 → 제출하기는 내용 높이, 수행평가 칸이 나머지를 씀) */
+    .student-room.fit-screen .room-column:has(> .submit-card .file-box) {
+        display: grid;
+        grid-template-rows: minmax(0, 4fr) minmax(0, 3fr);
+    }
+
+    .student-room.fit-screen .submit-card:has(.file-box) {
+        min-height: 0;
+    }
+
+    .student-room.fit-screen .submit-card:has(.file-box) form {
+        flex: 1 1 0;
+
+        min-height: 0;
+    }
+
+    .student-room.fit-screen .submit-card .file-box {
+        flex: 1 1 auto;
+
+        height: auto;
+        min-height: calc(44 * var(--px));
+    }
+
     .student-room.fit-screen .qna-card {
         flex: 0 1 auto;
 
