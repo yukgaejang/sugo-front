@@ -134,16 +134,28 @@
 }
 
 .student-room .assessment-pager {
-    gap: calc(14 * var(--px));
+    gap: calc(8 * var(--px));
+
+    margin-bottom: calc(6 * var(--px));
+}
+
+.student-room .pager-arrow {
+    width: calc(22 * var(--px));
+    height: calc(22 * var(--px));
+}
+
+.student-room .pager-arrow svg {
+    width: calc(16 * var(--px));
+    height: calc(16 * var(--px));
 }
 
 .student-room .pager-dots {
-    gap: calc(10 * var(--px));
+    gap: calc(7 * var(--px));
 }
 
 .student-room .pager-dot {
-    width: calc(10 * var(--px));
-    height: calc(10 * var(--px));
+    width: max(calc(7 * var(--px)), 6px);
+    height: max(calc(7 * var(--px)), 6px);
 }
 
 /* 상세 화면은 body에 바로 붙어서 --px를 여기서 다시 정함 */
@@ -513,6 +525,12 @@
 
     /* 수행평가 카드: 왼쪽 칸에서 제출하기를 뺀 높이를 다 쓰고, 설명은 남는 만큼 보임
        (넘치면 아래를 흐리게 + "...더보기" → 전체 화면 상세) */
+    .student-room.fit-screen .assessment-wrap {
+        flex: 1 1 0;
+
+        min-height: 0;
+    }
+
     .student-room.fit-screen .assessment-card {
         flex: 1 1 0;
 
@@ -538,8 +556,9 @@
         flex: none;
     }
 
-    .student-room.fit-screen .assessment-pager {
-        flex: none;
+    /* 4 : 3 나누기에서 넘기기 + 카드 묶음이 위 칸을 다 씀 */
+    .student-room.fit-screen .room-column > .assessment-wrap {
+        min-height: 0;
     }
 
     .student-room.fit-screen .assessment-empty {

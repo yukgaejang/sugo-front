@@ -106,7 +106,7 @@ function AssessmentPager({
   );
 }
 
-// 수행평가는 한 번에 하나만 보여주고, 여러 개면 아래 동그라미로 넘김 (보이는 수행평가 = 제출 대상)
+// 수행평가는 한 번에 하나만 보여주고, 여러 개면 카드 위 동그라미로 넘김 (보이는 수행평가 = 제출 대상)
 function AssessmentList({ assessments, selectedId, onSelect, onOpenDetail }: Props) {
   if (assessments.length === 0) {
     return (
@@ -131,12 +131,16 @@ function AssessmentList({ assessments, selectedId, onSelect, onOpenDetail }: Pro
   const closed = daysUntil(a.dueAt) < 0;
 
   return (
-    // key: 넘길 때마다 설명 길이를 새로 잼
-    <section key={a.assessmentId} className={`card assessment-card ${closed ? "closed" : ""}`}>
-      <AssessmentHead assessment={a} />
-      <AssessmentDesc text={a.description} onMore={() => onOpenDetail(a.assessmentId)} />
+    <div className="assessment-wrap">
+      {/* 넘기기 버튼은 카드 위 (여러 개일 때만) */}
       {assessments.length > 1 && <AssessmentPager assessments={assessments} index={index} onSelect={onSelect} />}
-    </section>
+
+      {/* key: 넘길 때마다 설명 길이를 새로 잼 */}
+      <section key={a.assessmentId} className={`card assessment-card ${closed ? "closed" : ""}`}>
+        <AssessmentHead assessment={a} />
+        <AssessmentDesc text={a.description} onMore={() => onOpenDetail(a.assessmentId)} />
+      </section>
+    </div>
   );
 }
 

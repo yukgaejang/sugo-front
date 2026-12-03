@@ -8,7 +8,16 @@
    수행평가 카드
 ========================= */
 
-/* 한 번에 한 장: 위 배지 / 제목 / 마감일, 가운데 설명, 아래 넘기기 동그라미 */
+/* 넘기기 버튼(여러 개일 때) + 카드 한 장
+   넘기기 버튼은 카드 바로 위 여백에 띄움 → 카드 윗선은 오른쪽 Q&A와 그대로 맞음 */
+.assessment-wrap {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+}
+
+/* 한 번에 한 장: 위 배지 / 제목 / 마감일, 아래 설명 */
 .assessment-card {
     display: flex;
     flex-direction: column;
@@ -17,8 +26,8 @@
     padding: 20px 24px;
 }
 
-/* 마감된 수행평가는 흐리게 (넘기기 버튼은 그대로) */
-.assessment-card.closed > :not(.assessment-pager) {
+/* 마감된 수행평가는 흐리게 */
+.assessment-card.closed {
     opacity: 0.6;
 }
 
@@ -113,16 +122,21 @@
 
 
 /* =========================
-   수행평가 넘기기 (‹ ● ○ ○ ›)
+   수행평가 넘기기 (‹ ● ○ ○ ›, 카드 위)
 ========================= */
 
 .assessment-pager {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 14px;
+    gap: 8px;
 
-    margin-top: auto; /* 카드 맨 아래 */
+    margin-bottom: 6px;
 }
 
 .pager-arrow {
@@ -130,8 +144,8 @@
     align-items: center;
     justify-content: center;
 
-    width: 28px;
-    height: 28px;
+    width: 22px;
+    height: 22px;
     padding: 0;
 
     border: none;
@@ -157,12 +171,12 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 10px;
+    gap: 7px;
 }
 
 .pager-dot {
-    width: 10px;
-    height: 10px;
+    width: 7px;
+    height: 7px;
     padding: 0;
 
     border: none;
