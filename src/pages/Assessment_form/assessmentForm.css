@@ -931,6 +931,11 @@
     font-size: max(calc(20 * var(--px, 1px)), 16px);
 }
 
+/* 소제목: 제목과 본문 사이 크기 (굵게와 구별되게) */
+.md-help-h2 {
+    font-size: max(calc(17 * var(--px, 1px)), 14px);
+}
+
 /* 목록 점 (디자인처럼 굵은 점) */
 .md-help-item::before {
     content: "";
@@ -946,6 +951,30 @@
     background-color: #000000;
 
     vertical-align: middle;
+}
+
+/* 번호 목록: 앞에 "1." */
+.md-help-num::before {
+    content: "1.";
+
+    margin: 0 calc(7 * var(--px, 1px)) 0 calc(1 * var(--px, 1px));
+}
+
+/* 링크: 학생 화면처럼 밑줄 */
+.md-help-link {
+    color: #3B6FB6;
+    text-decoration: underline;
+}
+
+/* 코드: 학생 화면처럼 회색 칸 + 고정폭 글꼴 */
+.md-help-row .md-help-code {
+    padding: calc(2 * var(--px, 1px)) calc(6 * var(--px, 1px));
+
+    background-color: #F1EFEA;
+
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: max(calc(13 * var(--px, 1px)), 11px);
+    color: #474343;
 }
 
 .md-help-quote {
