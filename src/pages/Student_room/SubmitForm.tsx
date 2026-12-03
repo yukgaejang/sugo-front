@@ -8,13 +8,15 @@ type Props = {
   target: Assessment | null; // 제출할 수행평가 (없으면 제출 불가)
   onSubmitted: (assessmentId: number) => void;
   onCancelled: (assessmentId: number) => void; // 제출 취소 성공
+  // side: 수행평가 전체 페이지 오른쪽 좁은 칸 (링크 칸이 두 줄, 위 수행평가 이름 태그 없음)
+  variant?: "default" | "side";
 };
 
 const DEFAULT_PLACEHOLDER = CAN_SUBMIT_FILE
   ? "Google Docs, Drive, Notion, GitHub 등의 링크 또는 파일을 제출하세요."
   : "Google Docs, Drive, Notion, GitHub 등의 링크를 제출하세요.";
 
-function SubmitForm({ target, onSubmitted, onCancelled }: Props) {
+function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: Props) {
   const [link, setLink] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -47,10 +49,10 @@ function SubmitForm({ target, onSubmitted, onCancelled }: Props) {
   };
 
   return (
-    <section className={`card submit-card ${locked ? "locked" : ""}`}>
+    <section className={`card submit-card ${variant === "side" ? "submit-side" : ""} ${locked ? "locked" : ""}`}>
       <div className="submit-header">
         <h2 className="card-title">제출하기</h2>
-        {target && (
+        {target && variant === "default" && (
           <span className="submit-target">
             {target.title}
             {closed ? " · 마감" : target.graded ? " · 채점 완료" : submitted && " · 제출 완료"}
@@ -59,14 +61,33 @@ function SubmitForm({ target, onSubmitted, onCancelled }: Props) {
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
-        <input
-          type="url"
-          className="submit-link"
-          placeholder={placeholder}
-          value={link}
-          onChange={(e) => setLink(e.target.value)}
-          disabled={locked || submitted}
-        />
+        {variant === "side" ? (
+          // 좁은 칸이라 안내 문구가 두 줄로 보이게 textarea (줄바꿈은 막음)
+          <textarea
+            className="submit-link"
+            rows={2}
+            placeholder={placeholder}
+            value={link}
+            onChange={(e) => setLink(e.target.value.replace(/\s*\n\s*/g, ""))}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                if (canSubmit) setShowConfirm(true);
+              }
+            }}
+            disabled={locked || submitted}
+            aria-label="제출할 링크"
+          />
+        ) : (
+          <input
+            type="url"
+            className="submit-link"
+            placeholder={placeholder}
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            disabled={locked || submitted}
+          />
+        )}
 
         {/* 파일 선택 (기본 input은 숨기고 영역 전체를 클릭하게) - 실제 서버는 링크만 받아서 숨김 */}
         {CAN_SUBMIT_FILE && (

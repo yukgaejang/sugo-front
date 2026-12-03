@@ -196,50 +196,24 @@
 
 
 /* =========================
-   수행평가 상세 (더보기 → 전체 화면: 전체 설명 + 제출하기, 이 안에서 스크롤)
+   수행평가 전체 페이지 (더보기 → ?assessment=id)
+   왼쪽 전체 설명 / 오른쪽 제출하기 (크기는 studentRoomPage.css)
 ========================= */
 
-.assessment-detail {
-    position: fixed;
-    inset: 0;
-    z-index: 90; /* 제출 / 취소 확인 팝업(.modal-overlay 100)보다 아래 */
-
-    overflow-y: auto;
-
-    background-color: #FFFEF9;
-}
-
-.assessment-detail-inner {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 40px 24px 64px;
-}
-
 .detail-back {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    gap: 4px;
-
-    padding: 6px 10px 6px 4px;
+    padding: 0;
 
     border: none;
-    border-radius: 10px;
     background: none;
 
-    font-size: 16px;
-    font-weight: 700;
-    color: #8A8170;
+    font: inherit;
+    color: inherit;
 
     cursor: pointer;
 }
 
 .detail-back:hover {
-    background-color: #FAF2CF;
+    text-decoration: underline;
 }
 
 .detail-card {
@@ -247,7 +221,36 @@
     flex-direction: column;
     gap: 28px;
 
-    padding: 28px 32px;
+    min-width: 0;
+    padding: 24px 28px;
+}
+
+.detail-desc {
+    color: #474343;
+}
+
+.submit-card.submit-side {
+    display: flex;
+    flex-direction: column;
+}
+
+.submit-side form {
+    flex: 1 1 auto;
+}
+
+.submit-side .submit-link {
+    height: auto;
+    padding: 8px 10px;
+
+    line-height: 1.4;
+
+    resize: none;
+}
+
+.submit-side .file-box {
+    flex: 1 1 auto;
+
+    min-height: 160px;
 }
 
 
@@ -320,7 +323,7 @@
     height: 60px;
     padding: 0 16px;
 
-    border: 1px solid #F3EFE2;
+    border: 1px dashed #F3EFE2;
     border-radius: 6px;
 
     background-color: #FDFBF3;
@@ -345,6 +348,8 @@
 
 .file-box.selected {
     justify-content: space-between;
+
+    border-style: solid; /* 파일을 고르면 실선 */
 
     color: #333333;
 

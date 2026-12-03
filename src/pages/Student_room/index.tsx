@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
 import AssessmentList from "./AssessmentList";
@@ -40,9 +40,10 @@ function StudentRoom() {
 
   // 사용자가 고른 제출 대상 (안 골랐거나 이 방에 없는 id면 아래에서 첫 진행중 수행평가로)
   const [pickedId, setPickedId] = useState<number | null>(null);
-  // "더보기"로 연 전체 화면 상세
-  const [detailOpen, setDetailOpen] = useState(false);
-  const closeDetail = useCallback(() => setDetailOpen(false), []);
+  // "더보기"로 연 수행평가 전체 페이지 (?assessment=id → 브라우저 뒤로가기로도 방으로 돌아옴)
+  const [searchParams, setSearchParams] = useSearchParams();
+  const detailId = Number(searchParams.get("assessment"));
+  const closeDetail = useCallback(() => setSearchParams({}), [setSearchParams]);
 
   if (!data) {
     return (
@@ -95,6 +96,19 @@ function StudentRoom() {
     }
   };
 
+  // 수행평가 전체 페이지: 왼쪽 전체 설명 / 오른쪽 제출하기
+  const detail = assessments.find((a) => a.assessmentId === detailId);
+  if (detail) {
+    return (
+      <div className="student-page">
+        <Header homePath="/student" />
+        <AssessmentDetail target={detail} roomTitle={room.title} onClose={closeDetail}>
+          <SubmitForm target={detail} onSubmitted={markSubmitted} onCancelled={markCancelled} variant="side" />
+        </AssessmentDetail>
+      </div>
+    );
+  }
+
   return (
     <div className="student-page">
       <Header homePath="/student" />
@@ -112,8 +126,8 @@ function StudentRoom() {
               selectedId={selected?.assessmentId ?? null}
               onSelect={setPickedId}
               onOpenDetail={(id) => {
-                setPickedId(id);
-                setDetailOpen(true);
+                setPickedId(id); // 돌아오면 같은 수행평가가 보이게
+                setSearchParams({ assessment: String(id) });
               }}
             />
             <SubmitForm target={selected} onSubmitted={markSubmitted} onCancelled={markCancelled} />
@@ -132,12 +146,6 @@ function StudentRoom() {
             <ScoreList scores={scores} />
           </div>
         </div>
-
-        {detailOpen && selected && (
-          <AssessmentDetail target={selected} onClose={closeDetail}>
-            <SubmitForm target={selected} onSubmitted={markSubmitted} onCancelled={markCancelled} />
-          </AssessmentDetail>
-        )}
       </main>
     </div>
   );
