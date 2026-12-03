@@ -11,9 +11,10 @@ import {
   type TeacherRoom,
 } from "../../api/teacher";
 import { useApi } from "../../hooks/useApi";
-import { fromDateTimeInput, toDateTimeInput } from "../../utils/date";
+import { fromDateTimeInput, toDateTimeInput, todayKey } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
 import MarkdownHelp from "./MarkdownHelp";
+import DueDatePicker from "./DueDatePicker";
 import "../Teacher_room/teacherRoom.css";
 import "../Teacher_room/teacherPage.css";
 import "./assessmentForm.css";
@@ -70,9 +71,7 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
   // 폼 입력값 (수정이면 기존 값으로, 등록이면 방의 과목 / 방 하나 선택된 상태로 시작)
   const [subject, setSubject] = useState(original?.subject ?? room.subject);
   const [title, setTitle] = useState(original?.title ?? "");
-  const [dueAt, setDueAt] = useState(original ? toDateTimeInput(original.dueAt) : ""); // datetime-local 값
-  // 날짜를 일부만 입력한 상태 (값은 아직 ""이지만 칸에 입력한 글자가 있음 → 안내 문구로 가리지 않음)
-  const [datePartial, setDatePartial] = useState(false);
+  const [dueAt, setDueAt] = useState(original ? toDateTimeInput(original.dueAt) : ""); // "YYYY-MM-DDTHH:mm"
   const [roomIds, setRoomIds] = useState<number[]>([room.roomId]);
   const [description, setDescription] = useState(original?.description ?? "");
 
@@ -163,36 +162,16 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
             />
           </label>
 
-          <label className="form-field">
+          <div className="form-field">
             <span className="form-label">마감일시</span>
-            {/* 입력칸은 항상 날짜·시간 칸. 날짜 칸은 placeholder를 지원하지 않아서
-                비어 있고 포커스가 없을 때만 안내 문구를 위에 겹쳐 보여줌 (CSS: .date-field) */}
-            <span className="date-field">
-              <input
-                type="datetime-local"
-                value={dueAt}
-                min={isEdit ? undefined : toDateTimeInput(new Date().toISOString())}
-                // 마우스로 누르면 달력을 바로 띄움 (Tab 이동만으로는 열지 않음)
-                onClick={(e) => {
-                  try {
-                    e.currentTarget.showPicker?.();
-                  } catch {
-                    // 지원하지 않거나 막힌 브라우저는 그냥 직접 입력
-                  }
-                }}
-                onChange={(e) => {
-                  setDueAt(e.target.value);
-                  setDatePartial(false);
-                }}
-                onBlur={(e) => setDatePartial(e.currentTarget.validity.badInput)}
-                className={dueAt || datePartial ? "" : "empty"}
-                aria-label="마감일시"
-              />
-              <span className="date-placeholder" aria-hidden="true">
-                마감일시를 입력하세요
-              </span>
-            </span>
-          </label>
+            {/* 브라우저 기본 날짜 창 대신 우리 색 달력 + 시간 선택 (DueDatePicker.tsx) */}
+            <DueDatePicker
+              value={dueAt}
+              onChange={setDueAt}
+              minDate={isEdit ? undefined : todayKey()}
+              placeholder="마감일시를 입력하세요"
+            />
+          </div>
 
           <fieldset className="form-field">
             <legend className="form-label">대상 반</legend>
