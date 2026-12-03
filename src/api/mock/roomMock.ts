@@ -3,6 +3,7 @@ import {
   GRADED_MESSAGE,
   type Answer,
   type Assessment,
+  type MySubmission,
   type Question,
   type RoomDetail,
   type ScoreItem,
@@ -103,7 +104,20 @@ export const getAssessments = (roomId: number) => {
    제출 (학생)
 ========================= */
 
-export const submitAssessment = (assessmentId: number, body: SubmitBody) => {
+// 제출한 파일을 미리보기 / 채점 화면에서 열 수 있는 주소로
+// 2MB 이하는 내용을 그대로 저장(새로고침해도 보임), 더 크면 localStorage에 안 들어가서 이 탭에서만 열리는 임시 주소
+const MAX_SAVED_FILE = 2 * 1024 * 1024;
+const toFileUrl = (file: File) =>
+  file.size > MAX_SAVED_FILE
+    ? Promise.resolve(URL.createObjectURL(file))
+    : new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error("파일을 읽지 못했어요"));
+        reader.readAsDataURL(file);
+      });
+
+export const submitAssessment = async (assessmentId: number, body: SubmitBody) => {
   const user = me();
   if (!user) return loginRequired();
   if (user.role !== "STUDENT") return fail("학생만 제출할 수 있습니다");
@@ -123,8 +137,7 @@ export const submitAssessment = (assessmentId: number, body: SubmitBody) => {
     studentId: user.userId,
     link: body.link ?? null,
     fileName: body.file?.name ?? null,
-    // 더미에서는 같은 브라우저 탭 안에서만 열리는 임시 주소 (실제 서버는 업로드한 파일 주소를 줌)
-    fileUrl: body.file ? URL.createObjectURL(body.file) : null,
+    fileUrl: body.file ? await toFileUrl(body.file) : null,
     submittedAt: new Date().toISOString(),
     score: null,
   };
@@ -134,6 +147,22 @@ export const submitAssessment = (assessmentId: number, body: SubmitBody) => {
   ];
 
   return ok<SubmissionResult>({ submissionId: submission.submissionId, submittedAt: submission.submittedAt });
+};
+
+// 이 수행평가에 내가 제출한 내용
+export const getMySubmission = (assessmentId: number) => {
+  const user = me();
+  if (!user) return loginRequired();
+
+  const mine = mySubmission(assessmentId, user.userId);
+  if (!mine) return fail("제출한 내용이 없습니다");
+
+  return ok<MySubmission>({
+    link: mine.link,
+    fileName: mine.fileName,
+    fileUrl: mine.fileUrl,
+    submittedAt: mine.submittedAt,
+  });
 };
 
 // 제출 취소: 내 제출물을 지움 (마감 후 / 채점 후에는 안 됨)

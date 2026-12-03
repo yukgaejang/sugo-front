@@ -74,6 +74,14 @@ export type SubmitBody = {
   file?: File;
 };
 
+// 내가 제출한 내용 (제출하기 칸의 미리보기)
+export type MySubmission = {
+  link: string | null;
+  fileName: string | null;
+  fileUrl: string | null; // 더미: 파일 내용(2MB 이하) / 실제 서버: 파일 제출이 없어서 항상 null
+  submittedAt: string; // ISO
+};
+
 export type SubmissionResult = {
   submissionId: number;
   submittedAt: string; // ISO
@@ -109,6 +117,14 @@ export const getAssessments = (roomId: number) =>
  */
 export const submitAssessment = (assessmentId: number, body: SubmitBody) =>
   USE_MOCK ? mock.submitAssessment(assessmentId, body) : server.submitAssessment(assessmentId, body);
+
+/**
+ * 이 수행평가에 내가 제출한 내용 (링크 / 파일)
+ * 서버: GET /api/submissions/my/{assessmentId}
+ * Response: ApiResponse<MySubmission>  /  제출한 게 없으면 실패 응답
+ */
+export const getMySubmission = (assessmentId: number) =>
+  USE_MOCK ? mock.getMySubmission(assessmentId) : server.getMySubmission(assessmentId);
 
 /**
  * 제출 취소 (내 제출물 삭제) - 마감 전, 채점 전에만

@@ -1,5 +1,5 @@
 import { request, type ApiResponse } from "./client";
-import type { Assessment, RoomDetail, ScoreItem, SubmissionResult, SubmitBody } from "./room";
+import type { Assessment, MySubmission, RoomDetail, ScoreItem, SubmissionResult, SubmitBody } from "./room";
 import type { MyRoom, Todo, TodoBody } from "./student";
 import {
   isSubmitted,
@@ -206,6 +206,17 @@ export const submitAssessment = async (
     linkUrl: body.link,
   });
   return mapData(res, (s) => ({ submissionId: s.id, submittedAt: toIso(s.submittedAt ?? s.updatedAt) }));
+};
+
+// 내가 제출한 내용 (서버는 링크만 받음)
+export const getMySubmission = async (assessmentId: number): Promise<ApiResponse<MySubmission>> => {
+  const res = await request<ApiResponse<ServerSubmission>>("GET", `/api/submissions/my/${assessmentId}`);
+  return mapData(res, (s) => ({
+    link: s.linkUrl,
+    fileName: null,
+    fileUrl: null,
+    submittedAt: toIso(s.submittedAt ?? s.updatedAt),
+  }));
 };
 
 // 제출 취소: 이 수행평가의 내 제출 id를 찾아서 삭제

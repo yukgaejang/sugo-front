@@ -50,12 +50,25 @@ const toTeacherAssessment = (a: DbAssessment): TeacherAssessment => {
   };
 };
 
+// 더미 제출 파일(data: 주소)은 브라우저가 새 창으로 여는 걸 막아서, 열 수 있는 임시 주소(blob:)로 바꿔서 줌
+const openableUrl = (url: string | null) => {
+  if (!url?.startsWith("data:")) return url;
+  try {
+    const [head, body] = url.split(",", 2);
+    const type = head.match(/^data:([^;]*)/)?.[1] || "application/octet-stream";
+    const bytes = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+    return URL.createObjectURL(new Blob([bytes], { type }));
+  } catch {
+    return null;
+  }
+};
+
 const toSubmission = (s: DbSubmission): Submission => ({
   submissionId: s.submissionId,
   studentName: userName(s.studentId),
   link: s.link,
   fileName: s.fileName,
-  fileUrl: s.fileUrl,
+  fileUrl: openableUrl(s.fileUrl),
   submittedAt: s.submittedAt,
   score: s.score,
 });
