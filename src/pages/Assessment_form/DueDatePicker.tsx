@@ -21,6 +21,15 @@ const MINUTES = [...Array.from({ length: 12 }, (_, i) => i * 5), 59]; // 00, 05 
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+// 지금 시각 "HH:mm" (오늘 날짜를 고르면 이 시각까지는 못 고름)
+const nowTime = () => {
+  const d = new Date();
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+// 고를 수 있는 모든 시각 ("00:00" ~ "23:59", 분은 MINUTES)
+const ALL_TIMES = Array.from({ length: 24 }, (_, h) => MINUTES.map((m) => `${pad(h)}:${pad(m)}`)).flat();
+
 // "23:59" → { pm: true, hour12: 11, minute: 59 }
 const splitTime = (time: string) => {
   const [h, m] = time.split(":").map(Number);
@@ -47,6 +56,21 @@ function DueDatePicker({ value, onChange, minDate, placeholder }: Props) {
   const { pm, hour12, minute } = splitTime(time);
   const today = todayKey();
 
+  // 등록할 때 오늘을 고르면 지금보다 이른 시각은 막음 (예전 입력칸의 min과 같은 역할)
+  const limitDate = (d: string) => minDate !== undefined && d === today;
+  const pickDate = date || (minDate && minDate > today ? minDate : today); // 날짜 없이 시간부터 고르면 들어갈 날짜
+  const limitNow = limitDate(pickDate) ? nowTime() : null;
+  const isPast = (t: string) => limitNow !== null && t <= limitNow;
+
+  // 지난 시각이면 같은 시의 가장 이른 가능한 분으로, 그것도 없으면 가장 이른 가능한 시각으로
+  const fitTime = (d: string, t: string) => {
+    if (!limitDate(d)) return t;
+    const now = nowTime();
+    if (t > now) return t;
+    const later = ALL_TIMES.filter((x) => x > now);
+    return later.find((x) => x.slice(0, 2) === t.slice(0, 2)) ?? later[0] ?? t;
+  };
+
   // 보고 있는 달 (고른 날짜가 있으면 그 달, 없으면 이번 달)
   const [viewMonth, setViewMonth] = useState(() => {
     const base = date ? new Date(`${date}T00:00`) : new Date();
@@ -55,19 +79,28 @@ function DueDatePicker({ value, onChange, minDate, placeholder }: Props) {
   const year = viewMonth.getFullYear();
   const month = viewMonth.getMonth();
 
-  // 바깥 클릭 / Esc로 닫기
+  // 닫기: 확인 / Esc로 닫으면 포커스를 입력칸 버튼으로 돌려줌 (창 안 버튼이 사라져도 키보드 위치 유지)
+  const close = (returnFocus: boolean) => {
+    setOpen(false);
+    if (returnFocus) triggerRef.current?.focus();
+  };
+
+  // 바깥 클릭(터치 포함 pointerdown) / Esc로 닫기
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
       if (!boxRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const inside = boxRef.current?.contains(document.activeElement);
+      setOpen(false);
+      if (inside) triggerRef.current?.focus();
     };
-    document.addEventListener("mousedown", onDown);
+    document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -97,9 +130,13 @@ function DueDatePicker({ value, onChange, minDate, placeholder }: Props) {
     };
 
     place();
+    // 5주 달 ↔ 6주 달로 넘겨서 창 높이가 바뀌어도 다시 자리 잡음
+    const resize = new ResizeObserver(place);
+    resize.observe(pop);
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     return () => {
+      resize.disconnect();
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
@@ -113,8 +150,8 @@ function DueDatePicker({ value, onChange, minDate, placeholder }: Props) {
     });
   }, [open]);
 
-  const setDate = (key: string) => onChange(`${key}T${time}`);
-  const setTime = (next: string) => onChange(`${date || (minDate && minDate > today ? minDate : today)}T${next}`);
+  const setDate = (key: string) => onChange(`${key}T${fitTime(key, time)}`);
+  const setTime = (next: string) => onChange(`${pickDate}T${fitTime(pickDate, next)}`);
 
   const toggle = () => {
     if (!open && date) setViewMonth(new Date(new Date(`${date}T00:00`).getFullYear(), new Date(`${date}T00:00`).getMonth(), 1));
@@ -221,27 +258,45 @@ function DueDatePicker({ value, onChange, minDate, placeholder }: Props) {
             <div className="time-cols">
               <div className="time-col" role="group" aria-label="오전 / 오후">
                 {[false, true].map((p) => (
-                  <button key={String(p)} type="button" className={p === pm ? "selected" : ""} onClick={() => setTime(joinTime(p, hour12, minute))}>
+                  <button
+                    key={String(p)}
+                    type="button"
+                    className={p === pm ? "selected" : ""}
+                    onClick={() => setTime(joinTime(p, hour12, minute))}
+                    disabled={isPast(p ? "23:59" : "11:59")}
+                  >
                     {p ? "오후" : "오전"}
                   </button>
                 ))}
               </div>
               <div className="time-col" role="group" aria-label="시">
                 {HOURS.map((h) => (
-                  <button key={h} type="button" className={h === hour12 ? "selected" : ""} onClick={() => setTime(joinTime(pm, h, minute))}>
+                  <button
+                    key={h}
+                    type="button"
+                    className={h === hour12 ? "selected" : ""}
+                    onClick={() => setTime(joinTime(pm, h, minute))}
+                    disabled={isPast(joinTime(pm, h, 59))}
+                  >
                     {h}시
                   </button>
                 ))}
               </div>
               <div className="time-col" role="group" aria-label="분">
                 {(MINUTES.includes(minute) ? MINUTES : [...MINUTES, minute].sort((a, b) => a - b)).map((m) => (
-                  <button key={m} type="button" className={m === minute ? "selected" : ""} onClick={() => setTime(joinTime(pm, hour12, m))}>
+                  <button
+                    key={m}
+                    type="button"
+                    className={m === minute ? "selected" : ""}
+                    onClick={() => setTime(joinTime(pm, hour12, m))}
+                    disabled={isPast(joinTime(pm, hour12, m))}
+                  >
                     {pad(m)}분
                   </button>
                 ))}
               </div>
             </div>
-            <button type="button" className="due-done" onClick={() => setOpen(false)} disabled={!value}>
+            <button type="button" className="due-done" onClick={() => close(true)} disabled={!value}>
               확인
             </button>
           </div>

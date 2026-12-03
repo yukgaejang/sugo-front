@@ -507,8 +507,15 @@
     cursor: pointer;
 }
 
-.time-col button:hover {
+.time-col button:hover:not(:disabled) {
     background-color: #FFF6D1;
+}
+
+/* 오늘을 골랐을 때 이미 지난 시각 */
+.time-col button:disabled {
+    color: #D8D3C6;
+
+    cursor: default;
 }
 
 .time-col button.selected {
