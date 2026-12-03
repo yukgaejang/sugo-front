@@ -1,4 +1,5 @@
 import {
+  CLOSED_MESSAGE,
   GRADED_MESSAGE,
   type Answer,
   type Assessment,
@@ -133,6 +134,23 @@ export const submitAssessment = (assessmentId: number, body: SubmitBody) => {
   ];
 
   return ok<SubmissionResult>({ submissionId: submission.submissionId, submittedAt: submission.submittedAt });
+};
+
+// 제출 취소: 내 제출물을 지움 (마감 후 / 채점 후에는 안 됨)
+export const cancelSubmission = (assessmentId: number) => {
+  const user = me();
+  if (!user) return loginRequired();
+
+  const assessment = findAssessment(assessmentId);
+  if (!assessment) return fail("존재하지 않는 수행평가입니다");
+  if (!isOpen(assessment.dueAt)) return fail(CLOSED_MESSAGE);
+
+  const mine = mySubmission(assessmentId, user.userId);
+  if (!mine) return fail("제출한 내역이 없습니다");
+  if (mine.score !== null) return fail(GRADED_MESSAGE);
+
+  db.submissions = db.submissions.filter((s) => s !== mine);
+  return ok(null);
 };
 
 /* =========================

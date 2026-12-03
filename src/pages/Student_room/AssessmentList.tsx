@@ -166,7 +166,6 @@ function AssessmentList({ assessments, selectedId, onSelect }: Props) {
               type="button"
               className="assessment-summary"
               onClick={() => onSelect(a.assessmentId)}
-              disabled={closed}
               aria-pressed={a.assessmentId === selectedId}
             >
               <span className="assessment-badges">

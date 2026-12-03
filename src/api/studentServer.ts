@@ -208,6 +208,21 @@ export const submitAssessment = async (
   return mapData(res, (s) => ({ submissionId: s.id, submittedAt: toIso(s.submittedAt ?? s.updatedAt) }));
 };
 
+// 제출 취소: 이 수행평가의 내 제출 id를 찾아서 삭제
+// ※ DELETE /api/submissions/{submissionId}는 백엔드에 요청 중 (생기기 전까지는 서버가 실패 응답)
+export const cancelSubmission = async (assessmentId: number): Promise<ApiResponse<null>> => {
+  const mine = await request<ApiResponse<ServerSubmission>>("GET", `/api/submissions/my/${assessmentId}`);
+  try {
+    return await request<ApiResponse<null>>("DELETE", `/api/submissions/${mine.data.id}`);
+  } catch (e) {
+    // 백엔드에 삭제 API가 아직 없을 때 나오는 영어 오류 대신 안내 문구
+    if (e instanceof Error && /static resource|not found|not supported|method/i.test(e.message)) {
+      throw new Error("제출 취소는 아직 준비 중이에요. 선생님께 문의해주세요.", { cause: e });
+    }
+    throw e;
+  }
+};
+
 /* =========================
    점수 확인 - 내 제출 여부 / 점수: GET /api/submissions/my
 ========================= */

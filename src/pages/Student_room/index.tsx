@@ -53,7 +53,8 @@ function StudentRoom() {
   const isOpen = (dueAt: string) => daysUntil(dueAt) >= 0;
   const openCount = assessments.filter((a) => isOpen(a.dueAt)).length;
 
-  const picked = assessments.find((a) => a.assessmentId === pickedId && isOpen(a.dueAt));
+  // 고른 수행평가 (마감된 것도 고를 수 있음 → 제출하기 칸은 회색으로 막힘)
+  const picked = assessments.find((a) => a.assessmentId === pickedId);
   const selected = picked ?? assessments.find((a) => isOpen(a.dueAt)) ?? null;
 
   // 제출이 끝나면 화면에서도 제출 완료로 바꾸고, 점수 확인(미제출 → 채점 전)은 서버에서 다시 받아옴
@@ -62,6 +63,23 @@ function StudentRoom() {
       ...prev,
       assessments: prev.assessments.map((a) =>
         a.assessmentId === assessmentId ? { ...a, submitted: true } : a
+      ),
+    }));
+
+    try {
+      const res = await getScores(roomId);
+      setData((prev) => ({ ...prev, scores: res.data }));
+    } catch {
+      // 점수 목록만 못 받은 경우 - 다음에 방에 들어올 때 다시 불러옴
+    }
+  };
+
+  // 제출 취소 후: 화면에서 미제출로 바꾸고 점수 확인도 다시 받아옴
+  const markCancelled = async (assessmentId: number) => {
+    setData((prev) => ({
+      ...prev,
+      assessments: prev.assessments.map((a) =>
+        a.assessmentId === assessmentId ? { ...a, submitted: false, graded: false } : a
       ),
     }));
 
@@ -90,7 +108,7 @@ function StudentRoom() {
               selectedId={selected?.assessmentId ?? null}
               onSelect={setPickedId}
             />
-            <SubmitForm target={selected} onSubmitted={markSubmitted} />
+            <SubmitForm target={selected} onSubmitted={markSubmitted} onCancelled={markCancelled} />
           </div>
 
           <div className="room-column">

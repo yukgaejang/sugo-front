@@ -62,6 +62,9 @@ export type ScoreItem = {
 // 채점이 끝난 수행평가를 다시 제출하려 할 때 문구
 export const GRADED_MESSAGE = "채점이 끝난 수행평가는 다시 제출할 수 없어요";
 
+// 마감이 지난 수행평가에 제출 / 제출 취소하려 할 때 문구
+export const CLOSED_MESSAGE = "마감된 수행평가는 제출할 수 없어요";
+
 // 파일 제출 가능 여부 (실제 서버는 링크만 받음 → 더미 데이터일 때만 파일 선택 보임)
 export const CAN_SUBMIT_FILE = USE_MOCK;
 
@@ -106,6 +109,15 @@ export const getAssessments = (roomId: number) =>
  */
 export const submitAssessment = (assessmentId: number, body: SubmitBody) =>
   USE_MOCK ? mock.submitAssessment(assessmentId, body) : server.submitAssessment(assessmentId, body);
+
+/**
+ * 제출 취소 (내 제출물 삭제) - 마감 전, 채점 전에만
+ * 서버: GET /api/submissions/my/{assessmentId}로 제출 id를 찾고 DELETE /api/submissions/{submissionId}
+ *   ※ DELETE는 아직 백엔드에 없음 (요청 중) → 생기기 전까지 실제 서버에서는 실패 응답
+ * Response: ApiResponse<null>
+ */
+export const cancelSubmission = (assessmentId: number) =>
+  USE_MOCK ? mock.cancelSubmission(assessmentId) : server.cancelSubmission(assessmentId);
 
 /* =========================
    Q&A (학생 / 선생님 공용)
