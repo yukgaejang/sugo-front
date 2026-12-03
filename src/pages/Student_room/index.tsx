@@ -1,8 +1,9 @@
-import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useCallback, useState } from "react";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
 import AssessmentList from "./AssessmentList";
+import AssessmentDetail from "./AssessmentDetail";
 import SubmitForm from "./SubmitForm";
 import QnA from "../../components/common/QnA";
 import ScoreList from "./ScoreList";
@@ -39,6 +40,18 @@ function StudentRoom() {
 
   // 사용자가 고른 제출 대상 (안 골랐거나 이 방에 없는 id면 아래에서 첫 진행중 수행평가로)
   const [pickedId, setPickedId] = useState<number | null>(null);
+  // "더보기"로 연 수행평가 전체 페이지 (?assessment=id → 브라우저 뒤로가기로도 방으로 돌아옴)
+  const [searchParams, setSearchParams] = useSearchParams();
+  const detailId = Number(searchParams.get("assessment"));
+  const location = useLocation();
+  const navigate = useNavigate();
+  // 닫기: 방에서 "더보기"로 열었으면 뒤로가기(히스토리에 전체 페이지가 안 남음),
+  //       주소로 바로 들어왔으면 주소만 바꿈(replace) → 브라우저 뒤로가기로 전체 페이지가 다시 열리지 않음
+  const openedFromRoom = (location.state as { fromRoom?: boolean } | null)?.fromRoom === true;
+  const closeDetail = useCallback(() => {
+    if (openedFromRoom) navigate(-1);
+    else setSearchParams({}, { replace: true });
+  }, [openedFromRoom, navigate, setSearchParams]);
 
   if (!data) {
     return (
@@ -53,8 +66,9 @@ function StudentRoom() {
   const isOpen = (dueAt: string) => daysUntil(dueAt) >= 0;
   const openCount = assessments.filter((a) => isOpen(a.dueAt)).length;
 
-  const picked = assessments.find((a) => a.assessmentId === pickedId && isOpen(a.dueAt));
-  const selected = picked ?? assessments.find((a) => isOpen(a.dueAt)) ?? null;
+  // 보이는 수행평가 = 제출 대상 (처음엔 첫 진행중, 없으면 맨 앞 / 마감된 것은 제출하기 칸이 회색으로 막힘)
+  const picked = assessments.find((a) => a.assessmentId === pickedId);
+  const selected = picked ?? assessments.find((a) => isOpen(a.dueAt)) ?? assessments[0] ?? null;
 
   // 제출이 끝나면 화면에서도 제출 완료로 바꾸고, 점수 확인(미제출 → 채점 전)은 서버에서 다시 받아옴
   const markSubmitted = async (assessmentId: number) => {
@@ -73,6 +87,42 @@ function StudentRoom() {
     }
   };
 
+  // 제출 취소 후: 화면에서 미제출로 바꾸고 점수 확인도 다시 받아옴
+  const markCancelled = async (assessmentId: number) => {
+    setData((prev) => ({
+      ...prev,
+      assessments: prev.assessments.map((a) =>
+        a.assessmentId === assessmentId ? { ...a, submitted: false, graded: false } : a
+      ),
+    }));
+
+    try {
+      const res = await getScores(roomId);
+      setData((prev) => ({ ...prev, scores: res.data }));
+    } catch {
+      // 점수 목록만 못 받은 경우 - 다음에 방에 들어올 때 다시 불러옴
+    }
+  };
+
+  // 수행평가 전체 페이지: 왼쪽 전체 설명 / 오른쪽 제출하기
+  const detail = assessments.find((a) => a.assessmentId === detailId);
+  if (detail) {
+    return (
+      <div className="student-page">
+        <Header homePath="/student" />
+        <AssessmentDetail target={detail} roomTitle={room.title} onClose={closeDetail}>
+          <SubmitForm
+            key={detail.assessmentId}
+            target={detail}
+            onSubmitted={markSubmitted}
+            onCancelled={markCancelled}
+            variant="side"
+          />
+        </AssessmentDetail>
+      </div>
+    );
+  }
+
   return (
     <div className="student-page">
       <Header homePath="/student" />
@@ -89,8 +139,18 @@ function StudentRoom() {
               assessments={assessments}
               selectedId={selected?.assessmentId ?? null}
               onSelect={setPickedId}
+              onOpenDetail={(id) => {
+                setPickedId(id); // 돌아오면 같은 수행평가가 보이게
+                setSearchParams({ assessment: String(id) }, { state: { fromRoom: true } });
+              }}
             />
-            <SubmitForm target={selected} onSubmitted={markSubmitted} />
+            {/* key: 다른 수행평가로 넘기면 고른 링크 / 파일을 비움 (넘긴 수행평가에 잘못 제출되지 않게) */}
+            <SubmitForm
+              key={selected?.assessmentId}
+              target={selected}
+              onSubmitted={markSubmitted}
+              onCancelled={markCancelled}
+            />
           </div>
 
           <div className="room-column">

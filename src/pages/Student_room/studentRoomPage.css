@@ -1,5 +1,6 @@
 /* =========================================================
-   학생 방 페이지 - 선생님 방(Teacher_room/teacherRoomPage.css)과 같은 비율로 맞춤
+   학생 방 페이지 - 선생님 방(Teacher_room/teacherPage.css, teacherRoomPage.css)과 같은 틀 / 글씨 크기
+   (좌우 폭 --wide-page-max, 위 여백 --page-top, 제목 --page-title은 index.css 공통 변수)
    기본 스타일은 studentRoom.css를 그대로 쓰고, 여기서는 .student-room 안에서만 덮어씀
    (선생님 방 / 수행평가 등록 / 채점 페이지에는 영향 없음)
 
@@ -11,8 +12,8 @@
 .room-page.student-room {
     --px: clamp(0.75px, calc(100vw / 1728), 1px);
 
-    max-width: calc(1506 * var(--px) + 80px);
-    padding-top: calc(89 * var(--px));
+    max-width: var(--wide-page-max); /* 선생님 방과 같은 좌우 폭 (index.css) */
+    padding-top: calc(var(--page-top) * var(--px)); /* 선생님 방과 같은 위 여백 (index.css) */
     padding-bottom: calc(var(--page-bottom) * var(--px)); /* 페이지 아래 여백 (index.css) */
 }
 
@@ -37,7 +38,7 @@
 
 
 /* =========================
-   레이아웃: 왼쪽(수행평가 + 제출) / 오른쪽 481(Q&A + 점수)
+   레이아웃: 왼쪽(수행평가 + 제출) / 오른쪽 430(Q&A + 점수, 선생님 방 481보다 조금 좁게)
 ========================= */
 
 .student-room .room-layout {
@@ -48,7 +49,7 @@
 
 @media (min-width: 961px) {
     .student-room .room-layout {
-        grid-template-columns: 1fr calc(481 * var(--px));
+        grid-template-columns: 1fr calc(430 * var(--px)); /* 오른쪽 칸 폭: 숫자만 바꾸면 됨 */
     }
 }
 
@@ -62,7 +63,7 @@
 }
 
 .student-room .card-title {
-    font-size: calc(28 * var(--px));
+    font-size: calc(24 * var(--px)); /* 선생님 방 Q&A 제목과 같게 */
     font-weight: 700;
     color: #474343;
 }
@@ -72,23 +73,14 @@
    수행평가 카드 (선생님 방 수행평가 항목과 같은 느낌)
 ========================= */
 
-.student-room .assessment-list {
-    gap: calc(20 * var(--px));
-}
-
 .student-room .assessment-card {
-    grid-template-columns: calc(220 * var(--px)) 1fr;
-    gap: calc(28 * var(--px));
+    gap: calc(32 * var(--px)); /* 마감일 ~ 설명 ~ 넘기기 사이 */
 
     padding: calc(24 * var(--px)) calc(28 * var(--px));
 
     border-radius: calc(20 * var(--px));
 
     box-shadow: 0 calc(3 * var(--px)) calc(4 * var(--px)) rgba(71, 67, 67, 0.04);
-}
-
-.student-room .assessment-card.selected {
-    border-color: #FFCE01;
 }
 
 .student-room .assessment-summary {
@@ -107,11 +99,11 @@
     padding: 0 calc(13 * var(--px));
 
     font-size: max(calc(12 * var(--px)), 10px);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .student-room .assessment-title {
-    font-size: calc(32 * var(--px));
+    font-size: calc(26 * var(--px)); /* 선생님 방 수행평가 제목과 같게 */
     line-height: 1.19;
     color: #474343;
 }
@@ -126,6 +118,12 @@
     line-height: 1.4;
 }
 
+/* 잘린 설명은 아래쪽을 흐리게 (AssessmentList.tsx가 잘릴 때만 faded를 붙임) */
+.student-room .assessment-desc .markdown.faded {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent);
+}
+
 .student-room .more-button {
     font-size: calc(15 * var(--px));
     color: #C8B384;
@@ -133,6 +131,70 @@
 
 .student-room .assessment-empty {
     min-height: calc(314 * var(--px));
+}
+
+.student-room .assessment-pager {
+    gap: calc(8 * var(--px));
+
+    margin-bottom: calc(6 * var(--px));
+}
+
+.student-room .pager-arrow {
+    width: calc(22 * var(--px));
+    height: calc(22 * var(--px));
+}
+
+.student-room .pager-arrow svg {
+    width: calc(16 * var(--px));
+    height: calc(16 * var(--px));
+}
+
+.student-room .pager-dots {
+    gap: calc(7 * var(--px));
+}
+
+.student-room .pager-dot {
+    width: max(calc(7 * var(--px)), 6px);
+    height: max(calc(7 * var(--px)), 6px);
+}
+
+/* =========================
+   수행평가 전체 페이지 (선생님 방과 같은 틀, 오른쪽 제출하기 칸 360)
+========================= */
+
+@media (min-width: 961px) {
+    .student-room .detail-layout {
+        grid-template-columns: 1fr calc(360 * var(--px)); /* 오른쪽 칸 폭: 숫자만 바꾸면 됨 */
+        gap: calc(36 * var(--px));
+    }
+}
+
+.student-room .detail-card {
+    gap: calc(48 * var(--px)); /* 마감일 ~ 설명 사이 */
+
+    padding: calc(28 * var(--px)) calc(36 * var(--px));
+
+    border-radius: calc(20 * var(--px));
+}
+
+.student-room .detail-desc {
+    font-size: calc(18 * var(--px));
+    line-height: 1.5;
+}
+
+.student-room .submit-side .submit-header {
+    margin-bottom: calc(40 * var(--px));
+}
+
+.student-room .submit-side .submit-link {
+    height: auto;
+    padding: calc(10 * var(--px)) calc(14 * var(--px));
+
+    font-size: calc(13 * var(--px));
+}
+
+.student-room .submit-side .file-box {
+    min-height: calc(200 * var(--px));
 }
 
 
@@ -184,7 +246,7 @@
     height: calc(72 * var(--px));
     padding: 0 calc(18 * var(--px));
 
-    border: 2px solid #F0E9DB;
+    border: 2px dashed #E6DCC4; /* 점선 */
     border-radius: calc(10 * var(--px));
 
     font-size: calc(16 * var(--px));
@@ -195,12 +257,9 @@
 }
 
 .student-room .file-box.disabled:hover {
-    border-color: #F0E9DB;
+    border-color: #E6DCC4;
 }
 
-.student-room .file-name {
-    font-size: calc(15 * var(--px));
-}
 
 .student-room .submit-button {
     height: calc(44 * var(--px));
@@ -209,6 +268,51 @@
 
     font-size: calc(16 * var(--px));
     font-weight: 700;
+}
+
+
+.student-room .submission-preview,
+.student-room .file-list {
+    gap: calc(8 * var(--px));
+}
+
+.student-room .file-box.has-files {
+    padding: calc(10 * var(--px));
+
+    border-style: solid;
+    border-color: #F0E9DB;
+}
+
+.student-room .file-row {
+    gap: calc(12 * var(--px));
+
+    padding: calc(10 * var(--px)) calc(14 * var(--px));
+
+    border-radius: calc(10 * var(--px));
+}
+
+.student-room .file-tile {
+    width: calc(42 * var(--px));
+    height: calc(42 * var(--px));
+
+    border-radius: calc(8 * var(--px));
+
+    font-size: max(calc(12 * var(--px)), 10px);
+}
+
+.student-room .file-row-name {
+    font-size: calc(15 * var(--px));
+}
+
+.student-room .file-meta,
+.student-room .file-count,
+.student-room .file-limit {
+    font-size: max(calc(13 * var(--px)), 11px);
+}
+
+.student-room .file-action,
+.student-room .file-add {
+    font-size: calc(14 * var(--px));
 }
 
 
@@ -224,7 +328,7 @@
 .student-room .qna-title {
     margin: 0 0 calc(24 * var(--px)) calc(4 * var(--px));
 
-    font-size: calc(28 * var(--px));
+    font-size: calc(24 * var(--px));
 }
 
 .student-room .qna-list {
@@ -246,7 +350,7 @@
 }
 
 .student-room .qna-content {
-    font-size: calc(18 * var(--px));
+    font-size: calc(16 * var(--px));
     font-weight: 500;
     color: #474343;
 }
@@ -327,18 +431,18 @@
 }
 
 .student-room .score-title {
-    font-size: calc(18 * var(--px));
+    font-size: calc(16 * var(--px)); /* Q&A 내용과 같게 */
     font-weight: 500;
     color: #474343;
 }
 
 .student-room .score-value {
-    font-size: calc(24 * var(--px));
+    font-size: calc(20 * var(--px)); /* 선생님 방 제출 수 숫자와 같게 */
     color: #474343;
 }
 
 .student-room .score-pending {
-    font-size: calc(15 * var(--px));
+    font-size: calc(14 * var(--px));
 }
 
 
@@ -359,6 +463,60 @@
     font-size: calc(20 * var(--px));
     font-weight: 500;
     color: #BDBDBD;
+}
+
+
+/* =========================
+   제출하기 - 막힘(마감 / 채점 완료) / 제출 취소
+========================= */
+
+/* 마감됐거나 채점이 끝난 수행평가: 입력칸 / 파일 선택 / 버튼을 전부 회색으로 */
+.student-room .submit-card.locked .submit-link {
+    border-color: #E6E3DA;
+    background-color: #F4F3EF;
+}
+
+.student-room .submit-card.locked .submit-link::placeholder {
+    color: #A8A59B;
+}
+
+.student-room .submit-card.locked .file-box,
+.student-room .submit-card.locked .file-box:hover {
+    border-color: #E6E3DA;
+    background-color: #F4F3EF;
+
+    color: #C4C1B8;
+
+    cursor: not-allowed;
+}
+
+.student-room .submit-card.locked .submit-button:disabled {
+    background-color: #DDDAD2;
+
+    cursor: not-allowed;
+}
+
+/* 이미 제출함: 제출하기 대신 제출 취소하기 (빨간 테두리) */
+.student-room .submit-button.cancel-submit {
+    border: 2px solid #F3D6D3;
+
+    background-color: #FFFFFF;
+
+    color: #D23A3A;
+}
+
+.student-room .submit-button.cancel-submit:hover {
+    border-color: #D23A3A;
+    background-color: #FDF3F2;
+}
+
+/* 제출 취소 확인 팝업의 "제출 취소하기" */
+.modal .cancel-submit-confirm {
+    background-color: #D23A3A;
+}
+
+.modal .cancel-submit-confirm:hover {
+    background-color: #B92F2F;
 }
 
 
@@ -390,7 +548,7 @@
    학생 방의 한 화면 맞춤 규칙은 모두 여기에만 있음 (studentRoom.css에는 없음)
    페이지 높이 = 화면 높이 - 헤더(--header-h)
    - 큰 여백은 선생님 방과 같은 값이고 화면 높이에 따라 줄어듦
-   - 왼쪽: 수행평가 목록이 남는 높이를 쓰고 많으면 그 안에서 스크롤 (제출하기 카드는 그대로)
+   - 왼쪽: 수행평가 카드(한 장씩, 아래 동그라미로 넘김)가 남는 높이를 다 씀
    - 오른쪽: Q&A가 남는 높이를 쓰고 질문이 많으면 그 안에서 스크롤
 ========================= */
 
@@ -400,7 +558,7 @@
         flex-direction: column;
 
         height: calc(100dvh - var(--header-h));
-        padding-top: min(calc(89 * var(--px)), 8.0vh);
+        padding-top: min(calc(var(--page-top) * var(--px)), 4.3vh); /* 선생님 방과 같게 */
         padding-bottom: min(calc(var(--page-bottom) * var(--px)), var(--page-bottom-max));
     }
 
@@ -422,15 +580,42 @@
         min-height: 0;
     }
 
-    .student-room.fit-screen .assessment-list {
-        flex: 0 1 auto;
+    /* 수행평가 카드: 왼쪽 칸에서 제출하기를 뺀 높이를 다 쓰고, 설명은 남는 만큼 보임
+       (넘치면 아래를 흐리게 + "...더보기" → 전체 화면 상세) */
+    .student-room.fit-screen .assessment-wrap {
+        flex: 1 1 0;
 
         min-height: 0;
-        overflow-y: auto;
     }
 
     .student-room.fit-screen .assessment-card {
-        flex-shrink: 0;
+        flex: 1 1 0;
+
+        min-height: 0;
+    }
+
+    .student-room.fit-screen .assessment-card .assessment-desc {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0;
+
+        min-height: 0;
+    }
+
+    .student-room.fit-screen .assessment-desc .markdown.clamped {
+        flex: 0 1 auto;
+
+        min-height: 0;
+        max-height: none;
+    }
+
+    .student-room.fit-screen .assessment-desc .more-button {
+        flex: none;
+    }
+
+    /* 4 : 3 나누기에서 넘기기 + 카드 묶음이 위 칸을 다 씀 */
+    .student-room.fit-screen .room-column > .assessment-wrap {
+        min-height: 0;
     }
 
     .student-room.fit-screen .assessment-empty {
@@ -443,10 +628,51 @@
         flex: none;
     }
 
+    /* 왼쪽 칸 높이 나누기: 수행평가 4 : 제출하기 3 (fr 숫자만 바꾸면 비율이 바뀜)
+       파일 선택이 있을 때(더미 모드)만 - 제출하기 카드의 남는 높이는 파일 선택 칸이 채움
+       (실제 서버는 링크만 받아서 파일 선택이 없음 → 제출하기는 내용 높이, 수행평가 칸이 나머지를 씀) */
+    .student-room.fit-screen .room-column:has(> .submit-card :is(.file-box, .submission-preview)) {
+        display: grid;
+        grid-template-rows: minmax(0, 4fr) minmax(0, 3fr);
+    }
+
+    .student-room.fit-screen .submit-card:has(:is(.file-box, .submission-preview)) {
+        min-height: 0;
+    }
+
+    .student-room.fit-screen .submit-card:has(:is(.file-box, .submission-preview)) form {
+        flex: 1 1 0;
+
+        min-height: 0;
+    }
+
+    .student-room.fit-screen .submit-card .file-box {
+        flex: 1 1 auto;
+
+        height: auto;
+        min-height: calc(44 * var(--px));
+    }
+
     .student-room.fit-screen .qna-card {
         flex: 0 1 auto;
 
         min-height: 0;
+    }
+
+    /* 질문이 없을 때 빈 화면 그림이 낮은 화면에서 같이 줄어들게 (입력창이 카드 밖으로 밀리지 않게) */
+    .student-room.fit-screen .qna-card .empty-state {
+        flex: 0 1 auto;
+
+        min-height: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .student-room.fit-screen .qna-card .empty-state svg {
+        flex: 0 1 auto;
+
+        min-height: 0;
+        max-height: 100%;
     }
 
     .student-room.fit-screen .qna-list {
@@ -466,5 +692,80 @@
     .student-room.fit-screen .score-list {
         min-height: 0;
         overflow-y: auto;
+    }
+
+    /* 수행평가 전체 페이지: 설명이 길면 왼쪽 카드 안에서 스크롤, 오른쪽 파일 선택 칸이 남는 높이를 채움 */
+    .student-room.fit-screen .detail-card {
+        min-height: 0;
+    }
+
+    .student-room.fit-screen .detail-desc {
+        flex: 1 1 0;
+
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .student-room.fit-screen .submit-side {
+        min-height: 0;
+    }
+
+    .student-room.fit-screen .submit-side form {
+        flex: 1 1 0;
+
+        min-height: 0;
+    }
+
+    .student-room.fit-screen .submit-side .file-box {
+        min-height: calc(44 * var(--px));
+    }
+
+    /* 고른 파일 / 제출한 내용 목록
+       - 방 화면: 4 : 3 칸에는 한 줄도 다 안 들어가서, 목록이 있을 때는 제출하기 칸이 내용만큼 커지고
+         (수행평가 카드가 그만큼 줄어듦) 목록은 3줄 정도까지 보이고 나머지는 스크롤
+       - 전체 페이지 오른쪽 칸: 남는 높이를 다 쓰고 많으면 그 안에서 스크롤 */
+    .student-room.fit-screen .room-column:has(> .submit-card :is(.file-box.has-files, .submission-preview)) {
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .student-room.fit-screen .submit-card:not(.submit-side):has(:is(.file-box.has-files, .submission-preview)) form,
+    .student-room.fit-screen .submit-card:not(.submit-side) :is(.file-box.has-files, .submission-preview) {
+        flex: none;
+    }
+
+    .student-room.fit-screen .submit-card:not(.submit-side) .file-list {
+        max-height: min(calc(176 * var(--px)), 22vh);
+    }
+
+    .student-room.fit-screen .submit-side .submission-preview {
+        flex: 1 1 0;
+    }
+
+    .student-room.fit-screen .submit-side .file-box.has-files {
+        min-height: 0;
+    }
+
+    .student-room.fit-screen .file-list {
+        flex: 0 1 auto;
+
+        overflow-y: auto;
+    }
+
+    /* 파일이 많아도 링크칸 / 버튼은 그대로 (목록만 줄어들고 스크롤) */
+    .student-room.fit-screen .submit-card .submit-link,
+    .student-room.fit-screen .submit-card .submit-button,
+    .student-room.fit-screen .file-count,
+    .student-room.fit-screen .file-list-footer {
+        flex: none;
+    }
+
+    /* 방 화면 제출하기 칸은 낮아서 한 줄을 조금 작게 (전체 페이지 오른쪽 칸은 그대로) */
+    .student-room.fit-screen .submit-card:not(.submit-side) .file-row {
+        padding: calc(6 * var(--px)) calc(12 * var(--px));
+    }
+
+    .student-room.fit-screen .submit-card:not(.submit-side) .file-tile {
+        width: calc(34 * var(--px));
+        height: calc(34 * var(--px));
     }
 }

@@ -1,24 +1,100 @@
-import { useRef, useState } from "react";
-import { CAN_SUBMIT_FILE, GRADED_MESSAGE, type Assessment } from "../../api/room";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  CAN_SUBMIT_FILE,
+  CLOSED_MESSAGE,
+  FILE_TOO_BIG_MESSAGE,
+  GRADED_MESSAGE,
+  MAX_SUBMIT_FILE_SIZE,
+  MAX_SUBMIT_FILES,
+  getMySubmission,
+  type Assessment,
+  type SubmittedFile,
+} from "../../api/room";
+import { daysUntil } from "../../utils/date";
+import CancelSubmitModal from "./CancelSubmitModal";
 import SubmitConfirmModal from "./SubmitConfirmModal";
+import SubmissionPreview from "./SubmissionPreview";
+import FileRow from "./FileRow";
+import { fileKind, formatSize } from "./fileKinds";
 
 type Props = {
   target: Assessment | null; // 제출할 수행평가 (없으면 제출 불가)
   onSubmitted: (assessmentId: number) => void;
+  onCancelled: (assessmentId: number) => void; // 제출 취소 성공
+  // side: 수행평가 전체 페이지 오른쪽 좁은 칸 (링크 칸이 두 줄, 위 수행평가 이름 태그 없음)
+  variant?: "default" | "side";
 };
 
-function SubmitForm({ target, onSubmitted }: Props) {
+const DEFAULT_PLACEHOLDER = CAN_SUBMIT_FILE
+  ? "Google Docs, Drive, Notion, GitHub 등의 링크 또는 파일을 제출하세요."
+  : "Google Docs, Drive, Notion, GitHub 등의 링크를 제출하세요.";
+
+function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: Props) {
   const [link, setLink] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [kept, setKept] = useState<SubmittedFile[]>([]); // 제출 취소 뒤 서버에 남은 파일 (그대로 다시 낼 수 있음)
+  const [tooBig, setTooBig] = useState<string[]>([]); // 10MB가 넘어서 뺀 파일 이름
   const [showConfirm, setShowConfirm] = useState(false);
+  const [showCancel, setShowCancel] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const fileInputId = useId();
 
-  // 대상이 없거나 이미 채점된 수행평가면 입력 / 제출 막음 (채점 후엔 다시 제출 불가)
-  const locked = target === null || target.graded;
-  const canSubmit = !locked && (link.trim() !== "" || file !== null);
+  // 대상이 없거나, 마감이 지났거나, 채점이 끝난 수행평가면 회색으로 전부 막음
+  const closed = target !== null && daysUntil(target.dueAt) < 0;
+  const locked = target === null || closed || target.graded;
+  // 이미 제출했으면 입력칸 대신 제출한 내용 미리보기
+  const hasSubmission = target?.submitted ?? false;
+  // 마감 전, 채점 전이면 제출 대신 "제출 취소하기" (다시 내려면 취소 후 제출)
+  const submitted = !locked && hasSubmission;
+  const fileCount = kept.length + files.length;
+  const canSubmit = !locked && !submitted && (link.trim() !== "" || fileCount > 0);
 
-  const clearFile = () => {
-    setFile(null);
+  // 제출 취소(임시 저장)로 서버에 남은 링크 / 파일을 입력칸에 다시 채움 → 다시 올리지 않고 바로 재제출 가능
+  // (실제 서버만 해당, 남은 게 없거나 더미 데이터면 조회가 실패 → 빈 칸 그대로)
+  const draftFor = !hasSubmission && !locked && target ? target.assessmentId : null;
+  useEffect(() => {
+    if (draftFor === null) return;
+    let alive = true;
+    getMySubmission(draftFor)
+      .then(({ data }) => {
+        if (!alive) return;
+        setLink((prev) => prev || data.link || "");
+        setKept(data.files.filter((f) => f.fileId !== undefined).slice(0, MAX_SUBMIT_FILES));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [draftFor]);
+
+  const placeholder = closed ? CLOSED_MESSAGE : target?.graded ? GRADED_MESSAGE : DEFAULT_PLACEHOLDER;
+
+  // 고른 파일을 목록에 더함 (같은 파일은 한 번만, 최대 MAX_SUBMIT_FILES개)
+  const addFiles = (picked: FileList | null) => {
+    // 아래에서 input을 비우면 FileList도 비워져서 먼저 배열로 복사
+    const all = picked ? Array.from(picked) : [];
+    const list = all.filter((f) => f.size <= MAX_SUBMIT_FILE_SIZE);
+    setTooBig(all.filter((f) => f.size > MAX_SUBMIT_FILE_SIZE).map((f) => f.name));
+    if (list.length > 0) {
+      setFiles((prev) => {
+        const next = [...prev];
+        for (const f of list) {
+          if (!next.some((x) => x.name === f.name && x.size === f.size)) next.push(f);
+        }
+        return next.slice(0, MAX_SUBMIT_FILES - kept.length);
+      });
+    }
+    // 같은 파일을 빼고 다시 고를 수 있게 input은 비움
+    if (fileInput.current) fileInput.current.value = "";
+  };
+
+  const removeFile = (index: number) => setFiles((prev) => prev.filter((_, i) => i !== index));
+  const removeKept = (fileId: number | undefined) => setKept((prev) => prev.filter((f) => f.fileId !== fileId));
+
+  const clearFiles = () => {
+    setFiles([]);
+    setKept([]);
+    setTooBig([]);
     if (fileInput.current) fileInput.current.value = "";
   };
 
@@ -28,82 +104,163 @@ function SubmitForm({ target, onSubmitted }: Props) {
   };
 
   return (
-    <section className="card submit-card">
+    <section className={`card submit-card ${variant === "side" ? "submit-side" : ""} ${locked ? "locked" : ""}`}>
       <div className="submit-header">
         <h2 className="card-title">제출하기</h2>
-        {target && (
+        {target && variant === "default" && (
           <span className="submit-target">
             {target.title}
-            {target.graded ? " · 채점 완료" : target.submitted && " · 다시 제출"}
+            {closed ? " · 마감" : target.graded ? " · 채점 완료" : submitted && " · 제출 완료"}
           </span>
         )}
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
-        <input
-          type="url"
-          className="submit-link"
-          placeholder={
-            target?.graded
-              ? GRADED_MESSAGE
-              : CAN_SUBMIT_FILE
-                ? "Google Docs, Drive, Notion, GitHub 등의 링크 또는 파일을 제출하세요."
-                : "Google Docs, Drive, Notion, GitHub 등의 링크를 제출하세요."
-          }
-          value={link}
-          onChange={(e) => setLink(e.target.value)}
-          disabled={locked}
-        />
-
-        {/* 파일 선택 (기본 input은 숨기고 영역 전체를 클릭하게) - 실제 서버는 링크만 받아서 숨김 */}
-        {CAN_SUBMIT_FILE && (
+        {hasSubmission && target ? (
+          <SubmissionPreview key={target.assessmentId} assessmentId={target.assessmentId} />
+        ) : (
           <>
-            <input
-              ref={fileInput}
-              id="submit-file"
-              type="file"
-              className="file-input"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              disabled={locked}
+          {variant === "side" ? (
+            // 좁은 칸이라 안내 문구가 두 줄로 보이게 textarea (줄바꿈은 막음)
+            <textarea
+              className="submit-link"
+              rows={2}
+              placeholder={placeholder}
+              value={link}
+              onChange={(e) => setLink(e.target.value.replace(/\s*\n\s*/g, ""))}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  if (canSubmit) setShowConfirm(true);
+                }
+              }}
+              disabled={locked || submitted}
+              aria-label="제출할 링크"
             />
-            {file ? (
-              <div className="file-box selected">
-                <span className="file-name">{file.name}</span>
-                <button type="button" className="file-remove" onClick={clearFile} aria-label="파일 빼기">
-                  ✕
-                </button>
-              </div>
-            ) : (
-              <label htmlFor="submit-file" className={`file-box ${locked ? "disabled" : ""}`}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                파일 선택
-              </label>
-            )}
+          ) : (
+            <input
+              type="url"
+              className="submit-link"
+              placeholder={placeholder}
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+              disabled={locked || submitted}
+            />
+          )}
+
+          {/* 파일 선택 (기본 input은 숨기고 영역 전체를 클릭하게) - 파일 저장소가 준비 안 된 실제 서버에서는 숨김 */}
+          {CAN_SUBMIT_FILE && (
+            <>
+              <input
+                ref={fileInput}
+                id={fileInputId}
+                type="file"
+                multiple
+                className="file-input"
+                onChange={(e) => addFiles(e.target.files)}
+                disabled={locked || submitted}
+              />
+              {fileCount > 0 ? (
+                // 고른 파일 목록 (여러 개 가능) + 아래 "파일 추가"
+                <div className="file-box has-files">
+                  <div className="file-list">
+                    {/* 제출 취소 뒤 서버에 남은 파일 (빼면 제출할 때 서버에서 지움) */}
+                    {kept.map((f) => {
+                      const kind = fileKind(f.name);
+                      return (
+                        <FileRow
+                          key={`kept-${f.fileId}`}
+                          kind={kind}
+                          name={f.name}
+                          meta={[kind.label, formatSize(f.size), "올려 둔 파일"].filter(Boolean).join(" · ")}
+                          onRemove={() => removeKept(f.fileId)}
+                        />
+                      );
+                    })}
+                    {files.map((f, i) => {
+                      const kind = fileKind(f.name);
+                      return (
+                        <FileRow
+                          key={`${f.name}-${f.size}`}
+                          kind={kind}
+                          name={f.name}
+                          meta={`${kind.label} · ${formatSize(f.size)}`}
+                          onRemove={() => removeFile(i)}
+                        />
+                      );
+                    })}
+                  </div>
+                  <div className="file-list-footer">
+                    {fileCount < MAX_SUBMIT_FILES ? (
+                      <label htmlFor={fileInputId} className="file-add">
+                        + 파일 추가
+                      </label>
+                    ) : (
+                      <span className="file-limit">파일은 {MAX_SUBMIT_FILES}개까지 낼 수 있어요</span>
+                    )}
+                    <span className="file-limit">
+                      {fileCount} / {MAX_SUBMIT_FILES}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <label htmlFor={fileInputId} className={`file-box ${locked || submitted ? "disabled" : ""}`}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  파일 선택 (여러 개 가능, 최대 {MAX_SUBMIT_FILES}개)
+                </label>
+              )}
+              {tooBig.length > 0 && (
+                <p className="file-skip" role="alert">
+                  {FILE_TOO_BIG_MESSAGE} (뺀 파일: {tooBig.join(", ")})
+                </p>
+              )}
+            </>
+          )}
           </>
         )}
 
-        <button type="submit" className="submit-button" disabled={!canSubmit}>
-          제출하기
-        </button>
+        {submitted ? (
+          <button type="button" className="submit-button cancel-submit" onClick={() => setShowCancel(true)}>
+            제출 취소하기
+          </button>
+        ) : hasSubmission ? (
+          // 제출은 했지만 마감 / 채점이 끝나서 취소할 수 없음
+          <button type="button" className="submit-button" disabled>
+            {closed ? "마감된 수행평가예요" : "채점이 끝났어요"}
+          </button>
+        ) : (
+          <button type="submit" className="submit-button" disabled={!canSubmit}>
+            제출하기
+          </button>
+        )}
       </form>
+
+      {showCancel && target && (
+        <CancelSubmitModal
+          target={target}
+          onDone={() => onCancelled(target.assessmentId)}
+          onClose={() => setShowCancel(false)}
+        />
+      )}
 
       {showConfirm && target && (
         <SubmitConfirmModal
           target={target}
           link={link.trim()}
-          file={file}
+          files={files}
+          keptFiles={kept}
           onDone={() => {
             onSubmitted(target.assessmentId);
             setLink("");
-            clearFile();
+            clearFiles();
           }}
           onClose={() => setShowConfirm(false)}
         />

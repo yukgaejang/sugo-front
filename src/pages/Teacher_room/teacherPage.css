@@ -13,10 +13,6 @@
 .room-page.teacher-page {
     --px: clamp(0.75px, calc(100vw / 1728), 1px);
 
-    /* 헤더 아래 ~ 제목 위 여백 (디자인 89 → 아래로 치우쳐 보여서 줄임)
-       숫자만 바꾸면 됨. 한 화면 맞춤(아래)에서도 같은 값을 씀 */
-    --page-top: 48;
-
     max-width: var(--wide-page-max); /* 선생님 메인과 같은 좌우 폭 (index.css) */
     padding-top: calc(var(--page-top) * var(--px));
     padding-bottom: calc(var(--page-bottom) * var(--px)); /* 페이지 아래 여백 (index.css) */

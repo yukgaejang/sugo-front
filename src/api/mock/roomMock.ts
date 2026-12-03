@@ -1,7 +1,12 @@
 import {
+  CLOSED_MESSAGE,
   GRADED_MESSAGE,
+  MAX_SUBMIT_FILES,
+  MAX_SUBMIT_FILE_SIZE,
+  FILE_TOO_BIG_MESSAGE,
   type Answer,
   type Assessment,
+  type MySubmission,
   type Question,
   type RoomDetail,
   type ScoreItem,
@@ -21,6 +26,8 @@ import {
   nextId,
   ok,
   roomTitle,
+  submissionFiles,
+  type DbFile,
   type DbQuestion,
   type DbRoom,
   type DbUser,
@@ -102,7 +109,21 @@ export const getAssessments = (roomId: number) => {
    제출 (학생)
 ========================= */
 
-export const submitAssessment = (assessmentId: number, body: SubmitBody) => {
+// 제출한 파일을 내려받기 / 채점 화면에서 열 수 있는 주소로
+// 한 번에 낸 파일이 합쳐서 500KB까지만 내용을 그대로 저장(새로고침해도 열림),
+// 나머지는 localStorage(보통 5MB, data:는 원래 크기의 약 4/3배)를 넘기지 않게 이 탭에서만 열리는 임시 주소(blob:)
+const MAX_SAVED_TOTAL = 500 * 1024;
+const toFileUrl = (file: File, savedSoFar: number) =>
+  savedSoFar + file.size > MAX_SAVED_TOTAL
+    ? Promise.resolve(URL.createObjectURL(file))
+    : new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error("파일을 읽지 못했어요"));
+        reader.readAsDataURL(file);
+      });
+
+export const submitAssessment = async (assessmentId: number, body: SubmitBody) => {
   const user = me();
   if (!user) return loginRequired();
   if (user.role !== "STUDENT") return fail("학생만 제출할 수 있습니다");
@@ -112,8 +133,19 @@ export const submitAssessment = (assessmentId: number, body: SubmitBody) => {
   if (!assessment || !room) return fail("존재하지 않는 수행평가입니다");
   if (!room.studentIds.includes(user.userId)) return fail("참여하지 않은 방입니다");
   if (!isOpen(assessment.dueAt)) return fail("마감된 수행평가입니다");
-  if (!body.link && !body.file) return fail("링크나 파일을 제출하세요");
-  if (mySubmission(assessmentId, user.userId)?.score != null) return fail(GRADED_MESSAGE);
+  const files = body.files ?? [];
+  if (!body.link && files.length === 0) return fail("링크나 파일을 제출하세요");
+  if (files.length > MAX_SUBMIT_FILES) return fail(`파일은 ${MAX_SUBMIT_FILES}개까지 낼 수 있어요`);
+  if (files.some((f) => f.size > MAX_SUBMIT_FILE_SIZE)) return fail(FILE_TOO_BIG_MESSAGE);
+  if (mySubmission(assessmentId, user.userId)?.score != null) return fail(GRADED_MESSAGE); // 실패할 요청이면 파일을 읽기 전에
+
+  const saved: DbFile[] = [];
+  let savedSize = 0;
+  for (const file of files) {
+    const url = await toFileUrl(file, savedSize);
+    if (url.startsWith("data:")) savedSize += file.size;
+    saved.push({ name: file.name, url, size: file.size });
+  }
 
   // 채점 전에 다시 제출하면 이전 제출물을 바꿈
   const submission = {
@@ -121,9 +153,9 @@ export const submitAssessment = (assessmentId: number, body: SubmitBody) => {
     assessmentId,
     studentId: user.userId,
     link: body.link ?? null,
-    fileName: body.file?.name ?? null,
-    // 더미에서는 같은 브라우저 탭 안에서만 열리는 임시 주소 (실제 서버는 업로드한 파일 주소를 줌)
-    fileUrl: body.file ? URL.createObjectURL(body.file) : null,
+    files: saved,
+    fileName: null,
+    fileUrl: null,
     submittedAt: new Date().toISOString(),
     score: null,
   };
@@ -133,6 +165,38 @@ export const submitAssessment = (assessmentId: number, body: SubmitBody) => {
   ];
 
   return ok<SubmissionResult>({ submissionId: submission.submissionId, submittedAt: submission.submittedAt });
+};
+
+// 이 수행평가에 내가 제출한 내용
+export const getMySubmission = (assessmentId: number) => {
+  const user = me();
+  if (!user) return loginRequired();
+
+  const mine = mySubmission(assessmentId, user.userId);
+  if (!mine) return fail("제출한 내용이 없습니다");
+
+  return ok<MySubmission>({
+    link: mine.link,
+    files: submissionFiles(mine),
+    submittedAt: mine.submittedAt,
+  });
+};
+
+// 제출 취소: 내 제출물을 지움 (마감 후 / 채점 후에는 안 됨)
+export const cancelSubmission = (assessmentId: number) => {
+  const user = me();
+  if (!user) return loginRequired();
+
+  const assessment = findAssessment(assessmentId);
+  if (!assessment) return fail("존재하지 않는 수행평가입니다");
+  if (!isOpen(assessment.dueAt)) return fail(CLOSED_MESSAGE);
+
+  const mine = mySubmission(assessmentId, user.userId);
+  if (!mine) return fail("제출한 내역이 없습니다");
+  if (mine.score !== null) return fail(GRADED_MESSAGE);
+
+  db.submissions = db.submissions.filter((s) => s !== mine);
+  return ok(null);
 };
 
 /* =========================
