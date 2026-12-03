@@ -43,8 +43,7 @@
     color: #6B6553;
 }
 
-.form-field input[type="text"],
-.form-field input[type="datetime-local"] {
+.form-field input[type="text"] {
     width: 100%;
     height: 32px;
     padding: 0;
@@ -71,36 +70,6 @@
 
 .form-field input:focus {
     border-bottom-color: #FFCE01;
-}
-
-/* 마감일시: 입력칸은 항상 날짜 칸, 비어 있고 포커스가 없을 때만 안내 문구를 위에 겹침 */
-.date-field {
-    position: relative;
-
-    display: block;
-}
-
-.date-placeholder {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 2px; /* 밑줄은 가리지 않음 */
-
-    display: none;
-    align-items: center;
-
-    font-size: 15px;
-    color: #BDBDBD;
-
-    pointer-events: none; /* 클릭은 아래 입력칸으로 */
-}
-
-.form-field .date-field input.empty:not(:focus) {
-    color: transparent; /* "연도-월-일" 같은 기본 표시를 숨김 (달력 아이콘은 그대로) */
-}
-
-.form-field .date-field input.empty:not(:focus) + .date-placeholder {
-    display: flex;
 }
 
 .form-note {
@@ -252,8 +221,7 @@
 }
 
 /* 밑줄 입력칸 */
-.assessment-form-page .form-field input[type="text"],
-.assessment-form-page .form-field input[type="datetime-local"] {
+.assessment-form-page .form-field input[type="text"] {
     height: calc(34 * var(--px));
 
     border-bottom: 2px solid #DBD5C2;
@@ -272,9 +240,341 @@
     border-bottom-color: #FFCE01;
 }
 
-.assessment-form-page .date-placeholder {
+/* =========================
+   마감일시 선택 (DueDatePicker.tsx) - 입력칸은 다른 칸과 같은 밑줄 모양,
+   누르면 아래에 달력(왼쪽) + 시간(오른쪽) 창
+========================= */
+
+.due-picker {
+    position: relative;
+}
+
+.due-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    width: 100%;
+    height: calc(34 * var(--px));
+    padding: 0;
+
+    border: none;
+    border-bottom: 2px solid #DBD5C2;
+    background: none;
+
+    font-family: inherit;
     font-size: calc(20 * var(--px));
     font-weight: 500;
+    text-align: left;
+    color: #474343;
+
+    cursor: pointer;
+}
+
+.due-trigger.empty {
+    color: #BDBDBD;
+}
+
+.due-trigger svg {
+    flex: none;
+
+    color: #C8B384;
+}
+
+.due-trigger:hover svg,
+.due-trigger.open svg {
+    color: #E0A800;
+}
+
+.due-trigger.open,
+.due-trigger:focus-visible {
+    border-bottom-color: #FFCE01;
+    outline: none;
+}
+
+.due-popover {
+    position: fixed; /* 위치는 DueDatePicker.tsx가 입력칸 아래(자리가 없으면 위)로 정함 */
+    top: 0;
+    left: 0;
+    z-index: 50;
+
+    visibility: hidden; /* 위치를 정하기 전 한 순간 */
+
+    display: flex;
+    gap: calc(20 * var(--px));
+
+    padding: calc(22 * var(--px));
+
+    border: 2px solid #F0E9DB;
+    border-radius: calc(20 * var(--px));
+    background-color: #FFFFFF;
+    box-shadow: 0 12px 32px rgba(71, 67, 67, 0.12);
+}
+
+/* 달력 */
+.due-calendar {
+    display: flex;
+    flex-direction: column;
+
+    width: calc(300 * var(--px));
+    min-width: 252px;
+}
+
+.due-month {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: calc(14 * var(--px));
+
+    font-size: max(calc(18 * var(--px)), 15px);
+    color: #474343;
+}
+
+.due-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+    padding: 0 0 2px;
+
+    border: none;
+    border-radius: 50%;
+    background-color: #FAF2CF;
+
+    font-size: 18px;
+    font-weight: 700;
+    color: #C8A84C;
+
+    cursor: pointer;
+}
+
+.due-nav:hover:not(:disabled) {
+    background-color: #FFE27A;
+    color: #8A6A10;
+}
+
+.due-nav:disabled {
+    background-color: #F6F3EA;
+    color: #DDD6C4;
+
+    cursor: default;
+}
+
+.due-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+
+    text-align: center;
+}
+
+.due-weekdays {
+    margin-bottom: 6px;
+    padding: 6px 0;
+
+    border-radius: 10px;
+    background-color: #FBF7EC;
+
+    font-size: 12px;
+    font-weight: 700;
+    color: #9A8F78;
+}
+
+.due-weekdays > :first-child,
+.due-days > :nth-child(7n + 1):not(:disabled):not(.selected) {
+    color: #D9826B;
+}
+
+.due-weekdays > :last-child,
+.due-days > :nth-child(7n):not(:disabled):not(.selected) {
+    color: #7F9CC4;
+}
+
+.due-day {
+    aspect-ratio: 1;
+
+    border: 2px solid transparent;
+    border-radius: 50%;
+    background: none;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #474343;
+
+    cursor: pointer;
+}
+
+.due-day:hover:not(:disabled) {
+    background-color: #FFF6D1;
+}
+
+.due-day.today {
+    border-color: #FFCE01;
+}
+
+.due-day.selected,
+.due-day.selected:hover {
+    border-color: #FFCE01;
+    background-color: #FFCE01;
+    color: #474343;
+}
+
+.due-day:disabled {
+    color: #D8D3C6;
+
+    cursor: default;
+}
+
+.due-footer {
+    display: flex;
+    justify-content: space-between;
+
+    margin-top: 10px;
+}
+
+.due-link {
+    padding: 4px 6px;
+
+    border: none;
+    border-radius: 8px;
+    background: none;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: #C8A84C;
+
+    cursor: pointer;
+}
+
+.due-link:hover {
+    background-color: #FAF2CF;
+}
+
+/* 시간: 오전/오후 · 시 · 분 세 줄, 고른 것은 노란 칸 */
+.due-time {
+    display: flex;
+    flex-direction: column;
+
+    padding-left: calc(20 * var(--px));
+
+    border-left: 2px dashed #F0E9DB;
+}
+
+.due-time-label {
+    margin-bottom: 10px;
+
+    font-size: 13px;
+    font-weight: 700;
+    color: #9A8F78;
+}
+
+.time-cols {
+    flex: 1 1 0;
+    display: flex;
+    gap: 6px;
+
+    min-height: 0;
+}
+
+.time-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    width: 62px;
+    max-height: 250px;
+    padding: 2px;
+    overflow-y: auto;
+}
+
+.time-col button {
+    flex: none;
+
+    height: 34px;
+
+    border: none;
+    border-radius: 10px;
+    background: none;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #6B6553;
+
+    cursor: pointer;
+}
+
+.time-col button:hover {
+    background-color: #FFF6D1;
+}
+
+.time-col button.selected {
+    background-color: #FFCE01;
+    color: #474343;
+}
+
+.due-done {
+    height: 36px;
+    margin-top: 12px;
+
+    border: none;
+    border-radius: 10px;
+    background-color: #FFCE01;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+
+    cursor: pointer;
+}
+
+.due-done:hover:not(:disabled) {
+    background-color: #F5BD00;
+}
+
+.due-done:disabled {
+    background-color: #E9E3D3;
+
+    cursor: default;
+}
+
+/* 좁은 화면: 시간은 달력 아래로 */
+@media (max-width: 600px) {
+    .due-popover {
+        flex-direction: column;
+
+        width: min(calc(100vw - 16px), 340px);
+    }
+
+    .due-calendar {
+        width: auto;
+        min-width: 0;
+    }
+
+    .due-time {
+        padding: 14px 0 0;
+
+        border-top: 2px dashed #F0E9DB;
+        border-left: none;
+    }
+
+    .time-cols {
+        flex: none;
+    }
+
+    .time-col {
+        flex: 1 1 0;
+
+        width: auto;
+        max-height: 150px;
+    }
 }
 
 /* 대상 반 체크박스 (28, 줄 간격 10) / 라벨 아래 12 */
