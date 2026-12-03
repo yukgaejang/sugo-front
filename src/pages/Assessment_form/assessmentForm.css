@@ -156,86 +156,12 @@
     border-color: #FFCE01;
 }
 
-/* 내용: 라벨 + 작성/미리보기 탭 한 줄 */
+/* 내용: 라벨 + 마크다운 사용법 버튼 한 줄 */
 .content-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-}
-
-.content-tabs {
-    display: flex;
-    gap: 6px;
-
-    margin-bottom: 20px; /* 라벨 아래 여백과 맞춤 */
-}
-
-.content-tab {
-    padding: 4px 12px;
-
-    border: 1.5px solid #EEEADC;
-    border-radius: 999px;
-
-    background-color: #FFFFFF;
-
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    color: #8C8778;
-
-    cursor: pointer;
-}
-
-.content-tab.selected {
-    border-color: #FFCE01;
-    background-color: #FFF4C6;
-    color: #8F4C2B;
-}
-
-/* 미리보기: 입력칸과 같은 크기의 상자 */
-.content-preview {
-    flex: 1;
-
-    min-height: 360px;
-    padding: 22px 24px;
-
-    border: 1.5px dashed #EEEADC;
-    border-radius: 16px;
-
-    background-color: #FFFEF9;
-
-    font-size: 15px;
-    line-height: 1.6;
-    color: #474343;
-
-    overflow-y: auto;
-}
-
-.content-preview-empty {
-    color: #BDBDBD;
-}
-
-/* 마크다운 사용법 안내 */
-.markdown-hint {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 6px;
-
-    margin-top: 8px;
-
-    font-size: 11px;
-    color: #A39E8E;
-}
-
-.markdown-hint code {
-    padding: 1px 6px;
-
-    border-radius: 4px;
-
-    background-color: #F6F1E4;
-
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .form-right .inline-error {
@@ -281,8 +207,7 @@
         padding: 30px 22px;
     }
 
-    .form-content textarea,
-    .content-preview {
+    .form-content textarea {
         min-height: 260px;
     }
 }
@@ -415,35 +340,8 @@
     color: #474343;
 }
 
-.assessment-form-page .content-preview {
-    flex: none;
-
-    height: calc(472 * var(--px));
-    min-height: 0;
-    padding: calc(24 * var(--px)) calc(28 * var(--px));
-
-    border: 2px dashed #F0E9DB;
-    border-radius: calc(20 * var(--px));
-
-    font-size: calc(18 * var(--px));
-    line-height: 1.6;
-}
-
-.assessment-form-page .content-head .form-label,
-.assessment-form-page .content-tabs {
+.assessment-form-page .content-head .form-label {
     margin-bottom: calc(21 * var(--px));
-}
-
-.assessment-form-page .content-tab {
-    padding: calc(5 * var(--px)) calc(14 * var(--px));
-
-    font-size: max(calc(14 * var(--px)), 11px);
-}
-
-.assessment-form-page .markdown-hint {
-    margin-top: calc(10 * var(--px));
-
-    font-size: max(calc(13 * var(--px)), 11px);
 }
 
 .assessment-form-page .form-content textarea::placeholder {
@@ -511,8 +409,7 @@
         margin-bottom: min(calc(29 * var(--px)), 2.8vh);
     }
 
-    .assessment-form-page.fit-screen .form-content .form-label,
-    .assessment-form-page.fit-screen .content-tabs {
+    .assessment-form-page.fit-screen .form-content .form-label {
         margin-bottom: min(calc(21 * var(--px)), 2vh);
     }
 
@@ -548,16 +445,14 @@
         min-height: 0;
     }
 
-    .assessment-form-page.fit-screen .form-content textarea,
-    .assessment-form-page.fit-screen .content-preview {
+    .assessment-form-page.fit-screen .form-content textarea {
         flex: 1 1 0;
 
         height: auto;
         min-height: 0;
     }
 
-    .assessment-form-page.fit-screen .content-head,
-    .assessment-form-page.fit-screen .markdown-hint {
+    .assessment-form-page.fit-screen .content-head {
         flex: none;
     }
 
@@ -566,4 +461,229 @@
 
         margin-top: min(calc(29 * var(--px)), 2.8vh);
     }
+}
+
+
+/* =========================================================
+   마크다운 사용법 (MarkdownHelp.tsx) - "내용" 오른쪽 위 버튼 + 안내 팝업
+   디자인 1728px 기준 값 × --px (팝업 352 폭, 줄 높이 38)
+========================================================= */
+
+.md-help {
+    position: relative;
+
+    align-self: flex-start;
+}
+
+/* ? 마크다운 사용법 (노란 밑줄) */
+.md-help-button {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--px, 1px));
+
+    height: calc(29 * var(--px, 1px)); /* "내용" 라벨 한 줄 높이와 맞춤 */
+    padding: 0;
+
+    border: none;
+    background: none;
+
+    font-family: inherit;
+    font-size: max(calc(14 * var(--px, 1px)), 12px);
+    font-weight: 500;
+    color: #968F7B;
+
+    cursor: pointer;
+}
+
+.md-help-button svg {
+    flex-shrink: 0;
+
+    width: calc(20 * var(--px, 1px));
+    height: calc(20 * var(--px, 1px));
+}
+
+.md-help-label {
+    padding-bottom: calc(2 * var(--px, 1px));
+
+    border-bottom: calc(3 * var(--px, 1px)) solid #EFCF48;
+}
+
+.md-help-button:hover .md-help-label,
+.md-help-button[aria-expanded="true"] .md-help-label {
+    color: #6B6553;
+}
+
+/* 팝업: 버튼 아래, 오른쪽 끝을 내용 입력칸에 맞춤 */
+.md-help-popup {
+    position: absolute;
+    top: calc(100% + 9 * var(--px, 1px));
+    right: calc(-6 * var(--px, 1px));
+    z-index: 20;
+
+    width: calc(352 * var(--px, 1px));
+    min-width: 260px;
+    overflow: hidden;
+
+    border: 1px solid #EEECE1;
+    border-radius: calc(14 * var(--px, 1px));
+
+    background-color: #FFFEFD;
+    box-shadow: 0 calc(10 * var(--px, 1px)) calc(28 * var(--px, 1px)) rgba(71, 67, 67, 0.12);
+
+    text-align: left;
+}
+
+.md-help-head {
+    position: relative;
+
+    padding: calc(17 * var(--px, 1px)) calc(24 * var(--px, 1px)) calc(14 * var(--px, 1px));
+
+    background-color: #FCF9E3;
+}
+
+.md-help-title {
+    font-size: max(calc(17 * var(--px, 1px)), 14px);
+    font-weight: 700;
+    color: #474343;
+}
+
+.md-help-desc {
+    margin-top: calc(6 * var(--px, 1px));
+
+    font-size: max(calc(11 * var(--px, 1px)), 10px);
+    color: #8A8770;
+}
+
+.md-help-close {
+    position: absolute;
+    top: calc(8 * var(--px, 1px));
+    right: calc(8 * var(--px, 1px));
+
+    display: flex;
+
+    padding: calc(4 * var(--px, 1px));
+
+    border: none;
+    background: none;
+
+    color: #686561;
+
+    cursor: pointer;
+}
+
+.md-help-close svg {
+    width: calc(12 * var(--px, 1px));
+    height: calc(12 * var(--px, 1px));
+}
+
+/* 이렇게 쓰면 / 이렇게 보여요 표 */
+.md-help-table {
+    margin: 0;
+    padding: calc(14 * var(--px, 1px)) calc(24 * var(--px, 1px)) calc(36 * var(--px, 1px));
+}
+
+.md-help-cols,
+.md-help-row {
+    display: grid;
+    grid-template-columns: calc(159 * var(--px, 1px)) 1fr;
+    align-items: center;
+}
+
+.md-help-cols {
+    margin-bottom: calc(4 * var(--px, 1px));
+
+    font-size: max(calc(11 * var(--px, 1px)), 10px);
+    color: #8C887F;
+}
+
+.md-help-row {
+    min-height: calc(38 * var(--px, 1px));
+
+    border-bottom: 1px solid #F0ECDD;
+}
+
+.md-help-row dt,
+.md-help-row dd {
+    margin: 0;
+}
+
+.md-help-row code {
+    display: inline-block;
+
+    padding: calc(3 * var(--px, 1px)) calc(7 * var(--px, 1px));
+
+    border-radius: calc(5 * var(--px, 1px));
+
+    background-color: #F8F2C7;
+
+    font-family: inherit;
+    font-size: max(calc(11 * var(--px, 1px)), 10px);
+    color: #9B9683;
+}
+
+.md-help-row dd {
+    font-size: max(calc(14 * var(--px, 1px)), 12px);
+    color: #000000;
+}
+
+.md-help-row strong {
+    font-weight: 700;
+}
+
+.md-help-h1 {
+    font-size: max(calc(20 * var(--px, 1px)), 16px);
+}
+
+/* 소제목: 제목과 본문 사이 크기 (굵게와 구별되게) */
+.md-help-h2 {
+    font-size: max(calc(17 * var(--px, 1px)), 14px);
+}
+
+/* 목록 점 (디자인처럼 굵은 점) */
+.md-help-item::before {
+    content: "";
+
+    display: inline-block;
+
+    width: calc(5 * var(--px, 1px));
+    height: calc(5 * var(--px, 1px));
+    margin: 0 calc(9 * var(--px, 1px)) 0 calc(2 * var(--px, 1px));
+
+    border-radius: 50%;
+
+    background-color: #000000;
+
+    vertical-align: middle;
+}
+
+/* 번호 목록: 앞에 "1." */
+.md-help-num::before {
+    content: "1.";
+
+    margin: 0 calc(7 * var(--px, 1px)) 0 calc(1 * var(--px, 1px));
+}
+
+/* 링크: 학생 화면처럼 밑줄 */
+.md-help-link {
+    color: #3B6FB6;
+    text-decoration: underline;
+}
+
+/* 코드: 학생 화면처럼 회색 칸 + 고정폭 글꼴 */
+.md-help-row .md-help-code {
+    padding: calc(2 * var(--px, 1px)) calc(6 * var(--px, 1px));
+
+    background-color: #F1EFEA;
+
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: max(calc(13 * var(--px, 1px)), 11px);
+    color: #474343;
+}
+
+.md-help-quote {
+    display: inline-block;
+
+    padding-left: calc(10 * var(--px, 1px));
+
+    border-left: calc(3 * var(--px, 1px)) solid #F1D651;
 }
