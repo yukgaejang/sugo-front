@@ -20,7 +20,7 @@ import { toKey } from "../utils/date";
    - 서버 응답을 화면이 쓰는 모양(Todo / MyRoom / Assessment 등)으로 바꿔서 돌려줌
      → 화면 코드는 목업일 때와 똑같이 res.data를 씀
    - 초대 코드 미리보기는 선생님 화면과 같은 serverCommon.ts 함수를 씀
-   - Q&A는 백엔드 수정 중이라 아직 연동 전 (room.ts 참고)
+   - Q&A는 선생님 화면과 같은 serverCommon.ts 함수를 씀
 ========================================================= */
 
 /* =========================
@@ -218,20 +218,9 @@ export const getMySubmission = async (assessmentId: number): Promise<ApiResponse
   }));
 };
 
-// 제출 취소: 이 수행평가의 내 제출 id를 찾아서 삭제
-// ※ DELETE /api/submissions/{submissionId}는 백엔드에 요청 중 (생기기 전까지는 서버가 실패 응답)
-export const cancelSubmission = async (assessmentId: number): Promise<ApiResponse<null>> => {
-  const mine = await request<ApiResponse<ServerSubmission>>("GET", `/api/submissions/my/${assessmentId}`);
-  try {
-    return await request<ApiResponse<null>>("DELETE", `/api/submissions/${mine.data.id}`);
-  } catch (e) {
-    // 백엔드에 삭제 API가 아직 없을 때 나오는 영어 오류 대신 안내 문구
-    if (e instanceof Error && /static resource|not found|not supported|method/i.test(e.message)) {
-      throw new Error("제출 취소는 아직 준비 중이에요. 선생님께 문의해주세요.", { cause: e });
-    }
-    throw e;
-  }
-};
+// 제출 취소: 서버가 내 제출을 임시 저장(DRAFT)으로 되돌림 (링크는 남지만 제출 / 점수 확인에서는 미제출로 보임)
+export const cancelSubmission = (assessmentId: number): Promise<ApiResponse<unknown>> =>
+  request<ApiResponse<unknown>>("POST", `/api/submissions/my/${assessmentId}/cancel`);
 
 /* =========================
    점수 확인 - 내 제출 여부 / 점수: GET /api/submissions/my

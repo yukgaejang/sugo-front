@@ -136,10 +136,9 @@ export const getMySubmission = (assessmentId: number) =>
   USE_MOCK ? mock.getMySubmission(assessmentId) : server.getMySubmission(assessmentId);
 
 /**
- * 제출 취소 (내 제출물 삭제) - 마감 전, 채점 전에만
- * 서버: GET /api/submissions/my/{assessmentId}로 제출 id를 찾고 DELETE /api/submissions/{submissionId}
- *   ※ DELETE는 아직 백엔드에 없음 (요청 중) → 생기기 전까지 실제 서버에서는 실패 응답
- * Response: ApiResponse<null>
+ * 제출 취소 - 마감 전, 채점 전에만
+ * 서버: POST /api/submissions/my/{assessmentId}/cancel → 임시 저장(DRAFT)으로 되돌림 (미제출로 보임)
+ * 더미: 내 제출물을 지움
  */
 export const cancelSubmission = (assessmentId: number) =>
   USE_MOCK ? mock.cancelSubmission(assessmentId) : server.cancelSubmission(assessmentId);
