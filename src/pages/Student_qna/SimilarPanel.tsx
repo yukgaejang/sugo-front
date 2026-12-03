@@ -38,6 +38,7 @@ function SimilarPanel({ state, questions, onOpen }: Props) {
             <i />
           </span>
           비슷한 질문이 있는지 찾고 있어요
+          <span className="similar-wait">보통 10~20초 걸려요</span>
         </p>
       </div>
     );

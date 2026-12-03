@@ -308,6 +308,14 @@
     color: #6F6B62;
 }
 
+.similar-wait {
+    color: #B5AE9A;
+}
+
+.similar-wait::before {
+    content: "· ";
+}
+
 .similar-label.error {
     color: #C0392B;
 }
