@@ -102,7 +102,19 @@ function useOneByOne(selectedId: number | null) {
     };
 
     list.addEventListener("wheel", onWheel, { passive: false });
-    return () => list.removeEventListener("wheel", onWheel);
+
+    // 스크롤바 폭만큼 목록을 오른쪽으로 넓혀서(--scrollbar-w) 스크롤바는 카드 바깥 빈 공간에,
+    // 카드 폭은 아래 제출하기 카드와 똑같이 맞춤
+    const measure = () => {
+      list.style.setProperty("--scrollbar-w", `${list.offsetWidth - list.clientWidth}px`);
+    };
+    const resize = new ResizeObserver(measure);
+    resize.observe(list);
+
+    return () => {
+      list.removeEventListener("wheel", onWheel);
+      resize.disconnect();
+    };
   }, [list]);
 
   useEffect(() => {

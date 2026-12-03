@@ -427,6 +427,7 @@
         flex: 1 1 0;
 
         min-height: 0;
+        margin-right: calc(-1 * var(--scrollbar-w, 0px)); /* 스크롤바는 카드 바깥으로 (폭은 AssessmentList.tsx가 잼) */
         overflow-y: auto;
         scroll-snap-type: y mandatory;
     }
