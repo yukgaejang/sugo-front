@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Question } from "../../api/room";
 import { timeAgo } from "../../utils/date";
 
@@ -13,10 +13,34 @@ const TABS: { key: Tab; label: string; empty: string }[] = [
   { key: "waiting", label: "답변 대기", empty: "답변을 기다리는 질문이 없어요" },
 ];
 
+type Props = {
+  questions: Question[];
+  focus?: { questionId: number; n: number } | null; // 바깥(비슷한 질문)에서 이 질문을 펼쳐 달라고 할 때
+};
+
 // 왼쪽: 질문 목록 (최신순) + 전체 / 답변 완료 / 답변 대기 탭, 질문을 누르면 아래로 펼쳐서 답변을 보여줌
-function QuestionList({ questions }: { questions: Question[] }) {
+function QuestionList({ questions, focus = null }: Props) {
   const [tab, setTab] = useState<Tab>("all");
   const [openId, setOpenId] = useState<number | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // 비슷한 질문을 눌렀을 때: 전체 탭으로 바꾸고 그 질문을 펼침 (그리는 중에 바로 맞춤)
+  const [seenFocus, setSeenFocus] = useState(focus);
+  if (focus !== seenFocus) {
+    setSeenFocus(focus);
+    if (focus) {
+      setTab("all");
+      setOpenId(focus.questionId);
+    }
+  }
+
+  // 펼친 질문이 보이게 스크롤하고, 키보드 포커스도 옮김
+  useEffect(() => {
+    if (!focus) return;
+    const head = listRef.current?.querySelector<HTMLButtonElement>(`[data-question-id="${focus.questionId}"]`);
+    head?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    head?.focus({ preventScroll: true });
+  }, [focus]);
 
   const sorted = [...questions].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const lists: Record<Tab, Question[]> = {
@@ -49,7 +73,7 @@ function QuestionList({ questions }: { questions: Question[] }) {
       {shown.length === 0 ? (
         <p className="qna-list-empty">{TABS.find((t) => t.key === tab)!.empty}</p>
       ) : (
-        <ul className="qna-questions">
+        <ul className="qna-questions" ref={listRef}>
           {shown.map((q) => {
             const done = isAnswered(q);
             const open = openId === q.questionId;
@@ -58,6 +82,7 @@ function QuestionList({ questions }: { questions: Question[] }) {
                 <button
                   type="button"
                   className="qna-question-head"
+                  data-question-id={q.questionId}
                   onClick={() => setOpenId(open ? null : q.questionId)}
                   aria-expanded={open}
                 >

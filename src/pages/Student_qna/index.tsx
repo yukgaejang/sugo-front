@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
@@ -23,6 +23,10 @@ function StudentQna() {
   const room = useApi(async () => (await getRoom(roomId)).data, [roomId]);
   // 질문 목록은 따로 불러옴 → 실패해도 오른쪽 새 질문 / AI는 그대로 씀
   const qna = useApi(async () => (await getQuestions(roomId)).data, [roomId]);
+
+  // 비슷한 질문을 누르면 왼쪽 목록에서 그 질문을 펼침 (같은 질문을 또 눌러도 다시 보이게 n을 늘림)
+  const [focus, setFocus] = useState<{ questionId: number; n: number } | null>(null);
+  const showQuestion = (questionId: number) => setFocus((prev) => ({ questionId, n: (prev?.n ?? 0) + 1 }));
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -59,14 +63,19 @@ function StudentQna() {
 
         <div className="room-layout qna-layout">
           {qna.data ? (
-            <QuestionList questions={qna.data} />
+            <QuestionList questions={qna.data} focus={focus} />
           ) : (
             <section className="card qna-list-card">
               <h2 className="qna-card-title">질문</h2>
               <PageStatus error={qna.error && "질문 목록을 불러오지 못했어요"} onRetry={qna.reload} />
             </section>
           )}
-          <AskCard roomId={roomId} onAsked={(q) => qna.data && qna.setData((prev) => [...prev, q])} />
+          <AskCard
+            roomId={roomId}
+            questions={qna.data ?? null}
+            onAsked={(q) => qna.data && qna.setData((prev) => [...prev, q])}
+            onShowQuestion={showQuestion}
+          />
         </div>
       </main>
     </div>

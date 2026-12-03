@@ -1,26 +1,37 @@
 import { useRef, useState } from "react";
-import { askAi, checkAiQuota, markAiDayUsedUp, recordAiUse } from "../../api/ai";
+import { askAi, checkAiQuota, findSimilarQuestions, markAiDayUsedUp, recordAiUse } from "../../api/ai";
 import { ApiError } from "../../api/client";
 import { createQuestion, type Question } from "../../api/room";
 import { getUser } from "../../utils/auth";
 import { getErrorMessage } from "../../utils/error";
 import AiPanel, { SparkleIcon, type AiState } from "./AiPanel";
+import SimilarPanel, { type SimilarState } from "./SimilarPanel";
 
 const MAX_LENGTH = 1000; // 서버 Q&A 글자 수 제한
 
 type Props = {
   roomId: number;
+  questions: Question[] | null; // 왼쪽 목록 (못 불러왔으면 null)
   onAsked: (question: Question) => void; // 질문 등록 성공 → 왼쪽 목록에 추가
+  onShowQuestion: (questionId: number) => void; // 비슷한 질문을 누르면 왼쪽 목록에서 펼침
 };
 
-// 오른쪽: 새 질문 입력 + "AI에게 물어보기"(로딩 12~17초) + "질문 등록"
-function AskCard({ roomId, onAsked }: Props) {
+// 서버 429 문구로 하루 제한인지 (아니면 1분 제한)
+const SIMILAR_DAY_LIMIT = "오늘 AI 사용 횟수를 다 써서 비슷한 질문을 찾을 수 없어요. 질문 등록은 할 수 있어요";
+const SIMILAR_MINUTE_LIMIT = "AI를 너무 자주 썼어요. 잠시 뒤에 다시 눌러 주세요";
+
+const isDayLimit = (e: ApiError) => /하루|오늘|일일|내일/.test(e.message);
+
+// 오른쪽: 새 질문 입력 + "완료"(비슷한 질문 찾기) + "AI에게 물어보기"(로딩 12~17초) + "질문 등록"
+function AskCard({ roomId, questions, onAsked, onShowQuestion }: Props) {
   const [text, setText] = useState("");
   const [ai, setAi] = useState<AiState>({ kind: "idle" });
   const [posting, setPosting] = useState(false);
   const [postMessage, setPostMessage] = useState<{ ok: boolean; text: string } | null>(null);
   // 가장 최근 AI 요청 번호 (닫거나 다시 물으면 이전 응답은 무시)
   const requestRef = useRef(0);
+  const [similar, setSimilar] = useState<SimilarState>({ kind: "idle" });
+  const similarRef = useRef(0);
 
   const content = text.trim();
   const aiLoading = ai.kind === "loading";
@@ -46,7 +57,7 @@ function AskCard({ roomId, onAsked }: Props) {
       if (requestRef.current !== id) return;
       if (e instanceof ApiError && e.status === 429) {
         // 서버 기준으로 횟수 초과 (다른 기기에서 쓴 횟수 포함) - 문구로 하루 / 1분 구분
-        if (/하루|오늘|일일|내일/.test(e.message)) {
+        if (isDayLimit(e)) {
           markAiDayUsedUp(user.userId);
           setAi({ kind: "limit", scope: "day" });
         } else {
@@ -56,6 +67,53 @@ function AskCard({ roomId, onAsked }: Props) {
       }
       setAi({ kind: "error", message: getErrorMessage(e, "잠시 뒤에 다시 시도해 주세요") });
     }
+  };
+
+  // "완료": 비슷한 기존 질문 찾기 (AI 사용 횟수 1회, 방에 질문이 없으면 서버도 안 셈)
+  const checkSimilar = async () => {
+    const user = getUser();
+    if (!content || similar.kind === "checking" || !user) return;
+    const id = ++similarRef.current;
+
+    // 비교할 질문이 없으면 부르지 않음
+    if (questions && questions.length === 0) return setSimilar({ kind: "none" });
+
+    const quota = checkAiQuota(user.userId);
+    if (quota.state !== "ok") {
+      return setSimilar({
+        kind: "error",
+        message:
+          quota.state === "day"
+            ? SIMILAR_DAY_LIMIT
+            : SIMILAR_MINUTE_LIMIT,
+      });
+    }
+
+    recordAiUse(user.userId);
+    setSimilar({ kind: "checking" });
+    try {
+      const res = await findSimilarQuestions(roomId, content);
+      if (similarRef.current !== id) return;
+      setSimilar(res.data.length > 0 ? { kind: "found", list: res.data } : { kind: "none" });
+    } catch (e) {
+      if (similarRef.current !== id) return;
+      if (e instanceof ApiError && e.status === 429) {
+        if (isDayLimit(e)) markAiDayUsedUp(user.userId);
+        return setSimilar({
+          kind: "error",
+          message: isDayLimit(e)
+            ? SIMILAR_DAY_LIMIT
+            : SIMILAR_MINUTE_LIMIT,
+        });
+      }
+      setSimilar({ kind: "error", message: getErrorMessage(e, "비슷한 질문을 찾지 못했어요. 질문 등록은 할 수 있어요") });
+    }
+  };
+
+  // 글을 고치거나 등록하면 이전 결과는 지움 (늦게 온 응답도 무시)
+  const clearSimilar = () => {
+    similarRef.current++;
+    setSimilar({ kind: "idle" });
   };
 
   const closeAi = () => {
@@ -71,6 +129,7 @@ function AskCard({ roomId, onAsked }: Props) {
       const res = await createQuestion(roomId, content);
       onAsked(res.data);
       setText("");
+      clearSimilar();
       setPostMessage({ ok: true, text: "질문을 등록했어요. 선생님이 답변하면 왼쪽 목록에서 볼 수 있어요" });
     } catch (e) {
       setPostMessage({ ok: false, text: getErrorMessage(e, "질문을 등록하지 못했어요") });
@@ -85,19 +144,32 @@ function AskCard({ roomId, onAsked }: Props) {
         새 질문
       </h2>
 
-      <textarea
-        className="qna-ask-input"
-        placeholder="무엇이 궁금한가요?"
-        value={text}
-        maxLength={MAX_LENGTH}
-        onChange={(e) => {
-          setText(e.target.value);
-          setPostMessage(null);
-        }}
-        aria-label="질문 내용"
-      />
+      <div className="qna-ask-field">
+        <textarea
+          className="qna-ask-input"
+          placeholder="무엇이 궁금한가요?"
+          value={text}
+          maxLength={MAX_LENGTH}
+          onChange={(e) => {
+            setText(e.target.value);
+            setPostMessage(null);
+            if (similar.kind !== "idle") clearSimilar();
+          }}
+          aria-label="질문 내용"
+        />
+        <button
+          type="button"
+          className="similar-check"
+          onClick={checkSimilar}
+          disabled={!content || similar.kind === "checking"}
+          aria-label="다 썼어요. 비슷한 질문 찾기"
+        >
+          완료
+        </button>
+      </div>
 
       <div className="qna-ask-body">
+        <SimilarPanel state={similar} questions={questions} onOpen={onShowQuestion} />
         {ai.kind !== "idle" && <AiPanel state={ai} onClose={closeAi} onRetry={() => ask(content)} />}
         {postMessage && (
           <p className={postMessage.ok ? "qna-ask-done" : "inline-error"} role="status">

@@ -1,5 +1,5 @@
-import type { AiAnswer } from "../ai";
-import { fail, findRoom, loginRequired, me } from "./db";
+import type { AiAnswer, SimilarQuestion } from "../ai";
+import { db, fail, findRoom, isTeacherUser, loginRequired, me, ok } from "./db";
 
 /* =========================================================
    AI에게 물어보기 - 더미 응답
@@ -46,4 +46,47 @@ export const askAi = (roomId: number, question: string) => {
       delay
     )
   );
+};
+
+/* =========================
+   비슷한 질문 찾기 - 더미
+   AI 대신 글자 두 개씩 묶어서 얼마나 겹치는지로 비슷한 질문을 최대 3개 고름
+   (비밀글은 쓴 사람과 선생님에게만 후보, 서버처럼 1~3초 걸림)
+========================= */
+
+const bigrams = (text: string) => {
+  const t = text.replace(/[\s?!.,~]/g, "");
+  const set = new Set<string>();
+  for (let i = 0; i < t.length - 1; i++) set.add(t.slice(i, i + 2));
+  return set;
+};
+
+const similarity = (a: Set<string>, b: Set<string>) => {
+  if (a.size === 0 || b.size === 0) return 0;
+  let same = 0;
+  a.forEach((x) => b.has(x) && same++);
+  return same / Math.min(a.size, b.size);
+};
+
+export const findSimilar = async (roomId: number, content: string) => {
+  const user = me();
+  if (!user) return loginRequired();
+  if (!findRoom(roomId)) return fail("존재하지 않는 방입니다");
+
+  const mine = bigrams(content);
+  const found: SimilarQuestion[] = db.questions
+    .filter((q) => q.roomId === roomId)
+    .filter((q) => !q.secret || user.role === "TEACHER" || q.authorId === user.userId)
+    .map((q) => ({ q, score: similarity(mine, bigrams(q.content)) }))
+    .filter((x) => x.score >= 0.4)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map(({ q }) => ({
+      questionId: q.questionId,
+      content: q.content,
+      answered: q.answers.some((a) => isTeacherUser(a.authorId)),
+    }));
+
+  await new Promise((r) => setTimeout(r, 1000 + Math.random() * 2000));
+  return ok(found);
 };

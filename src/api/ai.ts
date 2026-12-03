@@ -94,3 +94,36 @@ export const markAiDayUsedUp = (userId: number, now = Date.now()) => {
     // 무시
   }
 };
+
+/* =========================
+   비슷한 질문 찾기 (질문 등록 직전에 한 번)
+   서버: POST /api/classrooms/{classroomId}/qna/ai/similar
+     Request : { content, assessmentId? }
+     Response: [{ id, content, answered }]  최대 3개, 없으면 []
+   - 비밀글은 작성자 본인과 선생님에게만 후보로 나옴
+   - answered: 선생님 답변이 달렸는지
+   - 부를 때마다 AI 사용 횟수 1회 차감 (방에 질문이 하나도 없으면 차감 없음)
+     → 글자를 칠 때마다가 아니라 "질문 등록"을 눌렀을 때만 부름
+========================= */
+
+export type SimilarQuestion = {
+  questionId: number;
+  content: string;
+  answered: boolean;
+};
+
+type ServerSimilar = { id: number; content: string; answered: boolean };
+
+const findSimilarServer = async (roomId: number, content: string): Promise<ApiResponse<SimilarQuestion[]>> => {
+  const res = await request<ApiResponse<ServerSimilar[]>>("POST", `/api/classrooms/${roomId}/qna/ai/similar`, {
+    content,
+  });
+  const list = Array.isArray(res.data) ? res.data : [];
+  return {
+    ...res,
+    data: list.map((q) => ({ questionId: q.id, content: q.content, answered: q.answered === true })),
+  };
+};
+
+export const findSimilarQuestions = (roomId: number, content: string) =>
+  USE_MOCK ? mock.findSimilar(roomId, content) : findSimilarServer(roomId, content);
