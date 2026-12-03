@@ -45,7 +45,8 @@ function AssessmentDesc({ text }: { text: string }) {
   return (
     <div className="assessment-desc">
       {/* 선생님이 마크다운으로 쓴 내용 (예전 일반 글도 줄바꿈 그대로 보임) */}
-      <Markdown ref={setEl} className={open ? "" : "clamped"}>
+      {/* 접혀 있고 잘릴 때는 아래쪽을 흐리게 (잘린 줄이 어색하지 않게) */}
+      <Markdown ref={setEl} className={open ? "" : overflow ? "clamped faded" : "clamped"}>
         {text}
       </Markdown>
       {(overflow || open) && (

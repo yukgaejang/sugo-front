@@ -78,8 +78,8 @@
 }
 
 .student-room .assessment-card {
-    grid-template-columns: calc(220 * var(--px)) 1fr;
-    gap: calc(28 * var(--px));
+    grid-template-columns: 1fr; /* 위: 배지 / 제목 / 마감일, 아래: 설명 */
+    gap: calc(32 * var(--px)); /* 마감일 ~ 설명 사이 */
 
     padding: calc(24 * var(--px)) calc(28 * var(--px));
 
@@ -125,6 +125,12 @@
 .student-room .assessment-desc {
     font-size: calc(16 * var(--px));
     line-height: 1.4;
+}
+
+/* 잘린 설명은 아래쪽을 흐리게 (AssessmentList.tsx가 잘릴 때만 faded를 붙임) */
+.student-room .assessment-desc .markdown.faded {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent);
 }
 
 .student-room .more-button {
@@ -436,9 +442,39 @@
     /* 카드 하나 = 목록 칸 높이 (내용이 더 길면 늘어남), 스크롤하면 다음 카드 시작에 딱 멈춤 */
     .student-room.fit-screen .assessment-card {
         flex: 0 0 100%;
+        align-content: start; /* 카드가 길어져도 제목 / 설명은 위에 붙어 있게 */
         align-items: start;
 
         scroll-snap-align: start;
+    }
+
+    /* 접혀 있을 때: 카드 높이는 목록 칸에 고정, 설명이 제목 아래 남는 높이를 다 씀
+       (6줄 제한 대신 칸에 들어가는 만큼 보이고, 넘치면 "...더보기") */
+    .student-room.fit-screen .assessment-card:has(.markdown.clamped) {
+        grid-template-rows: auto minmax(0, 1fr);
+        align-content: stretch;
+
+        min-height: 0;
+    }
+
+    .student-room.fit-screen .assessment-card:has(.markdown.clamped) .assessment-desc {
+        display: flex;
+        flex-direction: column;
+
+        align-self: stretch;
+
+        min-height: 0;
+    }
+
+    .student-room.fit-screen .assessment-desc .markdown.clamped {
+        flex: 0 1 auto;
+
+        min-height: 0;
+        max-height: none;
+    }
+
+    .student-room.fit-screen .assessment-desc .more-button {
+        align-self: flex-end;
     }
 
     .student-room.fit-screen .assessment-empty {
