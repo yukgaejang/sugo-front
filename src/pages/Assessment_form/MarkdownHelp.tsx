@@ -11,16 +11,25 @@ const EXAMPLES = [
   { code: "# 제목", view: <strong className="md-help-h1">제목</strong> },
   { code: "## 소제목", view: <strong className="md-help-h2">소제목</strong> },
   { code: "**굵게**", view: <strong>굵게</strong> },
-  { code: "*기울임*", view: <span>기울임</span> },
+  { code: "*기울임*", view: <em>기울임</em> },
   { code: "- 항목", view: <span className="md-help-item">항목</span> },
+  { code: "1. 번호", view: <span className="md-help-num">번호</span> },
   { code: "> 인용문", view: <span className="md-help-quote">인용문</span> },
+  { code: "[링크](주소)", view: <span className="md-help-link">링크</span> },
+  { code: "`코드`", view: <code className="md-help-code">코드</code> },
 ];
 
 function MarkdownHelp() {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const id = useId();
+
+  // 열리면 포커스를 팝업 안(닫기 버튼)으로 옮김
+  useEffect(() => {
+    if (open) closeRef.current?.focus();
+  }, [open]);
 
   // 열려 있을 때만: 바깥 클릭 / Esc로 닫기
   useEffect(() => {
@@ -30,10 +39,11 @@ function MarkdownHelp() {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      // 포커스가 팝업 / 버튼 안에 있을 때만 버튼으로 돌려줌 (내용 입력 중이면 그대로)
+      const inside = wrapRef.current?.contains(document.activeElement);
+      setOpen(false);
+      if (inside) buttonRef.current?.focus();
     };
 
     document.addEventListener("pointerdown", onPointerDown);
@@ -51,7 +61,7 @@ function MarkdownHelp() {
         type="button"
         className="md-help-button"
         aria-expanded={open}
-        aria-controls={id}
+        aria-controls={open ? id : undefined}
         onClick={() => setOpen(!open)}
       >
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -75,6 +85,7 @@ function MarkdownHelp() {
             </p>
             <p className="md-help-desc">왼쪽처럼 쓰면 학생 화면에 오른쪽처럼 보여요</p>
             <button
+              ref={closeRef}
               type="button"
               className="md-help-close"
               aria-label="마크다운 사용법 닫기"
