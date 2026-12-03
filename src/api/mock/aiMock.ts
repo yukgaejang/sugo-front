@@ -19,6 +19,10 @@ const sampleAnswer = (question: string) => `질문: **${question}**
 2. **수행평가 안내 다시 읽기**
    채점 기준이나 제출 방법은 대부분 안내에 적혀 있어요.
 
+공식도 이렇게 보여요: $x^2 - 1 = (x+1)(x-1)$
+
+\\[ \\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd} \\]
+
 정확한 기준은 선생님 답변을 꼭 확인해 주세요.`;
 
 export const askAi = (roomId: number, question: string) => {

@@ -136,7 +136,7 @@ function AiPanel({ state, onClose, onRetry }: Props) {
       {state.kind === "answer" && (
         <>
           <div className="ai-answer">
-            <Markdown>{state.answer.answer}</Markdown>
+            <Markdown math>{state.answer.answer}</Markdown>
           </div>
           {state.answer.notice && <p className="ai-notice">{state.answer.notice}</p>}
         </>
