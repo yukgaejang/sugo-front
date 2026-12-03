@@ -79,89 +79,186 @@
     gap: calc(16 * var(--px));
 }
 
+/* 월 이동: 연노랑 동그라미 버튼 */
 .teacher-main .month-button {
-    width: calc(36 * var(--px));
-    height: calc(35 * var(--px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-    border: 2px solid #EAE2D2;
-    border-radius: calc(10 * var(--px));
+    width: calc(36 * var(--px));
+    height: calc(36 * var(--px));
+
+    border: none;
+    border-radius: 50%;
+    background-color: #FAF2CF;
 
     font-size: calc(20 * var(--px));
-    color: #8A7F6A;
+    font-weight: 700;
+    color: #C8A84C;
+
+    transition: background-color 0.15s;
+}
+
+.teacher-main .month-button:hover {
+    background-color: #FFE27A;
+    color: #8A6A10;
 }
 
 .teacher-main .month-label {
-    min-width: 0;
+    min-width: calc(150 * var(--px));
 
     font-size: calc(24 * var(--px));
     color: #474343;
 }
 
 .teacher-main .calendar-grid {
-    gap: calc(16 * var(--px));
+    gap: calc(10 * var(--px)) calc(12 * var(--px));
 }
 
+/* 요일: 연한 베이지 띠 위에, 일요일은 붉게 / 토요일은 푸르게 (흐린 톤) */
 .teacher-main .calendar-grid.weekdays {
-    margin-bottom: calc(14 * var(--px));
+    margin-bottom: calc(12 * var(--px));
+    padding: calc(10 * var(--px)) 0;
 
-    font-size: calc(16 * var(--px));
+    border-radius: calc(12 * var(--px));
+    background-color: #FBF7EC;
+
+    font-size: calc(15 * var(--px));
     font-weight: 700;
     color: #9A8F78;
 }
 
+.teacher-main .calendar-grid.weekdays > :first-child,
+.teacher-main .calendar-grid.days > :nth-child(7n + 1) {
+    color: #D9826B;
+}
+
+.teacher-main .calendar-grid.weekdays > :last-child,
+.teacher-main .calendar-grid.days > :nth-child(7n) {
+    color: #7F9CC4;
+}
+
+/* 날짜 칸: 기본은 투명, 마우스를 올리면 아주 연한 노랑 */
 .teacher-main .day {
     height: calc(92 * var(--px));
 
-    border-radius: calc(14 * var(--px));
+    border: 2px solid transparent;
+    border-radius: calc(16 * var(--px));
 
-    font-size: calc(20 * var(--px));
+    font-size: calc(19 * var(--px));
+    font-weight: 600;
+    color: #474343;
+
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.teacher-main .day:hover {
+    background-color: #FFFAE6;
+}
+
+/* 마감이 있는 날: 연노랑 칸 + 아래 노란 막대 */
+.teacher-main .day:has(.day-dot) {
+    background-color: #FFF6D1;
     font-weight: 700;
-    color: #2B2620;
 }
 
-/* 오늘: 조금 크고 진하게 */
-.teacher-main .day.today {
-    font-size: calc(22 * var(--px));
-    color: #000000;
-}
-
-/* 선택한 날: 노란 칸 + 글자는 어두운 색 그대로 */
-.teacher-main .day.selected,
-.teacher-main .day.selected:hover {
-    background-color: #FFCE01;
-    color: #3A3226;
+.teacher-main .day:has(.day-dot):hover {
+    background-color: #FFEFAF;
 }
 
 .teacher-main .day-dot {
     bottom: calc(14 * var(--px));
 
-    width: calc(10 * var(--px));
-    height: calc(10 * var(--px));
+    width: calc(22 * var(--px));
+    height: calc(5 * var(--px));
 
-    background-color: #EFB93E;
+    border-radius: 999px;
+    background-color: #FFCE01;
+}
+
+/* 오늘: 노란 테두리 + 아래에 "오늘" */
+.teacher-main .day.today {
+    border-color: #FFCE01;
+    color: #474343;
+}
+
+.teacher-main .day.today::after {
+    content: "오늘";
+
+    position: absolute;
+    top: calc(8 * var(--px));
+    right: calc(10 * var(--px));
+
+    font-size: max(calc(11 * var(--px)), 9px);
+    font-weight: 700;
+    color: #D59C56;
+}
+
+/* 고른 날: 진한 노랑 칸 */
+.teacher-main .day.selected,
+.teacher-main .day.selected:hover {
+    border-color: #FFCE01;
+    background-color: #FFCE01;
+    color: #474343;
 }
 
 .teacher-main .day.selected .day-dot {
     background-color: #FFFFFF;
 }
 
+.teacher-main .day.selected.today::after {
+    color: #8A6A10;
+}
+
+/* 고른 날의 마감 목록: 연한 크림 상자 */
 .teacher-main .calendar-detail {
     margin-top: calc(20 * var(--px));
-    padding-top: calc(20 * var(--px));
+    padding: calc(18 * var(--px)) calc(22 * var(--px));
 
-    border-top: 2px dashed #EFE7D8;
+    border-top: none;
+    border-radius: calc(16 * var(--px));
+    background-color: #FFFBEA;
 }
 
 .teacher-main .detail-date {
-    margin-bottom: calc(20 * var(--px));
+    margin-bottom: calc(12 * var(--px));
 
-    font-size: calc(18 * var(--px));
-    color: #9A8F78;
+    font-size: calc(17 * var(--px));
+    color: #C8A84C;
 }
 
-.teacher-main .detail-list li,
+.teacher-main .detail-list {
+    gap: calc(8 * var(--px));
+}
+
+/* 마감 하나: 앞에 노란 점 */
+.teacher-main .detail-list li {
+    position: relative;
+
+    padding-left: calc(18 * var(--px));
+
+    font-size: calc(17 * var(--px));
+    font-weight: 500;
+    color: #474343;
+}
+
+.teacher-main .detail-list li::before {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+
+    width: calc(8 * var(--px));
+    height: calc(8 * var(--px));
+
+    border-radius: 50%;
+    background-color: #FFCE01;
+}
+
 .teacher-main .detail-empty {
-    font-size: calc(18 * var(--px));
+    font-size: calc(17 * var(--px));
     color: #B3A991;
 }
 
@@ -416,8 +513,12 @@
 
     .teacher-main .day-dot {
         bottom: 6px;
-        width: 7px;
-        height: 7px;
+        width: 14px;
+        height: 4px;
+    }
+
+    .teacher-main .day.today::after {
+        display: none; /* 좁은 칸에서는 테두리로만 */
     }
 
     .teacher-class-card .room-item {
