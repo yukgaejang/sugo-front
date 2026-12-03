@@ -60,8 +60,7 @@ export type Submission = {
   submissionId: number;
   studentName: string;
   link: string | null;
-  fileName: string | null;
-  fileUrl: string | null; // 파일 다운로드 주소
+  files: { name: string; url: string | null }[]; // 제출한 파일들 (url: 다운로드 주소, 실제 서버는 항상 [])
   submittedAt: string; // ISO
   score: number | null; // 채점 전이면 null
 };

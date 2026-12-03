@@ -7,12 +7,12 @@ import { useModal } from "../../hooks/useModal";
 type Props = {
   target: Assessment;
   link: string;
-  file: File | null;
+  files: File[];
   onDone: () => void; // 제출 성공
   onClose: () => void;
 };
 
-function SubmitConfirmModal({ target, link, file, onDone, onClose }: Props) {
+function SubmitConfirmModal({ target, link, files, onDone, onClose }: Props) {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
@@ -28,7 +28,7 @@ function SubmitConfirmModal({ target, link, file, onDone, onClose }: Props) {
     try {
       await submitAssessment(target.assessmentId, {
         link: link || undefined,
-        file: file ?? undefined,
+        files,
       });
       setDone(true);
       onDone();
@@ -80,10 +80,16 @@ function SubmitConfirmModal({ target, link, file, onDone, onClose }: Props) {
                   <dd className="ellipsis">{link}</dd>
                 </>
               )}
-              {file && (
+              {files.length > 0 && (
                 <>
-                  <dt>파일</dt>
-                  <dd className="ellipsis">{file.name}</dd>
+                  <dt>파일 {files.length}개</dt>
+                  <dd>
+                    {files.map((f, i) => (
+                      <span key={`${f.name}-${i}`} className="submit-summary-file">
+                        {f.name}
+                      </span>
+                    ))}
+                  </dd>
                 </>
               )}
             </dl>

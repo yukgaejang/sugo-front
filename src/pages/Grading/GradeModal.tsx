@@ -3,6 +3,7 @@ import { gradeSubmission, type Submission } from "../../api/teacher";
 import { useModal } from "../../hooks/useModal";
 import { formatFullDateTime } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
+import SubmissionItems from "./SubmissionItems";
 
 type Props = {
   submission: Submission;
@@ -61,17 +62,7 @@ function GradeModal({ submission, hasNext, onSaved, onClose }: Props) {
         <dl className="submit-summary">
           <dt>제출물</dt>
           <dd className="ellipsis">
-            {submission.link ? (
-              <a href={submission.link} target="_blank" rel="noopener noreferrer">
-                {submission.link}
-              </a>
-            ) : submission.fileUrl ? (
-              <a href={submission.fileUrl} target="_blank" rel="noopener noreferrer">
-                {submission.fileName}
-              </a>
-            ) : (
-              submission.fileName
-            )}
+            <SubmissionItems submission={submission} />
           </dd>
 
           <dt>제출일시</dt>

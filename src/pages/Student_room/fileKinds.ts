@@ -1,0 +1,66 @@
+/* =========================================================
+   제출 파일 / 링크가 어떤 종류인지 (FileRow 아이콘 색 / 이름)
+========================================================= */
+
+export type Kind = { label: string; tag: string; color: string };
+
+// 파일 확장자 → 종류
+const FILE_KINDS: [string[], string, string][] = [
+  [["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "heic", "avif"], "사진", "#3E9B6B"],
+  [["pdf"], "PDF 문서", "#D9534F"],
+  [["hwp", "hwpx"], "한글 문서", "#2F7DD1"],
+  [["doc", "docx"], "Word 문서", "#2B579A"],
+  [["xls", "xlsx", "csv"], "Excel 표", "#217346"],
+  [["ppt", "pptx"], "PowerPoint 발표", "#D24726"],
+  [["mp4", "mov", "webm", "avi", "mkv"], "동영상", "#8E44AD"],
+  [["mp3", "wav", "m4a"], "음성 파일", "#E67E22"],
+  [["zip", "7z", "rar"], "압축 파일", "#8A8170"],
+  [["txt", "md"], "텍스트", "#6F6A5E"],
+];
+
+export const fileKind = (name: string): Kind => {
+  const ext = name.includes(".") ? name.split(".").pop()!.toLowerCase() : "";
+  const found = FILE_KINDS.find(([exts]) => exts.includes(ext));
+  return {
+    label: found?.[1] ?? "파일",
+    tag: (ext || "file").toUpperCase().slice(0, 4),
+    color: found?.[2] ?? "#B3A991",
+  };
+};
+
+// http(s) 주소만 링크로 씀 (javascript: 같은 주소는 무시)
+export const safeUrl = (link: string) => {
+  try {
+    const url = new URL(link);
+    return url.protocol === "http:" || url.protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+};
+
+// 링크 주소 → 사이트 종류
+export const linkKind = (url: URL | null): Kind => {
+  const host = url?.hostname.replace(/^www\./, "") ?? "";
+  const path = url?.pathname ?? "";
+
+  if (host === "docs.google.com") {
+    if (path.startsWith("/document")) return { label: "Google 문서", tag: "Docs", color: "#4285F4" };
+    if (path.startsWith("/spreadsheets")) return { label: "Google 스프레드시트", tag: "Sheets", color: "#0F9D58" };
+    if (path.startsWith("/presentation")) return { label: "Google 프레젠테이션", tag: "Slides", color: "#E8A600" };
+    if (path.startsWith("/forms")) return { label: "Google 설문지", tag: "Forms", color: "#7248B9" };
+  }
+  if (host === "drive.google.com") return { label: "Google Drive", tag: "Drive", color: "#1FA463" };
+  if (host === "github.com") return { label: "GitHub", tag: "Git", color: "#24292F" };
+  if (host.endsWith("notion.so") || host.endsWith("notion.site")) return { label: "Notion", tag: "N", color: "#37352F" };
+  if (host.endsWith("youtube.com") || host === "youtu.be") return { label: "YouTube", tag: "▶", color: "#E52D27" };
+  if (host.endsWith("figma.com")) return { label: "Figma", tag: "Figma", color: "#A259FF" };
+  if (host.endsWith("canva.com")) return { label: "Canva", tag: "Canva", color: "#00A6B4" };
+  return { label: host ? `웹 링크 · ${host}` : "링크", tag: "LINK", color: "#B3A991" };
+};
+
+// 1.2MB / 340KB
+export const formatSize = (bytes: number | null | undefined) => {
+  if (bytes == null) return "";
+  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))}KB`;
+};

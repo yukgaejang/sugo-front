@@ -18,6 +18,7 @@ import {
   nextId,
   ok,
   roomTitle,
+  submissionFiles,
   userName,
   type DbAssessment,
   type DbRoom,
@@ -67,8 +68,7 @@ const toSubmission = (s: DbSubmission): Submission => ({
   submissionId: s.submissionId,
   studentName: userName(s.studentId),
   link: s.link,
-  fileName: s.fileName,
-  fileUrl: openableUrl(s.fileUrl),
+  files: submissionFiles(s).map((f) => ({ name: f.name, url: openableUrl(f.url) })),
   submittedAt: s.submittedAt,
   score: s.score,
 });

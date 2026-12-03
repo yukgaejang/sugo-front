@@ -213,8 +213,7 @@ export const getMySubmission = async (assessmentId: number): Promise<ApiResponse
   const res = await request<ApiResponse<ServerSubmission>>("GET", `/api/submissions/my/${assessmentId}`);
   return mapData(res, (s) => ({
     link: s.linkUrl,
-    fileName: null,
-    fileUrl: null,
+    files: [],
     submittedAt: toIso(s.submittedAt ?? s.updatedAt),
   }));
 };

@@ -68,17 +68,26 @@ export const CLOSED_MESSAGE = "마감된 수행평가는 제출할 수 없어요
 // 파일 제출 가능 여부 (실제 서버는 링크만 받음 → 더미 데이터일 때만 파일 선택 보임)
 export const CAN_SUBMIT_FILE = USE_MOCK;
 
+// 한 번에 낼 수 있는 파일 수
+export const MAX_SUBMIT_FILES = 5;
+
 // 제출할 때 보내는 값 (링크 / 파일 중 하나 이상, 실제 서버는 링크 필수)
 export type SubmitBody = {
   link?: string;
-  file?: File;
+  files?: File[];
+};
+
+// 제출한 파일 하나
+export type SubmittedFile = {
+  name: string;
+  url: string | null; // 내려받기 주소 (없으면 이름만)
+  size: number | null; // 바이트
 };
 
 // 내가 제출한 내용 (제출하기 칸의 미리보기)
 export type MySubmission = {
   link: string | null;
-  fileName: string | null;
-  fileUrl: string | null; // 더미: 파일 내용(2MB 이하) / 실제 서버: 파일 제출이 없어서 항상 null
+  files: SubmittedFile[]; // 실제 서버는 파일 제출이 없어서 항상 []
   submittedAt: string; // ISO
 };
 

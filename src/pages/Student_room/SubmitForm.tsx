@@ -1,9 +1,11 @@
-import { useRef, useState } from "react";
-import { CAN_SUBMIT_FILE, CLOSED_MESSAGE, GRADED_MESSAGE, type Assessment } from "../../api/room";
+import { useId, useRef, useState } from "react";
+import { CAN_SUBMIT_FILE, CLOSED_MESSAGE, GRADED_MESSAGE, MAX_SUBMIT_FILES, type Assessment } from "../../api/room";
 import { daysUntil } from "../../utils/date";
 import CancelSubmitModal from "./CancelSubmitModal";
 import SubmitConfirmModal from "./SubmitConfirmModal";
 import SubmissionPreview from "./SubmissionPreview";
+import FileRow from "./FileRow";
+import { fileKind, formatSize } from "./fileKinds";
 
 type Props = {
   target: Assessment | null; // 제출할 수행평가 (없으면 제출 불가)
@@ -19,10 +21,11 @@ const DEFAULT_PLACEHOLDER = CAN_SUBMIT_FILE
 
 function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: Props) {
   const [link, setLink] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [showConfirm, setShowConfirm] = useState(false);
   const [showCancel, setShowCancel] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const fileInputId = useId();
 
   // 대상이 없거나, 마감이 지났거나, 채점이 끝난 수행평가면 회색으로 전부 막음
   const closed = target !== null && daysUntil(target.dueAt) < 0;
@@ -31,12 +34,31 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
   const hasSubmission = target?.submitted ?? false;
   // 마감 전, 채점 전이면 제출 대신 "제출 취소하기" (다시 내려면 취소 후 제출)
   const submitted = !locked && hasSubmission;
-  const canSubmit = !locked && !submitted && (link.trim() !== "" || file !== null);
+  const canSubmit = !locked && !submitted && (link.trim() !== "" || files.length > 0);
 
   const placeholder = closed ? CLOSED_MESSAGE : target?.graded ? GRADED_MESSAGE : DEFAULT_PLACEHOLDER;
 
-  const clearFile = () => {
-    setFile(null);
+  // 고른 파일을 목록에 더함 (같은 파일은 한 번만, 최대 MAX_SUBMIT_FILES개)
+  const addFiles = (picked: FileList | null) => {
+    // 아래에서 input을 비우면 FileList도 비워져서 먼저 배열로 복사
+    const list = picked ? Array.from(picked) : [];
+    if (list.length > 0) {
+      setFiles((prev) => {
+        const next = [...prev];
+        for (const f of list) {
+          if (!next.some((x) => x.name === f.name && x.size === f.size)) next.push(f);
+        }
+        return next.slice(0, MAX_SUBMIT_FILES);
+      });
+    }
+    // 같은 파일을 빼고 다시 고를 수 있게 input은 비움
+    if (fileInput.current) fileInput.current.value = "";
+  };
+
+  const removeFile = (index: number) => setFiles((prev) => prev.filter((_, i) => i !== index));
+
+  const clearFiles = () => {
+    setFiles([]);
     if (fileInput.current) fileInput.current.value = "";
   };
 
@@ -95,21 +117,45 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
             <>
               <input
                 ref={fileInput}
-                id="submit-file"
+                id={fileInputId}
                 type="file"
+                multiple
                 className="file-input"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                onChange={(e) => addFiles(e.target.files)}
                 disabled={locked || submitted}
               />
-              {file ? (
-                <div className="file-box selected">
-                  <span className="file-name">{file.name}</span>
-                  <button type="button" className="file-remove" onClick={clearFile} aria-label="파일 빼기">
-                    ✕
-                  </button>
+              {files.length > 0 ? (
+                // 고른 파일 목록 (여러 개 가능) + 아래 "파일 추가"
+                <div className="file-box has-files">
+                  <div className="file-list">
+                    {files.map((f, i) => {
+                      const kind = fileKind(f.name);
+                      return (
+                        <FileRow
+                          key={`${f.name}-${f.size}`}
+                          kind={kind}
+                          name={f.name}
+                          meta={`${kind.label} · ${formatSize(f.size)}`}
+                          onRemove={() => removeFile(i)}
+                        />
+                      );
+                    })}
+                  </div>
+                  <div className="file-list-footer">
+                    {files.length < MAX_SUBMIT_FILES ? (
+                      <label htmlFor={fileInputId} className="file-add">
+                        + 파일 추가
+                      </label>
+                    ) : (
+                      <span className="file-limit">파일은 {MAX_SUBMIT_FILES}개까지 낼 수 있어요</span>
+                    )}
+                    <span className="file-limit">
+                      {files.length} / {MAX_SUBMIT_FILES}
+                    </span>
+                  </div>
                 </div>
               ) : (
-                <label htmlFor="submit-file" className={`file-box ${locked || submitted ? "disabled" : ""}`}>
+                <label htmlFor={fileInputId} className={`file-box ${locked || submitted ? "disabled" : ""}`}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path
                       d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4"
@@ -119,7 +165,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
                       strokeLinejoin="round"
                     />
                   </svg>
-                  파일 선택
+                  파일 선택 (여러 개 가능, 최대 {MAX_SUBMIT_FILES}개)
                 </label>
               )}
             </>
@@ -155,11 +201,11 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
         <SubmitConfirmModal
           target={target}
           link={link.trim()}
-          file={file}
+          files={files}
           onDone={() => {
             onSubmitted(target.assessmentId);
             setLink("");
-            clearFile();
+            clearFiles();
           }}
           onClose={() => setShowConfirm(false)}
         />

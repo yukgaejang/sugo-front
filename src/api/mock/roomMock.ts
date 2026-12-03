@@ -1,6 +1,7 @@
 import {
   CLOSED_MESSAGE,
   GRADED_MESSAGE,
+  MAX_SUBMIT_FILES,
   type Answer,
   type Assessment,
   type MySubmission,
@@ -23,6 +24,8 @@ import {
   nextId,
   ok,
   roomTitle,
+  submissionFiles,
+  type DbFile,
   type DbQuestion,
   type DbRoom,
   type DbUser,
@@ -104,11 +107,13 @@ export const getAssessments = (roomId: number) => {
    제출 (학생)
 ========================= */
 
-// 제출한 파일을 미리보기 / 채점 화면에서 열 수 있는 주소로
-// 2MB 이하는 내용을 그대로 저장(새로고침해도 보임), 더 크면 localStorage에 안 들어가서 이 탭에서만 열리는 임시 주소
+// 제출한 파일을 내려받기 / 채점 화면에서 열 수 있는 주소로
+// 2MB 이하는 내용을 그대로 저장(새로고침해도 열림), 더 크면 localStorage에 안 들어가서 이 탭에서만 열리는 임시 주소
+// (한 번에 낸 파일 내용이 합쳐서 4MB를 넘으면 나머지도 임시 주소)
 const MAX_SAVED_FILE = 2 * 1024 * 1024;
-const toFileUrl = (file: File) =>
-  file.size > MAX_SAVED_FILE
+const MAX_SAVED_TOTAL = 4 * 1024 * 1024;
+const toFileUrl = (file: File, savedSoFar: number) =>
+  file.size > MAX_SAVED_FILE || savedSoFar + file.size > MAX_SAVED_TOTAL
     ? Promise.resolve(URL.createObjectURL(file))
     : new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
@@ -127,7 +132,17 @@ export const submitAssessment = async (assessmentId: number, body: SubmitBody) =
   if (!assessment || !room) return fail("존재하지 않는 수행평가입니다");
   if (!room.studentIds.includes(user.userId)) return fail("참여하지 않은 방입니다");
   if (!isOpen(assessment.dueAt)) return fail("마감된 수행평가입니다");
-  if (!body.link && !body.file) return fail("링크나 파일을 제출하세요");
+  const files = body.files ?? [];
+  if (!body.link && files.length === 0) return fail("링크나 파일을 제출하세요");
+  if (files.length > MAX_SUBMIT_FILES) return fail(`파일은 ${MAX_SUBMIT_FILES}개까지 낼 수 있어요`);
+
+  const saved: DbFile[] = [];
+  let savedSize = 0;
+  for (const file of files) {
+    const url = await toFileUrl(file, savedSize);
+    if (url.startsWith("data:")) savedSize += file.size;
+    saved.push({ name: file.name, url, size: file.size });
+  }
   if (mySubmission(assessmentId, user.userId)?.score != null) return fail(GRADED_MESSAGE);
 
   // 채점 전에 다시 제출하면 이전 제출물을 바꿈
@@ -136,8 +151,9 @@ export const submitAssessment = async (assessmentId: number, body: SubmitBody) =
     assessmentId,
     studentId: user.userId,
     link: body.link ?? null,
-    fileName: body.file?.name ?? null,
-    fileUrl: body.file ? await toFileUrl(body.file) : null,
+    files: saved,
+    fileName: null,
+    fileUrl: null,
     submittedAt: new Date().toISOString(),
     score: null,
   };
@@ -159,8 +175,7 @@ export const getMySubmission = (assessmentId: number) => {
 
   return ok<MySubmission>({
     link: mine.link,
-    fileName: mine.fileName,
-    fileUrl: mine.fileUrl,
+    files: submissionFiles(mine),
     submittedAt: mine.submittedAt,
   });
 };

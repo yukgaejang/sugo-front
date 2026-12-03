@@ -40,11 +40,20 @@ export type DbSubmission = {
   assessmentId: number;
   studentId: number;
   link: string | null;
+  files?: DbFile[]; // 여러 파일 제출
+  // 예전 저장본(파일 하나)과의 호환용 - 새로 저장할 때는 null (읽을 때는 submissionFiles 사용)
   fileName: string | null;
   fileUrl: string | null;
   submittedAt: string;
   score: number | null;
 };
+
+// 제출 파일: url은 2MB 이하면 파일 내용(data:), 더 크면 이 탭에서만 열리는 임시 주소(blob:)
+export type DbFile = { name: string; url: string | null; size: number | null };
+
+// 제출물의 파일 목록 (예전 저장본의 fileName / fileUrl도 읽음)
+export const submissionFiles = (s: DbSubmission): DbFile[] =>
+  s.files ?? (s.fileName ? [{ name: s.fileName, url: s.fileUrl, size: null }] : []);
 
 export type DbAnswer = { answerId: number; authorId: number; content: string; createdAt: string };
 
