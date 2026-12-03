@@ -111,6 +111,16 @@
     text-overflow: ellipsis;
 }
 
+/* 링크 / 파일을 한 줄씩, 각각 길면 말줄임 (채점 표 칸 / 채점 팝업) */
+.submission-item {
+    display: block;
+
+    overflow: hidden;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
 .submission-cell a,
 .submit-summary a {
     color: #3D7BE0;

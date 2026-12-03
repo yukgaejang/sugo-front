@@ -108,12 +108,11 @@ export const getAssessments = (roomId: number) => {
 ========================= */
 
 // 제출한 파일을 내려받기 / 채점 화면에서 열 수 있는 주소로
-// 2MB 이하는 내용을 그대로 저장(새로고침해도 열림), 더 크면 localStorage에 안 들어가서 이 탭에서만 열리는 임시 주소
-// (한 번에 낸 파일 내용이 합쳐서 4MB를 넘으면 나머지도 임시 주소)
-const MAX_SAVED_FILE = 2 * 1024 * 1024;
-const MAX_SAVED_TOTAL = 4 * 1024 * 1024;
+// 한 번에 낸 파일이 합쳐서 500KB까지만 내용을 그대로 저장(새로고침해도 열림),
+// 나머지는 localStorage(보통 5MB, data:는 원래 크기의 약 4/3배)를 넘기지 않게 이 탭에서만 열리는 임시 주소(blob:)
+const MAX_SAVED_TOTAL = 500 * 1024;
 const toFileUrl = (file: File, savedSoFar: number) =>
-  file.size > MAX_SAVED_FILE || savedSoFar + file.size > MAX_SAVED_TOTAL
+  savedSoFar + file.size > MAX_SAVED_TOTAL
     ? Promise.resolve(URL.createObjectURL(file))
     : new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
@@ -135,6 +134,7 @@ export const submitAssessment = async (assessmentId: number, body: SubmitBody) =
   const files = body.files ?? [];
   if (!body.link && files.length === 0) return fail("링크나 파일을 제출하세요");
   if (files.length > MAX_SUBMIT_FILES) return fail(`파일은 ${MAX_SUBMIT_FILES}개까지 낼 수 있어요`);
+  if (mySubmission(assessmentId, user.userId)?.score != null) return fail(GRADED_MESSAGE); // 실패할 요청이면 파일을 읽기 전에
 
   const saved: DbFile[] = [];
   let savedSize = 0;
@@ -143,7 +143,6 @@ export const submitAssessment = async (assessmentId: number, body: SubmitBody) =
     if (url.startsWith("data:")) savedSize += file.size;
     saved.push({ name: file.name, url, size: file.size });
   }
-  if (mySubmission(assessmentId, user.userId)?.score != null) return fail(GRADED_MESSAGE);
 
   // 채점 전에 다시 제출하면 이전 제출물을 바꿈
   const submission = {
