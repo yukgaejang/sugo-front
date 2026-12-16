@@ -68,7 +68,7 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion }: Props) {
     } catch (e) {
       if (requestRef.current !== id) return;
       if (e instanceof ApiError && e.status === 429) {
-        // 서버 기준으로 횟수 초과 (다른 기기에서 쓴 횟수 포함) - 문구로 하루 / 1분 구분
+        // 서버 기준으로 횟수 초과 (다른 기기에서 쓴 횟수 포함) - isDayLimit으로 하루 / 1분 구분 (code 먼저, 없으면 문구)
         if (isDayLimit(e)) {
           markAiDayUsedUp(user.userId);
           setAi({ kind: "limit", scope: "day" });
