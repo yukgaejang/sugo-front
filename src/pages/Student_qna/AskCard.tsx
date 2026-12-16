@@ -38,6 +38,7 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion }: Props) {
   const [postMessage, setPostMessage] = useState<{ ok: boolean; text: string } | null>(null);
   // 가장 최근 AI 요청 번호 (닫거나 다시 물으면 이전 응답은 무시)
   const requestRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null); // 기다리는 중인 AI 요청 (닫으면 끊음)
   const [similar, setSimilar] = useState<SimilarState>({ kind: "idle" });
   const similarRef = useRef(0);
 
@@ -54,11 +55,14 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion }: Props) {
     if (quota.state === "minute") return setAi({ kind: "limit", scope: "minute", retryAt: quota.retryAt });
 
     const id = ++requestRef.current;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     recordAiUse(user.userId);
     setAi({ kind: "loading", question, startedAt: Date.now() });
 
     try {
-      const res = await askAi(roomId, question);
+      const res = await askAi(roomId, question, controller.signal);
       if (requestRef.current !== id) return;
       setAi({ kind: "answer", question, answer: res.data });
     } catch (e) {
@@ -126,6 +130,8 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion }: Props) {
 
   const closeAi = () => {
     requestRef.current++;
+    abortRef.current?.abort(); // 기다리던 요청도 끊음 (늦게 온 응답은 어차피 무시)
+    abortRef.current = null;
     setAi({ kind: "idle" });
   };
 

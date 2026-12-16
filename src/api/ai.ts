@@ -23,15 +23,19 @@ export type AiAnswer = {
 
 type ServerAiAnswer = { answer: string; aiGenerated: boolean; notice: string | null };
 
-const askServer = async (roomId: number, question: string): Promise<ApiResponse<AiAnswer>> => {
-  const res = await request<ApiResponse<ServerAiAnswer>>("POST", `/api/classrooms/${roomId}/qna/ai/chat`, {
-    messages: [{ role: "user", content: question }],
-  });
+const askServer = async (roomId: number, question: string, signal?: AbortSignal): Promise<ApiResponse<AiAnswer>> => {
+  const res = await request<ApiResponse<ServerAiAnswer>>(
+    "POST",
+    `/api/classrooms/${roomId}/qna/ai/chat`,
+    { messages: [{ role: "user", content: question }] },
+    signal
+  );
   return { ...res, data: { answer: res.data.answer, notice: res.data.notice ?? null } };
 };
 
-export const askAi = (roomId: number, question: string) =>
-  USE_MOCK ? mock.askAi(roomId, question) : askServer(roomId, question);
+// signal: "그만 기다리기" / 다시 물어보기 때 요청을 끊음 (사용 횟수는 서버가 이미 셈)
+export const askAi = (roomId: number, question: string, signal?: AbortSignal) =>
+  USE_MOCK ? mock.askAi(roomId, question) : askServer(roomId, question, signal);
 
 /* =========================
    사용 횟수 (이 브라우저 기준, 사용자별로 localStorage에 보낸 시각을 저장)

@@ -73,11 +73,13 @@ const isEnvelope = (json: unknown): json is ApiResponse<unknown> => {
 // 모든 API가 공통으로 쓰는 요청 함수 (R = 서버 응답 전체의 모양)
 // - 로그인 때 저장한 토큰이 있으면 Authorization 헤더에 붙임
 // - body가 FormData(파일 업로드)면 Content-Type은 브라우저가 정하도록 비워둠
+// - signal을 주면 중간에 요청을 끊을 수 있음 (AbortController, 예: AI "그만 기다리기")
 // - 실패하면 서버 메시지를 담은 Error를 throw → 화면에서는 utils/error.ts의 getErrorMessage로 표시
 export async function request<R>(
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
-  body?: unknown
+  body?: unknown,
+  signal?: AbortSignal
 ): Promise<R> {
   const headers: Record<string, string> = {};
   const isFormData = body instanceof FormData;
@@ -90,6 +92,7 @@ export async function request<R>(
   const res = await fetch(`${BASE_URL}${path}`, {
     method,
     headers,
+    signal,
     body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
   });
 
