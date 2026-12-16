@@ -37,6 +37,7 @@ export type Answer = {
   answerId: number;
   content: string;
   authorName: string; // 실명 (선생님은 "OOO 선생님")
+  fromTeacher: boolean; // 선생님 답변인지 (Q&A 페이지의 "답변 완료" / "답변 대기")
   createdAt: string; // ISO
 };
 

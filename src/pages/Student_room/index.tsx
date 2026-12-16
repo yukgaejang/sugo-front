@@ -155,7 +155,12 @@ function StudentRoom() {
 
           <div className="room-column">
             {qna.data ? (
-              <QnA roomId={roomId} questions={qna.data} onChange={qna.setData} />
+              <QnA
+                roomId={roomId}
+                questions={qna.data}
+                onChange={qna.setData}
+                moreTo={`/student/room/${roomId}/qna`}
+              />
             ) : (
               // Q&A만 불러오는 중 / 불러오지 못했을 때 (다시 시도는 Q&A만 다시 요청)
               <section className="card qna-card">

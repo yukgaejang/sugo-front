@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import type { ApiResponse } from "../../api/client";
 import { createAnswer, createQuestion, type Answer, type Question } from "../../api/room";
 import { timeAgo } from "../../utils/date";
@@ -14,6 +15,8 @@ type Props = {
   mode?: "student" | "teacher";
   // 답글 / 답변 등록 함수 (선생님 방은 teacher.ts의 answerRoomQuestion을 넘김, 안 넘기면 room.ts의 createAnswer)
   answer?: (questionId: number, content: string) => Promise<ApiResponse<Answer>>;
+  // 오른쪽 위 "전체 보기 ›" 링크 (학생 방 → Q&A 페이지, 안 넘기면 안 보임)
+  moreTo?: string;
 };
 
 function ReplyIcon() {
@@ -30,6 +33,7 @@ function QnA({
   onChange,
   mode = "student",
   answer = (questionId, content) => createAnswer(roomId, questionId, content),
+  moreTo,
 }: Props) {
   const isTeacher = mode === "teacher";
 
@@ -100,6 +104,11 @@ function QnA({
   return (
     <section className="card qna-card">
       <h2 className="card-title qna-title">Q&amp;A</h2>
+      {moreTo && (
+        <Link to={moreTo} state={{ fromRoom: true }} className="qna-more">
+          전체 보기 ›
+        </Link>
+      )}
 
       {questions.length === 0 ? (
         <div className="empty-state">
