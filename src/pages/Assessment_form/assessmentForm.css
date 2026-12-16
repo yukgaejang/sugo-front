@@ -657,6 +657,21 @@
     border-color: #FFCE01;
 }
 
+/* 내용 글자 수 (거의 다 찼을 때만 보임) */
+.assessment-form-page .content-count {
+    flex: none;
+
+    margin: calc(8 * var(--px)) 0 0;
+
+    text-align: right;
+    font-size: max(calc(13 * var(--px)), 10px);
+    color: #B3A991;
+}
+
+.assessment-form-page .content-count.full {
+    color: #D23A3A;
+}
+
 /* 등록하기 (570 × 64) */
 .assessment-form-page .form-submit {
     height: calc(64 * var(--px));

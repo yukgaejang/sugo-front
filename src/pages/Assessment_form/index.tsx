@@ -19,6 +19,9 @@ import "../Teacher_room/teacherRoom.css";
 import "../Teacher_room/teacherPage.css";
 import "./assessmentForm.css";
 
+const MAX_CONTENT_LENGTH = 10000; // 서버 수행평가 내용 글자 수 제한
+const COUNT_SHOW_FROM = 9000; // 이만큼 쓰면 글자 수를 보여줌
+
 // 수행평가 등록: /teacher/room/:id/assessments/new
 // 수행평가 수정: /teacher/assessments/:assessmentId/edit
 function AssessmentFormPage() {
@@ -216,8 +219,20 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
               id="assessment-content"
               placeholder="내용을 입력하세요"
               value={description}
+              maxLength={MAX_CONTENT_LENGTH}
               onChange={(e) => setDescription(e.target.value)}
             />
+            {/* 거의 다 찼을 때만 글자 수 안내 (평소엔 숨김) */}
+            {description.length >= COUNT_SHOW_FROM && (
+              <p
+                className={`content-count ${description.length >= MAX_CONTENT_LENGTH ? "full" : ""}`}
+                aria-live="polite"
+              >
+                {description.length >= MAX_CONTENT_LENGTH
+                  ? `최대 ${MAX_CONTENT_LENGTH.toLocaleString()}자까지 쓸 수 있어요`
+                  : `${description.length.toLocaleString()} / ${MAX_CONTENT_LENGTH.toLocaleString()}자`}
+              </p>
+            )}
           </div>
 
           {error && <p className="inline-error">{error}</p>}
