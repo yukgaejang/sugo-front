@@ -90,6 +90,7 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const showCount = description.length >= COUNT_SHOW_FROM;
 
   // 수정할 때는 대상 반을 바꿀 수 없으므로 그 반만 보여줌
   const roomOptions = isEdit ? [room] : rooms;
@@ -231,16 +232,22 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
               value={description}
               maxLength={MAX_CONTENT_LENGTH}
               onChange={(e) => setDescription(e.target.value)}
+              aria-describedby={showCount ? "assessment-content-count" : undefined}
             />
-            {/* 거의 다 찼을 때만 글자 수 안내 (평소엔 숨김) */}
-            {description.length >= COUNT_SHOW_FROM && (
+            {/* 거의 다 찼을 때만 글자 수 안내 (평소엔 숨김)
+                스크린리더에는 입력칸 설명으로만 연결해서 한 글자마다 읽히지 않게 함 */}
+            {showCount && (
               <p
-                className={`content-count ${description.length >= MAX_CONTENT_LENGTH ? "full" : ""}`}
-                aria-live="polite"
+                id="assessment-content-count"
+                className={description.length >= MAX_CONTENT_LENGTH ? "content-count full" : "content-count"}
               >
                 {contentCountText(description.length)}
               </p>
             )}
+            {/* 다 찼을 때만 스크린리더가 한 번 읽어 줌 (화면엔 안 보임, 미리 놓아 둬야 읽힘) */}
+            <p className="sr-only" role="status">
+              {description.length === MAX_CONTENT_LENGTH ? contentCountText(MAX_CONTENT_LENGTH) : ""}
+            </p>
           </div>
 
           {error && <p className="inline-error">{error}</p>}
