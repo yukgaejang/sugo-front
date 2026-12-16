@@ -531,6 +531,33 @@
     background-color: #FFFAE6;
 }
 
+/* 되돌릴 수 없는 일(삭제) 버튼 - 방 / 수행평가 / 할 일 삭제 팝업 */
+.danger-button {
+    flex: 1;
+
+    height: 60px;
+
+    border: none;
+    border-radius: 16px;
+
+    background-color: #D23A3A;
+
+    font-size: 16px;
+    font-weight: 600;
+    color: #FFFFFF;
+
+    cursor: pointer;
+}
+
+.danger-button:hover {
+    background-color: #B92F2F;
+}
+
+.danger-button:disabled {
+    background-color: #E6A3A3;
+    cursor: default;
+}
+
 
 /* =========================
    카드 안 에러 문구

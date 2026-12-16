@@ -345,29 +345,3 @@
 .delete-warning li::before {
     content: "· ";
 }
-
-.danger-button {
-    flex: 1;
-
-    height: 60px;
-
-    border: none;
-    border-radius: 16px;
-
-    background-color: #D23A3A;
-
-    font-size: 16px;
-    font-weight: 600;
-    color: #FFFFFF;
-
-    cursor: pointer;
-}
-
-.danger-button:hover {
-    background-color: #B92F2F;
-}
-
-.danger-button:disabled {
-    background-color: #E6A3A3;
-    cursor: default;
-}

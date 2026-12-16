@@ -73,7 +73,7 @@ function RoomList({ rooms, onJoined }: Props) {
           joinedIds={rooms.map((r) => r.roomId)}
           findByCode={findClassByCode}
           join={joinRoom}
-          hint="코드를 모르시면 담당 선생님께 문의해주세요"
+          hint="코드는 담당 선생님께 문의해주세요"
           codeLength={INVITE_CODE_LENGTH}
           onJoined={(room) => {
             onJoined(room);
