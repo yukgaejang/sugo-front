@@ -216,10 +216,12 @@ export const submitAssessment = async (
     await request("DELETE", `/api/submissions/my/${assessmentId}/files/${f.id}`);
   }
 
-  // 2. 새 파일 올리기
-  if (files.length > 0) {
+  // 2. 새 파일 올리기 - 한 번에 하나씩
+  //    여러 개를 한 요청에 담으면 약 100MB가 넘을 때 서버까지 가는 길에 연결이 끊김 (30MB × 5개 = 150MB)
+  //    중간에 실패하면 먼저 올라간 파일은 임시로 남지만, 다시 제출할 때 1번에서 지우고 새로 올림
+  for (const f of files) {
     const form = new FormData();
-    files.forEach((f) => form.append("files", f));
+    form.append("files", f);
     await request("POST", `/api/submissions/my/${assessmentId}/files`, form);
   }
 
