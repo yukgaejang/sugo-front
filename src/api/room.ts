@@ -70,8 +70,8 @@ export const CAN_SUBMIT_FILE = FILE_UPLOAD;
 
 // 한 번에 낼 수 있는 파일 수 / 파일 하나 크기 (서버 제한과 같음)
 export const MAX_SUBMIT_FILES = 5;
-export const MAX_SUBMIT_FILE_SIZE = 10 * 1024 * 1024;
-export const FILE_TOO_BIG_MESSAGE = "파일은 하나에 10MB까지 낼 수 있어요";
+export const MAX_SUBMIT_FILE_SIZE = 30 * 1024 * 1024;
+export const FILE_TOO_BIG_MESSAGE = "파일은 하나에 30MB까지 낼 수 있어요";
 
 // 제출할 때 보내는 값 (링크 / 새 파일 / 남겨 둔 파일 중 하나 이상)
 export type SubmitBody = {
