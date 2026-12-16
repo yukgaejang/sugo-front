@@ -22,6 +22,16 @@ import "./assessmentForm.css";
 const MAX_CONTENT_LENGTH = 10000; // 서버 수행평가 내용 글자 수 제한
 const COUNT_SHOW_FROM = 9000; // 이만큼 쓰면 글자 수를 보여줌
 
+// 내용 아래 글자 수 안내
+// - 넘침: 제한이 생기기 전(백엔드 PR #32)에 등록한 긴 내용을 수정할 때 (maxLength는 이미 있는 글자를 자르지 않음)
+const contentCountText = (length: number) => {
+  const count = `${length.toLocaleString()} / ${MAX_CONTENT_LENGTH.toLocaleString()}자`;
+  const over = length - MAX_CONTENT_LENGTH;
+  if (over > 0) return `${count} · ${over.toLocaleString()}자를 줄여주세요`;
+  if (over === 0) return `최대 ${MAX_CONTENT_LENGTH.toLocaleString()}자까지 쓸 수 있어요`;
+  return count;
+};
+
 // 수행평가 등록: /teacher/room/:id/assessments/new
 // 수행평가 수정: /teacher/assessments/:assessmentId/edit
 function AssessmentFormPage() {
@@ -228,9 +238,7 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
                 className={`content-count ${description.length >= MAX_CONTENT_LENGTH ? "full" : ""}`}
                 aria-live="polite"
               >
-                {description.length >= MAX_CONTENT_LENGTH
-                  ? `최대 ${MAX_CONTENT_LENGTH.toLocaleString()}자까지 쓸 수 있어요`
-                  : `${description.length.toLocaleString()} / ${MAX_CONTENT_LENGTH.toLocaleString()}자`}
+                {contentCountText(description.length)}
               </p>
             )}
           </div>
