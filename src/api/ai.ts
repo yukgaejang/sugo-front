@@ -59,7 +59,7 @@ const readUses = (userId: number): number[] => {
 // 지금 AI에게 물어볼 수 있는지
 //   ok: 가능 / minute: 1분 제한 (retryAt에 다시 가능) / day: 오늘 다 씀
 export type AiQuota =
-  | { state: "ok"; leftToday: number }
+  | { state: "ok" }
   | { state: "minute"; retryAt: number }
   | { state: "day" };
 
@@ -71,7 +71,7 @@ export const checkAiQuota = (userId: number, now = Date.now()): AiQuota => {
   const lastMinute = uses.filter((t) => t > now - MINUTE).sort((a, b) => a - b);
   if (lastMinute.length >= AI_PER_MINUTE) return { state: "minute", retryAt: lastMinute[0] + MINUTE };
 
-  return { state: "ok", leftToday: AI_PER_DAY - today.length };
+  return { state: "ok" };
 };
 
 // 보낼 때 한 번 셈 (응답을 기다리다 닫아도 서버는 이미 셌으므로)

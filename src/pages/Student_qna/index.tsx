@@ -73,7 +73,7 @@ function StudentQna() {
           <AskCard
             roomId={roomId}
             questions={qna.data ?? null}
-            onAsked={(q) => qna.data && qna.setData((prev) => [...prev, q])}
+            onAsked={(q) => qna.setData((prev) => [...prev, q])}
             onShowQuestion={showQuestion}
           />
         </div>
