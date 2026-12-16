@@ -15,6 +15,7 @@ import {
 } from "../room";
 import {
   authorName,
+  isTeacherUser,
   className,
   db,
   fail,
@@ -60,6 +61,7 @@ const toQuestion = (q: DbQuestion): Question => ({
     answerId: a.answerId,
     content: a.content,
     authorName: authorName(a.authorId),
+    fromTeacher: isTeacherUser(a.authorId),
     createdAt: a.createdAt,
   })),
 });
@@ -245,6 +247,7 @@ export const createAnswer = (questionId: number, content: string) => {
     answerId: answer.answerId,
     content,
     authorName: authorName(answer.authorId),
+    fromTeacher: isTeacherUser(answer.authorId),
     createdAt: answer.createdAt,
   });
 };

@@ -165,8 +165,8 @@ type ServerQna = {
   createdAt: string;
 };
 
-const qnaAuthor = (q: ServerQna) =>
-  q.writerRole?.toUpperCase().includes("TEACHER") ? `${q.writerName} 선생님` : q.writerName;
+const isTeacherWriter = (q: ServerQna) => q.writerRole?.toUpperCase().includes("TEACHER") ?? false;
+const qnaAuthor = (q: ServerQna) => (isTeacherWriter(q) ? `${q.writerName} 선생님` : q.writerName);
 
 const byCreatedAt = (a: ServerQna, b: ServerQna) => a.createdAt.localeCompare(b.createdAt);
 
@@ -174,6 +174,7 @@ const toAnswer = (q: ServerQna): Answer => ({
   answerId: q.id,
   content: q.content,
   authorName: qnaAuthor(q),
+  fromTeacher: isTeacherWriter(q),
   createdAt: toIso(q.createdAt),
 });
 
