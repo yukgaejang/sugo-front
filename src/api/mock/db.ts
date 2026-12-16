@@ -165,6 +165,9 @@ export const authorName = (userId: number) => {
   return user.role === "TEACHER" ? `${user.name} 선생님` : user.name;
 };
 
+// 선생님이 쓴 글인지 (Q&A "답변 완료" 표시용)
+export const isTeacherUser = (userId: number) => db.users.find((u) => u.userId === userId)?.role === "TEACHER";
+
 export const userName = (userId: number) =>
   db.users.find((u) => u.userId === userId)?.name ?? "알 수 없음";
 

@@ -4,6 +4,7 @@ import Signup from "./pages/Sign_up";
 import ResetPassword from "./pages/Reset_password";
 import StudentMain from "./pages/Student_main";
 import StudentRoom from "./pages/Student_room";
+import StudentQna from "./pages/Student_qna";
 import TeacherMain from "./pages/Teacher_main";
 import TeacherRoom from "./pages/Teacher_room";
 import AssessmentForm from "./pages/Assessment_form";
@@ -30,6 +31,7 @@ function App() {
         <Route element={<RequireRole role="STUDENT" />}>
           <Route path="/student" element={<StudentMain />} />
           <Route path="/student/room/:id" element={<StudentRoom />} />
+          <Route path="/student/room/:id/qna" element={<StudentQna />} />
         </Route>
 
         {/* 선생님 전용 */}
