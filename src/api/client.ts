@@ -39,14 +39,16 @@ export type ApiResponse<T> = {
   data: T;
 };
 
-// 실패 응답 에러 (화면에 보여줄 서버 메시지 + HTTP 상태 코드)
-// - 보통은 메시지만 쓰고, 429(사용 횟수 초과)처럼 상태별로 다르게 보여줄 때 status를 봄
+// 실패 응답 에러 (화면에 보여줄 서버 메시지 + HTTP 상태 코드 + 서버 오류 code)
+// - 보통은 메시지만 쓰고, 429(사용 횟수 초과)처럼 상태별로 다르게 보여줄 때 status / code를 봄
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  code: string; // 서버 응답의 code (예: "AI_RATE_LIMITED"), 없으면 ""
+  constructor(message: string, status: number, code = "") {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -103,7 +105,7 @@ export async function request<R>(
 
   if (!res.ok || (json && json.success === false)) {
     const errorMsg = json?.message || json?.data?.message || `요청 실패 (${res.status})`;
-    throw new ApiError(errorMsg, res.status);
+    throw new ApiError(errorMsg, res.status, typeof json?.code === "string" ? json.code : "");
   }
 
   // 본문이 없거나 data만 바로 온 성공 응답도 { success, data } 모양으로 맞춤

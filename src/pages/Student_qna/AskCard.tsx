@@ -16,11 +16,19 @@ type Props = {
   onShowQuestion: (questionId: number) => void; // 비슷한 질문을 누르면 왼쪽 목록에서 펼침
 };
 
-// 서버 429 문구로 하루 제한인지 (아니면 1분 제한)
+// 하루 제한 / 1분 제한 안내
 const SIMILAR_DAY_LIMIT = "오늘 AI 사용 횟수를 다 써서 비슷한 질문을 찾을 수 없어요. 질문 등록은 할 수 있어요";
 const SIMILAR_MINUTE_LIMIT = "AI를 너무 자주 썼어요. 잠시 뒤에 다시 눌러 주세요";
 
-const isDayLimit = (e: ApiError) => /하루|오늘|일일|내일/.test(e.message);
+// 서버 429가 하루 제한인지 (아니면 1분 제한)
+// - 서버가 code를 나눠 주면 code로 구분 (AI_DAILY_LIMIT / AI_MINUTE_LIMIT)
+// - 지금 서버는 둘 다 AI_RATE_LIMITED라 그때는 문구로 구분
+//   ("오늘 AI 사용 횟수를 모두 사용했어요..." / "너무 빠르게 요청했어요. 1분 뒤에...")
+const isDayLimit = (e: ApiError) => {
+  if (e.code === "AI_DAILY_LIMIT") return true;
+  if (e.code === "AI_MINUTE_LIMIT") return false;
+  return /하루|오늘|일일|내일/.test(e.message);
+};
 
 // 오른쪽: 새 질문 입력 + "완료"(비슷한 질문 찾기) + "AI에게 물어보기"(로딩 12~17초) + "질문 등록"
 function AskCard({ roomId, questions, onAsked, onShowQuestion }: Props) {
