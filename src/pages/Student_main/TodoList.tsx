@@ -156,7 +156,7 @@ function TodoList({ todos, onAdd, onToggle, onDelete }: Props) {
         </ul>
       )}
 
-      {/* 삭제 버튼 → "삭제하시겠습니까?" → "예"를 눌러야 삭제 */}
+      {/* 삭제 버튼 → "이 항목을 삭제하시겠습니까?" → "항목 삭제"를 눌러야 삭제 */}
       {confirmTodo && (
         <TodoDeleteModal
           todo={confirmTodo}
