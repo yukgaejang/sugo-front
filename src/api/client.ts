@@ -70,6 +70,15 @@ const isEnvelope = (json: unknown): json is ApiResponse<unknown> => {
   );
 };
 
+// 입력값 검증 실패 응답 { success: false, code: "VALIDATION_FAILED", data: { 칸 이름: 안내 } }에서 첫 안내를 꺼냄
+const validationMessage = (json: unknown) => {
+  if (!isEnvelope(json) || json.success || json.code !== "VALIDATION_FAILED") return null;
+  const fields = json.data;
+  if (typeof fields !== "object" || fields === null) return null;
+  const first = Object.values(fields).find((v) => typeof v === "string" && v.trim() !== "");
+  return typeof first === "string" ? first : null;
+};
+
 // 모든 API가 공통으로 쓰는 요청 함수 (R = 서버 응답 전체의 모양)
 // - 로그인 때 저장한 토큰이 있으면 Authorization 헤더에 붙임
 // - body가 FormData(파일 업로드)면 Content-Type은 브라우저가 정하도록 비워둠
@@ -105,6 +114,11 @@ export async function request<R>(
     window.location.replace("/login");
     throw new Error("로그인이 만료되었습니다. 다시 로그인해주세요");
   }
+
+  // 입력값 검증 실패(400)는 message가 "입력값 검증에 실패했습니다."뿐이라
+  // data에 칸별로 온 안내({ content: "수행평가 내용은 10000자 이하여야 합니다" })를 대신 보여줌
+  const fieldMessage = validationMessage(json);
+  if (fieldMessage) throw new ApiError(fieldMessage, res.status, "VALIDATION_FAILED");
 
   if (!res.ok || (json && json.success === false)) {
     const errorMsg = json?.message || json?.data?.message || `요청 실패 (${res.status})`;

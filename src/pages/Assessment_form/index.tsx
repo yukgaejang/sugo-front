@@ -19,6 +19,19 @@ import "../Teacher_room/teacherRoom.css";
 import "../Teacher_room/teacherPage.css";
 import "./assessmentForm.css";
 
+const MAX_CONTENT_LENGTH = 10000; // 서버 수행평가 내용 글자 수 제한
+const COUNT_SHOW_FROM = 9000; // 이만큼 쓰면 글자 수를 보여줌
+
+// 내용 아래 글자 수 안내
+// - 넘침: 제한이 생기기 전(백엔드 PR #32)에 등록한 긴 내용을 수정할 때 (maxLength는 이미 있는 글자를 자르지 않음)
+const contentCountText = (length: number) => {
+  const count = `${length.toLocaleString()} / ${MAX_CONTENT_LENGTH.toLocaleString()}자`;
+  const over = length - MAX_CONTENT_LENGTH;
+  if (over > 0) return `${count} · ${over.toLocaleString()}자를 줄여주세요`;
+  if (over === 0) return `최대 ${MAX_CONTENT_LENGTH.toLocaleString()}자까지 쓸 수 있어요`;
+  return count;
+};
+
 // 수행평가 등록: /teacher/room/:id/assessments/new
 // 수행평가 수정: /teacher/assessments/:assessmentId/edit
 function AssessmentFormPage() {
@@ -77,6 +90,7 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const showCount = description.length >= COUNT_SHOW_FROM;
 
   // 수정할 때는 대상 반을 바꿀 수 없으므로 그 반만 보여줌
   const roomOptions = isEdit ? [room] : rooms;
@@ -216,8 +230,24 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
               id="assessment-content"
               placeholder="내용을 입력하세요"
               value={description}
+              maxLength={MAX_CONTENT_LENGTH}
               onChange={(e) => setDescription(e.target.value)}
+              aria-describedby={showCount ? "assessment-content-count" : undefined}
             />
+            {/* 거의 다 찼을 때만 글자 수 안내 (평소엔 숨김)
+                스크린리더에는 입력칸 설명으로만 연결해서 한 글자마다 읽히지 않게 함 */}
+            {showCount && (
+              <p
+                id="assessment-content-count"
+                className={description.length >= MAX_CONTENT_LENGTH ? "content-count full" : "content-count"}
+              >
+                {contentCountText(description.length)}
+              </p>
+            )}
+            {/* 다 찼을 때만 스크린리더가 한 번 읽어 줌 (화면엔 안 보임, 미리 놓아 둬야 읽힘) */}
+            <p className="sr-only" role="status">
+              {description.length === MAX_CONTENT_LENGTH ? contentCountText(MAX_CONTENT_LENGTH) : ""}
+            </p>
           </div>
 
           {error && <p className="inline-error">{error}</p>}
