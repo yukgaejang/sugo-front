@@ -33,7 +33,7 @@ function TodoDeleteModal({ todo, onConfirm, onClose }: Props) {
           <button type="button" className="cancel-button" onClick={onClose} autoFocus>
             취소
           </button>
-          <button type="button" className="todo-confirm-yes" onClick={onConfirm}>
+          <button type="button" className="danger-button" onClick={onConfirm}>
             항목 삭제
           </button>
         </div>
