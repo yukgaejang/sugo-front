@@ -73,7 +73,7 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion }: Props) {
         }
         return;
       }
-      setAi({ kind: "error", message: getErrorMessage(e, "잠시 뒤에 다시 시도해 주세요") });
+      setAi({ kind: "error", question, message: getErrorMessage(e, "잠시 뒤에 다시 시도해 주세요") });
     }
   };
 
@@ -178,7 +178,7 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion }: Props) {
 
       <div className="qna-ask-body">
         <SimilarPanel state={similar} questions={questions} onOpen={onShowQuestion} />
-        {ai.kind !== "idle" && <AiPanel state={ai} onClose={closeAi} onRetry={() => ask(content)} />}
+        {ai.kind !== "idle" && <AiPanel state={ai} onClose={closeAi} onRetry={ask} />}
         {postMessage && (
           <p className={postMessage.ok ? "qna-ask-done" : "inline-error"} role="status">
             {postMessage.text}

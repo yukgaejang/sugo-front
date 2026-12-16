@@ -10,7 +10,7 @@ export type AiState =
   | { kind: "answer"; question: string; answer: AiAnswer }
   | { kind: "limit"; scope: "minute"; retryAt: number }
   | { kind: "limit"; scope: "day" }
-  | { kind: "error"; message: string };
+  | { kind: "error"; question: string; message: string }; // question: "다시 시도"로 다시 물어볼 질문
 
 export function SparkleIcon({ size = 16 }: { size?: number }) {
   return (
@@ -106,7 +106,7 @@ function MinuteLimit({ retryAt }: { retryAt: number }) {
 type Props = {
   state: Exclude<AiState, { kind: "idle" }>;
   onClose: () => void; // 닫기 (로딩 중이면 기다리지 않고 닫음)
-  onRetry: () => void;
+  onRetry: (question: string) => void; // 실패한 그 질문으로 다시 물어봄
 };
 
 // 새 질문 아래 AI 답변 칸 (로딩 / 답변 / 횟수 초과 / 실패)
@@ -125,7 +125,7 @@ function AiPanel({ state, onClose, onRetry }: Props) {
         </button>
       </div>
 
-      {(state.kind === "loading" || state.kind === "answer") && (
+      {(state.kind === "loading" || state.kind === "answer" || state.kind === "error") && (
         <p className="ai-question" title={state.question}>
           Q. {state.question}
         </p>
@@ -157,7 +157,7 @@ function AiPanel({ state, onClose, onRetry }: Props) {
           <p className="ai-error-title">AI 답변을 받지 못했어요</p>
           <p className="ai-error-desc">
             {state.message}{" "}
-            <button type="button" className="ai-retry" onClick={onRetry}>
+            <button type="button" className="ai-retry" onClick={() => onRetry(state.question)}>
               다시 시도
             </button>
           </p>
