@@ -10,7 +10,7 @@ import {
   type Assessment,
   type SubmittedFile,
 } from "../../api/room";
-import { daysUntil } from "../../utils/date";
+import { isPastDue } from "../../utils/date";
 import CancelSubmitModal from "./CancelSubmitModal";
 import SubmitConfirmModal from "./SubmitConfirmModal";
 import SubmissionPreview from "./SubmissionPreview";
@@ -40,7 +40,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
   const fileInputId = useId();
 
   // 대상이 없거나, 마감이 지났거나, 채점이 끝난 수행평가면 회색으로 전부 막음
-  const closed = target !== null && daysUntil(target.dueAt) < 0;
+  const closed = target !== null && isPastDue(target.dueAt);
   const locked = target === null || closed || target.graded;
   // 이미 제출했으면 입력칸 대신 제출한 내용 미리보기
   const hasSubmission = target?.submitted ?? false;

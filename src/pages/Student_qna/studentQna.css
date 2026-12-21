@@ -403,6 +403,43 @@
     color: #2F6B34;
 }
 
+/* AI가 참고할 수행평가 (버튼 줄 바로 위, 오른쪽 정렬) */
+.ai-scope {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(8 * var(--px));
+
+    margin-top: calc(16 * var(--px));
+
+    font-size: max(calc(13 * var(--px)), 12px);
+    color: #8C8778;
+}
+
+.ai-scope select {
+    min-width: 0;
+    max-width: 60%;
+    height: max(calc(34 * var(--px)), 32px);
+    padding: 0 calc(10 * var(--px));
+
+    border: 1.5px solid #EEEADC;
+    border-radius: calc(8 * var(--px));
+    background-color: #FFFFFF;
+
+    font-family: inherit;
+    font-size: max(calc(14 * var(--px)), 13px);
+    color: #474343;
+
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.ai-scope select:focus {
+    border-color: #FFCE01;
+    outline: none;
+}
+
 .qna-ask-footer {
     display: flex;
     flex: none;

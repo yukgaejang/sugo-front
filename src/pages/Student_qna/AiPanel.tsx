@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import type { AiAnswer } from "../../api/ai";
-import { AI_PER_MINUTE } from "../../api/ai";
+import { AI_PER_DAY, AI_PER_MINUTE } from "../../api/ai";
 import Markdown from "../../components/common/LazyMarkdown";
+import { useNow } from "../../hooks/useNow";
 
 // AI 답변 칸의 상태
 export type AiState =
@@ -25,17 +25,6 @@ export function SparkleIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-// 1초마다 다시 그림 (로딩 경과 시간 / 1분 제한 남은 시간)
-function useNow(active: boolean, interval = 250) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!active) return;
-    const timer = setInterval(() => setNow(Date.now()), interval);
-    return () => clearInterval(timer);
-  }, [active, interval]);
-  return now;
-}
-
 /* =========================
    로딩 (응답까지 12~17초)
    - 단계 문구가 바뀌고, 막대는 15초쯤 90%까지 찬 뒤 아주 천천히 (끝을 모르니 100%는 안 채움)
@@ -51,7 +40,7 @@ const STEPS: [number, string][] = [
 ];
 
 function AiLoading({ startedAt }: { startedAt: number }) {
-  const now = useNow(true);
+  const now = useNow(250); // 로딩 경과 시간
   const elapsed = Math.max(0, now - startedAt);
   const step = [...STEPS].reverse().find(([ms]) => elapsed >= ms)![1];
   const progress = Math.min(0.95, 1 - Math.exp(-elapsed / 6500));
@@ -90,7 +79,7 @@ function AiLoading({ startedAt }: { startedAt: number }) {
 
 // 1분 제한: 다시 물어볼 수 있을 때까지 남은 시간
 function MinuteLimit({ retryAt }: { retryAt: number }) {
-  const now = useNow(true, 500);
+  const now = useNow(500); // 1분 제한 남은 시간
   const left = Math.ceil((retryAt - now) / 1000);
   return (
     <>
@@ -146,7 +135,9 @@ function AiPanel({ state, onClose, onRetry }: Props) {
         (state.scope === "day" ? (
           <>
             <p className="ai-error-title">AI 사용 횟수를 다 썼어요</p>
-            <p className="ai-error-desc">내일 다시 사용할 수 있어요. 질문 등록은 할 수 있어요</p>
+            <p className="ai-error-desc">
+              AI는 24시간 동안 {AI_PER_DAY}번까지 쓸 수 있어요. 조금 뒤에 다시 시도해 주세요. 질문 등록은 할 수 있어요
+            </p>
           </>
         ) : (
           <MinuteLimit retryAt={state.retryAt} />

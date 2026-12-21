@@ -1,5 +1,5 @@
 import type { AiAnswer, SimilarQuestion } from "../ai";
-import { db, fail, findRoom, isTeacherUser, loginRequired, me, ok } from "./db";
+import { db, fail, findAssessment, findRoom, isTeacherUser, loginRequired, me, ok } from "./db";
 
 /* =========================================================
    AI에게 물어보기 - 더미 응답
@@ -25,10 +25,14 @@ const sampleAnswer = (question: string) => `질문: **${question}**
 
 정확한 기준은 선생님 답변을 꼭 확인해 주세요.`;
 
-export const askAi = (roomId: number, question: string) => {
+export const askAi = (roomId: number, question: string, assessmentId: number | null) => {
   const user = me();
   if (!user) return loginRequired();
   if (!findRoom(roomId)) return fail("존재하지 않는 방입니다");
+  // 서버처럼 다른 방의 수행평가면 막음
+  if (assessmentId !== null && findAssessment(assessmentId)?.roomId !== roomId) {
+    return fail("해당 학급의 수행평가가 아닙니다.");
+  }
 
   const delay = MIN_DELAY + Math.random() * (MAX_DELAY - MIN_DELAY);
   return new Promise<{ success: boolean; code: string; message: string; data: AiAnswer }>((resolve) =>

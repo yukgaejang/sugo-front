@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
-import { getQuestions, getRoom } from "../../api/room";
+import { getAssessments, getQuestions, getRoom } from "../../api/room";
 import { useApi } from "../../hooks/useApi";
 import QuestionList from "./QuestionList";
 import AskCard from "./AskCard";
@@ -23,6 +23,11 @@ function StudentQna() {
   const room = useApi(async () => (await getRoom(roomId)).data, [roomId]);
   // 질문 목록은 따로 불러옴 → 실패해도 오른쪽 새 질문 / AI는 그대로 씀
   const qna = useApi(async () => (await getQuestions(roomId)).data, [roomId]);
+  // AI가 참고할 수행평가 고르기용 (실패하면 고르는 칸 없이 학급 전체로 물음)
+  const assessments = useApi(async () => (await getAssessments(roomId)).data, [roomId]);
+  // 방에서 보던 수행평가 (?assessment=id) → AI 질문의 기본 대상
+  const [searchParams] = useSearchParams();
+  const fromAssessment = Number(searchParams.get("assessment")) || null;
 
   // 비슷한 질문을 누르면 왼쪽 목록에서 그 질문을 펼침 (같은 질문을 또 눌러도 다시 보이게 n을 늘림)
   const [focus, setFocus] = useState<{ questionId: number; n: number } | null>(null);
@@ -75,6 +80,8 @@ function StudentQna() {
             questions={qna.data ?? null}
             onAsked={(q) => qna.setData((prev) => [...prev, q])}
             onShowQuestion={showQuestion}
+            assessments={assessments.data ?? []}
+            initialAssessmentId={fromAssessment}
           />
         </div>
       </main>

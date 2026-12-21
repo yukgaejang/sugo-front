@@ -56,6 +56,10 @@ export const daysUntil = (iso: string) => {
   return Math.round((dueDay.getTime() - todayDay.getTime()) / 86_400_000);
 };
 
+// 마감 시각이 지났는지 (날짜가 아니라 시각까지 비교: 오늘 16:20 마감이면 16:20부터 마감)
+// - 진행중 / 마감 판단은 이걸로, D-day 숫자는 daysUntil로
+export const isPastDue = (iso: string) => new Date(iso).getTime() < Date.now();
+
 // "방금 전" / "5분 전" / "2시간 전" / "3일 전"
 export const timeAgo = (iso: string) => {
   const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
