@@ -18,6 +18,7 @@ function SubmitConfirmModal({ target, link, files, keptFiles, onDone, onClose }:
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
 
   // ESC / 바깥 클릭으로 닫기 (제출 중에는 막음)
   const { handleOverlayClick } = useModal(onClose, !loading);
@@ -26,21 +27,33 @@ function SubmitConfirmModal({ target, link, files, keptFiles, onDone, onClose }:
     if (loading) return;
     setLoading(true);
     setError("");
+    setProgress(null);
 
     try {
-      await submitAssessment(target.assessmentId, {
-        link: link || undefined,
-        files,
-        keepFileIds: keptFiles.flatMap((f) => (f.fileId === undefined ? [] : [f.fileId])),
-      });
+      await submitAssessment(
+        target.assessmentId,
+        {
+          link: link || undefined,
+          files,
+          keepFileIds: keptFiles.flatMap((f) => (f.fileId === undefined ? [] : [f.fileId])),
+        },
+        (done, total) => setProgress({ done, total })
+      );
       setDone(true);
       onDone();
     } catch (e) {
       setError(getErrorMessage(e, "제출에 실패했습니다"));
     } finally {
       setLoading(false);
+      setProgress(null);
     }
   };
+
+  // 파일이 여러 개면 몇 번째를 올리는 중인지 보여줌 (큰 파일은 오래 걸려서 멈춘 것처럼 보이지 않게)
+  const loadingText =
+    progress && progress.total > 1 && progress.done < progress.total
+      ? `파일 올리는 중 (${progress.done + 1}/${progress.total})`
+      : "제출 중...";
 
   return (
     <div className="modal-overlay" onClick={handleOverlayClick}>
@@ -107,7 +120,7 @@ function SubmitConfirmModal({ target, link, files, keptFiles, onDone, onClose }:
                 취소
               </button>
               <button type="button" className="join-button" onClick={handleConfirm} disabled={loading}>
-                {loading ? "제출 중..." : "제출하기"}
+                {loading ? loadingText : "제출하기"}
               </button>
             </div>
           </>

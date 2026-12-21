@@ -128,8 +128,13 @@ export const getAssessments = (roomId: number) =>
  * 서버: POST /api/submissions  { assessmentId, linkUrl } (링크만, 파일 업로드 없음)
  * Response: ApiResponse<SubmissionResult>  /  마감 후, 채점 후면 실패 응답 (서버가 400으로 거절)
  */
-export const submitAssessment = (assessmentId: number, body: SubmitBody) =>
-  USE_MOCK ? mock.submitAssessment(assessmentId, body) : server.submitAssessment(assessmentId, body);
+// 파일을 몇 개째 올리는 중인지 (done = 다 올린 수, total = 올릴 파일 수)
+export type UploadProgress = (done: number, total: number) => void;
+
+export const submitAssessment = (assessmentId: number, body: SubmitBody, onProgress?: UploadProgress) =>
+  USE_MOCK
+    ? mock.submitAssessment(assessmentId, body, onProgress)
+    : server.submitAssessment(assessmentId, body, onProgress);
 
 /**
  * 이 수행평가에 내가 제출한 내용 (링크 / 파일)
