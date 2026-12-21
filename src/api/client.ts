@@ -26,9 +26,9 @@ export const TEACHER_USE_MOCK =
 export const FILE_UPLOAD = USE_MOCK || import.meta.env.VITE_FILE_UPLOAD === "true";
 
 // 초대 코드 자리 수 (방 참여 창은 다 입력하면 바로 방을 찾음)
-// - 실제 서버: 숫자 4자리 / 더미 데이터(mock/db.ts): 영문 대문자 + 숫자 6자리
+// - 실제 서버 / 더미 데이터(mock/db.ts) 모두 영문 대문자 + 숫자 6자리
 // - 화면에서 쓸 값은 student.ts / teacher.ts의 INVITE_CODE_LENGTH (각자 USE_MOCK / TEACHER_USE_MOCK 기준)
-export const SERVER_INVITE_CODE_LENGTH = 4;
+export const SERVER_INVITE_CODE_LENGTH = 6;
 export const MOCK_INVITE_CODE_LENGTH = 6;
 
 // 서버가 모든 응답에 공통으로 쓰는 모양
