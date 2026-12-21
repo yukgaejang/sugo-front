@@ -162,7 +162,8 @@ function StudentRoom() {
                 roomId={roomId}
                 questions={qna.data}
                 onChange={qna.setData}
-                moreTo={`/student/room/${roomId}/qna`}
+                // 지금 보고 있는 수행평가를 넘김 → Q&A 페이지의 AI 질문이 그 수행평가를 기본으로 참고
+                moreTo={`/student/room/${roomId}/qna${selected ? `?assessment=${selected.assessmentId}` : ""}`}
               />
             ) : (
               // Q&A만 불러오는 중 / 불러오지 못했을 때 (다시 시도는 Q&A만 다시 요청)

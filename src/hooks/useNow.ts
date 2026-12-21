@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
-// 화면을 열어둔 채 마감 시각이 지나도 "마감"으로 바뀌도록 주기적으로 다시 그림
-// (반환값은 지금 시각 ms. 마감 판단은 utils/date.ts의 isPastDue가 그릴 때마다 Date.now()로 함)
+// intervalMs마다 다시 그리고 지금 시각(ms)을 돌려줌
+// - 방 화면: 열어둔 채 마감 시각이 지나도 "마감"으로 바뀌게 (마감 판단은 utils/date.ts의 isPastDue)
+// - AI 답변 칸: 로딩 경과 시간 / 1분 제한 남은 시간
 export function useNow(intervalMs = 30_000) {
   const [now, setNow] = useState(() => Date.now());
 

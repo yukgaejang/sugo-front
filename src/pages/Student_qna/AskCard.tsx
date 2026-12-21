@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { askAi, checkAiQuota, findSimilarQuestions, markAiDayUsedUp, recordAiUse } from "../../api/ai";
 import { ApiError } from "../../api/client";
-import { createQuestion, type Question } from "../../api/room";
+import { createQuestion, type Assessment, type Question } from "../../api/room";
 import { getUser } from "../../utils/auth";
 import { getErrorMessage } from "../../utils/error";
 import AiPanel, { SparkleIcon, type AiState } from "./AiPanel";
@@ -14,25 +14,34 @@ type Props = {
   questions: Question[] | null; // 왼쪽 목록 (못 불러왔으면 null)
   onAsked: (question: Question) => void; // 질문 등록 성공 → 왼쪽 목록에 추가
   onShowQuestion: (questionId: number) => void; // 비슷한 질문을 누르면 왼쪽 목록에서 펼침
+  assessments: Assessment[]; // AI가 참고할 수행평가 고르기 (못 불러왔으면 [] → 고르는 칸 없이 학급 전체로 물음)
+  initialAssessmentId: number | null; // 방에서 보던 수행평가 (Q&A "전체 보기" 주소의 ?assessment=)
 };
 
 // 하루 제한 / 1분 제한 안내
-const SIMILAR_DAY_LIMIT = "오늘 AI 사용 횟수를 다 써서 비슷한 질문을 찾을 수 없어요. 질문 등록은 할 수 있어요";
+const SIMILAR_DAY_LIMIT = "AI 사용 횟수를 다 써서 비슷한 질문을 찾을 수 없어요. 질문 등록은 할 수 있어요";
 const SIMILAR_MINUTE_LIMIT = "AI를 너무 자주 썼어요. 잠시 뒤에 다시 눌러 주세요";
 
-// 서버 429가 하루 제한인지 (아니면 1분 제한)
+// 서버 429가 어떤 제한인지
+//   day: 내 하루 제한 (최근 24시간 30번) / minute: 내 1분 제한 (5번) / busy: AI 서비스 전체 사용량 초과 (내 횟수와 무관)
 // - 서버가 code를 나눠 주면 code로 구분 (AI_DAILY_LIMIT / AI_MINUTE_LIMIT)
-// - 지금 서버는 둘 다 AI_RATE_LIMITED라 그때는 문구로 구분
-//   ("오늘 AI 사용 횟수를 모두 사용했어요..." / "너무 빠르게 요청했어요. 1분 뒤에...")
-const isDayLimit = (e: ApiError) => {
-  if (e.code === "AI_DAILY_LIMIT") return true;
-  if (e.code === "AI_MINUTE_LIMIT") return false;
-  return /하루|오늘|일일|내일/.test(e.message);
+// - 지금 서버는 셋 다 AI_RATE_LIMITED라 그때는 문구로 구분
+//   ("오늘 AI 사용 횟수를 모두 사용했어요..." / "너무 빠르게 요청했어요. 1분 뒤에..." / "AI 사용량이 많아요...")
+// - 모르는 문구면 busy로 보고 서버 문구를 그대로 보여줌 (횟수를 다 쓴 것으로 잘못 막지 않게)
+const limitKind = (e: ApiError): "day" | "minute" | "busy" => {
+  if (e.code === "AI_DAILY_LIMIT") return "day";
+  if (e.code === "AI_MINUTE_LIMIT") return "minute";
+  if (/하루|오늘|일일|내일/.test(e.message)) return "day";
+  if (/1분|빠르게/.test(e.message)) return "minute";
+  return "busy";
 };
 
 // 오른쪽: 새 질문 입력 + "완료"(비슷한 질문 찾기) + "AI에게 물어보기"(로딩 12~17초) + "질문 등록"
-function AskCard({ roomId, questions, onAsked, onShowQuestion }: Props) {
+function AskCard({ roomId, questions, onAsked, onShowQuestion, assessments, initialAssessmentId }: Props) {
   const [text, setText] = useState("");
+  // AI에게 보낼 수행평가 (null = 학급 전체). 목록에 없는 id(삭제됨 / 아직 못 불러옴)면 학급 전체로 보냄
+  const [scopeId, setScopeId] = useState<number | null>(initialAssessmentId);
+  const scope = assessments.some((a) => a.assessmentId === scopeId) ? scopeId : null;
   const [ai, setAi] = useState<AiState>({ kind: "idle" });
   const [posting, setPosting] = useState(false);
   const [postMessage, setPostMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -62,20 +71,24 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion }: Props) {
     setAi({ kind: "loading", question, startedAt: Date.now() });
 
     try {
-      const res = await askAi(roomId, question, controller.signal);
+      const res = await askAi(roomId, question, scope, controller.signal);
       if (requestRef.current !== id) return;
       setAi({ kind: "answer", question, answer: res.data });
     } catch (e) {
       if (requestRef.current !== id) return;
       if (e instanceof ApiError && e.status === 429) {
-        // 서버 기준으로 횟수 초과 (다른 기기에서 쓴 횟수 포함) - isDayLimit으로 하루 / 1분 구분 (code 먼저, 없으면 문구)
-        if (isDayLimit(e)) {
+        // 서버 기준으로 횟수 초과 (다른 기기에서 쓴 횟수 포함) - limitKind로 구분 (code 먼저, 없으면 문구)
+        const kind = limitKind(e);
+        if (kind === "day") {
           markAiDayUsedUp(user.userId);
           setAi({ kind: "limit", scope: "day" });
-        } else {
-          setAi({ kind: "limit", scope: "minute", retryAt: Date.now() + 60_000 });
+          return;
         }
-        return;
+        if (kind === "minute") {
+          setAi({ kind: "limit", scope: "minute", retryAt: Date.now() + 60_000 });
+          return;
+        }
+        // busy: AI 서비스 사용량 초과 → 서버 문구 + 다시 시도
       }
       setAi({ kind: "error", question, message: getErrorMessage(e, "잠시 뒤에 다시 시도해 주세요") });
     }
@@ -110,13 +123,15 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion }: Props) {
     } catch (e) {
       if (similarRef.current !== id) return;
       if (e instanceof ApiError && e.status === 429) {
-        if (isDayLimit(e)) markAiDayUsedUp(user.userId);
-        return setSimilar({
-          kind: "error",
-          message: isDayLimit(e)
-            ? SIMILAR_DAY_LIMIT
-            : SIMILAR_MINUTE_LIMIT,
-        });
+        const kind = limitKind(e);
+        if (kind === "day") markAiDayUsedUp(user.userId);
+        // busy는 아래에서 서버 문구 그대로
+        if (kind !== "busy") {
+          return setSimilar({
+            kind: "error",
+            message: kind === "day" ? SIMILAR_DAY_LIMIT : SIMILAR_MINUTE_LIMIT,
+          });
+        }
       }
       setSimilar({ kind: "error", message: getErrorMessage(e, "비슷한 질문을 찾지 못했어요. 질문 등록은 할 수 있어요") });
     }
@@ -191,6 +206,25 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion }: Props) {
           </p>
         )}
       </div>
+
+      {/* AI가 어떤 수행평가를 보고 답할지 (마감일 / 설명 등) - 질문 등록에는 쓰지 않음 */}
+      {assessments.length > 0 && (
+        <label className="ai-scope">
+          <span>AI가 참고할 수행평가</span>
+          <select
+            value={scope ?? ""}
+            onChange={(e) => setScopeId(e.target.value === "" ? null : Number(e.target.value))}
+            disabled={aiLoading}
+          >
+            <option value="">학급 전체</option>
+            {assessments.map((a) => (
+              <option key={a.assessmentId} value={a.assessmentId}>
+                {a.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <div className="qna-ask-footer">
         <button
