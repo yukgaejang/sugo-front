@@ -154,7 +154,7 @@ export const getMyRooms = async (): Promise<ApiResponse<MyRoom[]>> => {
   return mapData(res, (list) => list.map((c, i) => toMyRoom(c, ongoing[i].data, subs)));
 };
 
-// 학생 토큰이면 학생으로 참여 (초대 코드 4자리 숫자)
+// 학생 토큰이면 학생으로 참여 (초대 코드 영문 대문자 + 숫자 6자리)
 export const joinRoom = async (inviteCode: string): Promise<ApiResponse<MyRoom>> => {
   const res = await request<ApiResponse<ServerClassroom>>("POST", "/api/classrooms/join", { inviteCode });
   // 참여는 이미 끝났으니 수행평가를 못 받아와도 방 카드는 보여줌 (막 참여해서 제출한 것도 없음)

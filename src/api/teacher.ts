@@ -92,7 +92,7 @@ export const getTeacherRoom = (roomId: number) =>
 /**
  * 방 만들기 (만든 선생님이 담당, 초대 코드는 서버가 생성)
  * 서버: POST /api/classrooms  { name: "2학년 1반 수학" } (학년·반·과목을 이름 하나로 합쳐서 보냄)
- * Response: ApiResponse<TeacherRoom>  (초대 코드는 서버가 만든 4자리)
+ * Response: ApiResponse<TeacherRoom>  (초대 코드는 서버가 만든 영문 대문자 + 숫자 6자리)
  */
 export const createRoom = (body: CreateRoomBody) =>
   TEACHER_USE_MOCK ? mock.createRoom(body) : server.createRoom(body);
