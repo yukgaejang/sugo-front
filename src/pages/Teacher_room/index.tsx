@@ -8,7 +8,8 @@ import DeleteRoomModal from "./DeleteRoomModal";
 import type { Question } from "../../api/room";
 import { answerRoomQuestion, getRoomAssessments, getRoomQuestions, getTeacherRoom } from "../../api/teacher";
 import { useApi } from "../../hooks/useApi";
-import { daysUntil } from "../../utils/date";
+import { useNow } from "../../hooks/useNow";
+import { isPastDue } from "../../utils/date";
 import "./teacherRoom.css";
 import "./teacherPage.css";
 import "./teacherRoomPage.css";
@@ -18,6 +19,8 @@ function TeacherRoomPage() {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
+
+  useNow(); // 화면을 열어둔 채 마감 시각이 지나면 "종료"로 바뀌게 다시 그림
 
   // 방 정보 / 수행평가 / Q&A를 한 번에 불러옴 (방이 바뀌면 다시)
   const { data, error, reload, setData } = useApi(async () => {
@@ -39,7 +42,7 @@ function TeacherRoomPage() {
   }
 
   const { room, assessments, questions } = data;
-  const openCount = assessments.filter((a) => daysUntil(a.dueAt) >= 0).length;
+  const openCount = assessments.filter((a) => !isPastDue(a.dueAt)).length;
 
   const updateQuestions = (update: (prev: Question[]) => Question[]) => {
     setData((prev) => ({ ...prev, questions: update(prev.questions) }));

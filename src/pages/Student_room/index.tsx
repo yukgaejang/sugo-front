@@ -14,12 +14,15 @@ import {
   getScores,
 } from "../../api/room";
 import { useApi } from "../../hooks/useApi";
-import { daysUntil } from "../../utils/date";
+import { useNow } from "../../hooks/useNow";
+import { isPastDue } from "../../utils/date";
 import "./studentRoom.css";
 import "./studentRoomPage.css";
 
 function StudentRoom() {
   const roomId = Number(useParams().id);
+
+  useNow(); // 화면을 열어둔 채 마감 시각이 지나면 "마감" / 제출 막기로 바뀌게 다시 그림
 
   // 방 정보 / 수행평가 / 점수를 한 번에 불러옴 (방이 바뀌면 다시)
   const { data, error, reload, setData } = useApi(async () => {
@@ -63,7 +66,7 @@ function StudentRoom() {
   }
 
   const { room, assessments, scores } = data;
-  const isOpen = (dueAt: string) => daysUntil(dueAt) >= 0;
+  const isOpen = (dueAt: string) => !isPastDue(dueAt);
   const openCount = assessments.filter((a) => isOpen(a.dueAt)).length;
 
   // 보이는 수행평가 = 제출 대상 (처음엔 첫 진행중, 없으면 맨 앞 / 마감된 것은 제출하기 칸이 회색으로 막힘)

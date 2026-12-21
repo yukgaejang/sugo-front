@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { TeacherAssessment } from "../../api/teacher";
-import { daysUntil, formatDateTime } from "../../utils/date";
+import { formatDateTime, isPastDue } from "../../utils/date";
 import DeleteAssessmentModal from "./DeleteAssessmentModal";
 
 type Props = {
@@ -23,7 +23,7 @@ function AssessmentManager({ assessments, onDeleted }: Props) {
   const [deleting, setDeleting] = useState<TeacherAssessment | null>(null); // 삭제 확인 팝업을 연 수행평가
 
   // 마감 안 지났으면 진행중 (진행중 먼저, 그 안에선 마감 빠른 순)
-  const isOpen = (a: TeacherAssessment) => daysUntil(a.dueAt) >= 0;
+  const isOpen = (a: TeacherAssessment) => !isPastDue(a.dueAt);
   const sorted = [...assessments].sort(
     (a, b) => Number(isOpen(b)) - Number(isOpen(a)) || a.dueAt.localeCompare(b.dueAt)
   );

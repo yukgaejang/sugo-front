@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Assessment } from "../../api/room";
-import { daysUntil } from "../../utils/date";
+import { isPastDue } from "../../utils/date";
 import Markdown from "../../components/common/LazyMarkdown";
 import AssessmentHead from "./AssessmentHead";
 
@@ -149,7 +149,7 @@ function AssessmentList({ assessments, selectedId, onSelect, onOpenDetail }: Pro
     assessments.findIndex((a) => a.assessmentId === selectedId)
   );
   const a = assessments[index];
-  const closed = daysUntil(a.dueAt) < 0;
+  const closed = isPastDue(a.dueAt);
 
   return (
     <div className="assessment-wrap">
