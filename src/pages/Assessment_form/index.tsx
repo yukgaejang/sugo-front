@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
-import Markdown from "../../components/common/LazyMarkdown";
 import {
   createAssessment,
   getAssessment,
@@ -12,11 +11,26 @@ import {
   type TeacherRoom,
 } from "../../api/teacher";
 import { useApi } from "../../hooks/useApi";
-import { fromDateTimeInput, toDateTimeInput } from "../../utils/date";
+import { fromDateTimeInput, toDateTimeInput, todayKey } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
+import MarkdownHelp from "./MarkdownHelp";
+import DueDatePicker from "./DueDatePicker";
 import "../Teacher_room/teacherRoom.css";
 import "../Teacher_room/teacherPage.css";
 import "./assessmentForm.css";
+
+const MAX_CONTENT_LENGTH = 10000; // 서버 수행평가 내용 글자 수 제한
+const COUNT_SHOW_FROM = 9000; // 이만큼 쓰면 글자 수를 보여줌
+
+// 내용 아래 글자 수 안내
+// - 넘침: 제한이 생기기 전(백엔드 PR #32)에 등록한 긴 내용을 수정할 때 (maxLength는 이미 있는 글자를 자르지 않음)
+const contentCountText = (length: number) => {
+  const count = `${length.toLocaleString()} / ${MAX_CONTENT_LENGTH.toLocaleString()}자`;
+  const over = length - MAX_CONTENT_LENGTH;
+  if (over > 0) return `${count} · ${over.toLocaleString()}자를 줄여주세요`;
+  if (over === 0) return `최대 ${MAX_CONTENT_LENGTH.toLocaleString()}자까지 쓸 수 있어요`;
+  return count;
+};
 
 // 수행평가 등록: /teacher/room/:id/assessments/new
 // 수행평가 수정: /teacher/assessments/:assessmentId/edit
@@ -70,15 +84,13 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
   // 폼 입력값 (수정이면 기존 값으로, 등록이면 방의 과목 / 방 하나 선택된 상태로 시작)
   const [subject, setSubject] = useState(original?.subject ?? room.subject);
   const [title, setTitle] = useState(original?.title ?? "");
-  const [dueAt, setDueAt] = useState(original ? toDateTimeInput(original.dueAt) : ""); // datetime-local 값
-  // 날짜를 일부만 입력한 상태 (값은 아직 ""이지만 칸에 입력한 글자가 있음 → 안내 문구로 가리지 않음)
-  const [datePartial, setDatePartial] = useState(false);
+  const [dueAt, setDueAt] = useState(original ? toDateTimeInput(original.dueAt) : ""); // "YYYY-MM-DDTHH:mm"
   const [roomIds, setRoomIds] = useState<number[]>([room.roomId]);
   const [description, setDescription] = useState(original?.description ?? "");
-  const [contentTab, setContentTab] = useState<"write" | "preview">("write"); // 내용 작성 / 미리보기
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const showCount = description.length >= COUNT_SHOW_FROM;
 
   // 수정할 때는 대상 반을 바꿀 수 없으므로 그 반만 보여줌
   const roomOptions = isEdit ? [room] : rooms;
@@ -164,36 +176,16 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
             />
           </label>
 
-          <label className="form-field">
+          <div className="form-field">
             <span className="form-label">마감일시</span>
-            {/* 입력칸은 항상 날짜·시간 칸. 날짜 칸은 placeholder를 지원하지 않아서
-                비어 있고 포커스가 없을 때만 안내 문구를 위에 겹쳐 보여줌 (CSS: .date-field) */}
-            <span className="date-field">
-              <input
-                type="datetime-local"
-                value={dueAt}
-                min={isEdit ? undefined : toDateTimeInput(new Date().toISOString())}
-                // 마우스로 누르면 달력을 바로 띄움 (Tab 이동만으로는 열지 않음)
-                onClick={(e) => {
-                  try {
-                    e.currentTarget.showPicker?.();
-                  } catch {
-                    // 지원하지 않거나 막힌 브라우저는 그냥 직접 입력
-                  }
-                }}
-                onChange={(e) => {
-                  setDueAt(e.target.value);
-                  setDatePartial(false);
-                }}
-                onBlur={(e) => setDatePartial(e.currentTarget.validity.badInput)}
-                className={dueAt || datePartial ? "" : "empty"}
-                aria-label="마감일시"
-              />
-              <span className="date-placeholder" aria-hidden="true">
-                마감일시를 입력하세요
-              </span>
-            </span>
-          </label>
+            {/* 브라우저 기본 날짜 창 대신 우리 색 달력 + 시간 선택 (DueDatePicker.tsx) */}
+            <DueDatePicker
+              value={dueAt}
+              onChange={setDueAt}
+              minDate={isEdit ? undefined : todayKey()}
+              placeholder="마감일시를 입력하세요"
+            />
+          </div>
 
           <fieldset className="form-field">
             <legend className="form-label">대상 반</legend>
@@ -225,59 +217,36 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
 
         {/* 오른쪽: 내용 + 등록 버튼 */}
         <div className="form-right">
-          {/* 내용: 마크다운으로 작성, 미리보기 탭에서 학생에게 보일 모양 확인 */}
+          {/* 내용: 마크다운으로 작성 (오른쪽 위 "마크다운 사용법"에서 쓰는 법 / 학생 화면에 보이는 모양 안내) */}
           <div className="form-field form-content">
             <div className="content-head">
-              <label id="assessment-content-label" htmlFor="assessment-content" className="form-label">
+              <label htmlFor="assessment-content" className="form-label">
                 내용
               </label>
-              <div className="content-tabs" role="tablist" aria-label="내용 작성 / 미리보기">
-                {(["write", "preview"] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    role="tab"
-                    id={`assessment-content-tab-${tab}`}
-                    aria-selected={contentTab === tab}
-                    aria-controls={tab === "write" ? "assessment-content" : "assessment-content-preview"}
-                    className={`content-tab ${contentTab === tab ? "selected" : ""}`}
-                    onClick={() => setContentTab(tab)}
-                  >
-                    {tab === "write" ? "작성" : "미리보기"}
-                  </button>
-                ))}
-              </div>
+              <MarkdownHelp />
             </div>
 
-            {/* 두 탭 칸은 항상 두고 안 보이는 쪽만 hidden (탭의 aria-controls가 늘 가리킬 수 있게) */}
             <textarea
               id="assessment-content"
-              role="tabpanel"
-              aria-labelledby="assessment-content-label assessment-content-tab-write"
-              hidden={contentTab !== "write"}
-              placeholder={"내용을 입력하세요 (마크다운 사용 가능)"}
+              placeholder="내용을 입력하세요"
               value={description}
+              maxLength={MAX_CONTENT_LENGTH}
               onChange={(e) => setDescription(e.target.value)}
+              aria-describedby={showCount ? "assessment-content-count" : undefined}
             />
-            <div
-              id="assessment-content-preview"
-              className="content-preview"
-              role="tabpanel"
-              aria-labelledby="assessment-content-label assessment-content-tab-preview"
-              hidden={contentTab !== "preview"}
-            >
-              {/* 마크다운은 미리보기를 열었을 때만 그림 (입력할 때마다 다시 그리지 않게) */}
-              {contentTab === "preview" &&
-                (description.trim() ? (
-                  <Markdown>{description}</Markdown>
-                ) : (
-                  <p className="content-preview-empty">미리볼 내용이 없어요</p>
-                ))}
-            </div>
-
-            <p className="markdown-hint">
-              <code># 제목</code> <code>**굵게**</code> <code>- 목록</code> <code>1. 번호</code>{" "}
-              <code>[링크](주소)</code> <code>`코드`</code>
+            {/* 거의 다 찼을 때만 글자 수 안내 (평소엔 숨김)
+                스크린리더에는 입력칸 설명으로만 연결해서 한 글자마다 읽히지 않게 함 */}
+            {showCount && (
+              <p
+                id="assessment-content-count"
+                className={description.length >= MAX_CONTENT_LENGTH ? "content-count full" : "content-count"}
+              >
+                {contentCountText(description.length)}
+              </p>
+            )}
+            {/* 다 찼을 때만 스크린리더가 한 번 읽어 줌 (화면엔 안 보임, 미리 놓아 둬야 읽힘) */}
+            <p className="sr-only" role="status">
+              {description.length === MAX_CONTENT_LENGTH ? contentCountText(MAX_CONTENT_LENGTH) : ""}
             </p>
           </div>
 

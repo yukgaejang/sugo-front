@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Todo } from "../../api/student";
 import { formatShort } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
+import TodoDeleteModal from "./TodoDeleteModal";
 
 type Props = {
   todos: Todo[];
@@ -15,6 +16,7 @@ function TodoList({ todos, onAdd, onToggle, onDelete }: Props) {
   const [adding, setAdding] = useState(false);
   const [pendingIds, setPendingIds] = useState<number[]>([]); // 체크/삭제 요청 중인 할 일
   const [error, setError] = useState("");
+  const [confirmTodo, setConfirmTodo] = useState<Todo | null>(null); // 삭제할지 묻는 중인 할 일
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,9 +137,7 @@ function TodoList({ todos, onAdd, onToggle, onDelete }: Props) {
                   type="button"
                   className="todo-delete"
                   disabled={pending}
-                  onClick={() =>
-                    runFor(todo.todoId, () => onDelete(todo.todoId), "할 일을 삭제하지 못했습니다")
-                  }
+                  onClick={() => setConfirmTodo(todo)}
                   aria-label="할 일 삭제"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -154,6 +154,19 @@ function TodoList({ todos, onAdd, onToggle, onDelete }: Props) {
             );
           })}
         </ul>
+      )}
+
+      {/* 삭제 버튼 → "이 항목을 삭제하시겠습니까?" → "항목 삭제"를 눌러야 삭제 */}
+      {confirmTodo && (
+        <TodoDeleteModal
+          todo={confirmTodo}
+          onConfirm={() => {
+            const { todoId } = confirmTodo;
+            setConfirmTodo(null);
+            runFor(todoId, () => onDelete(todoId), "할 일을 삭제하지 못했습니다");
+          }}
+          onClose={() => setConfirmTodo(null)}
+        />
       )}
     </section>
   );

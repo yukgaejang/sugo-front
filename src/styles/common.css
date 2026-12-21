@@ -531,6 +531,33 @@
     background-color: #FFFAE6;
 }
 
+/* 되돌릴 수 없는 일(삭제) 버튼 - 방 / 수행평가 / 할 일 삭제 팝업 */
+.danger-button {
+    flex: 1;
+
+    height: 60px;
+
+    border: none;
+    border-radius: 16px;
+
+    background-color: #D23A3A;
+
+    font-size: 16px;
+    font-weight: 600;
+    color: #FFFFFF;
+
+    cursor: pointer;
+}
+
+.danger-button:hover {
+    background-color: #B92F2F;
+}
+
+.danger-button:disabled {
+    background-color: #E6A3A3;
+    cursor: default;
+}
+
 
 /* =========================
    카드 안 에러 문구
@@ -584,4 +611,24 @@
     .room-title h1 {
         font-size: 28px;
     }
+}
+
+
+/* =========================
+   화면엔 안 보이고 스크린리더만 읽는 글 (예: 다 찼을 때 알림)
+========================= */
+
+.sr-only {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+
+    border: 0;
 }

@@ -40,11 +40,20 @@ export type DbSubmission = {
   assessmentId: number;
   studentId: number;
   link: string | null;
+  files?: DbFile[]; // 여러 파일 제출
+  // 예전 저장본(파일 하나)과의 호환용 - 새로 저장할 때는 null (읽을 때는 submissionFiles 사용)
   fileName: string | null;
   fileUrl: string | null;
   submittedAt: string;
   score: number | null;
 };
+
+// 제출 파일: url은 작은 파일이면 파일 내용(data:), 크면 이 탭에서만 열리는 임시 주소(blob:), 저장 공간이 꽉 차서 뺐으면 null
+export type DbFile = { name: string; url: string | null; size: number | null };
+
+// 제출물의 파일 목록 (예전 저장본의 fileName / fileUrl도 읽음)
+export const submissionFiles = (s: DbSubmission): DbFile[] =>
+  s.files ?? (s.fileName ? [{ name: s.fileName, url: s.fileUrl, size: null }] : []);
 
 export type DbAnswer = { answerId: number; authorId: number; content: string; createdAt: string };
 
@@ -101,11 +110,38 @@ const loadDb = () => {
   }
 };
 
+const writeDb = () => localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: STORAGE_VERSION, lastId, db }));
+
+// 제출 파일 내용(data:)을 빼고 이름 / 크기만 남김 → 빼낸 게 있으면 true
+const dropSavedFileContents = () => {
+  let dropped = false;
+  for (const s of db.submissions) {
+    for (const f of s.files ?? []) {
+      if (f.url?.startsWith("data:")) {
+        f.url = null;
+        dropped = true;
+      }
+    }
+    if (s.fileUrl?.startsWith("data:")) {
+      s.fileUrl = null;
+      dropped = true;
+    }
+  }
+  return dropped;
+};
+
 const saveDb = () => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: STORAGE_VERSION, lastId, db }));
+    writeDb();
   } catch {
-    // 저장 공간이 꽉 찼거나 막혀 있으면 이번 화면에서만 유지
+    // 저장 공간이 꽉 차면 제출 파일 내용을 빼고 다시 저장 (안 그러면 그 뒤 Q&A / 채점 등 모든 변경이 저장 안 됨)
+    try {
+      if (!dropSavedFileContents()) throw new Error();
+      writeDb();
+      console.warn("[더미 db] 저장 공간이 꽉 차서 제출 파일 내용을 빼고 저장했어요 (파일 이름 / 크기는 남음)");
+    } catch {
+      console.warn("[더미 db] localStorage에 저장하지 못했어요. 이번 화면에서만 유지돼요");
+    }
   }
 };
 
@@ -128,6 +164,9 @@ export const authorName = (userId: number) => {
   if (!user) return "알 수 없음";
   return user.role === "TEACHER" ? `${user.name} 선생님` : user.name;
 };
+
+// 선생님이 쓴 글인지 (Q&A "답변 완료" 표시용)
+export const isTeacherUser = (userId: number) => db.users.find((u) => u.userId === userId)?.role === "TEACHER";
 
 export const userName = (userId: number) =>
   db.users.find((u) => u.userId === userId)?.name ?? "알 수 없음";

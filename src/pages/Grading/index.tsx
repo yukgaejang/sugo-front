@@ -8,6 +8,7 @@ import { useApi } from "../../hooks/useApi";
 import { formatDateTime, formatFullDateTime } from "../../utils/date";
 import "../Teacher_room/teacherRoom.css";
 import "./grading.css";
+import SubmissionItems from "./SubmissionItems";
 
 function Grading() {
   const assessmentId = Number(useParams().assessmentId);
@@ -89,17 +90,7 @@ function Grading() {
                     <tr key={s.submissionId}>
                       <td>{s.studentName}</td>
                       <td className="submission-cell">
-                        {s.link ? (
-                          <a href={s.link} target="_blank" rel="noopener noreferrer">
-                            {s.link}
-                          </a>
-                        ) : s.fileUrl ? (
-                          <a href={s.fileUrl} target="_blank" rel="noopener noreferrer">
-                            {s.fileName}
-                          </a>
-                        ) : (
-                          <span className="file-text">{s.fileName}</span>
-                        )}
+                        <SubmissionItems submission={s} />
                       </td>
                       <td className="date-cell">{formatFullDateTime(s.submittedAt)}</td>
                       <td className="score-col">

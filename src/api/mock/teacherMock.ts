@@ -18,6 +18,7 @@ import {
   nextId,
   ok,
   roomTitle,
+  submissionFiles,
   userName,
   type DbAssessment,
   type DbRoom,
@@ -50,12 +51,30 @@ const toTeacherAssessment = (a: DbAssessment): TeacherAssessment => {
   };
 };
 
+// 더미 제출 파일(data: 주소)은 브라우저가 새 창으로 여는 걸 막아서, 열 수 있는 임시 주소(blob:)로 바꿔서 줌
+// 같은 파일은 한 번 만든 주소를 다시 씀 (채점 목록을 다시 불러올 때마다 blob이 쌓이지 않게, 탭을 닫으면 정리됨)
+const blobUrls = new Map<string, string>();
+const openableUrl = (url: string | null) => {
+  if (!url?.startsWith("data:")) return url;
+  const cached = blobUrls.get(url);
+  if (cached) return cached;
+  try {
+    const [head, body] = url.split(",", 2);
+    const type = head.match(/^data:([^;]*)/)?.[1] || "application/octet-stream";
+    const bytes = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+    const blobUrl = URL.createObjectURL(new Blob([bytes], { type }));
+    blobUrls.set(url, blobUrl);
+    return blobUrl;
+  } catch {
+    return null;
+  }
+};
+
 const toSubmission = (s: DbSubmission): Submission => ({
   submissionId: s.submissionId,
   studentName: userName(s.studentId),
   link: s.link,
-  fileName: s.fileName,
-  fileUrl: s.fileUrl,
+  files: submissionFiles(s).map((f) => ({ name: f.name, url: openableUrl(f.url) })),
   submittedAt: s.submittedAt,
   score: s.score,
 });

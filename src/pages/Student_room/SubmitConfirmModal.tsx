@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { submitAssessment, type Assessment } from "../../api/room";
+import { submitAssessment, type Assessment, type SubmittedFile } from "../../api/room";
 import { formatDateTime } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
 import { useModal } from "../../hooks/useModal";
@@ -7,12 +7,14 @@ import { useModal } from "../../hooks/useModal";
 type Props = {
   target: Assessment;
   link: string;
-  file: File | null;
+  files: File[];
+  keptFiles: SubmittedFile[]; // 제출 취소 뒤 서버에 남아 있던 파일 중 그대로 낼 것
   onDone: () => void; // 제출 성공
   onClose: () => void;
 };
 
-function SubmitConfirmModal({ target, link, file, onDone, onClose }: Props) {
+function SubmitConfirmModal({ target, link, files, keptFiles, onDone, onClose }: Props) {
+  const fileNames = [...keptFiles.map((f) => f.name), ...files.map((f) => f.name)];
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
@@ -28,7 +30,8 @@ function SubmitConfirmModal({ target, link, file, onDone, onClose }: Props) {
     try {
       await submitAssessment(target.assessmentId, {
         link: link || undefined,
-        file: file ?? undefined,
+        files,
+        keepFileIds: keptFiles.flatMap((f) => (f.fileId === undefined ? [] : [f.fileId])),
       });
       setDone(true);
       onDone();
@@ -80,10 +83,16 @@ function SubmitConfirmModal({ target, link, file, onDone, onClose }: Props) {
                   <dd className="ellipsis">{link}</dd>
                 </>
               )}
-              {file && (
+              {fileNames.length > 0 && (
                 <>
-                  <dt>파일</dt>
-                  <dd className="ellipsis">{file.name}</dd>
+                  <dt>파일 {fileNames.length}개</dt>
+                  <dd>
+                    {fileNames.map((name, i) => (
+                      <span key={`${name}-${i}`} className="submit-summary-file">
+                        {name}
+                      </span>
+                    ))}
+                  </dd>
                 </>
               )}
             </dl>

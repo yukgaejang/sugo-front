@@ -8,6 +8,26 @@
     padding: 24px 22px;
 }
 
+/* 오른쪽 위 "전체 보기 ›" (학생 방 → Q&A 페이지) */
+.qna-card {
+    position: relative;
+}
+
+.qna-more {
+    position: absolute;
+    top: 30px;
+    right: 28px;
+
+    font-size: 13px;
+    color: #A39E8E;
+    text-decoration: none;
+}
+
+.qna-more:hover {
+    color: #474343;
+    text-decoration: underline;
+}
+
 .qna-title {
     margin-bottom: 18px;
 

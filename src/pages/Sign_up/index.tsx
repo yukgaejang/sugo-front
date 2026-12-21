@@ -17,6 +17,8 @@ function Signup() {
     passwordConfirm: "",
     name: "",
     role: "",
+    agree: false,
+    verified: false,
   });
 
   return (
@@ -33,26 +35,24 @@ function Signup() {
           }`}
         >
 
-          {/* 제목 + 뒤로가기 (1단계에서만) */}
+          {/* 제목 + 뒤로가기: 2단계면 1단계로, 1단계면 로그인으로 */}
           <div className="signup-header">
-            {step === 1 && (
-              <button
-                type="button"
-                className="back-button"
-                onClick={() => navigate("/login")}
-                aria-label="로그인으로 돌아가기"
-              >
-                <svg width="14" height="24" viewBox="0 0 14 24" fill="none">
-                  <path
-                    d="M12 2L2 12l10 10"
-                    stroke="#FFCE01"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-            )}
+            <button
+              type="button"
+              className="back-button"
+              onClick={() => (step === 2 ? setStep(1) : navigate("/login"))}
+              aria-label={step === 2 ? "이전 단계로 돌아가기" : "로그인으로 돌아가기"}
+            >
+              <svg width="14" height="24" viewBox="0 0 14 24" fill="none">
+                <path
+                  d="M12 2L2 12l10 10"
+                  stroke="#FFCE01"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
             <h1 className="login-title">Sign Up</h1>
           </div>
 

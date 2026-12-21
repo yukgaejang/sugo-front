@@ -9,9 +9,12 @@ import type { MarkdownProps } from "./Markdown";
 ========================================================= */
 
 const Markdown = lazy(() => import("./Markdown"));
+// 수학 공식까지 보여주는 버전 (KaTeX가 커서 AI 답변을 처음 볼 때만 따로 받아옴)
+const MathMarkdown = lazy(() => import("./MathMarkdown"));
 
 function LazyMarkdown(props: MarkdownProps) {
-  const { children, className = "", ref } = props;
+  const { children, className = "", ref, math } = props;
+  const Body = math ? MathMarkdown : Markdown;
 
   return (
     <Suspense
@@ -21,7 +24,7 @@ function LazyMarkdown(props: MarkdownProps) {
         </div>
       }
     >
-      <Markdown {...props} />
+      <Body {...props} />
     </Suspense>
   );
 }

@@ -1,4 +1,4 @@
-import { USE_MOCK } from "./client";
+import { FILE_UPLOAD, USE_MOCK } from "./client";
 import * as mock from "./mock/roomMock";
 import * as server from "./studentServer";
 import { fetchRoomQna, postRoomQuestion, postRoomReply } from "./serverCommon";
@@ -37,6 +37,7 @@ export type Answer = {
   answerId: number;
   content: string;
   authorName: string; // 실명 (선생님은 "OOO 선생님")
+  fromTeacher: boolean; // 선생님 답변인지 (Q&A 페이지의 "답변 완료" / "답변 대기")
   createdAt: string; // ISO
 };
 
@@ -62,13 +63,37 @@ export type ScoreItem = {
 // 채점이 끝난 수행평가를 다시 제출하려 할 때 문구
 export const GRADED_MESSAGE = "채점이 끝난 수행평가는 다시 제출할 수 없어요";
 
-// 파일 제출 가능 여부 (실제 서버는 링크만 받음 → 더미 데이터일 때만 파일 선택 보임)
-export const CAN_SUBMIT_FILE = USE_MOCK;
+// 마감이 지난 수행평가에 제출 / 제출 취소하려 할 때 문구
+export const CLOSED_MESSAGE = "마감된 수행평가는 제출할 수 없어요";
 
-// 제출할 때 보내는 값 (링크 / 파일 중 하나 이상, 실제 서버는 링크 필수)
+// 파일 제출 칸을 보일지 (실제 서버는 파일 저장소가 준비돼서 VITE_FILE_UPLOAD=true일 때만, client.ts 참고)
+export const CAN_SUBMIT_FILE = FILE_UPLOAD;
+
+// 한 번에 낼 수 있는 파일 수 / 파일 하나 크기 (서버 제한과 같음)
+export const MAX_SUBMIT_FILES = 5;
+export const MAX_SUBMIT_FILE_SIZE = 10 * 1024 * 1024;
+export const FILE_TOO_BIG_MESSAGE = "파일은 하나에 10MB까지 낼 수 있어요";
+
+// 제출할 때 보내는 값 (링크 / 새 파일 / 남겨 둔 파일 중 하나 이상)
 export type SubmitBody = {
   link?: string;
-  file?: File;
+  files?: File[]; // 새로 올릴 파일
+  keepFileIds?: number[]; // 제출 취소 뒤 서버에 남은 파일 중 그대로 낼 것 (실제 서버만, 나머지 남은 파일은 지움)
+};
+
+// 제출한 파일 하나
+export type SubmittedFile = {
+  name: string;
+  url: string | null; // 내려받기 주소 (더미 데이터)
+  fileId?: number; // 실제 서버 파일 번호 → 누를 때 openSubmissionFile로 주소를 받아 엶 (url, fileId 둘 다 없으면 이름만)
+  size: number | null; // 바이트
+};
+
+// 내가 제출한 내용 (제출하기 칸의 미리보기)
+export type MySubmission = {
+  link: string | null;
+  files: SubmittedFile[];
+  submittedAt: string; // ISO
 };
 
 export type SubmissionResult = {
@@ -106,6 +131,22 @@ export const getAssessments = (roomId: number) =>
  */
 export const submitAssessment = (assessmentId: number, body: SubmitBody) =>
   USE_MOCK ? mock.submitAssessment(assessmentId, body) : server.submitAssessment(assessmentId, body);
+
+/**
+ * 이 수행평가에 내가 제출한 내용 (링크 / 파일)
+ * 서버: GET /api/submissions/my/{assessmentId}
+ * Response: ApiResponse<MySubmission>  /  제출한 게 없으면 실패 응답
+ */
+export const getMySubmission = (assessmentId: number) =>
+  USE_MOCK ? mock.getMySubmission(assessmentId) : server.getMySubmission(assessmentId);
+
+/**
+ * 제출 취소 - 마감 전, 채점 전에만
+ * 서버: POST /api/submissions/my/{assessmentId}/cancel → 임시 저장(DRAFT)으로 되돌림 (미제출로 보임)
+ * 더미: 내 제출물을 지움
+ */
+export const cancelSubmission = (assessmentId: number) =>
+  USE_MOCK ? mock.cancelSubmission(assessmentId) : server.cancelSubmission(assessmentId);
 
 /* =========================
    Q&A (학생 / 선생님 공용)

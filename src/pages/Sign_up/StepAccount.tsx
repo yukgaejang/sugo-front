@@ -45,7 +45,6 @@ function formatTime(sec: number) {
 function StepAccount({ form, setForm, onNext }: Props) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [agree, setAgree] = useState(false);
   const [showPolicy, setShowPolicy] = useState(false);
 
   const [codeSent, setCodeSent] = useState(false);
@@ -72,7 +71,9 @@ function StepAccount({ form, setForm, onNext }: Props) {
   }, [showPolicy]);
 
   const update = (key: TextKey, value: string) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
+    // 이메일이나 인증번호를 고치면 인증을 다시 해야 함
+    const resetVerified = key === "email" || key === "code";
+    setForm((prev) => ({ ...prev, [key]: value, ...(resetVerified ? { verified: false } : {}) }));
   };
 
   // 독립된 이메일 인증번호 발송 / 재발송 API 연동
@@ -101,13 +102,14 @@ function StepAccount({ form, setForm, onNext }: Props) {
   };
 
   // 인증번호를 이미 발송했으면 발송 버튼 비활성화 (재발송은 아래 "인증번호 재발송" 버튼 사용)
-  const canSendCode = EMAIL_REGEX.test(form.email) && !loading && !codeSent;
+  // 인증을 마친 뒤(2단계에서 돌아온 경우 포함)에도 비활성화
+  const canSendCode = EMAIL_REGEX.test(form.email) && !loading && !codeSent && !form.verified;
   const canNext =
     EMAIL_REGEX.test(form.email) &&
     form.code.trim() !== "" &&
     form.password !== "" &&
     form.passwordConfirm !== "" &&
-    agree &&
+    form.agree &&
     !loading;
 
   // 다음 버튼 클릭 시 인증번호 검증 API 호출
@@ -120,10 +122,17 @@ function StepAccount({ form, setForm, onNext }: Props) {
       return;
     }
 
+    // 이미 인증한 이메일 + 인증번호면 다시 검증하지 않고 넘어감 (2단계에서 돌아온 경우)
+    if (form.verified) {
+      onNext();
+      return;
+    }
+
     setLoading(true);
     try {
       // 인증번호 코드 검증 API 호출
       await verifySignup(form.email, form.code);
+      setForm((prev) => ({ ...prev, verified: true }));
       onNext();
     } catch (error) {
       console.error("인증번호 검증 오류:", error);
@@ -221,8 +230,8 @@ function StepAccount({ form, setForm, onNext }: Props) {
                 value={form.email}
                 onChange={(e) => {
                   update("email", e.target.value.replace(/\s/g, ""));
-                  // 이메일을 고치면 발송 상태 초기화 → 발송 버튼 다시 활성화
-                  if (codeSent) {
+                  // 이메일을 고치면 발송 / 인증 상태 초기화 → 발송 버튼 다시 활성화
+                  if (codeSent || form.verified) {
                     setCodeSent(false);
                     setSecondsLeft(CODE_SECONDS);
                     update("code", "");
@@ -254,11 +263,13 @@ function StepAccount({ form, setForm, onNext }: Props) {
               value={form.code}
               onChange={(e) => update("code", e.target.value)}
             />
-            {codeSent && (
-              <span className="timer">{formatTime(secondsLeft)}</span>
+            {form.verified ? (
+              <span className="timer verified">인증 완료</span>
+            ) : (
+              codeSent && <span className="timer">{formatTime(secondsLeft)}</span>
             )}
           </div>
-          {codeSent && (
+          {codeSent && !form.verified && (
             <button
               type="button"
               className="resend-button"
@@ -332,8 +343,8 @@ function StepAccount({ form, setForm, onNext }: Props) {
           <label className="agree-check">
             <input
               type="checkbox"
-              checked={agree}
-              onChange={(e) => setAgree(e.target.checked)}
+              checked={form.agree}
+              onChange={(e) => setForm((prev) => ({ ...prev, agree: e.target.checked }))}
             />
             <span className="agree-box" />
           </label>

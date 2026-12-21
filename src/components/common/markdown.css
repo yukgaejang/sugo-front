@@ -188,3 +188,18 @@ div.markdown img {
 
     border-radius: 8px;
 }
+
+
+/* 수학 공식 (AI 답변, MathMarkdown) */
+.markdown .katex {
+    font-size: 1.08em;
+}
+
+/* 긴 공식은 칸을 넘지 않고 옆으로 스크롤 */
+.markdown .katex-display {
+    margin: 0.6em 0;
+    padding: 2px 0;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+}
