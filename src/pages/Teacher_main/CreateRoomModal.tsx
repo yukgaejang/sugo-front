@@ -7,6 +7,7 @@ import copyDoneIcon from "../../assets/copy-done.svg";
 import "../../components/common/roomModal.css";
 
 const GRADES = [1, 2, 3];
+const CLASSES = [1, 2, 3, 4];
 
 type Props = {
   onCreated: (room: TeacherRoom) => void; // 만들어지면 바로 목록에 추가
@@ -15,7 +16,7 @@ type Props = {
 
 function CreateRoomModal({ onCreated, onClose }: Props) {
   const [grade, setGrade] = useState<number | null>(null);
-  const [classNum, setClassNum] = useState("");
+  const [classNum, setClassNum] = useState<number | null>(null);
   const [subject, setSubject] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -24,18 +25,16 @@ function CreateRoomModal({ onCreated, onClose }: Props) {
 
   const { handleOverlayClick } = useModal(onClose, !loading);
 
-  const classNumber = Number(classNum);
-  const canSubmit =
-    grade !== null && Number.isInteger(classNumber) && classNumber > 0 && subject.trim() !== "";
+  const canSubmit = grade !== null && classNum !== null && subject.trim() !== "";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit || loading) return;
+    if (!canSubmit || grade === null || classNum === null || loading) return;
 
     setLoading(true);
     setError("");
     try {
-      const res = await createRoom({ grade, classNum: classNumber, subject: subject.trim() });
+      const res = await createRoom({ grade, classNum, subject: subject.trim() });
       setCreated(res.data);
       onCreated(res.data);
     } catch (err) {
@@ -131,16 +130,21 @@ function CreateRoomModal({ onCreated, onClose }: Props) {
                 ))}
               </div>
 
-              <label htmlFor="class-num" className="modal-label">반</label>
-              <input
-                id="class-num"
-                className="modal-underline-input"
-                type="text"
-                inputMode="numeric"
-                placeholder="반을 숫자로 입력하세요 (예: 3)"
-                value={classNum}
-                onChange={(e) => setClassNum(e.target.value.replace(/[^0-9]/g, "").slice(0, 2))}
-              />
+              <p className="modal-label">반</p>
+              <div className="grade-options" role="radiogroup" aria-label="반">
+                {CLASSES.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    role="radio"
+                    aria-checked={classNum === c}
+                    className={`grade-option ${classNum === c ? "selected" : ""}`}
+                    onClick={() => setClassNum(c)}
+                  >
+                    {c}반
+                  </button>
+                ))}
+              </div>
 
               <label htmlFor="room-subject" className="modal-label">과목명</label>
               <input

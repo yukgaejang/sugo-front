@@ -148,7 +148,7 @@
     font-weight: 600;
 }
 
-/* 입력 단계: 학년 선택 */
+/* 입력 단계: 학년 / 반 선택 */
 .create-modal .grade-options {
     gap: calc(10 * var(--u));
 
@@ -174,7 +174,7 @@
     color: #FFFFFF;
 }
 
-/* 입력 단계: 반 / 과목명 밑줄 입력 */
+/* 입력 단계: 과목명 밑줄 입력 */
 .create-modal .modal-underline-input {
     height: calc(36 * var(--u));
     margin-bottom: calc(24 * var(--u));
