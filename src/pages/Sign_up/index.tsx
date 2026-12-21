@@ -17,6 +17,8 @@ function Signup() {
     passwordConfirm: "",
     name: "",
     role: "",
+    agree: false,
+    verified: false,
   });
 
   return (
