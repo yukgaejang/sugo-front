@@ -41,7 +41,7 @@ function StudentRoom() {
   // Q&A는 따로 불러옴 → 실패해도 Q&A 칸에만 에러를 보여주고 나머지(수행평가 / 제출 / 점수)는 그대로 씀
   const qna = useApi(async () => (await getQuestions(roomId)).data, [roomId]);
 
-  // 사용자가 고른 제출 대상 (안 골랐거나 이 방에 없는 id면 아래에서 첫 진행중 수행평가로)
+  // 보고 있는 제출 대상 (처음엔 비어 있다가 아래에서 기본 수행평가로 채움 / 이 방에 없는 id여도 다시 채움)
   const [pickedId, setPickedId] = useState<number | null>(null);
   // "더보기"로 연 수행평가 전체 페이지 (?assessment=id → 브라우저 뒤로가기로도 방으로 돌아옴)
   const [searchParams, setSearchParams] = useSearchParams();
@@ -72,6 +72,10 @@ function StudentRoom() {
   // 보이는 수행평가 = 제출 대상 (처음엔 첫 진행중, 없으면 맨 앞 / 마감된 것은 제출하기 칸이 회색으로 막힘)
   const picked = assessments.find((a) => a.assessmentId === pickedId);
   const selected = picked ?? assessments.find((a) => isOpen(a.dueAt)) ?? assessments[0] ?? null;
+  // 기본으로 정해진 수행평가를 기억 → 열어둔 채 마감 시각이 지나도 다음 수행평가로 넘어가지 않고
+  // "마감"으로 회색 처리된 채 남음 (넘어가면 SubmitForm이 key로 다시 만들어져 쓰던 링크 / 파일이 사라짐)
+  // - 훅이 아니라 렌더 중에 맞춤 (위의 if (!data) return 뒤라 useEffect를 못 씀) → 바로 한 번 더 그림
+  if (!picked && selected) setPickedId(selected.assessmentId);
 
   // 제출이 끝나면 화면에서도 제출 완료로 바꾸고, 점수 확인(미제출 → 채점 전)은 서버에서 다시 받아옴
   const markSubmitted = async (assessmentId: number) => {
