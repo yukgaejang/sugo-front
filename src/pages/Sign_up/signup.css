@@ -149,6 +149,11 @@
     color: #BDBDBD;
 }
 
+/* 인증을 마친 뒤 (2단계에서 돌아와도 유지) */
+.timer.verified {
+    color: #FFCE01;
+}
+
 .resend-button {
     position: absolute;
     left: 0;

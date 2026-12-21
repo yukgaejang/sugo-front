@@ -39,6 +39,16 @@ function JoinRoomModal<T>({
   // 빠르게 입력할 때 이전 조회 결과가 늦게 와서 덮어쓰는 것 방지
   const requestId = useRef(0);
 
+  // 코드로 방 확인: 참여할 수 있으면 방 정보, 아니면 보여줄 오류 문구
+  const check = async (value: string): Promise<ClassInfo | string> => {
+    try {
+      const res = await findByCode(value);
+      return joinedIds.includes(res.data.roomId) ? "이미 참여한 방입니다" : res.data;
+    } catch (e) {
+      return getErrorMessage(e, "클래스를 찾지 못했습니다");
+    }
+  };
+
   const handleChange = async (value: string) => {
     // 영문 대문자 + 숫자만, codeLength 자리까지
     const next = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, codeLength);
@@ -48,33 +58,41 @@ function JoinRoomModal<T>({
 
     const id = ++requestId.current;
 
-    // 자리 수를 다 채우면 바로 확인
+    // 자리 수를 다 채우면 미리 확인 (찾으면 방 이름만 보여주고, 오류는 참여하기를 눌렀을 때 보여줌)
     if (next.length < codeLength) {
       setChecking(false);
       return;
     }
 
     setChecking(true);
-    try {
-      const res = await findByCode(next);
-      if (id !== requestId.current) return;
-
-      if (joinedIds.includes(res.data.roomId)) setError("이미 참여한 방입니다");
-      else setFound(res.data);
-    } catch (e) {
-      if (id !== requestId.current) return;
-      setError(getErrorMessage(e, "클래스를 찾지 못했습니다"));
-    } finally {
-      if (id === requestId.current) setChecking(false);
-    }
+    const result = await check(next);
+    if (id !== requestId.current) return;
+    if (typeof result !== "string") setFound(result);
+    setChecking(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!found || joining) return;
+    if (code.length < codeLength || checking || joining) return;
 
     setJoining(true);
     setError("");
+
+    // 미리 찾은 방이 없으면 여기서 확인하고 오류를 보여줌
+    let room = found;
+    if (!room) {
+      const id = ++requestId.current;
+      const result = await check(code);
+      if (id !== requestId.current) return;
+      if (typeof result === "string") {
+        setError(result);
+        setJoining(false);
+        return;
+      }
+      room = result;
+      setFound(room);
+    }
+
     try {
       const res = await join(code);
       onJoined(res.data);
@@ -133,7 +151,7 @@ function JoinRoomModal<T>({
             {message}
           </p>
 
-          <button type="submit" className="join-button" disabled={!found || joining}>
+          <button type="submit" className="join-button" disabled={code.length < codeLength || checking || joining}>
             {joining ? "참여 중..." : "참여하기"}
           </button>
         </form>
