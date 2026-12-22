@@ -58,3 +58,29 @@ html[data-theme="dark"] .due-day.selected,
 html[data-theme="dark"] .due-day.selected:hover {
   color: #000000;
 }
+
+/* Q&A "답변 완료": 자동 변환에서 초록이 회색으로 빠져서 다시 초록으로 */
+html[data-theme="dark"] .qna-status.done {
+  color: #6FBF78;
+}
+
+/* Q&A 답변 상자: 카드 배경(#1C1C1E)과 구분되게 조금 밝게, 선생님 답변은 초록빛 */
+html[data-theme="dark"] .qna-answer {
+  background-color: #29292D;
+}
+
+html[data-theme="dark"] .qna-answer.teacher {
+  background-color: #1F2E23;
+}
+
+/* 배경색을 안 정한 입력칸은 브라우저 기본 회색(밝음)이 나와서, 카드보다 살짝 어둡게 통일 */
+html[data-theme="dark"] .qna-form input,
+html[data-theme="dark"] .qna-ask-input,
+html[data-theme="dark"] .submit-link {
+  background-color: #131315;
+}
+
+/* 선생님 방 "채점하기": 노란 버튼 위 연회색 글씨가 안 보여서 검정으로 (달력의 고른 날과 같게) */
+html[data-theme="dark"] .teacher-room .yellow-button:not(:disabled) {
+  color: #000000;
+}
