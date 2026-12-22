@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { askAi, checkAiQuota, findSimilarQuestions, markAiDayUsedUp, recordAiUse } from "../../api/ai";
 import { ApiError } from "../../api/client";
 import { createQuestion, type Assessment, type Question } from "../../api/room";
@@ -53,6 +53,21 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion, assessments, init
 
   const content = text.trim();
   const aiLoading = ai.kind === "loading";
+
+  // 입력칸 높이를 글 길이에 맞춤 (CSS의 min-height ~ max-height 사이, 넘치면 안에서 스크롤)
+  // - 짧을 땐 작게 → 아래 AI 답변 칸이 넓게 보임 / 창 폭이 바뀌면 줄 수가 달라지니 그때도 다시 맞춤
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.height = "auto"; // 먼저 줄여야 글을 지웠을 때도 작아짐
+      el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`; // + 위아래 테두리
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [text]);
 
   const ask = async (question: string) => {
     const user = getUser();
@@ -175,6 +190,7 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion, assessments, init
 
       <div className="qna-ask-field">
         <textarea
+          ref={inputRef}
           className="qna-ask-input"
           placeholder="무엇이 궁금한가요?"
           value={text}

@@ -240,8 +240,10 @@
     display: block;
 
     width: 100%;
-    height: calc(236 * var(--px));
-    min-height: 120px;
+    /* 높이는 AskCard가 글 길이에 맞춰 정함 (짧으면 두 줄 정도, 길면 max-height까지 늘다가 안에서 스크롤) */
+    min-height: max(calc(120 * var(--px)), 104px);
+    max-height: max(calc(236 * var(--px)), 180px);
+    overflow-y: auto;
     padding: calc(22 * var(--px)) calc(22 * var(--px)) max(calc(54 * var(--px)), 46px);
 
     border: 1.5px solid #EEEADC;
@@ -528,7 +530,7 @@
 ========================= */
 
 .ai-panel {
-    padding: calc(22 * var(--px)) calc(24 * var(--px));
+    padding: calc(26 * var(--px)) calc(30 * var(--px));
 
     border-radius: calc(12 * var(--px));
     background-color: #FCF8E8;
@@ -545,7 +547,7 @@
     align-items: center;
     gap: calc(6 * var(--px));
 
-    font-size: max(calc(13 * var(--px)), 12px);
+    font-size: max(calc(16 * var(--px)), 14px);
     font-weight: 600;
     color: #6B6553;
 }
@@ -557,7 +559,7 @@
     background: none;
 
     font-family: inherit;
-    font-size: max(calc(11 * var(--px)), 11px);
+    font-size: max(calc(14 * var(--px)), 13px);
     color: #B5AE9A;
 
     cursor: pointer;
@@ -571,7 +573,7 @@
     margin-top: calc(10 * var(--px));
     overflow: hidden;
 
-    font-size: max(calc(12 * var(--px)), 11px);
+    font-size: max(calc(14 * var(--px)), 13px);
     color: #A39E8E;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -580,22 +582,22 @@
 .ai-answer {
     margin-top: calc(14 * var(--px));
 
-    font-size: max(calc(13 * var(--px)), 13px);
-    line-height: 1.7;
+    font-size: max(calc(17 * var(--px)), 15px);
+    line-height: 1.75;
     color: #474343;
 }
 
 .ai-notice {
     margin-top: calc(14 * var(--px));
 
-    font-size: max(calc(11 * var(--px)), 11px);
+    font-size: max(calc(13 * var(--px)), 12px);
     color: #A39E8E;
 }
 
 .ai-error-title {
     margin-top: calc(12 * var(--px));
 
-    font-size: max(calc(13 * var(--px)), 12px);
+    font-size: max(calc(16 * var(--px)), 14px);
     font-weight: 600;
     color: #C0392B;
 }
@@ -603,7 +605,7 @@
 .ai-error-desc {
     margin-top: calc(6 * var(--px));
 
-    font-size: max(calc(13 * var(--px)), 12px);
+    font-size: max(calc(15 * var(--px)), 14px);
     line-height: 1.6;
     color: #6B6553;
 }
@@ -631,7 +633,7 @@
 
     margin-top: calc(16 * var(--px));
 
-    font-size: max(calc(14 * var(--px)), 13px);
+    font-size: max(calc(16 * var(--px)), 14px);
     font-weight: 500;
     color: #474343;
 }
@@ -712,7 +714,7 @@
 .ai-wait {
     margin-top: calc(16 * var(--px));
 
-    font-size: max(calc(11 * var(--px)), 11px);
+    font-size: max(calc(13 * var(--px)), 12px);
     color: #B5AE9A;
 }
 
@@ -775,7 +777,7 @@
     }
 
     .qna-page .qna-ask-input {
-        height: min(calc(236 * var(--px)), 26vh);
+        max-height: max(min(calc(236 * var(--px)), 26vh), 104px);
     }
 
     .qna-page .qna-ask-body {
