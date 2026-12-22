@@ -43,28 +43,25 @@ function QuestionDeleteModal({ roomId, question, onDeleted, onClose }: Props) {
         aria-describedby="question-delete-desc"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="question-delete-title" className="modal-title">
-          이 질문을 삭제할까요?
+        <h2 id="question-delete-title" className="question-delete-title">
+          질문을 삭제할까요?
         </h2>
-        <p id="question-delete-desc" className="question-delete-text">
-          {question.content}
+        <p id="question-delete-desc" className="question-delete-desc">
+          {question.answers.length > 0 ? "달린 답변도 함께 사라지며 되돌릴 수 없어요." : "삭제하면 되돌릴 수 없어요."}
         </p>
-        {question.answers.length > 0 && (
-          <p className="question-delete-note">달린 답변 {question.answers.length}개도 같이 삭제돼요</p>
-        )}
         {error && (
           <p className="inline-error" role="alert">
             {error}
           </p>
         )}
 
-        <div className="modal-actions">
+        <div className="question-delete-actions">
           {/* 잘못 눌러도 지워지지 않게 처음엔 "취소"에 포커스 */}
-          <button type="button" className="cancel-button" onClick={onClose} disabled={loading} autoFocus>
+          <button type="button" className="question-delete-cancel" onClick={onClose} disabled={loading} autoFocus>
             취소
           </button>
-          <button type="button" className="danger-button" onClick={handleConfirm} disabled={loading}>
-            {loading ? "삭제 중..." : "삭제"}
+          <button type="button" className="question-delete-confirm" onClick={handleConfirm} disabled={loading}>
+            {loading ? "삭제 중..." : "삭제하기"}
           </button>
         </div>
       </div>
