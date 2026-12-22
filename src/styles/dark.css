@@ -44,3 +44,16 @@ html[data-theme="dark"] [stroke="#000000"] {
 html[data-theme="dark"] [stroke="#C4C4C4"] {
   stroke: #6E6E76;
 }
+
+/* 달력에서 고른 날(노란 칸): 글씨를 검정으로 (어두운 화면에선 흰 / 회색 글씨가 노란 칸에서 잘 안 보임)
+   마감일 고르는 달력(수행평가 등록)도 같은 노란 칸이라 같이 */
+html[data-theme="dark"] .day.selected,
+html[data-theme="dark"] .day.selected:hover,
+html[data-theme="dark"] .student-home .day.selected,
+html[data-theme="dark"] .student-home .day.selected:hover,
+html[data-theme="dark"] .teacher-main .day.selected,
+html[data-theme="dark"] .teacher-main .day.selected:hover,
+html[data-theme="dark"] .due-day.selected,
+html[data-theme="dark"] .due-day.selected:hover {
+  color: #000000;
+}
