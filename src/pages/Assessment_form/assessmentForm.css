@@ -49,7 +49,7 @@
     padding: 0;
 
     border: none;
-    border-bottom: 2px solid #DBD5C2;
+    border-bottom: var(--line-2) solid #DBD5C2;
 
     outline: none;
 
@@ -105,7 +105,7 @@
     min-height: 360px;
     padding: 22px 24px;
 
-    border: 1.5px solid #EEEADC;
+    border: var(--line-1-5) solid #EEEADC;
     border-radius: 16px;
 
     outline: none;
@@ -225,7 +225,7 @@
 .assessment-form-page .form-field input[type="text"] {
     height: calc(34 * var(--px));
 
-    border-bottom: 2px solid #DBD5C2;
+    border-bottom: var(--line-2) solid #DBD5C2;
 
     font-size: max(calc(17 * var(--px)), 15px);
     font-weight: 500;
@@ -261,7 +261,7 @@
     padding: calc(4 * var(--px)) 0;
 
     border: none;
-    border-bottom: 2px solid #DBD5C2;
+    border-bottom: var(--line-2) solid #DBD5C2;
     background: none;
 
     font-family: inherit;
@@ -312,7 +312,7 @@
 
     padding: calc(22 * var(--px));
 
-    border: 2px solid #F0E9DB;
+    border: var(--line-2) solid #F0E9DB;
     border-radius: calc(20 * var(--px));
     background-color: #FFFFFF;
     box-shadow: 0 12px 32px rgba(71, 67, 67, 0.12);
@@ -400,7 +400,7 @@
 .due-day {
     aspect-ratio: 1;
 
-    border: 2px solid transparent;
+    border: var(--line-2) solid transparent;
     border-radius: 7px;
     background: none;
 
@@ -612,7 +612,7 @@
     width: calc(28 * var(--px));
     height: calc(28 * var(--px));
 
-    border: 2px solid #F0E9DB;
+    border: var(--line-2) solid #F0E9DB;
     border-radius: calc(8 * var(--px));
 }
 
@@ -640,7 +640,7 @@
     min-height: 0;
     padding: calc(24 * var(--px)) calc(28 * var(--px));
 
-    border: 2px solid #F0E9DB;
+    border: var(--line-2) solid #F0E9DB;
     border-radius: calc(20 * var(--px));
 
     resize: none;
