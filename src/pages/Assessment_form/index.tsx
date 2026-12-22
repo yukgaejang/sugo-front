@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
@@ -13,6 +13,7 @@ import {
 import { useApi } from "../../hooks/useApi";
 import { fromDateTimeInput, toDateTimeInput, todayKey } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
+import Markdown from "../../components/common/LazyMarkdown";
 import MarkdownHelp from "./MarkdownHelp";
 import DueDatePicker from "./DueDatePicker";
 import "../Teacher_room/teacherRoom.css";
@@ -91,6 +92,8 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const showCount = description.length >= COUNT_SHOW_FROM;
+  // 미리보기는 한 박자 늦게 그려도 되니, 글이 길어도 입력이 버벅이지 않게 미룸
+  const previewText = useDeferredValue(description);
 
   // 수정할 때는 대상 반을 바꿀 수 없으므로 그 반만 보여줌
   const roomOptions = isEdit ? [room] : rooms;
@@ -244,6 +247,17 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
                 {contentCountText(description.length)}
               </p>
             )}
+            {/* 미리보기: 쓰는 대로 학생 화면에 보일 모양 (마크다운이 잘 적용됐는지 바로 확인) */}
+            <section className="content-preview" aria-label="학생 화면 미리보기">
+              <p className="content-preview-title">미리보기 · 학생 화면에 이렇게 보여요</p>
+              <div className="content-preview-body">
+                {previewText.trim() ? (
+                  <Markdown>{previewText}</Markdown>
+                ) : (
+                  <p className="content-preview-empty">내용을 쓰면 여기에 바로 보여요</p>
+                )}
+              </div>
+            </section>
             {/* 다 찼을 때만 스크린리더가 한 번 읽어 줌 (화면엔 안 보임, 미리 놓아 둬야 읽힘) */}
             <p className="sr-only" role="status">
               {description.length === MAX_CONTENT_LENGTH ? contentCountText(MAX_CONTENT_LENGTH) : ""}
