@@ -1755,6 +1755,9 @@ html[data-theme="dark"] .teacher-main .todo-title {
 html[data-theme="dark"] .teacher-main .todo-due {
   color: #898992;
 }
+html[data-theme="dark"] .teacher-main .todo-card.pager-content .empty-state p {
+  color: #7B7B85;
+}
 
 /* pages/Teacher_room/teacherPage.css */
 html[data-theme="dark"] .teacher-page .room-title h1 {
