@@ -25,7 +25,7 @@ function TodoList({ todos, selectedDate, onAdd, onToggle, onDelete }: Props) {
   const title = selectedDate === todayKey() ? "오늘의 할 일" : `${formatShort(selectedDate)} 할 일`;
   const [text, setText] = useState("");
   const [adding, setAdding] = useState(false);
-  const [pendingIds, setPendingIds] = useState<number[]>([]); // 체크/삭제 요청 중인 할 일
+  const [pendingIds, setPendingIds] = useState<number[]>([]); // 체크 요청 중인 할 일
   const [error, setError] = useState("");
   const [confirmTodo, setConfirmTodo] = useState<Todo | null>(null); // 삭제할지 묻는 중인 할 일
 
@@ -46,7 +46,7 @@ function TodoList({ todos, selectedDate, onAdd, onToggle, onDelete }: Props) {
     }
   };
 
-  // 체크 / 삭제 공통: 요청 중에는 같은 항목을 또 누르지 못하게 막음
+  // 체크: 요청 중에는 같은 항목을 또 누르지 못하게 막음 (삭제는 팝업이 요청 중 / 실패를 보여줌)
   const runFor = async (todoId: number, action: () => Promise<void>, fallback: string) => {
     if (pendingIds.includes(todoId)) return;
 
@@ -167,15 +167,12 @@ function TodoList({ todos, selectedDate, onAdd, onToggle, onDelete }: Props) {
         </ul>
       )}
 
-      {/* 삭제 버튼 → "이 항목을 삭제하시겠습니까?" → "항목 삭제"를 눌러야 삭제 */}
+      {/* 삭제 버튼 → "할 일을 삭제할까요?" → "삭제하기"를 눌러야 삭제
+          (다른 삭제 팝업과 같게: 요청 중엔 팝업에 "삭제 중...", 실패하면 팝업 안에 문구, 성공하면 닫힘) */}
       {confirmTodo && (
         <TodoDeleteModal
           todo={confirmTodo}
-          onConfirm={() => {
-            const { todoId } = confirmTodo;
-            setConfirmTodo(null);
-            runFor(todoId, () => onDelete(todoId), "할 일을 삭제하지 못했습니다");
-          }}
+          onConfirm={() => onDelete(confirmTodo.todoId)}
           onClose={() => setConfirmTodo(null)}
         />
       )}

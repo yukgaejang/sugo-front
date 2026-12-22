@@ -10,6 +10,7 @@ import TeacherRoom from "./pages/Teacher_room";
 import TeacherQna from "./pages/Teacher_qna";
 import AssessmentForm from "./pages/Assessment_form";
 import Grading from "./pages/Grading";
+import Notifications from "./pages/Notifications";
 import RequireRole from "./components/common/RequireRole";
 import { getUser, homePathFor } from "./utils/auth";
 
@@ -33,6 +34,7 @@ function App() {
           <Route path="/student" element={<StudentMain />} />
           <Route path="/student/room/:id" element={<StudentRoom />} />
           <Route path="/student/room/:id/qna" element={<StudentQna />} />
+          <Route path="/student/notifications" element={<Notifications />} />
         </Route>
 
         {/* 선생님 전용 */}
@@ -43,6 +45,7 @@ function App() {
           <Route path="/teacher/room/:id/assessments/new" element={<AssessmentForm />} />
           <Route path="/teacher/assessments/:assessmentId/edit" element={<AssessmentForm />} />
           <Route path="/teacher/assessments/:assessmentId/grade" element={<Grading />} />
+          <Route path="/teacher/notifications" element={<Notifications />} />
         </Route>
 
         <Route path="*" element={<Home />} />

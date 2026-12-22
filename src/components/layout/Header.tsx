@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import logo from "../../assets/su-go 로고.png";
 import { clearAuth, getUser } from "../../utils/auth";
 import { getTheme, setTheme, type Theme } from "../../utils/theme";
+import NotificationBell from "./NotificationBell";
 import "./header.css";
 
 type Props = {
@@ -45,6 +46,8 @@ function Header({ homePath, showName, extraMenu }: Props) {
       )}
 
       <nav className="app-header-menu">
+        {/* 알림 (안 읽은 개수 표시, 누르면 알림 페이지) */}
+        <NotificationBell />
         {/* 다크모드 켜고 끄기: 밝을 땐 "다크모드"(달), 어두울 땐 "화이트모드"(해) */}
         <button type="button" className="theme-toggle" onClick={toggleTheme}>
           {theme === "dark" ? (

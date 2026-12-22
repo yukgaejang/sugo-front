@@ -90,3 +90,18 @@ html[data-theme="dark"] .submit-link {
 html[data-theme="dark"] .teacher-room .yellow-button:not(:disabled) {
   color: #000000;
 }
+
+/* 알림 페이지 칩: 고른 칩(밝을 땐 검은 칩)은 어두운 화면에서 노란 칩 + 검은 글씨, 나머지 칩은 카드보다 조금 밝게 */
+html[data-theme="dark"] .noti-chip {
+  background-color: #2A2A2E;
+}
+html[data-theme="dark"] .noti-chip:hover {
+  background-color: #34343A;
+}
+html[data-theme="dark"] .noti-chip.active {
+  background-color: #D8B523;
+  color: #111113;
+}
+html[data-theme="dark"] .noti-chip.active .noti-chip-count {
+  color: #3A2E05;
+}
