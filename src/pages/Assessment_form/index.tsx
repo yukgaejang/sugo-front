@@ -247,8 +247,9 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
                 {contentCountText(description.length)}
               </p>
             )}
-            {/* 미리보기: 쓰는 대로 학생 화면에 보일 모양 (마크다운이 잘 적용됐는지 바로 확인) */}
-            <section className="content-preview" aria-label="학생 화면 미리보기">
+            {/* 미리보기: 쓰는 대로 학생 화면에 보일 모양 (마크다운이 잘 적용됐는지 바로 확인)
+                화면 낭독기가 입력한 내용을 한 번 더 읽지 않게 숨김 (내용은 입력칸에서 이미 읽힘) */}
+            <section className="content-preview" aria-hidden="true">
               <p className="content-preview-title">미리보기 · 학생 화면에 이렇게 보여요</p>
               <div className="content-preview-body">
                 {previewText.trim() ? (
