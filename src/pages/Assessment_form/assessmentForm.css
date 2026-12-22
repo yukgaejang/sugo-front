@@ -466,7 +466,7 @@
 
     padding-left: calc(20 * var(--px));
 
-    border-left: 2px dashed #F0E9DB;
+    border-left: var(--line-2) dashed #F0E9DB;
 }
 
 .due-time-label {
@@ -571,7 +571,7 @@
     .due-time {
         padding: 14px 0 0;
 
-        border-top: 2px dashed #F0E9DB;
+        border-top: var(--line-2) dashed #F0E9DB;
         border-left: none;
     }
 

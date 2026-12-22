@@ -246,7 +246,7 @@
     height: calc(72 * var(--px));
     padding: 0 calc(18 * var(--px));
 
-    border: 2px dashed #E6DCC4; /* 점선 */
+    border: var(--line-2) dashed #E6DCC4; /* 점선 */
     border-radius: calc(10 * var(--px));
 
     font-size: calc(16 * var(--px));

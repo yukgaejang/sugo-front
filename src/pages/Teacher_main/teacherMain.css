@@ -149,7 +149,7 @@
     margin-top: calc(20 * var(--px));
     padding-top: calc(20 * var(--px));
 
-    border-top: 2px dashed #EFE7D8;
+    border-top: var(--line-2) dashed #EFE7D8;
 }
 
 .teacher-main .detail-date {
