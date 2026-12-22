@@ -17,6 +17,17 @@ const EXAMPLES = [
   { code: "> 인용문", view: <span className="md-help-quote">인용문</span> },
   { code: "[링크](주소)", view: <span className="md-help-link">링크</span> },
   { code: "`코드`", view: <code className="md-help-code">코드</code> },
+  { code: "~~취소선~~", view: <del className="md-help-del">취소선</del> },
+  { code: "- [ ] 할 일", view: <span className="md-help-check">할 일</span> },
+  { code: "---", view: <span className="md-help-hr" aria-label="구분선" /> },
+  { code: "| 칸 | 칸 |", view: <span className="md-help-note">표 (둘째 줄에 |---|---|)</span> },
+  { code: "```js", view: <span className="md-help-note">코드 블록 (언어를 쓰면 색칠, ```로 닫기)</span> },
+  { code: "$x^2$", view: <span>x<sup>2</sup> (수학 공식)</span> },
+  { code: "<u>밑줄</u>", view: <u>밑줄</u> },
+  { code: "<mark>형광펜</mark>", view: <mark className="md-help-mark">형광펜</mark> },
+  { code: "H<sub>2</sub>O", view: <span>H<sub>2</sub>O</span> },
+  { code: "<details>", view: <span className="md-help-note">접기 (&lt;summary&gt;제목&lt;/summary&gt;)</span> },
+  { code: "각주[^1]", view: <span>각주<sup>1</sup> (아래 [^1]: 설명)</span> },
 ];
 
 function MarkdownHelp() {

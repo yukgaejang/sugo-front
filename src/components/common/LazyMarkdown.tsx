@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import type { MarkdownProps } from "./Markdown";
+import { prepareMath } from "./mathText";
 
 /* =========================================================
    마크다운을 필요할 때만 불러오기
@@ -9,11 +10,14 @@ import type { MarkdownProps } from "./Markdown";
 ========================================================= */
 
 const Markdown = lazy(() => import("./Markdown"));
-// 수학 공식까지 보여주는 버전 (KaTeX가 커서 AI 답변을 처음 볼 때만 따로 받아옴)
+// 수학 공식까지 보여주는 버전 (KaTeX가 커서 공식이 있는 글을 처음 볼 때만 따로 받아옴)
 const MathMarkdown = lazy(() => import("./MathMarkdown"));
 
 function LazyMarkdown(props: MarkdownProps) {
-  const { children, className = "", ref, math } = props;
+  const { children, className = "", ref } = props;
+  // math를 안 주면 글을 보고 정함 (수행평가 내용에 공식을 써도 보이게)
+  // (금액 "$5이고 $10"은 공식으로 안 봄 - mathText.ts)
+  const math = props.math ?? prepareMath(children).hasMath;
   const Body = math ? MathMarkdown : Markdown;
 
   return (

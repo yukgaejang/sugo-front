@@ -963,8 +963,11 @@
 
 /* 이렇게 쓰면 / 이렇게 보여요 표 */
 .md-help-table {
+    max-height: min(60vh, calc(520 * var(--px, 1px)));
     margin: 0;
     padding: calc(14 * var(--px, 1px)) calc(24 * var(--px, 1px)) calc(36 * var(--px, 1px));
+
+    overflow-y: auto; /* 항목이 많아서 넘치면 팝업 안에서 스크롤 */
 }
 
 .md-help-cols,
@@ -1071,4 +1074,48 @@
     padding-left: calc(10 * var(--px, 1px));
 
     border-left: calc(3 * var(--px, 1px)) solid #F1D651;
+}
+
+
+/* 사용법 팝업: 새로 넣은 항목들의 "이렇게 보여요" */
+.md-help-del {
+    color: #BDBDBD;
+}
+
+.md-help-check::before {
+    content: "";
+
+    display: inline-block;
+
+    width: 0.85em;
+    height: 0.85em;
+    margin-right: 0.4em;
+
+    border: 1.5px solid #C9C2AE;
+    border-radius: 3px;
+
+    vertical-align: -0.1em;
+}
+
+.md-help-hr {
+    display: block;
+
+    width: 80%;
+    height: 0;
+
+    border-top: 1px solid #DCD3BD;
+}
+
+.md-help-note {
+    font-size: 0.86em;
+    color: #8C8778;
+}
+
+.md-help-mark {
+    padding: 0 0.15em;
+
+    border-radius: 3px;
+
+    background-color: #FFEB99;
+    color: inherit;
 }
