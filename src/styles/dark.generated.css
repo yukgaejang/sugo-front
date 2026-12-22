@@ -975,6 +975,13 @@ html[data-theme="dark"] .student-home .room-item:hover {
 html[data-theme="dark"] .student-home .room-color:has(input:focus-visible) {
   outline-color: #D8B523;
 }
+html[data-theme="dark"] .student-home .room-color-reset {
+  color: #95959D;
+}
+html[data-theme="dark"] .student-home .room-color-reset:hover {
+  background-color: #211E14;
+  color: #B7B7BD;
+}
 html[data-theme="dark"] .student-home .room-subject {
   color: #C8C8CC;
 }

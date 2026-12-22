@@ -14,7 +14,7 @@ const subjectSize = (subject: string) => {
 type Props = {
   rooms: MyRoom[];
   colors: RoomColors; // 학생이 고른 방 색 (없으면 자동 색)
-  onColorChange: (roomId: number, color: string) => void;
+  onColorChange: (roomId: number, color: string | null) => void; // null → 자동 색으로
   onJoined: (room: MyRoom) => void;
 };
 
@@ -89,6 +89,28 @@ function RoomList({ rooms, colors, onColorChange, onJoined }: Props) {
                     aria-label={`${room.subject} 달력 색 고르기`}
                   />
                 </label>
+
+                {/* 직접 고른 색이 있을 때만: 자동 색으로 되돌리기 */}
+                {color && (
+                  <button
+                    type="button"
+                    className="room-color-reset"
+                    onClick={() => onColorChange(room.roomId, null)}
+                    aria-label={`${room.subject} 달력 색을 기본 색으로`}
+                    title="기본 색으로"
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path
+                        d="M3.5 6.5A4.75 4.75 0 1 1 3.3 9.6M3.2 3v3.5h3.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                )}
               </li>
             );
           })}

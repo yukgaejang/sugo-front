@@ -122,7 +122,7 @@ function Calendar({ events, selected, onSelect }: Props) {
               {bars.length > 0 ? (
                 <span className="day-bars" aria-hidden="true">
                   {bars.slice(0, MAX_BARS).map((e) => (
-                    <span key={e.id} className={`day-bar tone-${toneOf(e.tone!)}`} style={colorStyle(e)} />
+                    <span key={e.id} className={`day-bar tone-${toneOf(e.tone!)}${e.color ? " custom" : ""}`} style={colorStyle(e)} />
                   ))}
                   {hasDot && <span className="day-bar-dot" />}
                 </span>
@@ -177,7 +177,7 @@ const colorStyle = (e: CalendarEvent) => (e.color ? { backgroundColor: e.color }
 function ScheduleRow({ item }: { item: CalendarEvent }) {
   return (
     <>
-      <span className={`detail-tone tone-${toneOf(item.tone!)}`} style={colorStyle(item)} aria-hidden="true" />
+      <span className={`detail-tone tone-${toneOf(item.tone!)}${item.color ? " custom" : ""}`} style={colorStyle(item)} aria-hidden="true" />
       <span className="detail-schedule-title">{item.title}</span>
       {item.status && <span className="detail-schedule-status">{item.status}</span>}
     </>
