@@ -71,8 +71,8 @@ export const CAN_SUBMIT_FILE = FILE_UPLOAD;
 
 // 한 번에 낼 수 있는 파일 수 / 파일 하나 크기 (서버 제한과 같음)
 export const MAX_SUBMIT_FILES = 5;
-export const MAX_SUBMIT_FILE_SIZE = 10 * 1024 * 1024;
-export const FILE_TOO_BIG_MESSAGE = "파일은 하나에 10MB까지 낼 수 있어요";
+export const MAX_SUBMIT_FILE_SIZE = 30 * 1024 * 1024;
+export const FILE_TOO_BIG_MESSAGE = "파일은 하나에 30MB까지 낼 수 있어요";
 
 // 제출할 때 보내는 값 (링크 / 새 파일 / 남겨 둔 파일 중 하나 이상)
 export type SubmitBody = {
@@ -129,8 +129,13 @@ export const getAssessments = (roomId: number) =>
  * 서버: POST /api/submissions  { assessmentId, linkUrl } (링크만, 파일 업로드 없음)
  * Response: ApiResponse<SubmissionResult>  /  마감 후, 채점 후면 실패 응답 (서버가 400으로 거절)
  */
-export const submitAssessment = (assessmentId: number, body: SubmitBody) =>
-  USE_MOCK ? mock.submitAssessment(assessmentId, body) : server.submitAssessment(assessmentId, body);
+// 파일을 몇 개째 올리는 중인지 (done = 다 올린 수, total = 올릴 파일 수)
+export type UploadProgress = (done: number, total: number) => void;
+
+export const submitAssessment = (assessmentId: number, body: SubmitBody, onProgress?: UploadProgress) =>
+  USE_MOCK
+    ? mock.submitAssessment(assessmentId, body, onProgress)
+    : server.submitAssessment(assessmentId, body, onProgress);
 
 /**
  * 이 수행평가에 내가 제출한 내용 (링크 / 파일)

@@ -1,6 +1,6 @@
 import { request, type ApiResponse } from "./client";
 import type { Assessment, MySubmission, RoomDetail, ScoreItem, SubmissionResult, SubmitBody } from "./room";
-import { FILE_TOO_BIG_MESSAGE, MAX_SUBMIT_FILE_SIZE, MAX_SUBMIT_FILES } from "./room";
+import { FILE_TOO_BIG_MESSAGE, MAX_SUBMIT_FILE_SIZE, MAX_SUBMIT_FILES, type UploadProgress } from "./room";
 import type { MyRoom, Todo, TodoBody } from "./student";
 import {
   isSubmitted,
@@ -200,7 +200,8 @@ export const getAssessments = async (roomId: number): Promise<ApiResponse<Assess
 
 export const submitAssessment = async (
   assessmentId: number,
-  body: SubmitBody
+  body: SubmitBody,
+  onProgress?: UploadProgress
 ): Promise<ApiResponse<SubmissionResult>> => {
   const files = body.files ?? [];
   const keep = new Set(body.keepFileIds ?? []);
@@ -216,12 +217,18 @@ export const submitAssessment = async (
     await request("DELETE", `/api/submissions/my/${assessmentId}/files/${f.id}`);
   }
 
-  // 2. 새 파일 올리기
-  if (files.length > 0) {
+  // 2. 새 파일 올리기 - 한 번에 하나씩
+  //    여러 개를 한 요청에 담으면 약 100MB가 넘을 때 서버까지 가는 길에 연결이 끊김 (30MB × 5개 = 150MB)
+  //    중간에 실패하면 먼저 올라간 파일은 임시로 남음
+  //    - 바로 다시 제출하면: 1번에서 지우고 새로 올림
+  //    - 나갔다가 다시 들어오면: 제출하기 칸에 "남은 파일"로 채워짐 (SubmitForm) → 빠진 것만 더 골라서 내면 됨
+  for (const [i, f] of files.entries()) {
+    onProgress?.(i, files.length);
     const form = new FormData();
-    files.forEach((f) => form.append("files", f));
+    form.append("files", f);
     await request("POST", `/api/submissions/my/${assessmentId}/files`, form);
   }
+  if (files.length > 0) onProgress?.(files.length, files.length);
 
   // 3. 제출 (파일만 낼 때는 링크 생략)
   const res = await request<ApiResponse<ServerSubmission>>("POST", "/api/submissions", {

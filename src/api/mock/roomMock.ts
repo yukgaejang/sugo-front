@@ -12,6 +12,7 @@ import {
   type ScoreItem,
   type SubmissionResult,
   type SubmitBody,
+  type UploadProgress,
 } from "../room";
 import {
   authorName,
@@ -125,7 +126,7 @@ const toFileUrl = (file: File, savedSoFar: number) =>
         reader.readAsDataURL(file);
       });
 
-export const submitAssessment = async (assessmentId: number, body: SubmitBody) => {
+export const submitAssessment = async (assessmentId: number, body: SubmitBody, onProgress?: UploadProgress) => {
   const user = me();
   if (!user) return loginRequired();
   if (user.role !== "STUDENT") return fail("학생만 제출할 수 있습니다");
@@ -143,7 +144,8 @@ export const submitAssessment = async (assessmentId: number, body: SubmitBody) =
 
   const saved: DbFile[] = [];
   let savedSize = 0;
-  for (const file of files) {
+  for (const [i, file] of files.entries()) {
+    onProgress?.(i, files.length);
     const url = await toFileUrl(file, savedSize);
     if (url.startsWith("data:")) savedSize += file.size;
     saved.push({ name: file.name, url, size: file.size });
