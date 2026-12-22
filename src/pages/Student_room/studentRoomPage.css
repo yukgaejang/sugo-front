@@ -430,26 +430,69 @@
 }
 
 .student-room .score-item {
-    gap: calc(10 * var(--px));
+    flex: none; /* 칸이 좁아도 한 줄씩은 다 보이게 (넘치면 목록이 스크롤) */
+    gap: calc(16 * var(--px));
 
-    padding: calc(16 * var(--px)) calc(6 * var(--px));
+    min-height: max(calc(64 * var(--px)), 52px);
+    padding: calc(12 * var(--px)) calc(6 * var(--px));
 
-    border-bottom: 1px solid #DBD5C2;
+    border-bottom: 1px solid #EEE8D8;
 }
 
+.student-room .score-item:last-child {
+    border-bottom: none;
+}
+
+/* 제목이 길면 한 줄로 자르고 점수 / 상태는 오른쪽에 그대로 */
 .student-room .score-title {
-    font-size: calc(16 * var(--px)); /* Q&A 내용과 같게 */
+    flex: 1 1 auto;
+
+    min-width: 0;
+    overflow: hidden;
+
+    font-size: max(calc(17 * var(--px)), 15px);
     font-weight: 500;
     color: #474343;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
+/* 점수: 숫자는 크게, "점"은 작게 */
 .student-room .score-value {
-    font-size: calc(20 * var(--px)); /* 선생님 방 제출 수 숫자와 같게 */
-    color: #474343;
+    flex: none;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+
+    font-size: max(calc(28 * var(--px)), 22px);
+    font-weight: 700;
+    line-height: 1;
+    color: #333333;
 }
 
+.student-room .score-value small {
+    font-size: max(calc(15 * var(--px)), 13px);
+    font-weight: 600;
+    color: #8C8778;
+}
+
+/* 미제출 / 채점 전: 작은 알약 모양 */
 .student-room .score-pending {
-    font-size: calc(14 * var(--px));
+    flex: none;
+
+    padding: max(calc(5 * var(--px)), 4px) max(calc(12 * var(--px)), 10px);
+
+    border-radius: 999px;
+    background-color: #F3F0E7;
+
+    font-size: max(calc(14 * var(--px)), 13px);
+    font-weight: 600;
+    color: #9C9684;
+}
+
+.student-room .score-pending.waiting {
+    background-color: #FFF4C7;
+    color: #9A7B00;
 }
 
 
@@ -690,13 +733,18 @@
         overflow-y: auto;
     }
 
+    /* 점수 확인: 줄어서 잘리지 않게 내용 높이 그대로 (Q&A가 대신 줄어듦)
+       - 점수가 많으면 오른쪽 칸의 절반까지만 크고 그 안에서 스크롤 */
     .student-room.fit-screen .score-card {
-        flex: 0 1 auto;
+        flex: 0 0 auto;
 
         min-height: 0;
+        max-height: 50%;
     }
 
     .student-room.fit-screen .score-list {
+        flex: 1 1 auto;
+
         min-height: 0;
         overflow-y: auto;
     }

@@ -28,13 +28,19 @@ function ScoreList({ scores }: Props) {
       <ul className="score-list">
         {scores.map((s) => (
           <li key={s.assessmentId} className="score-item">
-            <p className="score-title">{s.title}</p>
+            <p className="score-title" title={s.title}>
+              {s.title}
+            </p>
             {!s.submitted ? (
               <span className="score-pending">미제출</span>
             ) : s.score === null ? (
-              <span className="score-pending">채점 전</span>
+              // 냈는데 아직 채점 전 → 노란색으로 구분
+              <span className="score-pending waiting">채점 전</span>
             ) : (
-              <span className="score-value">{s.score}점</span>
+              <span className="score-value">
+                {s.score}
+                <small>점</small>
+              </span>
             )}
           </li>
         ))}
