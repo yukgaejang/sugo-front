@@ -19,6 +19,12 @@ html[data-theme="dark"] img[alt^="SU-GO"] {
   filter: saturate(0.75) brightness(0.94);
 }
 
+/* 비밀번호 보기 눈 아이콘(그림 파일, 진한 회색)이 어두운 칸에서 안 보임 → 흰색으로
+   (로그인 / 회원가입 / 비밀번호 찾기 공용 .eye-button) */
+html[data-theme="dark"] .eye-button img {
+  filter: brightness(0) invert(0.92);
+}
+
 /* TSX에 바로 적힌 노란 선(회원가입 / 비밀번호 찾기 뒤로가기 화살표)도 같은 탁한 노랑으로 */
 html[data-theme="dark"] [stroke="#FFCE01"] {
   stroke: #D8B523;
