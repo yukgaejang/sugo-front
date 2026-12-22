@@ -68,7 +68,12 @@ function StudentQna() {
 
         <div className="room-layout qna-layout">
           {qna.data ? (
-            <QuestionList questions={qna.data} focus={focus} />
+            <QuestionList
+              roomId={roomId}
+              questions={qna.data}
+              onDeleted={(questionId) => qna.setData((prev) => prev.filter((q) => q.questionId !== questionId))}
+              focus={focus}
+            />
           ) : (
             <section className="card qna-list-card">
               <h2 className="qna-card-title">질문</h2>

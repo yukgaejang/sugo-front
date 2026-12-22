@@ -52,12 +52,13 @@ const accessRoom = (roomId: number): { room: DbRoom; user: DbUser } | string => 
   return { room, user };
 };
 
-const toQuestion = (q: DbQuestion): Question => ({
+const toQuestion = (q: DbQuestion, userId: number): Question => ({
   questionId: q.questionId,
   content: q.content,
   authorName: authorName(q.authorId),
   createdAt: q.createdAt,
   secret: q.secret ?? false,
+  mine: q.authorId === userId,
   answers: q.answers.map((a) => ({
     answerId: a.answerId,
     content: a.content,
@@ -211,7 +212,7 @@ export const getQuestions = (roomId: number) => {
   const access = accessRoom(roomId);
   if (typeof access === "string") return fail(access);
 
-  return ok(db.questions.filter((q) => q.roomId === roomId).map(toQuestion));
+  return ok(db.questions.filter((q) => q.roomId === roomId).map((q) => toQuestion(q, access.user.userId)));
 };
 
 export const createQuestion = (roomId: number, content: string) => {
@@ -227,7 +228,20 @@ export const createQuestion = (roomId: number, content: string) => {
     answers: [],
   };
   db.questions = [...db.questions, question];
-  return ok(toQuestion(question));
+  return ok(toQuestion(question, access.user.userId));
+};
+
+// 서버처럼 작성자 본인 또는 그 방 선생님만 삭제 (답변도 같이 지워짐)
+export const deleteQuestion = (roomId: number, questionId: number) => {
+  const access = accessRoom(roomId);
+  if (typeof access === "string") return fail(access);
+  const question = db.questions.find((q) => q.questionId === questionId && q.roomId === roomId);
+  if (!question) return fail("존재하지 않는 질문입니다");
+  if (question.authorId !== access.user.userId && !access.room.teacherIds.includes(access.user.userId)) {
+    return fail("본인이 작성한 질문만 삭제할 수 있습니다");
+  }
+  db.questions = db.questions.filter((q) => q !== question);
+  return ok(null);
 };
 
 export const createAnswer = (questionId: number, content: string) => {

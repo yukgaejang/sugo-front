@@ -5,13 +5,13 @@ import { useApi } from "../../hooks/useApi";
 import FileRow from "./FileRow";
 import { fileKind, formatSize, linkKind, safeUrl } from "./fileKinds";
 
-// 파일 "내려받기": 더미 데이터는 저장된 주소, 실제 서버는 누를 때 주소를 받아서 엶
+// 파일 "다운로드": 더미 데이터는 저장된 주소, 실제 서버는 누를 때 주소를 받아서 엶
 const fileAction = (f: SubmittedFile) => {
-  if (f.url) return { href: f.url, text: "내려받기", download: f.name };
+  if (f.url) return { href: f.url, text: "다운로드", download: f.name };
   if (f.fileId === undefined) return undefined;
   const fileId = f.fileId;
   return {
-    text: "내려받기",
+    text: "다운로드",
     onClick: () => {
       openSubmissionFile(fileId).catch((e) => alert(getErrorMessage(e, "파일을 열지 못했어요")));
     },
@@ -19,7 +19,7 @@ const fileAction = (f: SubmittedFile) => {
 };
 
 // 제출한 내용 (제출하기 칸에서 입력칸 대신) - 내용을 띄우지 않고 어떤 파일 / 사이트인지만 한 줄씩
-//   [PDF] 보고서.pdf          내려받기
+//   [PDF] 보고서.pdf          다운로드
 //         PDF 문서 · 1.2MB
 function PreviewBody({ submission }: { submission: MySubmission }) {
   const { files, link } = submission;

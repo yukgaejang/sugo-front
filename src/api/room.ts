@@ -1,7 +1,7 @@
 import { FILE_UPLOAD, USE_MOCK } from "./client";
 import * as mock from "./mock/roomMock";
 import * as server from "./studentServer";
-import { fetchRoomQna, postRoomQuestion, postRoomReply } from "./serverCommon";
+import { deleteRoomQna, fetchRoomQna, postRoomQuestion, postRoomReply } from "./serverCommon";
 
 // 방 상세 화면용 API (방 정보 / 수행평가 / 제출 / Q&A / 점수)
 // 방 정보와 Q&A는 학생 / 선생님 화면이 같이 사용 — 서버가 토큰의 역할로 권한을 확인
@@ -48,6 +48,7 @@ export type Question = {
   authorName: string;
   createdAt: string; // ISO
   secret: boolean; // 비밀글 (작성자와 선생님에게만 보임)
+  mine: boolean; // 내가 쓴 질문인지 (삭제 버튼)
   answers: Answer[];
 };
 
@@ -172,6 +173,14 @@ export const getQuestions = (roomId: number) =>
  */
 export const createQuestion = (roomId: number, content: string) =>
   USE_MOCK ? mock.createQuestion(roomId, content) : postRoomQuestion(roomId, content);
+
+/**
+ * 내 질문 삭제 (달린 답변 / 답글도 같이 지워짐)
+ * 서버: DELETE /api/classrooms/{classroomId}/qna/{qnaId} (작성자 본인 또는 학급 선생님만)
+ * Response: ApiResponse<null>
+ */
+export const deleteQuestion = (roomId: number, questionId: number) =>
+  USE_MOCK ? mock.deleteQuestion(roomId, questionId) : deleteRoomQna(roomId, questionId);
 
 /**
  * 답글 등록 (학생) - 선생님 답변은 teacher.ts의 answerRoomQuestion
