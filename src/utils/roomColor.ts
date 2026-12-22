@@ -1,17 +1,13 @@
 // 학생이 방마다 고른 색 (달력의 수행평가 막대 + 방 카드의 색 동그라미)
 // - 이 브라우저에만 저장 (서버에는 안 보냄), 로그인한 사람마다 따로
-// - 안 고른 방은 방 번호로 자동 색(calendar.css의 tone-0 ~ tone-5, 다크 모드 색도 거기서)
+// - 안 고른 방은 시그니처 노란색(#FFCE01, 다크 모드 색은 calendar.css → dark.generated.css)
 
 import { getUser } from "./auth";
 
 export type RoomColors = Record<number, string>; // roomId → "#RRGGBB"
 
-// calendar.css의 tone-0 ~ tone-5와 같은 색 (색 고르는 창을 열 때 처음 보여줄 색)
-const TONES = ["#A24BD1", "#3D7EF0", "#22A86B", "#F07A2E", "#E2508E", "#1FA5B5"];
-export const TONE_COUNT = TONES.length; // 방이 6개보다 많으면 색을 돌려 씀
-
-export const toneOf = (roomId: number) => ((roomId % TONE_COUNT) + TONE_COUNT) % TONE_COUNT;
-export const defaultColorOf = (roomId: number) => TONES[toneOf(roomId)];
+// 안 고른 방의 색 (색 고르는 창을 열 때 처음 보여줄 색, calendar.css / studentHome.css와 같은 색)
+export const DEFAULT_ROOM_COLOR = "#FFCE01";
 
 const storageKey = () => `sugo-room-colors:${getUser()?.userId ?? "guest"}`;
 

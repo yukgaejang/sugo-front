@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { findClassByCode, INVITE_CODE_LENGTH, joinRoom, type MyRoom } from "../../api/student";
 import { formatShort, toKey } from "../../utils/date";
 import JoinRoomModal from "../../components/common/JoinRoomModal";
-import { defaultColorOf, toneOf, type RoomColors } from "../../utils/roomColor";
+import { DEFAULT_ROOM_COLOR, type RoomColors } from "../../utils/roomColor";
 
 // 과목 이름이 길면 글씨를 줄여서 카드 안에 맞춤 ("사회" → 크게, "가전기기시스템SW개발" → 작게)
 const subjectSize = (subject: string) => {
@@ -13,8 +13,8 @@ const subjectSize = (subject: string) => {
 
 type Props = {
   rooms: MyRoom[];
-  colors: RoomColors; // 학생이 고른 방 색 (없으면 자동 색)
-  onColorChange: (roomId: number, color: string | null) => void; // null → 자동 색으로
+  colors: RoomColors; // 학생이 고른 방 색 (없으면 노란색)
+  onColorChange: (roomId: number, color: string) => void;
   onJoined: (room: MyRoom) => void;
 };
 
@@ -78,39 +78,17 @@ function RoomList({ rooms, colors, onColorChange, onJoined }: Props) {
                 {/* 오른쪽 위 색 동그라미: 누르면 색 고르는 창 → 고른 색이 달력의 이 방 마감 막대 색이 됨
                     (카드 버튼 밖에 둬서 눌러도 방으로 이동하지 않음) */}
                 <label
-                  className={`room-color tone-${toneOf(room.roomId)}`}
+                  className="room-color"
                   style={color ? { backgroundColor: color } : undefined}
                   title="달력 색 고르기"
                 >
                   <input
                     type="color"
-                    value={color ?? defaultColorOf(room.roomId)}
+                    value={color ?? DEFAULT_ROOM_COLOR}
                     onChange={(e) => onColorChange(room.roomId, e.target.value)}
                     aria-label={`${room.subject} 달력 색 고르기`}
                   />
                 </label>
-
-                {/* 직접 고른 색이 있을 때만: 자동 색으로 되돌리기 */}
-                {color && (
-                  <button
-                    type="button"
-                    className="room-color-reset"
-                    onClick={() => onColorChange(room.roomId, null)}
-                    aria-label={`${room.subject} 달력 색을 기본 색으로`}
-                    title="기본 색으로"
-                  >
-                    <svg viewBox="0 0 16 16" aria-hidden="true">
-                      <path
-                        d="M3.5 6.5A4.75 4.75 0 1 1 3.3 9.6M3.2 3v3.5h3.5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
-                )}
               </li>
             );
           })}
