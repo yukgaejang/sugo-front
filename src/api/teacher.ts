@@ -2,7 +2,7 @@ import { MOCK_INVITE_CODE_LENGTH, SERVER_INVITE_CODE_LENGTH, TEACHER_USE_MOCK } 
 import * as mock from "./mock/teacherMock";
 import * as server from "./teacherServer";
 import * as roomMock from "./mock/roomMock";
-import { fetchRoomQna, postRoomReply } from "./serverCommon";
+import { deleteRoomQna, fetchRoomQna, postRoomReply, putRoomQna } from "./serverCommon";
 
 // 선생님 화면용 API (내 클래스 / 방 만들기·참여 / 수행평가 관리 / 채점)
 // Q&A는 학생 화면과 같은 API (실제 서버는 serverCommon.ts, 더미는 mock/roomMock.ts)
@@ -215,3 +215,20 @@ export const answerRoomQuestion = (roomId: number, questionId: number, content: 
   TEACHER_USE_MOCK
     ? roomMock.createAnswer(questionId, content)
     : postRoomReply(roomId, questionId, content);
+
+/**
+ * 내 답변 수정 (서버가 쓴 사람만 허용)
+ * 서버: PUT /api/classrooms/{classroomId}/qna/{answerId}  { content }
+ */
+export const updateRoomAnswer = (roomId: number, answerId: number, content: string): Promise<{ data: { content: string } | null }> =>
+  TEACHER_USE_MOCK ? roomMock.updateAnswer(roomId, answerId, content) : putRoomQna(roomId, answerId, content);
+
+/**
+ * 질문 / 답변 삭제 (그 방 선생님은 학생 글도 가능, 질문을 지우면 답변도 같이 지워짐)
+ * 서버: DELETE /api/classrooms/{classroomId}/qna/{id}
+ */
+export const deleteRoomQuestion = (roomId: number, questionId: number) =>
+  TEACHER_USE_MOCK ? roomMock.deleteQuestion(roomId, questionId) : deleteRoomQna(roomId, questionId);
+
+export const deleteRoomAnswer = (roomId: number, answerId: number) =>
+  TEACHER_USE_MOCK ? roomMock.deleteAnswer(roomId, answerId) : deleteRoomQna(roomId, answerId);

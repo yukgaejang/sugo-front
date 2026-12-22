@@ -166,6 +166,9 @@
 }
 
 .qna-target {
+    /* 질문이 많아 카드 높이가 모자라도 이 줄은 눌리지 않게 (목록만 줄어들고 스크롤) */
+    flex-shrink: 0;
+
     margin-top: 16px;
 
     overflow: hidden;

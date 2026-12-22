@@ -176,23 +176,7 @@
     color: #E0B43C;
 }
 
-/* 펼친 질문: 전체 내용 + 답변 */
-.qna-question-body {
-    display: flex;
-    flex-direction: column;
-    gap: calc(10 * var(--px));
-
-    padding: 0 calc(6 * var(--px)) calc(20 * var(--px));
-}
-
-/* 펼치면 제목을 줄바꿈해서 전체 내용 */
-.qna-question.open .qna-question-title {
-    line-height: 1.5;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-/* 내 질문: "내 질문" 표시, 누르면 오른쪽에서 크게 보고 있는 동안 노란 배경 */
+/* "내 질문" 표시 / 누른 질문은 오른쪽에서 크게 보고 있는 동안 노란 배경 */
 .qna-mine-tag {
     margin-right: calc(6 * var(--px));
 
@@ -200,7 +184,7 @@
     color: #B08A00;
 }
 
-.qna-question.mine.selected .qna-question-head {
+.qna-question.selected .qna-question-head {
     border-radius: calc(10 * var(--px));
     background-color: #FFF8DC;
 }
@@ -891,10 +875,10 @@
 
 
 /* =========================
-   오른쪽: 내 질문 크게 보기 (MyQuestionCard) - 수정 / 삭제 / 답변
+   오른쪽: 질문 크게 보기 (QuestionDetailCard) - 답변 / 답글, 내 질문은 수정 / 삭제
 ========================= */
 
-/* 내 질문을 보는 동안 질문 쓰는 칸은 숨기기만 (.qna-page .card의 display보다 우선) */
+/* 질문을 보는 동안 질문 쓰는 칸은 숨기기만 (.qna-page .card의 display보다 우선) */
 .qna-page .card.is-hidden {
     display: none;
 }
@@ -1033,4 +1017,24 @@
     font-size: max(calc(15 * var(--px)), 14px);
     font-weight: 600;
     color: #474343;
+}
+
+/* 답글 쓰기: 답변 칸 아래에 고정 (입력칸 / 버튼 모양은 방 Q&A의 .student-room .qna-form) */
+.qna-page .my-question-reply {
+    flex: none;
+
+    margin-top: calc(16 * var(--px));
+}
+
+/* 답변 "수정" / 고치는 칸 (선생님 Q&A 페이지) */
+.qna-delete.qna-edit:hover {
+    color: #474343;
+}
+
+.qna-answer-input {
+    min-height: max(calc(80 * var(--px)), 72px);
+    margin-top: calc(10 * var(--px));
+    padding-bottom: calc(22 * var(--px));
+
+    background-color: #FFFFFF;
 }

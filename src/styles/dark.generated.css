@@ -902,7 +902,7 @@ html[data-theme="dark"] .qna-status.waiting {
 html[data-theme="dark"] .qna-mine-tag {
   color: #BCBCC1;
 }
-html[data-theme="dark"] .qna-question.mine.selected .qna-question-head {
+html[data-theme="dark"] .qna-question.selected .qna-question-head {
   background-color: #282416;
 }
 html[data-theme="dark"] .qna-no-answer {
@@ -1112,6 +1112,12 @@ html[data-theme="dark"] .my-question-answers {
 }
 html[data-theme="dark"] .my-question-answers-title {
   color: #C8C8CC;
+}
+html[data-theme="dark"] .qna-delete.qna-edit:hover {
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .qna-answer-input {
+  background-color: #1C1C1E;
 }
 
 /* pages/Student_room/studentRoom.css */

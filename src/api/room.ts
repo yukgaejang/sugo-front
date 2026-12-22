@@ -39,6 +39,7 @@ export type Answer = {
   authorName: string; // 실명 (선생님은 "OOO 선생님")
   fromTeacher: boolean; // 선생님 답변인지 (Q&A 페이지의 "답변 완료" / "답변 대기")
   createdAt: string; // ISO
+  mine: boolean; // 내가 쓴 글인지 (수정 버튼용)
 };
 
 // Q&A 질문 (답글 포함)
