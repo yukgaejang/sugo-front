@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { WEEKDAYS, toKey, todayKey, formatLong } from "../../utils/date";
+import { toneOf } from "../../utils/roomColor";
 import "./calendar.css";
 
 // 달력에 표시할 일정 (학생: 할 일 + 참여한 방의 수행평가 마감 / 선생님: 수행평가 마감)
@@ -11,11 +12,11 @@ export type CalendarEvent = {
   done?: boolean; // true면 줄 긋기
   // 있으면 날짜 아래 점 대신 색 막대 (학생 메인: 방마다 다른 색의 수행평가 마감, calendar.css의 tone-0 ~ tone-5)
   tone?: number;
+  color?: string; // 학생이 직접 고른 색 ("#RRGGBB") → 있으면 tone 색 대신 이 색
   href?: string; // 있으면 아래 목록에서 눌러서 이동 (수행평가 → 그 방)
   status?: string; // 목록 오른쪽 작은 글씨 ("제출 완료" / "미제출" 등)
 };
 
-const TONE_COUNT = 6; // 방이 6개보다 많으면 색을 돌려 씀
 const MAX_BARS = 3; // 하루에 마감이 더 많아도 막대는 3개까지 (목록에는 다 보임)
 
 type Props = {
@@ -121,7 +122,7 @@ function Calendar({ events, selected, onSelect }: Props) {
               {bars.length > 0 ? (
                 <span className="day-bars" aria-hidden="true">
                   {bars.slice(0, MAX_BARS).map((e) => (
-                    <span key={e.id} className={`day-bar tone-${e.tone! % TONE_COUNT}`} />
+                    <span key={e.id} className={`day-bar tone-${toneOf(e.tone!)}`} style={colorStyle(e)} />
                   ))}
                   {hasDot && <span className="day-bar-dot" />}
                 </span>
@@ -169,11 +170,14 @@ function Calendar({ events, selected, onSelect }: Props) {
   );
 }
 
+// 고른 색이 있으면 그 색으로 (다크 모드에서도 고른 색 그대로)
+const colorStyle = (e: CalendarEvent) => (e.color ? { backgroundColor: e.color } : undefined);
+
 // 고른 날 목록의 수행평가 한 줄: 색 표시 + 제목 + 제출 상태
 function ScheduleRow({ item }: { item: CalendarEvent }) {
   return (
     <>
-      <span className={`detail-tone tone-${item.tone! % TONE_COUNT}`} aria-hidden="true" />
+      <span className={`detail-tone tone-${toneOf(item.tone!)}`} style={colorStyle(item)} aria-hidden="true" />
       <span className="detail-schedule-title">{item.title}</span>
       {item.status && <span className="detail-schedule-status">{item.status}</span>}
     </>

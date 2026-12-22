@@ -16,6 +16,7 @@ import {
 } from "../../api/student";
 import { useApi } from "../../hooks/useApi";
 import { isPastDue, toKey, todayKey } from "../../utils/date";
+import { loadRoomColors, saveRoomColors } from "../../utils/roomColor";
 import "./studentMain.css";
 import "./studentHome.css";
 
@@ -26,6 +27,16 @@ function StudentMain() {
     return { todos: todoRes.data, rooms: roomRes.data };
   }, []);
   const [selectedDate, setSelectedDate] = useState(todayKey);
+
+  // 방마다 학생이 고른 색 (방 카드에서 고름 → 달력 막대에도 같은 색, 이 브라우저에 저장)
+  const [roomColors, setRoomColors] = useState(loadRoomColors);
+  const changeRoomColor = (roomId: number, color: string) => {
+    setRoomColors((prev) => {
+      const next = { ...prev, [roomId]: color };
+      saveRoomColors(next);
+      return next;
+    });
+  };
 
   // 참여한 방들의 수행평가 마감 (할 일로 추가하지 않아도 달력에 보임)
   // - 화면은 할 일 / 방 목록만으로 먼저 띄우고, 마감은 따로 받아서 달력에 나중에 붙임
@@ -98,6 +109,7 @@ function StudentMain() {
               // 제목에 과목이 이미 있으면("사회 보고서") 과목을 또 붙이지 않음
               title: `${s.title.startsWith(s.subject) ? "" : `${s.subject} · `}${s.title} 마감`,
               tone: s.roomId, // 방마다 고정된 색 (방에 들어가거나 나가도 다른 방 색은 그대로)
+              color: roomColors[s.roomId], // 학생이 고른 색이 있으면 그 색
               href: `/student/room/${s.roomId}`,
               status: scheduleStatus(s),
             })),
@@ -120,7 +132,12 @@ function StudentMain() {
             onToggle={toggleTodo}
             onDelete={removeTodo}
           />
-          <RoomList rooms={data.rooms} onJoined={addRoom} />
+          <RoomList
+            rooms={data.rooms}
+            colors={roomColors}
+            onColorChange={changeRoomColor}
+            onJoined={addRoom}
+          />
         </div>
       </main>
     </div>

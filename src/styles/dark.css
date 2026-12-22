@@ -105,3 +105,8 @@ html[data-theme="dark"] .noti-chip.active {
 html[data-theme="dark"] .noti-chip.active .noti-chip-count {
   color: #3A2E05;
 }
+
+/* 방 카드 색 동그라미: 흰 테두리 대신 카드 배경색 + 카드 테두리색 */
+html[data-theme="dark"] .student-home .room-color {
+  box-shadow: 0 0 0 2px #1C1C1E, 0 0 0 3px #36363A;
+}

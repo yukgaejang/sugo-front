@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { findClassByCode, INVITE_CODE_LENGTH, joinRoom, type MyRoom } from "../../api/student";
 import { formatShort, toKey } from "../../utils/date";
 import JoinRoomModal from "../../components/common/JoinRoomModal";
+import { defaultColorOf, toneOf, type RoomColors } from "../../utils/roomColor";
 
 // 과목 이름이 길면 글씨를 줄여서 카드 안에 맞춤 ("사회" → 크게, "가전기기시스템SW개발" → 작게)
 const subjectSize = (subject: string) => {
@@ -12,10 +13,12 @@ const subjectSize = (subject: string) => {
 
 type Props = {
   rooms: MyRoom[];
+  colors: RoomColors; // 학생이 고른 방 색 (없으면 자동 색)
+  onColorChange: (roomId: number, color: string) => void;
   onJoined: (room: MyRoom) => void;
 };
 
-function RoomList({ rooms, onJoined }: Props) {
+function RoomList({ rooms, colors, onColorChange, onJoined }: Props) {
   const navigate = useNavigate();
   const [showJoin, setShowJoin] = useState(false);
 
@@ -43,6 +46,7 @@ function RoomList({ rooms, onJoined }: Props) {
         <ul className="room-grid">
           {rooms.map((room) => {
             const next = room.nextAssessment;
+            const color = colors[room.roomId];
 
             return (
               <li key={room.roomId}>
@@ -70,6 +74,21 @@ function RoomList({ rooms, onJoined }: Props) {
                     <span className="room-due">아직 등록된 과제가 없어요</span>
                   )}
                 </button>
+
+                {/* 오른쪽 위 색 동그라미: 누르면 색 고르는 창 → 고른 색이 달력의 이 방 마감 막대 색이 됨
+                    (카드 버튼 밖에 둬서 눌러도 방으로 이동하지 않음) */}
+                <label
+                  className={`room-color tone-${toneOf(room.roomId)}`}
+                  style={color ? { backgroundColor: color } : undefined}
+                  title="달력 색 고르기"
+                >
+                  <input
+                    type="color"
+                    value={color ?? defaultColorOf(room.roomId)}
+                    onChange={(e) => onColorChange(room.roomId, e.target.value)}
+                    aria-label={`${room.subject} 달력 색 고르기`}
+                  />
+                </label>
               </li>
             );
           })}
