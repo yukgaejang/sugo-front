@@ -6,9 +6,8 @@ import { WEEKDAYS, toKey, todayKey, daysFromToday } from "../../utils/date";
    알림 한 건을 화면에 어떻게 보여줄지 (종류 이름, 아이콘, 이동할 곳)
 ========================= */
 
-// 위쪽 칩으로 거르는 묶음 (보여주는 순서대로)
-export const CATEGORIES = ["새 수행평가", "수정", "마감", "공지", "질문", "Q&A 답변", "제출", "점수", "참여"] as const;
-export type Category = (typeof CATEGORIES)[number];
+// 알림마다 위에 작게 붙는 종류 이름 (아이콘도 이걸로 고름)
+export type Category = "새 수행평가" | "수정" | "마감" | "공지" | "질문" | "Q&A 답변" | "제출" | "점수" | "참여";
 
 export const categoryOf = (type: NotificationType, role: Role | null): Category => {
   switch (type) {

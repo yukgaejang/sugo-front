@@ -13,13 +13,13 @@ import {
 import { getUser, homePathFor } from "../../utils/auth";
 import { getErrorMessage } from "../../utils/error";
 import CategoryIcon from "./CategoryIcon";
-import { CATEGORIES, categoryOf, dayLabel, formatTime, linkOf, splitMessage, type Category } from "./notificationView";
+import { categoryOf, dayLabel, formatTime, linkOf, splitMessage } from "./notificationView";
 import "./notifications.css";
 
-type Filter = "전체" | "안 읽음" | Category;
+type Filter = "전체" | "안 읽음";
 
 // 알림 페이지 (학생 /student/notifications, 선생님 /teacher/notifications)
-// - 위 칩으로 종류별 / 안 읽음만 거르기, 날짜(오늘 / 어제 / M월 D일)별로 묶어서 최신순
+// - 위 칩으로 전체 / 안 읽음만 거르기, 날짜(오늘 / 어제 / M월 D일)별로 묶어서 최신순
 // - "OOO 보기"를 누르면 읽음 처리하고 그 화면으로 이동
 function Notifications() {
   const navigate = useNavigate();
@@ -42,21 +42,13 @@ function Notifications() {
   const { items, roomNames, hasMore } = data;
   const unread = items.filter((n) => !n.read).length;
 
-  // 칩: 전체 / 안 읽음 + 지금 있는 종류만 (정해진 순서대로)
-  const counts = new Map<Category, number>();
-  for (const n of items) {
-    const c = categoryOf(n.type, role);
-    counts.set(c, (counts.get(c) ?? 0) + 1);
-  }
+  // 칩: 전체 / 안 읽음만
   const chips: { key: Filter; count: number }[] = [
     { key: "전체", count: items.length },
     { key: "안 읽음", count: unread },
-    ...CATEGORIES.filter((c) => counts.has(c)).map((c) => ({ key: c as Filter, count: counts.get(c) ?? 0 })),
   ];
 
-  const shown = items.filter((n) =>
-    filter === "전체" ? true : filter === "안 읽음" ? !n.read : categoryOf(n.type, role) === filter
-  );
+  const shown = filter === "전체" ? items : items.filter((n) => !n.read);
 
   // 날짜별 묶음 (이미 최신순이라 순서대로 붙이면 됨)
   const groups: { label: string; list: Notification[] }[] = [];
@@ -148,7 +140,7 @@ function Notifications() {
         )}
 
         <section className="noti-card">
-          <div className="noti-chips" role="tablist" aria-label="알림 종류">
+          <div className="noti-chips" role="tablist" aria-label="알림 거르기">
             {chips.map((c) => (
               <button
                 key={c.key}
