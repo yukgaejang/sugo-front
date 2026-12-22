@@ -6,6 +6,7 @@ import type { SignupForm } from "./types";
 import { sendSignupCode, resendSignupCode, verifySignup } from "../../api/auth";
 import { getErrorMessage } from "../../utils/error";
 import { SPACE_ERROR, hasSpace } from "../../utils/auth";
+import { useBlurCheck } from "../../hooks/useBlurCheck";
 
 type Props = {
   form: SignupForm;
@@ -104,12 +105,14 @@ function StepAccount({ form, setForm, onNext }: Props) {
 
   // 인증번호를 이미 발송했으면 발송 버튼 비활성화 (재발송은 아래 "인증번호 재발송" 버튼 사용)
   // 인증을 마친 뒤(2단계에서 돌아온 경우 포함)에도 비활성화
-  // 공백이 들어가면 입력하는 동안 바로 오류 표시 + 버튼 막기
+  // 공백 검사: 버튼은 바로 막고, 문구는 다 쓰고 다음 칸으로 넘어갔을 때 표시
+  const blur = useBlurCheck<TextKey>();
   const emailSpace = hasSpace(form.email);
   const codeSpace = hasSpace(form.code);
   const passwordSpace = hasSpace(form.password);
   const confirmSpace = hasSpace(form.passwordConfirm);
   const anySpace = emailSpace || codeSpace || passwordSpace || confirmSpace;
+  const showSpace = (key: TextKey) => blur.isShown(key) && hasSpace(form[key]);
 
   const canSendCode = EMAIL_REGEX.test(form.email) && !loading && !codeSent && !form.verified;
   const canNext =
@@ -240,6 +243,7 @@ function StepAccount({ form, setForm, onNext }: Props) {
                 value={form.email}
                 onChange={(e) => {
                   update("email", e.target.value);
+                  blur.hide("email");
                   // 이메일을 고치면 발송 / 인증 상태 초기화 → 발송 버튼 다시 활성화
                   if (codeSent || form.verified) {
                     setCodeSent(false);
@@ -247,6 +251,7 @@ function StepAccount({ form, setForm, onNext }: Props) {
                     update("code", "");
                   }
                 }}
+                onBlur={() => blur.show("email")}
               />
             </div>
             <button
@@ -258,7 +263,7 @@ function StepAccount({ form, setForm, onNext }: Props) {
               인증번호 발송
             </button>
           </div>
-          {emailSpace && <p className="error-message">{SPACE_ERROR}</p>}
+          {showSpace("email") && <p className="error-message">{SPACE_ERROR}</p>}
         </div>
 
         {/* 인증번호 */}
@@ -272,7 +277,11 @@ function StepAccount({ form, setForm, onNext }: Props) {
               placeholder="인증번호를 입력하세요"
               autoComplete="off"
               value={form.code}
-              onChange={(e) => update("code", e.target.value)}
+              onChange={(e) => {
+                update("code", e.target.value);
+                blur.hide("code");
+              }}
+              onBlur={() => blur.show("code")}
             />
             {form.verified ? (
               <span className="timer verified">인증 완료</span>
@@ -280,7 +289,7 @@ function StepAccount({ form, setForm, onNext }: Props) {
               codeSent && <span className="timer">{formatTime(secondsLeft)}</span>
             )}
           </div>
-          {codeSpace && <p className="error-message">{SPACE_ERROR}</p>}
+          {showSpace("code") && <p className="error-message">{SPACE_ERROR}</p>}
           {codeSent && !form.verified && (
             <button
               type="button"
@@ -305,7 +314,9 @@ function StepAccount({ form, setForm, onNext }: Props) {
               onChange={(e) => {
                 update("password", e.target.value);
                 setConfirmError(false);
+                blur.hide("password");
               }}
+              onBlur={() => blur.show("password")}
             />
             {form.password.length > 0 && (
               <button
@@ -318,7 +329,7 @@ function StepAccount({ form, setForm, onNext }: Props) {
               </button>
             )}
           </div>
-          {passwordSpace && <p className="error-message">{SPACE_ERROR}</p>}
+          {showSpace("password") && <p className="error-message">{SPACE_ERROR}</p>}
         </div>
 
         {/* 비밀번호 확인 */}
@@ -333,7 +344,9 @@ function StepAccount({ form, setForm, onNext }: Props) {
               onChange={(e) => {
                 update("passwordConfirm", e.target.value);
                 setConfirmError(false);
+                blur.hide("passwordConfirm");
               }}
+              onBlur={() => blur.show("passwordConfirm")}
             />
             {form.passwordConfirm.length > 0 && (
               <button
@@ -346,7 +359,7 @@ function StepAccount({ form, setForm, onNext }: Props) {
               </button>
             )}
           </div>
-          {confirmSpace ? (
+          {showSpace("passwordConfirm") ? (
             <p className="error-message">{SPACE_ERROR}</p>
           ) : (
             confirmError && (

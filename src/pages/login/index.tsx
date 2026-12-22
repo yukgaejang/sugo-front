@@ -7,6 +7,7 @@ import { login } from "../../api/auth";
 import { getUser, homePathFor, isDevGuest, normalizeRole, saveAuth } from "../../utils/auth";
 import "./login.css";
 import { SPACE_ERROR, hasSpace } from "../../utils/auth";
+import { useBlurCheck } from "../../hooks/useBlurCheck";
 
 const NETWORK_ERROR = "서버에 연결할 수 없습니다";
 const DEFAULT_ERROR = "로그인에 실패했습니다";
@@ -33,14 +34,20 @@ function Login() {
 
   const [loading, setLoading] = useState(false);
 
-  // 공백이 들어가면 입력하는 동안 바로 오류 표시
+  // 공백 검사: 다 쓰고 다음 칸으로 넘어갔을 때(또는 로그인 버튼을 눌렀을 때) 문구 표시
+  const blur = useBlurCheck<"email" | "password">();
   const emailSpace = hasSpace(email);
   const passwordSpace = hasSpace(password);
+  const showEmailSpace = blur.isShown("email") && emailSpace;
+  const showPasswordSpace = blur.isShown("password") && passwordSpace;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return; // 요청 중에 또 누르는 것 방지
-    if (emailSpace || passwordSpace) return; // 공백 오류는 이미 칸 아래에 보이는 중
+    if (emailSpace || passwordSpace) {
+      blur.show("email", "password"); // 요청하지 않고 공백 문구만 보여 줌
+      return;
+    }
 
     // 이메일 형식 검사 (도메인 상관없이 이메일 형식이면 통과)
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -133,12 +140,14 @@ function Login() {
                 onChange={(e) => {
                   setEmail(e.target.value);
                   setEmailError(false);
+                  blur.hide("email");
                 }}
+                onBlur={() => blur.show("email")}
               />
 
-              {(emailSpace || emailError) && (
+              {(showEmailSpace || emailError) && (
                 <p className="error-message">
-                  {emailSpace ? SPACE_ERROR : emailErrorMessage}
+                  {showEmailSpace ? SPACE_ERROR : emailErrorMessage}
                 </p>
               )}
             </div>
@@ -158,7 +167,9 @@ function Login() {
                   onChange={(e) => {
                     setPassword(e.target.value);
                     setPasswordError(false);
+                    blur.hide("password");
                   }}
+                  onBlur={() => blur.show("password")}
                 />
 
                 {password.length > 0 && (
@@ -176,9 +187,9 @@ function Login() {
                 )}
               </div>
 
-              {(passwordSpace || passwordError) && (
+              {(showPasswordSpace || passwordError) && (
                 <p className="error-message">
-                  {passwordSpace ? SPACE_ERROR : passwordErrorMessage}
+                  {showPasswordSpace ? SPACE_ERROR : passwordErrorMessage}
                 </p>
               )}
             </div>

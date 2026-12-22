@@ -12,6 +12,7 @@ import "../login/login.css";
 import "../Sign_up/signup.css";
 import "./reset.css";
 import { SPACE_ERROR, hasSpace } from "../../utils/auth";
+import { useBlurCheck } from "../../hooks/useBlurCheck";
 
 // 이메일 형식 (도메인 상관없이 이메일 형식이면 통과)
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -64,7 +65,8 @@ function ResetPassword() {
     return () => clearTimeout(t);
   }, [step, codeSent, secondsLeft]);
 
-  // 공백이 들어가면 입력하는 동안 바로 오류 표시 + 버튼 막기
+  // 공백 검사: 버튼은 바로 막고, 문구는 다 쓰고 다음 칸으로 넘어갔을 때 표시
+  const blur = useBlurCheck<"email" | "newPassword" | "confirmPassword">();
   const emailSpace = hasSpace(email);
   const newSpace = hasSpace(newPassword);
   const confirmSpace = hasSpace(confirmPassword);
@@ -190,6 +192,7 @@ function ResetPassword() {
                       onChange={(e) => {
                         setEmail(e.target.value);
                         setEmailError("");
+                        blur.hide("email");
                         // 이메일을 고치면 발송 상태 초기화
                         if (codeSent) {
                           setCodeSent(false);
@@ -197,6 +200,7 @@ function ResetPassword() {
                           setCodeError("");
                         }
                       }}
+                      onBlur={() => blur.show("email")}
                     />
                   </div>
                   <button
@@ -208,9 +212,9 @@ function ResetPassword() {
                     인증번호 발송
                   </button>
                 </div>
-                {(emailSpace || emailError) && (
+                {((blur.isShown("email") && emailSpace) || emailError) && (
                   <p className="error-message">
-                    {emailSpace ? SPACE_ERROR : emailError}
+                    {blur.isShown("email") && emailSpace ? SPACE_ERROR : emailError}
                   </p>
                 )}
               </div>
@@ -279,7 +283,9 @@ function ResetPassword() {
                     onChange={(e) => {
                       setNewPassword(e.target.value);
                       setResetError("");
+                      blur.hide("newPassword");
                     }}
+                    onBlur={() => blur.show("newPassword")}
                   />
                   {newPassword.length > 0 && (
                     <button
@@ -292,7 +298,7 @@ function ResetPassword() {
                     </button>
                   )}
                 </div>
-                {newSpace && <p className="error-message">{SPACE_ERROR}</p>}
+                {blur.isShown("newPassword") && newSpace && <p className="error-message">{SPACE_ERROR}</p>}
               </div>
 
               {/* 비밀번호 확인 */}
@@ -307,7 +313,9 @@ function ResetPassword() {
                     onChange={(e) => {
                       setConfirmPassword(e.target.value);
                       setResetError("");
+                      blur.hide("confirmPassword");
                     }}
+                    onBlur={() => blur.show("confirmPassword")}
                   />
                   {confirmPassword.length > 0 && (
                     <button
@@ -322,9 +330,9 @@ function ResetPassword() {
                     </button>
                   )}
                 </div>
-                {(confirmSpace || resetError) && (
+                {((blur.isShown("confirmPassword") && confirmSpace) || resetError) && (
                   <p className="error-message">
-                    {confirmSpace ? SPACE_ERROR : resetError}
+                    {blur.isShown("confirmPassword") && confirmSpace ? SPACE_ERROR : resetError}
                   </p>
                 )}
               </div>
