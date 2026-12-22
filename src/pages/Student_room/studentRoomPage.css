@@ -683,17 +683,16 @@
        (실제 서버는 링크만 받아서 파일 선택이 없음 → 제출하기는 내용 높이, 수행평가 칸이 나머지를 씀) */
     .student-room.fit-screen .room-column:has(> .submit-card :is(.file-box, .submission-preview)) {
         display: grid;
-        grid-template-rows: minmax(0, 4fr) minmax(0, 3fr);
+        grid-template-rows: minmax(0, 4fr) minmax(min-content, 3fr); /* 제출하기는 내용보다 작아지지 않음 (버튼이 카드 밖으로 안 나가게) */
     }
 
     .student-room.fit-screen .submit-card:has(:is(.file-box, .submission-preview)) {
         min-height: 0;
     }
 
+    /* 폼은 내용보다 작아지지 않고 남는 높이만 채움 (줄어들면 제출하기 버튼이 카드 밖으로 나감) */
     .student-room.fit-screen .submit-card:has(:is(.file-box, .submission-preview)) form {
-        flex: 1 1 0;
-
-        min-height: 0;
+        flex: 1 0 auto;
     }
 
     .student-room.fit-screen .submit-card .file-box {
@@ -733,19 +732,45 @@
         overflow-y: auto;
     }
 
-    /* 점수 확인: 줄어서 잘리지 않게 내용 높이 그대로 (Q&A가 대신 줄어듦)
-       - 점수가 많으면 오른쪽 칸의 절반까지만 크고 그 안에서 스크롤 */
-    .student-room.fit-screen .score-card {
-        flex: 0 0 auto;
+    /* 오른쪽 칸이 좁을 때: Q&A / 점수 확인 둘 다 최소 두 줄(1개뿐이면 한 줄)은 보이게 줄어듦
+       - 카드는 내용(아래 목록 최소 높이 포함)보다 작아지지 않음 → 목록이 반쯤 잘린 채 남거나 입력칸이 카드 밖으로 안 나감
+       - 그래도 칸이 모자라면(아주 낮은 화면) 오른쪽 칸 전체가 스크롤 */
+    /* Q&A: 목록은 최소 질문 한 개 높이, 남는 칸을 채움 (카드 최소 = 제목 + 질문 한 개 + 입력칸) */
+    .student-room.fit-screen .qna-card:has(.qna-list) {
+        flex: 1 1 auto;
 
-        min-height: 0;
+        min-height: auto;
+    }
+
+    .student-room.fit-screen .qna-list:has(> .qna-thread) {
+        height: max(calc(75 * var(--px)), 60px);
+        min-height: max(calc(75 * var(--px)), 60px);
+    }
+
+    /* 점수 확인: 내용 높이(오른쪽 칸 절반까지), 칸이 모자라면 Q&A와 같이 줄어들되 최소 두 줄은 보임
+       - 카드 최소 높이 = 위아래 여백 + 제목 + 점수 줄 (줄 높이 = .score-item min-height) */
+    .student-room.fit-screen .score-card {
+        --score-row: max(calc(64 * var(--px)), 52px);
+        --score-chrome: calc(104 * var(--px) + 4px);
+
+        flex: 0 1 auto;
+
+        min-height: calc(var(--score-chrome) + var(--score-row));
         max-height: 50%;
+    }
+
+    .student-room.fit-screen .score-card:has(.score-item:nth-child(2)) {
+        min-height: calc(var(--score-chrome) + 2 * var(--score-row));
     }
 
     .student-room.fit-screen .score-list {
         flex: 1 1 auto;
 
         min-height: 0;
+        overflow-y: auto;
+    }
+
+    .student-room.fit-screen .room-column:has(> .score-card) {
         overflow-y: auto;
     }
 
