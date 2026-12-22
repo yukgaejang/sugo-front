@@ -140,6 +140,34 @@
     background-color: #FFFFFF;
 }
 
+/* 수행평가 마감 막대 (calendar.css 기본값을 이 화면 크기에 맞춤) */
+.student-home .day-bars {
+    left: 12%;
+    right: 12%;
+    bottom: calc(14 * var(--px));
+    gap: calc(4 * var(--px));
+}
+
+.student-home .day-bar-dot {
+    width: calc(10 * var(--px));
+    height: calc(10 * var(--px));
+
+    background-color: #EFB93E;
+}
+
+.student-home .day.selected .day-bar-dot {
+    background-color: #FFFFFF;
+}
+
+.student-home .day-bar {
+    height: max(4px, calc(7 * var(--px)));
+}
+
+.student-home .detail-tone {
+    width: calc(18 * var(--px));
+    height: max(4px, calc(7 * var(--px)));
+}
+
 .student-home .calendar-detail {
     margin-top: calc(20 * var(--px));
     padding-top: calc(20 * var(--px));
@@ -374,6 +402,22 @@
         bottom: 6px;
         width: 7px;
         height: 7px;
+    }
+
+    .student-home .day-bars {
+        left: 10%;
+        right: 10%;
+        bottom: 6px;
+        gap: 2px;
+    }
+
+    .student-home .day-bar-dot {
+        width: 6px;
+        height: 6px;
+    }
+
+    .student-home .day-bar {
+        height: 4px;
     }
 
     .student-home .room-item {

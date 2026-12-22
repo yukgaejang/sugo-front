@@ -1,7 +1,7 @@
 import { request, type ApiResponse } from "./client";
 import type { Assessment, MySubmission, RoomDetail, ScoreItem, SubmissionResult, SubmitBody } from "./room";
 import { FILE_TOO_BIG_MESSAGE, MAX_SUBMIT_FILE_SIZE, MAX_SUBMIT_FILES, type UploadProgress } from "./room";
-import type { MyRoom, Todo, TodoBody } from "./student";
+import type { MyRoom, Schedule, Todo, TodoBody } from "./student";
 import {
   isSubmitted,
   mapData,
@@ -145,13 +145,43 @@ const toMyRoom = (c: ServerClassroom, ongoing: ServerAssessment[], subs: Submiss
 const fetchOngoing = (roomId: number) =>
   request<ApiResponse<ServerAssessment[]>>("GET", `/api/assessments/classroom/${roomId}/ongoing`);
 
+// 방 목록을 받을 때 같이 받은 제출 내역 → 바로 뒤에 부르는 getSchedules(달력)가 다시 받지 않고 씀
+// (방 목록은 메인에 들어올 때마다 새로 받으니, 잠깐 동안만 같이 쓰면 제출 상태가 낡지 않음)
+const SUBS_REUSE_MS = 10_000;
+let recentSubs: { at: number; subs: Promise<SubmissionMap> } | null = null;
+
 export const getMyRooms = async (): Promise<ApiResponse<MyRoom[]>> => {
+  const subsRequest = fetchMySubmissions();
+  recentSubs = { at: Date.now(), subs: subsRequest };
   const [res, subs] = await Promise.all([
     request<ApiResponse<ServerClassroom[]>>("GET", "/api/classrooms/my"),
-    fetchMySubmissions(),
+    subsRequest,
   ]);
   const ongoing = await Promise.all(res.data.map((c) => fetchOngoing(c.id)));
   return mapData(res, (list) => list.map((c, i) => toMyRoom(c, ongoing[i].data, subs)));
+};
+
+// 메인 달력용: 참여한 방들의 수행평가 전체 (방 하나가 실패해도 나머지는 보여줌, 제출 내역을 못 받으면 전부 미제출로)
+export const getSchedules = async (rooms: MyRoom[]): Promise<ApiResponse<Schedule[]>> => {
+  const [lists, subs] = await Promise.all([
+    Promise.all(rooms.map((r) => fetchRoomAssessments(r.roomId).then((res) => res.data, () => []))),
+    (recentSubs && Date.now() - recentSubs.at < SUBS_REUSE_MS ? recentSubs.subs : fetchMySubmissions()).catch(
+      (): SubmissionMap => new Map()
+    ),
+  ]);
+  const data = rooms
+    .flatMap((r, i) =>
+      lists[i].map((a) => ({
+        assessmentId: a.id,
+        roomId: r.roomId,
+        subject: r.subject,
+        title: a.title,
+        dueAt: toIso(a.dueDate),
+        submitted: isMineSubmitted(subs, a.id),
+      }))
+    )
+    .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+  return { success: true, code: "OK", message: "성공", data };
 };
 
 // 학생 토큰이면 학생으로 참여 (초대 코드 영문 대문자 + 숫자 6자리)

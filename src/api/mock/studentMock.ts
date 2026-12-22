@@ -1,4 +1,4 @@
-import type { ClassInfo, MyRoom, Todo, TodoBody } from "../student";
+import type { ClassInfo, MyRoom, Schedule, Todo, TodoBody } from "../student";
 import {
   db,
   fail,
@@ -87,6 +87,29 @@ export const getMyRooms = () => {
 
   return ok(
     db.rooms.filter((r) => r.studentIds.includes(user.userId)).map((r) => toMyRoom(r, user.userId))
+  );
+};
+
+// 메인 달력용: 참여한 방들의 수행평가 전체 (마감 지난 것도 포함, 마감 빠른 순)
+export const getSchedules = (rooms: MyRoom[]) => {
+  const user = me();
+  if (!user) return loginRequired();
+
+  return ok<Schedule[]>(
+    rooms
+      .flatMap((r) =>
+        db.assessments
+          .filter((a) => a.roomId === r.roomId)
+          .map((a) => ({
+            assessmentId: a.assessmentId,
+            roomId: r.roomId,
+            subject: r.subject,
+            title: a.title,
+            dueAt: a.dueAt,
+            submitted: db.submissions.some((s) => s.assessmentId === a.assessmentId && s.studentId === user.userId),
+          }))
+      )
+      .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
   );
 };
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
 import Calendar from "../../components/common/Calendar";
@@ -8,12 +8,14 @@ import {
   createTodo,
   deleteTodo,
   getMyRooms,
+  getSchedules,
   getTodos,
   updateTodo,
   type MyRoom,
+  type Schedule,
 } from "../../api/student";
 import { useApi } from "../../hooks/useApi";
-import { todayKey } from "../../utils/date";
+import { isPastDue, toKey, todayKey } from "../../utils/date";
 import "./studentMain.css";
 import "./studentHome.css";
 
@@ -25,6 +27,23 @@ function StudentMain() {
   }, []);
   const [selectedDate, setSelectedDate] = useState(todayKey);
 
+  // 참여한 방들의 수행평가 마감 (할 일로 추가하지 않아도 달력에 보임)
+  // - 화면은 할 일 / 방 목록만으로 먼저 띄우고, 마감은 따로 받아서 달력에 나중에 붙임
+  // - 방 목록이 바뀌면(새 방 참여, 다시 시도) 다시 받음, 못 받아오면 달력에서만 빠짐
+  const rooms = data?.rooms;
+  const [schedules, setSchedules] = useState<Schedule[]>([]);
+  useEffect(() => {
+    if (!rooms) return;
+    let alive = true;
+    getSchedules(rooms).then(
+      (res) => alive && setSchedules(res.data),
+      () => {}
+    );
+    return () => {
+      alive = false;
+    };
+  }, [rooms]);
+
   if (!data) {
     return (
       <div className="student-page">
@@ -34,7 +53,10 @@ function StudentMain() {
     );
   }
 
-  const { todos, rooms } = data;
+  const { todos } = data;
+
+  // 마감 지났는데 안 냈으면 "마감"
+  const scheduleStatus = (s: Schedule) => (s.submitted ? "제출 완료" : isPastDue(s.dueAt) ? "마감" : "미제출");
 
   // 아래 함수들은 실패하면 에러를 그대로 throw → 각 컴포넌트에서 문구로 보여줌
 
@@ -57,6 +79,7 @@ function StudentMain() {
     setData((prev) => ({ ...prev, todos: prev.todos.filter((t) => t.todoId !== todoId) }));
   };
 
+  // 새 방에 참여하면 방 목록이 바뀌어서 그 방 마감도 달력에 붙음 (위 useEffect)
   const addRoom = (room: MyRoom) => {
     setData((prev) => ({ ...prev, rooms: [...prev.rooms, room] }));
   };
@@ -68,12 +91,23 @@ function StudentMain() {
 
       <main className="student-main student-home fit-screen">
         <Calendar
-          events={todos.map((t) => ({
-            id: t.todoId,
-            date: t.dueDate,
-            title: t.content,
-            done: t.done,
-          }))}
+          events={[
+            ...schedules.map((s) => ({
+              id: s.assessmentId,
+              date: toKey(new Date(s.dueAt)),
+              // 제목에 과목이 이미 있으면("사회 보고서") 과목을 또 붙이지 않음
+              title: `${s.title.startsWith(s.subject) ? "" : `${s.subject} · `}${s.title} 마감`,
+              tone: s.roomId, // 방마다 고정된 색 (방에 들어가거나 나가도 다른 방 색은 그대로)
+              href: `/student/room/${s.roomId}`,
+              status: scheduleStatus(s),
+            })),
+            ...todos.map((t) => ({
+              id: t.todoId,
+              date: t.dueDate,
+              title: t.content,
+              done: t.done,
+            })),
+          ]}
           selected={selectedDate}
           onSelect={setSelectedDate}
         />
@@ -85,7 +119,7 @@ function StudentMain() {
             onToggle={toggleTodo}
             onDelete={removeTodo}
           />
-          <RoomList rooms={rooms} onJoined={addRoom} />
+          <RoomList rooms={data.rooms} onJoined={addRoom} />
         </div>
       </main>
     </div>
