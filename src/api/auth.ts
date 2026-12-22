@@ -32,6 +32,7 @@ export type SignupBody = {
   name: string;
   role: string; // "STUDENT", "TEACHER"
   studentNum?: number; // 학생만
+  teacherCode?: string; // 선생님만
 };
 
 /* =========================
