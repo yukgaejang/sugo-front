@@ -326,8 +326,10 @@
 }
 
 .student-room .qna-more {
-    top: calc(36 * var(--px));
+    top: calc(28 * var(--px));
     right: calc(32 * var(--px));
+
+    padding: max(calc(7 * var(--px)), 5px) max(calc(16 * var(--px)), 12px);
 
     font-size: max(calc(14 * var(--px)), 12px);
 }
@@ -867,7 +869,7 @@
     }
 
     .student-room.fit-screen .qna-more {
-        top: calc(27 * var(--px));
+        top: calc(19 * var(--px));
     }
 
     .student-room.fit-screen .qna-title {

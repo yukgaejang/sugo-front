@@ -13,19 +13,25 @@
     position: relative;
 }
 
+/* "질문하러 가기 ›": 새 질문은 Q&A 페이지에서 (노란 알약 버튼) */
 .qna-more {
     position: absolute;
-    top: 30px;
+    top: 26px;
     right: 28px;
 
+    padding: 6px 14px;
+
+    border-radius: 999px;
+    background-color: #FFF4C7;
+
     font-size: 13px;
-    color: #A39E8E;
+    font-weight: 600;
+    color: #8A6D00;
     text-decoration: none;
 }
 
 .qna-more:hover {
-    color: #474343;
-    text-decoration: underline;
+    background-color: #FFE88A;
 }
 
 .qna-title {
