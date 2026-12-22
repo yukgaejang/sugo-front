@@ -98,6 +98,19 @@ html[data-theme="dark"] .page-spinner {
   border-color: #343438;
   border-top-color: #D8B523;
 }
+html[data-theme="dark"] .page-status-error {
+  color: #BB4B4B;
+}
+html[data-theme="dark"] .page-status-actions button,
+html[data-theme="dark"] .page-status-actions a {
+  border-color: #3B3B40;
+  background-color: #1C1C1E;
+  color: #BEBEC3;
+}
+html[data-theme="dark"] .page-status-actions button:hover,
+html[data-theme="dark"] .page-status-actions a:hover {
+  background-color: #211E14;
+}
 
 /* components/common/qna.css */
 html[data-theme="dark"] .qna-more {
@@ -1023,6 +1036,69 @@ html[data-theme="dark"] .ai-skeleton span {
 }
 html[data-theme="dark"] .ai-wait {
   color: #888892;
+}
+html[data-theme="dark"] .secret-toggle {
+  color: #A1A1A8;
+}
+html[data-theme="dark"] .secret-switch {
+  background-color: #303034;
+}
+html[data-theme="dark"] .secret-switch::after {
+  background-color: #1C1C1E;
+}
+html[data-theme="dark"] .secret-toggle input:checked + .secret-switch {
+  background-color: #CEAC22;
+}
+html[data-theme="dark"] .secret-toggle:has(input:checked) {
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .secret-toggle input:focus-visible + .secret-switch {
+  outline-color: #D7C684;
+}
+html[data-theme="dark"] .secret-hint {
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .my-question-back {
+  background-color: #34301C;
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .my-question-back:hover {
+  background-color: #58502F;
+}
+html[data-theme="dark"] .my-question-meta {
+  color: #92929A;
+}
+html[data-theme="dark"] .my-question-secret {
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .my-question-content {
+  color: #D4D4D7;
+}
+html[data-theme="dark"] .my-question-button {
+  border-color: #3A3A3F;
+  background-color: #1C1C1E;
+  color: #B7B7BD;
+}
+html[data-theme="dark"] .my-question-button:hover:not(:disabled) {
+  border-color: #444449;
+}
+html[data-theme="dark"] .my-question-button.primary {
+  border-color: #D8B523;
+  background-color: #D8B523;
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .my-question-button.danger {
+  border-color: #39393D;
+  color: #BB4B4B;
+}
+html[data-theme="dark"] .my-question-button.danger:hover {
+  background-color: #161617;
+}
+html[data-theme="dark"] .my-question-answers {
+  border-top-color: #37373B;
+}
+html[data-theme="dark"] .my-question-answers-title {
+  color: #C8C8CC;
 }
 
 /* pages/Student_room/studentRoom.css */

@@ -5,8 +5,10 @@
 // - 직접 맞추고 싶은 곳은 src/styles/dark.css에 따로 씀 (이 파일보다 뒤에 불러옴)
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+// fileURLToPath: 경로에 공백 / 한글이 있어도 %20 등으로 바뀌지 않게
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SRC = join(ROOT, "src");
 const OUT = join(SRC, "styles", "dark.generated.css");
 const SKIP = new Set([OUT, join(SRC, "styles", "dark.css")]);
@@ -91,9 +93,22 @@ const walk = (dir) => {
 walk(SRC);
 files.sort();
 
+// 선택자를 쉼표로 나눔 (:is(.a, .b)처럼 괄호 안의 쉼표는 나누지 않음)
+const splitSelectors = (sel) => {
+  const parts = [];
+  let depth = 0, cur = "";
+  for (const c of sel) {
+    if (c === "(") depth++;
+    else if (c === ")") depth--;
+    if (c === "," && depth === 0) { parts.push(cur); cur = ""; }
+    else cur += c;
+  }
+  parts.push(cur);
+  return parts;
+};
+
 const darkSelector = (sel) =>
-  sel
-    .split(",")
+  splitSelectors(sel)
     .map((s) => s.trim())
     .filter(Boolean)
     .map((s) => (/^(:root|html)\b/.test(s) ? s.replace(/^(:root|html)/, DARK) : `${DARK} ${s}`))
@@ -115,9 +130,19 @@ const convert = (css) => {
         if (inner) text += `${indent}${head} {\n${inner}${indent}}\n`;
         continue;
       }
+      // @keyframes 등: 안쪽에 { } 가 또 있어서, 짝을 세서 블록 전체를 건너뜀
+      // (첫 } 까지만 넘기면 남은 } 를 파일 끝으로 알고 그 아래 규칙을 다 놓쳤음)
+      if (head.startsWith("@")) {
+        let depth = 1;
+        while (depth && i < css.length) {
+          const c = css[i++];
+          if (c === "{") depth++;
+          else if (c === "}") depth--;
+        }
+        continue;
+      }
       const end = css.indexOf("}", i), body = css.slice(i, end);
       i = end + 1;
-      if (head.startsWith("@")) continue; // @keyframes 등
       const decls = [];
       for (const d of body.split(";")) {
         const m = d.match(/^\s*([\w-]+)\s*:\s*([\s\S]+?)\s*$/);
