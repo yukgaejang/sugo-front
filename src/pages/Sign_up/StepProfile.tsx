@@ -17,7 +17,6 @@ const ROLES: { value: Exclude<Role, "">; label: string }[] = [
 function StepProfile({ form, setForm }: Props) {
   const navigate = useNavigate();
   const [studentId, setStudentId] = useState("");
-  // 선생님 코드: 아직 입력 제한 없음, 서버로도 보내지 않음 (API 정해지면 handleSubmit에 추가)
   const [teacherCode, setTeacherCode] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -27,7 +26,8 @@ function StepProfile({ form, setForm }: Props) {
   const canSubmit =
     form.name.trim() !== "" &&
     form.role !== "" &&
-    (!isStudent || studentId.trim() !== "");
+    (!isStudent || studentId.trim() !== "") &&
+    (!isTeacher || teacherCode.trim() !== "");
 
   const selectRole = (role: Exclude<Role, "">) => {
     setForm({ ...form, role });
@@ -49,6 +49,7 @@ function StepProfile({ form, setForm }: Props) {
         name: form.name,
         role: form.role,
         ...(isStudent && studentId ? { studentNum: Number(studentId) } : {}),
+        ...(isTeacher ? { teacherCode: teacherCode.trim() } : {}),
       });
 
       // 1. 성공 팝업 띄우기
