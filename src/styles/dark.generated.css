@@ -328,11 +328,11 @@ html[data-theme="dark"] button.header-link.danger:hover {
   color: #BB4B4B;
 }
 html[data-theme="dark"] .app-header a.noti-bell {
-  color: #A0A0A7;
+  color: #82828C;
 }
 html[data-theme="dark"] .app-header a.noti-bell:hover,
 html[data-theme="dark"] .app-header a.noti-bell.active {
-  color: #D8B523;
+  color: #A9A9B0;
 }
 html[data-theme="dark"] .noti-bell-badge {
   border-color: #2D2D31;
