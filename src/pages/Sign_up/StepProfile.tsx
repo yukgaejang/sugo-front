@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import type { Role, SignupForm } from "./types";
 import { signup } from "../../api/auth";
 import { getErrorMessage } from "../../utils/error";
+import { SPACE_ERROR, hasSpace } from "../../utils/auth";
 
 type Props = {
   form: SignupForm;
@@ -24,8 +25,14 @@ function StepProfile({ form, setForm }: Props) {
   const isStudent = form.role === "STUDENT";
   const isTeacher = form.role === "TEACHER";
 
+  // 공백이 들어가면 입력하는 동안 바로 오류 표시 + 버튼 막기
+  const nameSpace = hasSpace(form.name);
+  const codeSpace = isTeacher && hasSpace(teacherCode);
+
   const canSubmit =
     form.name.trim() !== "" &&
+    !nameSpace &&
+    !codeSpace &&
     form.role !== "" &&
     (!isStudent || studentId.trim() !== "");
 
@@ -76,6 +83,7 @@ function StepProfile({ form, setForm }: Props) {
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
         />
+        {nameSpace && <p className="error-message">{SPACE_ERROR}</p>}
       </div>
 
       {/* 역할 선택 */}
@@ -127,6 +135,7 @@ function StepProfile({ form, setForm }: Props) {
             value={teacherCode}
             onChange={(e) => setTeacherCode(e.target.value)}
           />
+          {codeSpace && <p className="error-message">{SPACE_ERROR}</p>}
         </div>
       )}
 
