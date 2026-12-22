@@ -319,10 +319,9 @@ html[data-theme="dark"] .header-divider {
 html[data-theme="dark"] .theme-toggle {
   border-color: #3B3B40;
   background-color: #1C1C1E;
-  color: #BEBEC3;
 }
 html[data-theme="dark"] .theme-toggle:hover {
-  border-color: #D8B523;
+  background-color: #211E14;
 }
 html[data-theme="dark"] .theme-toggle svg {
   color: #ACACB3;
@@ -972,6 +971,9 @@ html[data-theme="dark"] .student-home .room-item {
 }
 html[data-theme="dark"] .student-home .room-item:hover {
   border-color: #D8B523;
+}
+html[data-theme="dark"] .student-home .room-color:has(input:focus-visible) {
+  outline-color: #D8B523;
 }
 html[data-theme="dark"] .student-home .room-subject {
   color: #C8C8CC;
