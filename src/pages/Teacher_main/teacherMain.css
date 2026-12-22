@@ -353,7 +353,7 @@
 }
 
 .teacher-class-card .room-item:hover {
-    border-color: #FFCE01;
+    background-color: #FFFAE6;
 }
 
 .teacher-class-card .room-subject {

@@ -251,9 +251,12 @@
     cursor: pointer;
 }
 
+.teacher-room .outline-button:hover {
+    background-color: #FFFAE6;
+}
+
 .teacher-room .delete-outline-button:hover {
-    border-color: #D23A3A;
-    background-color: #FDF3F2;
+    background-color: #FBE6E4;
 }
 
 /* 수행평가 없을 때 (그림 152 + 문구, 탭 아래 166) */

@@ -33,7 +33,7 @@ function AssessmentDetail({ target, roomTitle, onClose, children }: Props) {
         <h1>{target.title}</h1>
         <p>
           <button type="button" className="detail-back" onClick={onClose}>
-            &gt; {roomTitle}
+            &lt; {roomTitle}
           </button>
         </p>
       </div>
