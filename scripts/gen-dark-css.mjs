@@ -1,0 +1,137 @@
+// 다크모드 CSS 만들기: npm run dark:css
+// - src 안의 CSS를 모두 읽어서, 색이 들어간 규칙마다 html[data-theme="dark"]용 규칙을 만들어
+//   src/styles/dark.generated.css에 씀 (이 파일은 직접 고치지 않고, CSS를 바꾼 뒤 이 명령을 다시 실행)
+// - 배경 / 테두리는 어둡게, 글씨는 밝게 바꾸고 노랑 / 빨강 같은 포인트 색은 그대로 둠
+// - 직접 맞추고 싶은 곳은 src/styles/dark.css에 따로 씀 (이 파일보다 뒤에 불러옴)
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const SRC = join(ROOT, "src");
+const OUT = join(SRC, "styles", "dark.generated.css");
+const SKIP = new Set([OUT, join(SRC, "styles", "dark.css")]);
+const DARK = 'html[data-theme="dark"]';
+
+// 색이 들어갈 수 있는 속성 (그림자는 어두운 화면에서도 그대로 둠)
+const COLOR_PROPS = /^(color|background(-color)?|border(-(top|right|bottom|left))?(-color)?|outline(-color)?|fill|stroke|caret-color|text-decoration(-color)?|accent-color)$/;
+const COLOR_TOKEN = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\b(white|black)\b/g;
+
+// ---------- 색 계산 ----------
+
+const parse = (token) => {
+  const t = token.toLowerCase();
+  if (t === "white") return [255, 255, 255, 1];
+  if (t === "black") return [0, 0, 0, 1];
+  if (t.startsWith("#")) {
+    let h = t.slice(1);
+    if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join("");
+    const n = (i) => parseInt(h.slice(i, i + 2), 16);
+    return [n(0), n(2), n(4), h.length === 8 ? n(6) / 255 : 1];
+  }
+  const [r, g, b, a = 1] = t.replace(/rgba?\(|\)/g, "").split(/[\s,/]+/).filter(Boolean).map(Number);
+  return [r, g, b, a];
+};
+
+const toHsl = ([r, g, b]) => {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min, s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, s, l];
+};
+
+const toRgb = ([h, s, l]) => {
+  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = (n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))));
+  return [f(0), f(8), f(4)];
+};
+
+const hex = ([r, g, b], a) => {
+  const c = "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+  return a < 1 ? `rgba(${r}, ${g}, ${b}, ${+a.toFixed(3)})` : c;
+};
+
+// 글씨(color)인지, 배경 / 테두리인지에 따라 밝기를 다르게 뒤집음
+const mapColor = (token, isText, disabled) => {
+  const [r, g, b, a] = parse(token);
+  const [h, s, l] = toHsl([r, g, b]);
+  // 포인트 색 (노랑 버튼, 빨간 경고 등): 그대로
+  if (s >= 0.45 && l >= 0.35 && l <= 0.75) return token;
+  // 흰 글씨 (노란 버튼 위 등): 그대로 (비활성 버튼은 흐리게 보여야 해서 바꿈)
+  if (isText && l >= 0.97 && !disabled) return token;
+  // 반투명 검정 (흐린 막, 그림자): 그대로
+  if (l <= 0.05 && a < 1) return token;
+  // 아주 밝거나 어두운 색은 HSL 채도가 과장돼서(#FFFEF9도 채도 100%), 실제 색 기운(최대 - 최소)으로 채도를 정함
+  const chroma = (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
+  // 흰 카드는 페이지 배경(#FFFEF9 등)보다 조금 밝게 해서 구분되게
+  const nl = isText ? 0.94 - l * 0.6 : l >= 0.995 ? 0.155 : 0.95 - l * 0.83;
+  const ns = isText ? Math.min(0.3, chroma * 2) : Math.min(0.25, chroma * 2.5);
+  return hex(toRgb([h, ns, nl]), a);
+};
+
+// ---------- CSS 읽기 (중괄호만 따라가는 단순한 방식, @media 같은 감싸는 규칙은 그대로 유지) ----------
+
+const files = [];
+const walk = (dir) => {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p);
+    else if (p.endsWith(".css") && !SKIP.has(p)) files.push(p);
+  }
+};
+walk(SRC);
+files.sort();
+
+const darkSelector = (sel) =>
+  sel
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s) => (/^(:root|html)\b/.test(s) ? s.replace(/^(:root|html)/, DARK) : `${DARK} ${s}`))
+    .join(",\n");
+
+const convert = (css) => {
+  css = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  let out = "", i = 0;
+  const block = (indent) => {
+    let text = "";
+    while (i < css.length) {
+      const open = css.indexOf("{", i), close = css.indexOf("}", i);
+      if (close !== -1 && (open === -1 || close < open)) { i = close + 1; return text; }
+      if (open === -1) { i = css.length; return text; }
+      const head = css.slice(i, open).trim().replace(/\s+/g, " ");
+      i = open + 1;
+      if (head.startsWith("@media") || head.startsWith("@supports") || head.startsWith("@container")) {
+        const inner = block(indent + "  ");
+        if (inner) text += `${indent}${head} {\n${inner}${indent}}\n`;
+        continue;
+      }
+      const end = css.indexOf("}", i), body = css.slice(i, end);
+      i = end + 1;
+      if (head.startsWith("@")) continue; // @keyframes 등
+      const decls = [];
+      for (const d of body.split(";")) {
+        const m = d.match(/^\s*([\w-]+)\s*:\s*([\s\S]+?)\s*$/);
+        if (!m || !COLOR_PROPS.test(m[1])) continue;
+        const [, prop, value] = m;
+        if (!value.match(COLOR_TOKEN)) continue;
+        // 다크 규칙이 원래 :hover 등을 덮지 않게, 바뀌지 않는 색도 같이 적음
+        decls.push(`${prop}: ${value.replace(COLOR_TOKEN, (t) => mapColor(t, prop === "color" || prop === "caret-color", /disabled/.test(head)))}`);
+      }
+      if (decls.length) text += `${indent}${darkSelector(head).replace(/\n/g, "\n" + indent)} {\n${decls.map((d) => `${indent}  ${d};`).join("\n")}\n${indent}}\n`;
+    }
+    return text;
+  };
+  out = block("");
+  return out;
+};
+
+let result = `/* 이 파일은 scripts/gen-dark-css.mjs가 만든 파일이에요. 직접 고치지 말고 CSS를 바꾼 뒤 npm run dark:css를 다시 실행하세요.
+   직접 맞추고 싶은 곳은 src/styles/dark.css에 쓰세요. */\n\n${DARK} {\n  color-scheme: dark;\n}\n`;
+for (const f of files) {
+  const part = convert(readFileSync(f, "utf8"));
+  if (part) result += `\n/* ${relative(SRC, f).replace(/\\/g, "/")} */\n${part}`;
+}
+writeFileSync(OUT, result);
+console.log(`dark.generated.css: ${files.length}개 파일, ${result.split("\n").length}줄`);
