@@ -17,9 +17,12 @@ const ROLES: { value: Exclude<Role, "">; label: string }[] = [
 function StepProfile({ form, setForm }: Props) {
   const navigate = useNavigate();
   const [studentId, setStudentId] = useState("");
+  // 선생님 코드: 아직 입력 제한 없음, 서버로도 보내지 않음 (API 정해지면 handleSubmit에 추가)
+  const [teacherCode, setTeacherCode] = useState("");
   const [loading, setLoading] = useState(false);
 
   const isStudent = form.role === "STUDENT";
+  const isTeacher = form.role === "TEACHER";
 
   const canSubmit =
     form.name.trim() !== "" &&
@@ -29,6 +32,7 @@ function StepProfile({ form, setForm }: Props) {
   const selectRole = (role: Exclude<Role, "">) => {
     setForm({ ...form, role });
     if (role === "TEACHER") setStudentId("");
+    else setTeacherCode("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -77,7 +81,7 @@ function StepProfile({ form, setForm }: Props) {
       {/* 역할 선택 */}
       <div
         className="input-group role-group"
-        style={isStudent ? { marginBottom: 32 } : undefined}
+        style={form.role !== "" ? { marginBottom: 32 } : undefined}
       >
         <label>역할 선택</label>
         <div className="role-buttons">
@@ -107,6 +111,21 @@ function StepProfile({ form, setForm }: Props) {
             autoComplete="off"
             value={studentId}
             onChange={(e) => setStudentId(e.target.value.replace(/\D/g, ""))}
+          />
+        </div>
+      )}
+
+      {/* 선생님 코드 */}
+      {isTeacher && (
+        <div className="input-group" style={{ marginBottom: 14 }}>
+          <label htmlFor="teacherCode">코드</label>
+          <input
+            type="text"
+            id="teacherCode"
+            placeholder="코드를 입력하세요"
+            autoComplete="off"
+            value={teacherCode}
+            onChange={(e) => setTeacherCode(e.target.value)}
           />
         </div>
       )}
