@@ -203,6 +203,9 @@
 
 /* 고른 날 목록의 수행평가 마감: 방 색 + 제목 + 제출 상태, 누르면 그 방으로 */
 .detail-schedule-link {
+    flex: 1 1 auto;
+    min-width: 0;
+
     display: flex;
     align-items: center;
     gap: 8px;
@@ -219,11 +222,6 @@
 
     font-weight: 600;
     color: #474343;
-}
-
-.detail-schedule-link {
-    flex: 1 1 auto;
-    min-width: 0;
 }
 
 .detail-schedule-link:hover .detail-schedule-title {

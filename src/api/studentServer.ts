@@ -145,10 +145,17 @@ const toMyRoom = (c: ServerClassroom, ongoing: ServerAssessment[], subs: Submiss
 const fetchOngoing = (roomId: number) =>
   request<ApiResponse<ServerAssessment[]>>("GET", `/api/assessments/classroom/${roomId}/ongoing`);
 
+// 방 목록을 받을 때 같이 받은 제출 내역 → 바로 뒤에 부르는 getSchedules(달력)가 다시 받지 않고 씀
+// (방 목록은 메인에 들어올 때마다 새로 받으니, 잠깐 동안만 같이 쓰면 제출 상태가 낡지 않음)
+const SUBS_REUSE_MS = 10_000;
+let recentSubs: { at: number; subs: Promise<SubmissionMap> } | null = null;
+
 export const getMyRooms = async (): Promise<ApiResponse<MyRoom[]>> => {
+  const subsRequest = fetchMySubmissions();
+  recentSubs = { at: Date.now(), subs: subsRequest };
   const [res, subs] = await Promise.all([
     request<ApiResponse<ServerClassroom[]>>("GET", "/api/classrooms/my"),
-    fetchMySubmissions(),
+    subsRequest,
   ]);
   const ongoing = await Promise.all(res.data.map((c) => fetchOngoing(c.id)));
   return mapData(res, (list) => list.map((c, i) => toMyRoom(c, ongoing[i].data, subs)));
@@ -158,7 +165,9 @@ export const getMyRooms = async (): Promise<ApiResponse<MyRoom[]>> => {
 export const getSchedules = async (rooms: MyRoom[]): Promise<ApiResponse<Schedule[]>> => {
   const [lists, subs] = await Promise.all([
     Promise.all(rooms.map((r) => fetchRoomAssessments(r.roomId).then((res) => res.data, () => []))),
-    fetchMySubmissions().catch((): SubmissionMap => new Map()),
+    (recentSubs && Date.now() - recentSubs.at < SUBS_REUSE_MS ? recentSubs.subs : fetchMySubmissions()).catch(
+      (): SubmissionMap => new Map()
+    ),
   ]);
   const data = rooms
     .flatMap((r, i) =>

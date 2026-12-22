@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
 import Calendar from "../../components/common/Calendar";
@@ -21,18 +21,28 @@ import "./studentHome.css";
 
 function StudentMain() {
   // 할 일 / 내 방 목록 불러오기 (달력과 할 일 목록이 같은 todos를 봄)
-  // + 참여한 방들의 수행평가 마감 (할 일로 추가하지 않아도 달력에 보임, 못 받아오면 달력에서만 빠짐)
   const { data, error, reload, setData } = useApi(async () => {
-    const [todoRes, { rooms, schedules }] = await Promise.all([
-      getTodos(),
-      getMyRooms().then(async (roomRes) => ({
-        rooms: roomRes.data,
-        schedules: await getSchedules(roomRes.data).then((res) => res.data, (): Schedule[] => []),
-      })),
-    ]);
-    return { todos: todoRes.data, rooms, schedules };
+    const [todoRes, roomRes] = await Promise.all([getTodos(), getMyRooms()]);
+    return { todos: todoRes.data, rooms: roomRes.data };
   }, []);
   const [selectedDate, setSelectedDate] = useState(todayKey);
+
+  // 참여한 방들의 수행평가 마감 (할 일로 추가하지 않아도 달력에 보임)
+  // - 화면은 할 일 / 방 목록만으로 먼저 띄우고, 마감은 따로 받아서 달력에 나중에 붙임
+  // - 방 목록이 바뀌면(새 방 참여, 다시 시도) 다시 받음, 못 받아오면 달력에서만 빠짐
+  const rooms = data?.rooms;
+  const [schedules, setSchedules] = useState<Schedule[]>([]);
+  useEffect(() => {
+    if (!rooms) return;
+    let alive = true;
+    getSchedules(rooms).then(
+      (res) => alive && setSchedules(res.data),
+      () => {}
+    );
+    return () => {
+      alive = false;
+    };
+  }, [rooms]);
 
   if (!data) {
     return (
@@ -43,10 +53,9 @@ function StudentMain() {
     );
   }
 
-  const { todos, rooms, schedules } = data;
+  const { todos } = data;
 
-  // 방마다 다른 색 (방 목록 순서대로) / 마감 지났는데 안 냈으면 "마감"
-  const toneOf = new Map(rooms.map((r, i) => [r.roomId, i]));
+  // 마감 지났는데 안 냈으면 "마감"
   const scheduleStatus = (s: Schedule) => (s.submitted ? "제출 완료" : isPastDue(s.dueAt) ? "마감" : "미제출");
 
   // 아래 함수들은 실패하면 에러를 그대로 throw → 각 컴포넌트에서 문구로 보여줌
@@ -70,13 +79,9 @@ function StudentMain() {
     setData((prev) => ({ ...prev, todos: prev.todos.filter((t) => t.todoId !== todoId) }));
   };
 
-  // 새 방에 참여하면 그 방 수행평가 마감도 달력에 (못 받아오면 새로고침 때 보임)
+  // 새 방에 참여하면 방 목록이 바뀌어서 그 방 마감도 달력에 붙음 (위 useEffect)
   const addRoom = (room: MyRoom) => {
     setData((prev) => ({ ...prev, rooms: [...prev.rooms, room] }));
-    getSchedules([room]).then(
-      (res) => setData((prev) => ({ ...prev, schedules: [...prev.schedules, ...res.data] })),
-      () => {}
-    );
   };
 
   return (
@@ -92,7 +97,7 @@ function StudentMain() {
               date: toKey(new Date(s.dueAt)),
               // 제목에 과목이 이미 있으면("사회 보고서") 과목을 또 붙이지 않음
               title: `${s.title.startsWith(s.subject) ? "" : `${s.subject} · `}${s.title} 마감`,
-              tone: toneOf.get(s.roomId) ?? 0,
+              tone: s.roomId, // 방마다 고정된 색 (방에 들어가거나 나가도 다른 방 색은 그대로)
               href: `/student/room/${s.roomId}`,
               status: scheduleStatus(s),
             })),
@@ -114,7 +119,7 @@ function StudentMain() {
             onToggle={toggleTodo}
             onDelete={removeTodo}
           />
-          <RoomList rooms={rooms} onJoined={addRoom} />
+          <RoomList rooms={data.rooms} onJoined={addRoom} />
         </div>
       </main>
     </div>
