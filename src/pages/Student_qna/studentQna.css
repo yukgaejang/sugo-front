@@ -976,7 +976,7 @@
     height: max(calc(38 * var(--px)), 34px);
     padding: 0 calc(20 * var(--px));
 
-    border: 1.5px solid #E5E0D2;
+    border: var(--line-1-5) solid #E5E0D2;
     border-radius: calc(10 * var(--px));
     background-color: #FFFFFF;
 
