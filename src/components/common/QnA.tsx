@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { ApiResponse } from "../../api/client";
-import { createAnswer, createQuestion, type Answer, type Question } from "../../api/room";
+import { createAnswer, type Answer, type Question } from "../../api/room";
 import { timeAgo } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
 import QuestionDeleteModal from "./QuestionDeleteModal";
@@ -11,12 +11,12 @@ type Props = {
   roomId: number;
   questions: Question[];
   onChange: (update: (prev: Question[]) => Question[]) => void;
-  // student: 아래 입력창 = 질문 등록, ↵ = 그 질문에 답글
+  // student: ↵ = 그 질문에 답글 (새 질문은 "질문하러 가기 ›"로 Q&A 페이지에서만 → AI / 비슷한 질문 찾기를 거치게)
   // teacher: ↵ = 답변할 질문 선택, 아래 입력창 = 선택한 질문에 답변
   mode?: "student" | "teacher";
   // 답글 / 답변 등록 함수 (선생님 방은 teacher.ts의 answerRoomQuestion을 넘김, 안 넘기면 room.ts의 createAnswer)
   answer?: (questionId: number, content: string) => Promise<ApiResponse<Answer>>;
-  // 오른쪽 위 "전체 보기 ›" 링크 (학생 방 → Q&A 페이지, 안 넘기면 안 보임)
+  // 오른쪽 위 "질문하러 가기 ›" 버튼 (학생 방 → Q&A 페이지, 안 넘기면 안 보임)
   moreTo?: string;
 };
 
@@ -47,24 +47,6 @@ function QnA({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState<Question | null>(null); // 삭제 확인 팝업을 연 내 질문
-
-  const handleAsk = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const content = text.trim();
-    if (content === "" || loading) return;
-
-    setLoading(true);
-    setError("");
-    try {
-      const res = await createQuestion(roomId, content);
-      onChange((prev) => [...prev, res.data]);
-      setText("");
-    } catch (err) {
-      setError(getErrorMessage(err, "질문을 등록하지 못했습니다"));
-    } finally {
-      setLoading(false);
-    }
-  };
 
   // 선생님은 아래 입력창(text)으로, 학생은 질문 밑 답글창(replyText)으로 작성
   const handleReply = async (e: React.FormEvent, questionId: number) => {
@@ -108,7 +90,7 @@ function QnA({
       <h2 className="card-title qna-title">Q&amp;A</h2>
       {moreTo && (
         <Link to={moreTo} state={{ fromRoom: true }} className="qna-more">
-          전체 보기 ›
+          질문하러 가기 ›
         </Link>
       )}
 
@@ -200,29 +182,21 @@ function QnA({
         </p>
       )}
 
-      <form
-        className="qna-form"
-        onSubmit={(e) =>
-          isTeacher ? (replyTo !== null ? handleReply(e, replyTo) : e.preventDefault()) : handleAsk(e)
-        }
-      >
-        <input
-          type="text"
-          placeholder={
-            !isTeacher
-              ? "질문을 입력하세요"
-              : replyTarget
-                ? "답변을 입력하세요"
-                : "답변할 질문의 ↵ 버튼을 눌러주세요"
-          }
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          disabled={isTeacher && !replyTarget}
-        />
-        <button type="submit" disabled={loading || (isTeacher && !replyTarget)}>
-          등록
-        </button>
-      </form>
+      {/* 선생님: 아래 입력창 = 선택한 질문에 답변 (학생은 새 질문을 Q&A 페이지에서만 씀) */}
+      {isTeacher && (
+        <form className="qna-form" onSubmit={(e) => (replyTo !== null ? handleReply(e, replyTo) : e.preventDefault())}>
+          <input
+            type="text"
+            placeholder={replyTarget ? "답변을 입력하세요" : "답변할 질문의 ↵ 버튼을 눌러주세요"}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            disabled={!replyTarget}
+          />
+          <button type="submit" disabled={loading || !replyTarget}>
+            등록
+          </button>
+        </form>
+      )}
     </section>
   );
 }
