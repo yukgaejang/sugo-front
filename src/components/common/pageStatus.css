@@ -21,7 +21,7 @@
     width: 28px;
     height: 28px;
 
-    border: 3px solid #F3EFE2;
+    border: var(--line-3) solid #F3EFE2;
     border-top-color: #FFCE01;
     border-radius: 50%;
 
@@ -47,7 +47,7 @@
 .page-status-actions a {
     padding: 8px 18px;
 
-    border: 1.5px solid #E5E0CC;
+    border: var(--line-1-5) solid #E5E0CC;
     border-radius: 8px;
 
     background-color: #FFFFFF;

@@ -57,7 +57,7 @@
 .card {
     padding: 28px;
 
-    border: 1.5px solid #EEEADC;
+    border: var(--line-1-5) solid #EEEADC;
     border-radius: 24px;
 
     background-color: #FFFFFF;
@@ -174,7 +174,7 @@
     height: 100px;
     padding: 20px 24px;
 
-    border: 1.5px solid #EEEADC;
+    border: var(--line-1-5) solid #EEEADC;
     border-radius: 6px;
 
     background-color: #FFFFFF;
@@ -270,7 +270,7 @@
     width: 24px;
     height: 24px;
 
-    border: 1.5px solid #E5E0CC;
+    border: var(--line-1-5) solid #E5E0CC;
     border-radius: 6px;
 
     background-color: #FFFFFF;
@@ -290,7 +290,7 @@
 }
 
 .todo-check input:focus-visible + .checkbox {
-    outline: 2px solid #FFCE01;
+    outline: var(--line-2) solid #FFCE01;
     outline-offset: 2px;
 }
 
@@ -373,7 +373,7 @@
     padding: 0;
 
     border: none;
-    border-bottom: 2px solid #C9B88A;
+    border-bottom: var(--line-2) solid #C9B88A;
 
     outline: none;
 
@@ -515,7 +515,7 @@
 
     height: 60px;
 
-    border: 1.5px solid #E5E0CC;
+    border: var(--line-1-5) solid #E5E0CC;
     border-radius: 16px;
 
     background-color: #FFFFFF;

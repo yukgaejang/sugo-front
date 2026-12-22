@@ -29,7 +29,7 @@
     width: 26px;
     height: 26px;
 
-    border: 1.5px solid #E5E0CC;
+    border: var(--line-1-5) solid #E5E0CC;
     border-radius: 7px;
 
     background-color: #FFFFFF;

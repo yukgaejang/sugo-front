@@ -105,7 +105,7 @@ div.markdown li {
 .markdown blockquote {
     padding: 0.2em 0 0.2em 0.9em;
 
-    border-left: 3px solid #F0E9DB;
+    border-left: var(--line-3) solid #F0E9DB;
 
     color: #8C8778;
 }

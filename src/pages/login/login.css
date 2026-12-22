@@ -135,7 +135,7 @@
     padding: 0;
 
     border: none;
-    border-bottom: 2px solid #DBD5C2;
+    border-bottom: var(--line-2) solid #DBD5C2;
 
     outline: none;
 
