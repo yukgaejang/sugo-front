@@ -568,7 +568,7 @@
     display: flex;
     flex-direction: column;
 
-    max-height: calc(320 * var(--px));
+    max-height: calc(640 * var(--px)); /* 15명 정도까지 보이고 더 많으면 카드 안에서 스크롤 */
     overflow-y: auto;
 
     list-style: none;
@@ -670,30 +670,24 @@
     background-color: #FFFAE6;
 }
 
-/* 한 화면 맞춤: Q&A 아래 남는 높이를 채우고, 목록은 카드 안에서 스크롤 */
+/* 한 화면 맞춤에서도 오른쪽 칸(Q&A + 학생 목록)은 화면 높이에 맞추지 않고 내용만큼 길게
+   → 학생 목록이 아래로 길게 보이고, 넘치면 페이지를 내려서 봄 (왼쪽 수행평가 관리 카드는 그대로 화면에 맞춤) */
 @media (min-width: 961px) and (min-height: 560px) {
-    /* 오른쪽 칸 아랫선을 수행평가 관리 카드(최대 740)와 맞춤 */
     .teacher-room.fit-screen .room-column + .room-column {
-        max-height: calc(740 * var(--px));
+        align-self: start;
+
+        padding-bottom: calc(var(--page-bottom) * var(--px)); /* 내려봤을 때 아래 여백 */
     }
 
-    /* 낮은 화면에서 Q&A 카드가 줄어도 입력칸이 밖으로 넘치지 않게, 빈 화면 안내(그림 + 문구)도 같이 줄어듦 */
-    .teacher-room.fit-screen .qna-card .empty-state {
-        min-height: 0;
-        padding: 0;
-        overflow: hidden;
+    .teacher-room.fit-screen .room-column + .room-column .qna-card {
+        flex: none;
+    }
+
+    .teacher-room.fit-screen .room-column + .room-column .qna-list {
+        max-height: calc(360 * var(--px));
     }
 
     .teacher-room.fit-screen .student-list-card {
-        flex: 1 1 0;
-
-        min-height: calc(200 * var(--px));
-    }
-
-    .teacher-room.fit-screen .student-list {
-        flex: 1 1 auto;
-
-        min-height: 0;
-        max-height: none;
+        flex: none;
     }
 }
