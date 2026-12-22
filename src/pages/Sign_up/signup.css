@@ -217,7 +217,7 @@
     width: 18px;
     height: 18px;
 
-    border: 1.5px solid #333;
+    border: var(--line-1-5) solid #333;
     border-radius: 3px;
 
     background-color: white;
@@ -244,7 +244,7 @@
 }
 
 .agree-check input:focus-visible + .agree-box {
-    outline: 2px solid #FFCE01;
+    outline: var(--line-2) solid #FFCE01;
 }
 
 .agree-link {
@@ -368,7 +368,8 @@
     color: white;
 
     font-size: 20px;
-    font-weight: 500;
+    font-weight: 450; /* 로그인 버튼과 같게 */
+    letter-spacing: 0.015em;
 }
 
 .signup-box.step-account .login-button:hover {
