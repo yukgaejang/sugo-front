@@ -28,7 +28,7 @@ function StudentMain() {
   if (!data) {
     return (
       <div className="student-page">
-        <Header />
+        <Header showName />
         <PageStatus error={error} onRetry={reload} />
       </div>
     );
@@ -63,7 +63,8 @@ function StudentMain() {
 
   return (
     <div className="student-page">
-      <Header />
+      {/* 선생님 메인처럼 오른쪽 위에 내 이름 */}
+      <Header showName />
 
       <main className="student-main student-home fit-screen">
         <Calendar
