@@ -199,7 +199,7 @@
     border: none;
     border-radius: 9px;
 
-    background-color: #ffc800;
+    background-color: #FFCE01; /* 디자인 색 (회원가입 / 비밀번호 찾기 버튼과 같게) */
 
     color: white;
 
