@@ -49,7 +49,7 @@
     padding: 0;
 
     border: none;
-    border-bottom: 2px solid #DBD5C2;
+    border-bottom: var(--line-2) solid #DBD5C2;
 
     outline: none;
 
@@ -105,7 +105,7 @@
     min-height: 360px;
     padding: 22px 24px;
 
-    border: 1.5px solid #EEEADC;
+    border: var(--line-1-5) solid #EEEADC;
     border-radius: 16px;
 
     outline: none;
@@ -225,7 +225,7 @@
 .assessment-form-page .form-field input[type="text"] {
     height: calc(34 * var(--px));
 
-    border-bottom: 2px solid #DBD5C2;
+    border-bottom: var(--line-2) solid #DBD5C2;
 
     font-size: max(calc(17 * var(--px)), 15px);
     font-weight: 500;
@@ -261,7 +261,7 @@
     padding: calc(4 * var(--px)) 0;
 
     border: none;
-    border-bottom: 2px solid #DBD5C2;
+    border-bottom: var(--line-2) solid #DBD5C2;
     background: none;
 
     font-family: inherit;
@@ -312,7 +312,7 @@
 
     padding: calc(22 * var(--px));
 
-    border: 2px solid #F0E9DB;
+    border: var(--line-2) solid #F0E9DB;
     border-radius: calc(20 * var(--px));
     background-color: #FFFFFF;
     box-shadow: 0 12px 32px rgba(71, 67, 67, 0.12);
@@ -400,7 +400,7 @@
 .due-day {
     aspect-ratio: 1;
 
-    border: 2px solid transparent;
+    border: var(--line-2) solid transparent;
     border-radius: 7px;
     background: none;
 
@@ -466,7 +466,7 @@
 
     padding-left: calc(20 * var(--px));
 
-    border-left: 2px dashed #F0E9DB;
+    border-left: var(--line-2) dashed #F0E9DB;
 }
 
 .due-time-label {
@@ -571,7 +571,7 @@
     .due-time {
         padding: 14px 0 0;
 
-        border-top: 2px dashed #F0E9DB;
+        border-top: var(--line-2) dashed #F0E9DB;
         border-left: none;
     }
 
@@ -612,7 +612,7 @@
     width: calc(28 * var(--px));
     height: calc(28 * var(--px));
 
-    border: 2px solid #F0E9DB;
+    border: var(--line-2) solid #F0E9DB;
     border-radius: calc(8 * var(--px));
 }
 
@@ -636,11 +636,11 @@
 .assessment-form-page .form-content textarea {
     flex: none;
 
-    height: calc(472 * var(--px));
+    height: calc(300 * var(--px)); /* 디자인 472에서 아래 미리보기 몫만큼 줄임 */
     min-height: 0;
     padding: calc(24 * var(--px)) calc(28 * var(--px));
 
-    border: 2px solid #F0E9DB;
+    border: var(--line-2) solid #F0E9DB;
     border-radius: calc(20 * var(--px));
 
     resize: none;
@@ -661,6 +661,48 @@
 
 .assessment-form-page .form-content textarea:focus {
     border-color: #FFCE01;
+}
+
+/* 미리보기: 쓰는 대로 학생 화면 모양으로 (입력칸 아래)
+   글자 크기 / 색은 학생 수행평가 상세(.student-room .detail-desc)와 같게 */
+.assessment-form-page .content-preview {
+    display: flex;
+    flex-direction: column;
+
+    height: calc(220 * var(--px));
+    margin-top: calc(14 * var(--px));
+    overflow: hidden;
+
+    border: var(--line-2) dashed #F0E9DB;
+    border-radius: calc(20 * var(--px));
+
+    background-color: #FFFDF6;
+}
+
+.assessment-form-page .content-preview-title {
+    flex: none;
+
+    padding: calc(12 * var(--px)) calc(28 * var(--px)) calc(8 * var(--px));
+
+    font-size: max(calc(13 * var(--px)), 11px);
+    font-weight: 600;
+    color: #B4AC93;
+}
+
+.assessment-form-page .content-preview-body {
+    flex: 1 1 0;
+
+    min-height: 0;
+    padding: 0 calc(28 * var(--px)) calc(18 * var(--px));
+    overflow-y: auto;
+
+    font-size: calc(18 * var(--px));
+    line-height: 1.5;
+    color: #9A9A9A;
+}
+
+.assessment-form-page .content-preview-empty {
+    color: #C9C4B5;
 }
 
 /* 내용 글자 수 (거의 다 찼을 때만 보임) */
@@ -699,6 +741,17 @@
 
     .assessment-form-page .form-content textarea {
         height: 300px;
+    }
+
+    .assessment-form-page .content-preview {
+        height: auto;
+        max-height: 320px;
+    }
+
+    .assessment-form-page .content-preview-body {
+        flex: 1 1 auto;
+
+        font-size: 16px;
     }
 }
 
@@ -771,6 +824,13 @@
     }
 
     .assessment-form-page.fit-screen .form-content textarea {
+        flex: 1 1 0;
+
+        height: auto;
+        min-height: 0;
+    }
+
+    .assessment-form-page.fit-screen .content-preview {
         flex: 1 1 0;
 
         height: auto;
@@ -863,7 +923,7 @@
 
     padding: calc(17 * var(--px, 1px)) calc(24 * var(--px, 1px)) calc(14 * var(--px, 1px));
 
-    background-color: #FCF9E3;
+    background-color: #FFF9E0; /* 디자인 색 (예전 #FCF9E3는 초록빛이 돌았음) */
 }
 
 .md-help-title {
@@ -876,7 +936,7 @@
     margin-top: calc(6 * var(--px, 1px));
 
     font-size: max(calc(11 * var(--px, 1px)), 10px);
-    color: #8A8770;
+    color: #7F795F;
 }
 
 .md-help-close {
@@ -924,7 +984,7 @@
 .md-help-row {
     min-height: calc(38 * var(--px, 1px));
 
-    border-bottom: 1px solid #F0ECDD;
+    border-bottom: 1px solid #F2EAD7;
 }
 
 .md-help-row dt,
@@ -939,11 +999,11 @@
 
     border-radius: calc(5 * var(--px, 1px));
 
-    background-color: #F8F2C7;
+    background-color: #FDF2C2;
 
     font-family: inherit;
     font-size: max(calc(11 * var(--px, 1px)), 10px);
-    color: #9B9683;
+    color: #A69E87;
 }
 
 .md-help-row dd {

@@ -112,7 +112,7 @@
     height: 32px;
     padding: 0 10px;
 
-    border: 1.5px solid #EEEADC;
+    border: var(--line-1-5) solid #EEEADC;
     border-radius: 6px;
 
     outline: none;

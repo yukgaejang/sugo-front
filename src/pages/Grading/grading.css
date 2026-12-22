@@ -77,7 +77,7 @@
 .grading-table th {
     padding: 16px 4px;
 
-    border-bottom: 2px solid #DDD8C6;
+    border-bottom: var(--line-2) solid #DDD8C6;
 
     text-align: left;
 
@@ -89,7 +89,7 @@
 .grading-table td {
     padding: 18px 4px;
 
-    border-bottom: 1.5px solid #DDD8C6;
+    border-bottom: var(--line-1-5) solid #DDD8C6;
 
     color: #222222;
 }

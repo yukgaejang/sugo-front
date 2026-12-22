@@ -51,7 +51,7 @@
 }
 
 .teacher-main .card {
-    border: 2px solid #F0E9DB;
+    border: var(--line-2) solid #F0E9DB;
     border-radius: calc(30 * var(--px));
 }
 
@@ -83,7 +83,7 @@
     width: calc(36 * var(--px));
     height: calc(35 * var(--px));
 
-    border: 2px solid #EAE2D2;
+    border: var(--line-2) solid #EAE2D2;
     border-radius: calc(10 * var(--px));
 
     font-size: calc(20 * var(--px));
@@ -149,7 +149,7 @@
     margin-top: calc(20 * var(--px));
     padding-top: calc(20 * var(--px));
 
-    border-top: 2px dashed #EFE7D8;
+    border-top: var(--line-2) dashed #EFE7D8;
 }
 
 .teacher-main .detail-date {
@@ -348,7 +348,7 @@
     height: calc(140 * var(--px));
     padding: 0 calc(32 * var(--px));
 
-    border: 2px solid #F0E9DB;
+    border: var(--line-2) solid #F0E9DB;
     border-radius: calc(10 * var(--px));
 }
 
@@ -447,7 +447,7 @@
 
     height: 40px;
 
-    border: 1.5px solid #E5E0CC;
+    border: var(--line-1-5) solid #E5E0CC;
     border-radius: 10px;
 
     background-color: #FFFFFF;
@@ -479,7 +479,7 @@
     padding: 0;
 
     border: none;
-    border-bottom: 2px solid #DBD5C2;
+    border-bottom: var(--line-2) solid #DBD5C2;
 
     outline: none;
 

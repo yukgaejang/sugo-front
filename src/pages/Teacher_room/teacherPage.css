@@ -43,7 +43,7 @@
 ========================= */
 
 .teacher-page .card {
-    border: 2px solid #F0E9DB;
+    border: var(--line-2) solid #F0E9DB;
     border-radius: calc(30 * var(--px));
 }
 

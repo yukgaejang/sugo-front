@@ -37,7 +37,7 @@
     padding: 12px 24px;
 
     border: none;
-    border-radius: 999px;
+    border-radius: 14px;
 
     background-color: #FFCE01;
 
@@ -90,7 +90,7 @@
 }
 
 .outline-button {
-    border: 1.5px solid #E5E0CC;
+    border: var(--line-1-5) solid #E5E0CC;
     background-color: #FFFFFF;
     color: #333333;
 }
@@ -155,7 +155,7 @@
 .manage-item {
     padding: 14px 24px 22px;
 
-    border: 2px solid #EEEADC;
+    border: var(--line-2) solid #EEEADC;
     border-radius: 14px;
 }
 
@@ -238,7 +238,7 @@
     padding-left: 34px;
     padding-right: 0;
 
-    border-left: 2px solid #DDDDDD;
+    border-left: var(--line-2) solid #DDDDDD;
 }
 
 .manage-stats dt {

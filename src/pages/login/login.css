@@ -80,8 +80,8 @@
     color: #FFCE01;
 
     font-family: var(--font-sans);
-    font-size: 30px;
-    font-weight: 500;
+    font-size: 36px; /* 디자인: 회원가입 "Sign Up"과 같은 크기 */
+    font-weight: 700; /* 디자인: 굵게 */
     line-height: 43px;
 }
 
@@ -114,7 +114,7 @@
 
     font-family: var(--font-sans);
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 600; /* 디자인: 세미볼드 */
     line-height: 19px;
 
     color: #222222;
@@ -135,7 +135,7 @@
     padding: 0;
 
     border: none;
-    border-bottom: 2px solid #DBD5C2;
+    border-bottom: var(--line-2) solid #DBD5C2;
 
     outline: none;
 
@@ -199,13 +199,14 @@
     border: none;
     border-radius: 9px;
 
-    background-color: #ffc800;
+    background-color: #FFCE01; /* 디자인 색 (회원가입 / 비밀번호 찾기 버튼과 같게) */
 
     color: white;
 
     font-family: var(--font-sans);
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 450; /* 350은 너무 가늘어서 조금 굵게 */
+    letter-spacing: 0.015em;
 
     cursor: pointer;
 }
