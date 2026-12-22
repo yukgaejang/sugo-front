@@ -369,7 +369,7 @@
 
     font-size: 20px;
     font-weight: 400; /* 로그인 버튼과 같게 */
-    letter-spacing: 0.03em;
+    letter-spacing: 0.015em;
 }
 
 .signup-box.step-account .login-button:hover {

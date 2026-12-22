@@ -206,7 +206,7 @@
     font-family: var(--font-sans);
     font-size: 20px;
     font-weight: 400; /* 디자인: 보통 굵기 (300은 너무 가늘었음) */
-    letter-spacing: 0.03em;
+    letter-spacing: 0.015em;
 
     cursor: pointer;
 }
