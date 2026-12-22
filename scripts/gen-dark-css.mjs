@@ -1,7 +1,7 @@
 // 다크모드 CSS 만들기: npm run dark:css
 // - src 안의 CSS를 모두 읽어서, 색이 들어간 규칙마다 html[data-theme="dark"]용 규칙을 만들어
 //   src/styles/dark.generated.css에 씀 (이 파일은 직접 고치지 않고, CSS를 바꾼 뒤 이 명령을 다시 실행)
-// - 배경 / 테두리는 어둡게, 글씨는 밝게 바꾸고 노랑 / 빨강 같은 포인트 색은 그대로 둠
+// - 배경은 어둡게, 테두리는 연한 회색, 글씨는 밝게, 노랑 / 빨강 같은 포인트 색은 채도만 낮춤
 // - 직접 맞추고 싶은 곳은 src/styles/dark.css에 따로 씀 (이 파일보다 뒤에 불러옴)
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -53,11 +53,15 @@ const hex = ([r, g, b], a) => {
 };
 
 // 글씨(color)인지, 배경 / 테두리인지에 따라 밝기를 다르게 뒤집음
-const mapColor = (token, isText, disabled) => {
+// kind: "text"(글씨) / "border"(테두리) / "bg"(배경 등)
+const mapColor = (token, kind, disabled) => {
+  const isText = kind === "text";
   const [r, g, b, a] = parse(token);
   const [h, s, l] = toHsl([r, g, b]);
-  // 포인트 색 (노랑 버튼, 빨간 경고 등): 그대로
-  if (s >= 0.45 && l >= 0.35 && l <= 0.75) return token;
+  // 포인트 색 (노랑 버튼, 빨간 경고 등): 어두운 화면에서 너무 쨍하지 않게 채도만 낮춤 (#FFCE01 → #CFAD31 정도)
+  if (s >= 0.45 && l >= 0.35 && l <= 0.75) return hex(toRgb([h, s * 0.62, l]), a);
+  // 테두리: 누런 기운 없이 연한 회색 (원래 진한 테두리일수록 조금 더 밝게)
+  if (kind === "border") return hex(toRgb([0, 0, 0.3 + (1 - l) * 0.4]), a);
   // 흰 글씨 (노란 버튼 위 등): 그대로 (비활성 버튼은 흐리게 보여야 해서 바꿈)
   if (isText && l >= 0.97 && !disabled) return token;
   // 반투명 검정 (흐린 막, 그림자): 그대로
@@ -116,7 +120,8 @@ const convert = (css) => {
         if (!m || !COLOR_PROPS.test(m[1])) continue;
         const [, prop, value] = m;
         if (!value.match(COLOR_TOKEN)) continue;
-        const mapped = (v) => v.replace(COLOR_TOKEN, (t) => mapColor(t, prop === "color" || prop === "caret-color", /disabled/.test(head)));
+        const kind = prop === "color" || prop === "caret-color" ? "text" : /^(border|outline)/.test(prop) ? "border" : "bg";
+        const mapped = (v) => v.replace(COLOR_TOKEN, (t) => mapColor(t, kind, /disabled/.test(head)));
         const colors = value.match(COLOR_TOKEN);
         // border / outline / text-decoration 줄임 속성은 색만 바꿈 (굵기 / 모양은 원래 규칙을 따르게)
         if (/^(border(-(top|right|bottom|left))?|outline|text-decoration)$/.test(prop) && colors.length === 1) {

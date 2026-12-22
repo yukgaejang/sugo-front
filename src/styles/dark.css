@@ -13,3 +13,13 @@ html[data-theme="dark"] button:disabled {
 html[data-theme="dark"] .theme-toggle svg {
   color: #FFCE01;
 }
+
+/* 로고(그림 파일)도 다른 노란색처럼 덜 쨍하게 */
+html[data-theme="dark"] img[alt^="SU-GO"] {
+  filter: saturate(0.7) brightness(0.92);
+}
+
+/* TSX에 바로 적힌 노란 선(회원가입 / 비밀번호 찾기 뒤로가기 화살표)도 같은 탁한 노랑으로 */
+html[data-theme="dark"] [stroke="#FFCE01"] {
+  stroke: #CFB031;
+}
