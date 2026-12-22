@@ -1,87 +1,89 @@
 /* 질문 삭제 확인 팝업 (QuestionDeleteModal)
-   작고 가볍게: 공용 .modal / .cancel-button / .danger-button(높이 60)을 이 팝업에서만 줄임
-   (방 / 수행평가 / 할 일 삭제 팝업은 그대로) */
+   왼쪽 정렬 제목 + 회색 안내 한 줄 + 오른쪽 아래 작은 버튼 두 개
+   (공용 .modal-title / .cancel-button / .danger-button은 안 씀 → 다른 삭제 팝업은 그대로) */
 .question-delete-modal {
-    max-width: 360px;
-    padding: 28px 24px 20px;
+    max-width: 440px;
+    padding: 30px 26px 22px 30px;
 
     border-radius: 18px;
     box-shadow: 0 12px 32px rgba(60, 50, 20, 0.12);
 }
 
-.question-delete-modal .modal-title {
-    margin-bottom: 14px;
-
-    font-size: 19px;
+.question-delete-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #3A3632;
 }
 
-/* 지울 질문: 옅은 상자에 인용처럼 */
-.question-delete-text {
-    max-height: 7.5em;
-    padding: 12px 14px;
-    overflow-y: auto;
+.question-delete-desc {
+    margin-top: 12px;
 
-    border-radius: 10px;
-    background-color: #FAF8F1;
-
-    text-align: center;
-    overflow-wrap: anywhere;
-
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.5;
-    color: #6B6553;
+    color: #A8A397;
 }
 
-.question-delete-note {
+.question-delete-modal .inline-error {
     margin-top: 10px;
-
-    text-align: center;
-
-    font-size: 12px;
-    color: #C0392B;
 }
 
-.question-delete-modal .modal-actions {
-    gap: 8px;
+.question-delete-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
 
-    margin-top: 20px;
+    margin-top: 24px;
 }
 
-.question-delete-modal .cancel-button,
-.question-delete-modal .danger-button {
-    flex: 1;
+.question-delete-cancel,
+.question-delete-confirm {
+    height: 34px;
+    padding: 0 22px;
 
-    height: 42px;
+    border-radius: 8px;
 
-    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
 
-    font-size: 14px;
+    cursor: pointer;
 }
 
-.question-delete-modal .cancel-button {
-    border: 1px solid #E8E3D3;
+.question-delete-cancel {
+    border: 1px solid #D9D5CB;
     background-color: #FFFFFF;
-    color: #6B6553;
+    color: #8C8778;
 }
 
-/* 처음 포커스가 "취소"에 있어도 노랗게 칠하지 않음 (키보드로 올 때만 테두리) */
-.question-delete-modal .cancel-button:hover {
+.question-delete-cancel:hover:not(:disabled) {
     background-color: #F7F5EE;
 }
 
-.question-delete-modal .cancel-button:focus {
+/* 처음 포커스가 "취소"에 있어도 칠하지 않음 (키보드로 올 때만 테두리) */
+.question-delete-cancel:focus {
     outline: none;
 }
 
-.question-delete-modal .cancel-button:focus-visible {
+.question-delete-cancel:focus-visible,
+.question-delete-confirm:focus-visible {
     outline: 2px solid #E8D27A;
     outline-offset: 2px;
 }
 
-.question-delete-modal .danger-button {
-    background-color: #D9534F;
+.question-delete-confirm {
+    padding: 0 20px;
+
+    border: none;
+    background-color: #B5403A;
+    color: #FFFFFF;
 }
 
-.question-delete-modal .danger-button:hover:not(:disabled) {
-    background-color: #C9433F;
+.question-delete-confirm:hover:not(:disabled) {
+    background-color: #9E3530;
+}
+
+.question-delete-cancel:disabled,
+.question-delete-confirm:disabled {
+    opacity: 0.6;
+    cursor: default;
 }
