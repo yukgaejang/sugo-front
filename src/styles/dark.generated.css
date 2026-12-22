@@ -1969,6 +1969,10 @@ html[data-theme="dark"] .teacher-room .student-status.none {
   background-color: #18181A;
   color: #BB4B4B;
 }
+html[data-theme="dark"] .teacher-room .student-status.unknown {
+  background-color: #1E1E21;
+  color: #95959D;
+}
 html[data-theme="dark"] .teacher-room .student-list-message {
   color: #95959D;
 }

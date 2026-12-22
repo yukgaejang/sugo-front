@@ -637,6 +637,12 @@
     color: #D23A3A;
 }
 
+/* 제출 정보 없음 "-" (미제출과 구분, 회색) */
+.teacher-room .student-status.unknown {
+    background-color: #F1EFE8;
+    color: #A39B85;
+}
+
 /* 불러오는 중 / 없음 / 못 불러옴 */
 .teacher-room .student-list-message {
     display: flex;

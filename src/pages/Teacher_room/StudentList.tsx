@@ -7,10 +7,13 @@ import { formatShort, isPastDue, toKey } from "../../utils/date";
 // - 학생 목록은 따로 불러옴 (못 받아와도 수행평가 / Q&A는 그대로 보이게)
 // - 진행 중인 수행평가가 있으면 위에서 하나 골라 그 수행평가의 제출 상태를 보여줌 (처음엔 마감이 가장 빠른 것)
 
-const STATUS_LABEL: Record<"SUBMITTED" | "DRAFT" | "NONE", string> = {
+// UNKNOWN: 서버 응답에 그 수행평가가 아예 없음 (화면의 진행 중 기준과 서버 기준이 어긋난 경우 등)
+//          → 낸 학생을 "미제출"로 잘못 보이지 않게 "-"로 따로 표시
+const STATUS_LABEL: Record<"SUBMITTED" | "DRAFT" | "NONE" | "UNKNOWN", string> = {
   SUBMITTED: "제출",
   DRAFT: "작성 중",
   NONE: "미제출",
+  UNKNOWN: "-",
 };
 
 type Props = {
@@ -28,9 +31,11 @@ function StudentList({ roomId, assessments }: Props) {
   const [pickedId, setPickedId] = useState<number | null>(null);
   const picked = open.find((a) => a.assessmentId === pickedId) ?? open[0];
 
+  // 서버가 null로 알려 주면 미제출, 그 수행평가 항목이 아예 없으면 모름(UNKNOWN)
   const statusOf = (submissions: { assessmentId: number; status: SubmitStatus }[]) => {
-    const status = submissions.find((s) => s.assessmentId === picked?.assessmentId)?.status ?? null;
-    return status ?? "NONE";
+    const entry = submissions.find((s) => s.assessmentId === picked?.assessmentId);
+    if (!entry) return "UNKNOWN";
+    return entry.status ?? "NONE";
   };
   const submittedCount = students?.filter((s) => statusOf(s.submissions) === "SUBMITTED").length ?? 0;
 
@@ -84,7 +89,12 @@ function StudentList({ roomId, assessments }: Props) {
                 <span className="student-name">{s.name}</span>
                 {/* 진행 중인 수행평가가 없으면 상태 대신 이메일 */}
                 {picked ? (
-                  <span className={`student-status ${status.toLowerCase()}`}>{STATUS_LABEL[status]}</span>
+                  <span
+                    className={`student-status ${status.toLowerCase()}`}
+                    title={status === "UNKNOWN" ? "제출 정보를 받지 못했어요" : undefined}
+                  >
+                    {STATUS_LABEL[status]}
+                  </span>
                 ) : (
                   s.email && <span className="student-email">{s.email}</span>
                 )}
