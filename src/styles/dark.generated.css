@@ -103,7 +103,9 @@ html[data-theme="dark"] .delete-confirm-confirm:hover:not(:disabled) {
 html[data-theme="dark"] .markdown h1,
 html[data-theme="dark"] .markdown h2,
 html[data-theme="dark"] .markdown h3,
-html[data-theme="dark"] .markdown h4 {
+html[data-theme="dark"] .markdown h4,
+html[data-theme="dark"] .markdown h5,
+html[data-theme="dark"] .markdown h6 {
   color: #C8C8CC;
 }
 html[data-theme="dark"] .markdown strong {
@@ -139,6 +141,67 @@ html[data-theme="dark"] .markdown hr {
 }
 html[data-theme="dark"] .markdown del {
   color: #7B7B85;
+}
+html[data-theme="dark"] .markdown mark {
+  background-color: #4F482A;
+}
+html[data-theme="dark"] .markdown kbd {
+  border-color: #3B3B40;
+  background-color: #1C1C1E;
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .markdown details {
+  border-color: #36363A;
+}
+html[data-theme="dark"] .markdown summary {
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .markdown .footnotes {
+  border-top-color: #36363A;
+  color: #A1A1A8;
+}
+html[data-theme="dark"] .markdown .hljs-comment,
+html[data-theme="dark"] .markdown .hljs-quote {
+  color: #9999A0;
+}
+html[data-theme="dark"] .markdown .hljs-keyword,
+html[data-theme="dark"] .markdown .hljs-selector-tag,
+html[data-theme="dark"] .markdown .hljs-built_in,
+html[data-theme="dark"] .markdown .hljs-meta .hljs-keyword {
+  color: #8D563C;
+}
+html[data-theme="dark"] .markdown .hljs-string,
+html[data-theme="dark"] .markdown .hljs-regexp,
+html[data-theme="dark"] .markdown .hljs-attr .hljs-string {
+  color: #BEBEC3;
+}
+html[data-theme="dark"] .markdown .hljs-number,
+html[data-theme="dark"] .markdown .hljs-literal,
+html[data-theme="dark"] .markdown .hljs-symbol {
+  color: #3E6C92;
+}
+html[data-theme="dark"] .markdown .hljs-title,
+html[data-theme="dark"] .markdown .hljs-title.function_,
+html[data-theme="dark"] .markdown .hljs-section {
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .markdown .hljs-attr,
+html[data-theme="dark"] .markdown .hljs-attribute,
+html[data-theme="dark"] .markdown .hljs-variable,
+html[data-theme="dark"] .markdown .hljs-property {
+  color: #A9A9B0;
+}
+html[data-theme="dark"] .markdown .hljs-type,
+html[data-theme="dark"] .markdown .hljs-class .hljs-title,
+html[data-theme="dark"] .markdown .hljs-tag,
+html[data-theme="dark"] .markdown .hljs-name {
+  color: #9A623C;
+}
+html[data-theme="dark"] .markdown .hljs-deletion {
+  color: #A8483F;
+}
+html[data-theme="dark"] .markdown .hljs-addition {
+  color: #BDBDC2;
 }
 
 /* components/common/pageStatus.css */
@@ -596,6 +659,21 @@ html[data-theme="dark"] .md-help-row .md-help-code {
 }
 html[data-theme="dark"] .md-help-quote {
   border-left-color: #D9C562;
+}
+html[data-theme="dark"] .md-help-del {
+  color: #7B7B85;
+}
+html[data-theme="dark"] .md-help-check::before {
+  border-color: #46464C;
+}
+html[data-theme="dark"] .md-help-hr {
+  border-top-color: #3F3F45;
+}
+html[data-theme="dark"] .md-help-note {
+  color: #A1A1A8;
+}
+html[data-theme="dark"] .md-help-mark {
+  background-color: #4F482A;
 }
 
 /* pages/Grading/grading.css */
@@ -1644,6 +1722,41 @@ html[data-theme="dark"] .modal-underline-input::placeholder {
 }
 html[data-theme="dark"] .modal-underline-input:focus {
   border-bottom-color: #D8B523;
+}
+html[data-theme="dark"] .pager-arrow {
+  border-color: #36363A;
+  background-color: #1C1C1E;
+  color: #A9A9B0;
+}
+html[data-theme="dark"] .pager-arrow:hover {
+  border-color: #D8B523;
+}
+html[data-theme="dark"] .pager-dot {
+  background-color: #3E3925;
+}
+html[data-theme="dark"] .pager-dot:hover {
+  background-color: #6E613B;
+}
+html[data-theme="dark"] .pager-dot.active {
+  background-color: #D8B523;
+}
+html[data-theme="dark"] .teacher-main .todo-form input {
+  border-color: #36363A;
+}
+html[data-theme="dark"] .teacher-main .todo-form input:focus {
+  border-color: #D8B523;
+}
+html[data-theme="dark"] .teacher-main .todo-list .checkbox {
+  border-color: #36363A;
+}
+html[data-theme="dark"] .teacher-main .todo-title {
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .teacher-main .todo-due {
+  color: #898992;
+}
+html[data-theme="dark"] .teacher-main .todo-card.pager-content .empty-state p {
+  color: #7B7B85;
 }
 
 /* pages/Teacher_room/teacherPage.css */

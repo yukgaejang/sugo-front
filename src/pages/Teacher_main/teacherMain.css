@@ -573,3 +573,273 @@
         padding-top: 0;
     }
 }
+
+
+/* =========================
+   채점 대기 / 오늘의 할 일 넘기는 카드 (SidePager)
+   카드 테두리는 바깥(.side-pager)에만, 안의 두 페이지는 테두리 없이 같은 여백
+========================= */
+
+.teacher-main .side-pager {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    min-height: calc(416 * var(--px));
+    padding: 0;
+
+    overflow: hidden;
+}
+
+/* 오른쪽 위 ‹ ● ○ › (제목 줄 높이에 맞춤) */
+.pager-nav {
+    position: absolute;
+    top: calc(41 * var(--px));
+    right: calc(40 * var(--px));
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+    gap: calc(6 * var(--px));
+}
+
+.pager-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: max(calc(30 * var(--px)), 24px);
+    height: max(calc(30 * var(--px)), 24px);
+    padding: 0;
+
+    border: 1px solid #F0E9DB;
+    border-radius: 50%;
+
+    background-color: #FFFFFF;
+    color: #8A7F5F;
+
+    cursor: pointer;
+}
+
+.pager-arrow:hover {
+    border-color: #FFCE01;
+}
+
+.pager-arrow svg {
+    width: 55%;
+    height: 55%;
+}
+
+.pager-dots {
+    display: flex;
+    align-items: center;
+    gap: calc(6 * var(--px));
+
+    padding: 0 calc(4 * var(--px));
+}
+
+.pager-dot {
+    width: max(calc(9 * var(--px)), 7px);
+    height: max(calc(9 * var(--px)), 7px);
+    padding: 0;
+
+    border: none;
+    border-radius: 999px;
+
+    background-color: #E5E0CC;
+
+    cursor: pointer;
+
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.pager-dot:hover {
+    background-color: #C2B9A0;
+}
+
+/* 지금 보는 페이지는 노란 긴 동그라미 */
+.pager-dot.active {
+    width: max(calc(22 * var(--px)), 16px);
+
+    background-color: #FFCE01;
+}
+
+.pager-viewport {
+    display: flex;
+    flex: 1 1 auto;
+
+    min-height: 0;
+    overflow: hidden;
+
+    touch-action: pan-y; /* 세로 스크롤은 그대로, 가로 밀기는 페이지 넘기기 */
+}
+
+.pager-track {
+    display: flex;
+    flex: 1 1 auto;
+
+    min-width: 0;
+
+    transition: transform 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pager-track,
+    .pager-dot {
+        transition: none;
+    }
+}
+
+.pager-page {
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: column;
+
+    min-width: 0;
+}
+
+.pager-page > .pager-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+
+    min-height: 0;
+}
+
+/* 할 일 페이지: 채점 대기와 같은 여백, 학생 메인 할 일과 같은 크기 */
+.teacher-main .todo-card.pager-content {
+    min-height: 0;
+    padding: calc(41 * var(--px)) calc(46 * var(--px)) calc(30 * var(--px));
+}
+
+.teacher-main .todo-form {
+    gap: calc(16 * var(--px));
+
+    margin: calc(18 * var(--px)) 0 calc(24 * var(--px));
+}
+
+.teacher-main .todo-form input {
+    height: calc(48 * var(--px));
+    padding: 0 calc(14 * var(--px));
+
+    border: var(--line-2) solid #F0E9DB;
+    border-radius: calc(10 * var(--px));
+
+    font-size: max(calc(15 * var(--px)), 12px);
+}
+
+.teacher-main .todo-form input:focus {
+    border-color: #FFCE01;
+}
+
+.teacher-main .todo-add {
+    width: calc(48 * var(--px));
+    height: calc(48 * var(--px));
+
+    border-radius: calc(10 * var(--px));
+
+    font-size: calc(24 * var(--px));
+}
+
+.teacher-main .todo-list {
+    gap: calc(36 * var(--px));
+
+    max-height: calc(220 * var(--px));
+    overflow-y: auto;
+}
+
+.teacher-main .todo-check {
+    gap: calc(12 * var(--px));
+}
+
+.teacher-main .todo-list .checkbox {
+    width: calc(34 * var(--px));
+    height: calc(34 * var(--px));
+
+    border: var(--line-2) solid #F0E9DB;
+    border-radius: calc(8 * var(--px));
+}
+
+.teacher-main .todo-text {
+    gap: calc(4 * var(--px));
+}
+
+.teacher-main .todo-title {
+    font-size: calc(16 * var(--px));
+    color: #474343;
+}
+
+.teacher-main .todo-due {
+    font-size: max(calc(12 * var(--px)), 10px);
+    font-weight: 500;
+    color: #C8B384;
+}
+
+@media (max-width: 600px) {
+    .teacher-main .todo-card.pager-content {
+        padding: 24px 18px;
+    }
+
+    .pager-nav {
+        top: 22px;
+        right: 16px;
+    }
+}
+
+/* 큰 화면 한 화면 맞춤: 넘기는 카드가 채점 대기 자리(남는 높이의 반)를 그대로 차지 */
+@media (min-width: 961px) and (min-height: 560px) {
+    .teacher-main.fit-screen .side-pager {
+        flex: 1 1 0;
+
+        min-height: 0;
+    }
+
+    .teacher-main.fit-screen .pager-nav {
+        top: min(calc(41 * var(--px)), 3.7vh);
+    }
+
+    .teacher-main.fit-screen .todo-card.pager-content {
+        padding-top: min(calc(41 * var(--px)), 3.7vh);
+        padding-bottom: min(calc(30 * var(--px)), 2.7vh);
+    }
+
+    .teacher-main.fit-screen .todo-card.pager-content .todo-list {
+        flex: 1 1 0;
+
+        min-height: 0;
+        max-height: none;
+    }
+}
+
+/* 할 일 빈 화면: 입력칸 아래 남는 공간에 맞게 작게 (학생 메인 크기 그대로면 카드 밖으로 넘침) */
+.teacher-main .todo-card.pager-content .empty-state {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: calc(14 * var(--px));
+
+    min-height: 0;
+    padding: 0;
+}
+
+.teacher-main .todo-card.pager-content .empty-state svg {
+    width: calc(80 * var(--px));
+    height: auto;
+    max-height: 55%;
+}
+
+.teacher-main .todo-card.pager-content .empty-state p {
+    font-size: max(calc(16 * var(--px)), 13px);
+    font-weight: 500;
+    color: #BDBDBD;
+}
+
+/* 할 일을 못 불러왔을 때: 페이지 전체용 여백(위아래 80px) 대신 카드 안 남는 공간 가운데에 (리뷰 반영) */
+.teacher-main .todo-card.pager-content .page-status {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: calc(12 * var(--px));
+
+    min-height: 0;
+    padding: 0;
+}

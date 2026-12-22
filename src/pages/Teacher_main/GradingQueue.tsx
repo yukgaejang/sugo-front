@@ -5,6 +5,7 @@ import gradingEmptyIcon from "../../assets/grading-empty.svg";
 
 type Props = {
   assessments: TeacherAssessment[];
+  className?: string; // 넘기는 카드(SidePager) 안에 넣을 때는 카드 테두리 없이
 };
 
 type Group = {
@@ -37,12 +38,12 @@ const groupPending = (assessments: TeacherAssessment[]) => {
   return [...groups.values()];
 };
 
-function GradingQueue({ assessments }: Props) {
+function GradingQueue({ assessments, className = "card grading-card" }: Props) {
   const navigate = useNavigate();
   const groups = groupPending(assessments);
 
   return (
-    <section className="card grading-card">
+    <section className={className}>
       <h2 className="card-title grading-title">채점 대기</h2>
 
       {groups.length === 0 ? (
