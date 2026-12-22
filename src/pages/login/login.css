@@ -80,8 +80,8 @@
     color: #FFCE01;
 
     font-family: var(--font-sans);
-    font-size: 30px;
-    font-weight: 500;
+    font-size: 36px; /* 디자인: 회원가입 "Sign Up"과 같은 크기, 굵게 */
+    font-weight: 600;
     line-height: 43px;
 }
 
@@ -205,7 +205,7 @@
 
     font-family: var(--font-sans);
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 500; /* 디자인: 버튼 글씨는 미디움 */
 
     cursor: pointer;
 }
