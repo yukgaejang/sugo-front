@@ -145,6 +145,7 @@ export const findClassByCode = async (code: string): Promise<ApiResponse<ClassIn
    방 Q&A (학생 / 선생님 공용)
    GET  /api/classrooms/{id}/qna   질문 목록 (답글은 replies, 비밀글은 작성자와 선생님에게만 옴)
    POST /api/classrooms/{id}/qna   { content, parentId? }  parentId 없으면 질문, 있으면 그 질문에 답글 / 답변
+   DELETE /api/classrooms/{id}/qna/{qnaId}  작성자 본인 또는 학급 선생님만 (질문을 지우면 답변도 같이 지워짐)
    - 서버는 질문을 최신순으로 주지만 화면은 오래된 순(새 글이 아래)이라 다시 정렬
    - 작성자는 실명으로 표시 (선생님은 "OOO 선생님")
 ========================= */
@@ -184,6 +185,7 @@ const toQuestion = (q: ServerQna): Question => ({
   authorName: qnaAuthor(q),
   createdAt: toIso(q.createdAt),
   secret: q.secret ?? false,
+  mine: q.mine === true,
   answers: [...(q.replies ?? [])].sort(byCreatedAt).map(toAnswer),
 });
 
@@ -196,8 +198,13 @@ export const fetchRoomQna = async (roomId: number): Promise<ApiResponse<Question
 // TODO: 비밀글 쓰기 - 화면에 비밀글 선택이 생기면 { content, isSecret } 로 보내기
 export const postRoomQuestion = async (roomId: number, content: string): Promise<ApiResponse<Question>> => {
   const res = await request<ApiResponse<ServerQna>>("POST", `/api/classrooms/${roomId}/qna`, { content });
-  return mapData(res, toQuestion);
+  // 방금 내가 쓴 질문 → 서버가 mine을 안 줘도 바로 삭제 버튼이 보이게
+  return mapData(res, (q) => ({ ...toQuestion(q), mine: true }));
 };
+
+// 질문 / 답변 삭제
+export const deleteRoomQna = (roomId: number, qnaId: number) =>
+  request<ApiResponse<null>>("DELETE", `/api/classrooms/${roomId}/qna/${qnaId}`);
 
 // 질문에 다는 글 (학생 답글 / 선생님 답변 공용, 서버가 토큰의 역할로 구분)
 export const postRoomReply = async (

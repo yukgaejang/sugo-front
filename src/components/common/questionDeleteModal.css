@@ -1,0 +1,38 @@
+/* 질문 삭제 확인 팝업 (QuestionDeleteModal, 할 일 삭제 팝업과 같은 모양) */
+.question-delete-modal {
+    max-width: 400px;
+}
+
+.question-delete-modal .modal-title {
+    margin-bottom: 14px;
+
+    font-size: 22px;
+}
+
+.question-delete-text {
+    max-height: 7.5em;
+    margin-bottom: 8px;
+    overflow-y: auto;
+
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    font-size: 15px;
+    line-height: 1.5;
+    color: #8C8778;
+}
+
+.question-delete-note {
+    text-align: center;
+
+    font-size: 13px;
+    color: #D23A3A;
+}
+
+.question-delete-modal .modal-actions {
+    margin-top: 24px;
+}
+
+.question-delete-modal .cancel-button {
+    flex: 1;
+}

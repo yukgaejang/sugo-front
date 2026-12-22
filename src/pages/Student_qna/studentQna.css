@@ -192,6 +192,27 @@
     overflow-wrap: anywhere;
 }
 
+/* 내 질문 삭제 (펼친 질문 아래 오른쪽, 작은 글자 버튼) */
+.qna-question-delete {
+    align-self: flex-end;
+
+    padding: 2px 4px;
+
+    border: none;
+    background: none;
+
+    font-family: inherit;
+    font-size: max(calc(13 * var(--px)), 12px);
+    color: #B5AE9A;
+    text-decoration: underline;
+
+    cursor: pointer;
+}
+
+.qna-question-delete:hover {
+    color: #D23A3A;
+}
+
 .qna-no-answer {
     font-size: max(calc(13 * var(--px)), 12px);
     color: #B3A991;

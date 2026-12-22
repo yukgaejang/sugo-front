@@ -4,6 +4,7 @@ import type { ApiResponse } from "../../api/client";
 import { createAnswer, createQuestion, type Answer, type Question } from "../../api/room";
 import { timeAgo } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
+import QuestionDeleteModal from "./QuestionDeleteModal";
 import "./qna.css";
 
 type Props = {
@@ -45,6 +46,7 @@ function QnA({
   const [replyText, setReplyText] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [deleting, setDeleting] = useState<Question | null>(null); // 삭제 확인 팝업을 연 내 질문
 
   const handleAsk = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,6 +135,15 @@ function QnA({
                       {/* 비밀글은 질문 줄에만 표시 (작성자와 선생님에게만 보이는 글) */}
                       {i === 0 && q.secret && <span className="qna-secret">🔒 비밀글 · </span>}
                       {item.authorName} · {timeAgo(item.createdAt)}
+                      {/* 학생: 내가 쓴 질문만 삭제 (답변 / 답글 줄에는 없음) */}
+                      {!isTeacher && i === 0 && q.mine && (
+                        <>
+                          {" · "}
+                          <button type="button" className="qna-delete" onClick={() => setDeleting(q)}>
+                            삭제
+                          </button>
+                        </>
+                      )}
                     </p>
                   </div>
                   {/* 화살표는 질문/답변 묶음의 마지막 줄에만 */}
@@ -170,6 +181,18 @@ function QnA({
       )}
 
       {error && <p className="inline-error">{error}</p>}
+
+      {deleting && (
+        <QuestionDeleteModal
+          roomId={roomId}
+          question={deleting}
+          onDeleted={(questionId) => {
+            onChange((prev) => prev.filter((q) => q.questionId !== questionId));
+            if (replyTo === questionId) setReplyTo(null);
+          }}
+          onClose={() => setDeleting(null)}
+        />
+      )}
 
       {isTeacher && replyTarget && (
         <p className="qna-target">
