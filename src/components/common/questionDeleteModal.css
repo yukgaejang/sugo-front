@@ -1,38 +1,87 @@
-/* 질문 삭제 확인 팝업 (QuestionDeleteModal, 할 일 삭제 팝업과 같은 모양) */
+/* 질문 삭제 확인 팝업 (QuestionDeleteModal)
+   작고 가볍게: 공용 .modal / .cancel-button / .danger-button(높이 60)을 이 팝업에서만 줄임
+   (방 / 수행평가 / 할 일 삭제 팝업은 그대로) */
 .question-delete-modal {
-    max-width: 400px;
+    max-width: 360px;
+    padding: 28px 24px 20px;
+
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(60, 50, 20, 0.12);
 }
 
 .question-delete-modal .modal-title {
     margin-bottom: 14px;
 
-    font-size: 22px;
+    font-size: 19px;
 }
 
+/* 지울 질문: 옅은 상자에 인용처럼 */
 .question-delete-text {
     max-height: 7.5em;
-    margin-bottom: 8px;
+    padding: 12px 14px;
     overflow-y: auto;
+
+    border-radius: 10px;
+    background-color: #FAF8F1;
 
     text-align: center;
     overflow-wrap: anywhere;
 
-    font-size: 15px;
+    font-size: 14px;
     line-height: 1.5;
-    color: #8C8778;
+    color: #6B6553;
 }
 
 .question-delete-note {
+    margin-top: 10px;
+
     text-align: center;
 
-    font-size: 13px;
-    color: #D23A3A;
+    font-size: 12px;
+    color: #C0392B;
 }
 
 .question-delete-modal .modal-actions {
-    margin-top: 24px;
+    gap: 8px;
+
+    margin-top: 20px;
+}
+
+.question-delete-modal .cancel-button,
+.question-delete-modal .danger-button {
+    flex: 1;
+
+    height: 42px;
+
+    border-radius: 10px;
+
+    font-size: 14px;
 }
 
 .question-delete-modal .cancel-button {
-    flex: 1;
+    border: 1px solid #E8E3D3;
+    background-color: #FFFFFF;
+    color: #6B6553;
+}
+
+/* 처음 포커스가 "취소"에 있어도 노랗게 칠하지 않음 (키보드로 올 때만 테두리) */
+.question-delete-modal .cancel-button:hover {
+    background-color: #F7F5EE;
+}
+
+.question-delete-modal .cancel-button:focus {
+    outline: none;
+}
+
+.question-delete-modal .cancel-button:focus-visible {
+    outline: 2px solid #E8D27A;
+    outline-offset: 2px;
+}
+
+.question-delete-modal .danger-button {
+    background-color: #D9534F;
+}
+
+.question-delete-modal .danger-button:hover:not(:disabled) {
+    background-color: #C9433F;
 }
