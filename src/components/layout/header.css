@@ -115,3 +115,52 @@ span.header-link {
 button.header-link.danger:hover {
     color: #D23A3A;
 }
+
+
+/* 알림 종 아이콘 (다크모드 버튼 왼쪽, 안 읽은 개수는 빨간 동그라미) */
+.app-header a.noti-bell {
+    position: relative;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+    margin-right: 4px;
+
+    border-radius: 9px;
+
+    background-color: #FFF3C4;
+    color: #333333;
+}
+
+.app-header a.noti-bell:hover,
+.app-header a.noti-bell.active {
+    background-color: #FFE88A;
+}
+
+.noti-bell svg {
+    width: 17px;
+    height: 17px;
+}
+
+.noti-bell-badge {
+    position: absolute;
+    top: -4px;
+    right: -5px;
+
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+
+    border: 1.5px solid #FFFEF9;
+    border-radius: 999px;
+
+    background-color: #D9534F;
+
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 13px;
+    color: #FFFFFF;
+    text-align: center;
+}
