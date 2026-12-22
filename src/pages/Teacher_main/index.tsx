@@ -4,16 +4,24 @@ import PageStatus from "../../components/common/PageStatus";
 import Calendar from "../../components/common/Calendar";
 import GradingQueue from "./GradingQueue";
 import ClassList from "./ClassList";
+import SidePager from "./SidePager";
+import TodoList from "../Student_main/TodoList";
 import { getTeacherAssessments, getTeacherRooms, type TeacherRoom } from "../../api/teacher";
+import { createTeacherTodo, deleteTeacherTodo, getTeacherTodos, updateTeacherTodo } from "../../api/teacherTodo";
 import { useApi } from "../../hooks/useApi";
 import { toKey, todayKey } from "../../utils/date";
+import "../Student_main/studentMain.css"; // 할 일 목록 기본 모양 (학생 메인과 같은 컴포넌트)
 import "./teacherMain.css";
 
 function TeacherMain() {
-  // 내 클래스 / 담당 수행평가 불러오기
+  // 내 클래스 / 담당 수행평가 / 내 할 일 불러오기 (할 일을 못 받아도 나머지는 보여줌)
   const { data, error, reload, setData } = useApi(async () => {
-    const [roomRes, assessmentRes] = await Promise.all([getTeacherRooms(), getTeacherAssessments()]);
-    return { rooms: roomRes.data, assessments: assessmentRes.data };
+    const [roomRes, assessmentRes, todos] = await Promise.all([
+      getTeacherRooms(),
+      getTeacherAssessments(),
+      getTeacherTodos().then((res) => res.data, () => []),
+    ]);
+    return { rooms: roomRes.data, assessments: assessmentRes.data, todos };
   }, []);
   const [selectedDate, setSelectedDate] = useState(todayKey);
 
@@ -26,7 +34,21 @@ function TeacherMain() {
     );
   }
 
-  const { rooms, assessments } = data;
+  const { rooms, assessments, todos } = data;
+
+  // 할 일 (학생 메인과 같음: 새 할 일은 달력에서 고른 날로, 실패하면 TodoList가 문구로 보여줌)
+  const addTodo = async (content: string) => {
+    const res = await createTeacherTodo({ content, dueDate: selectedDate });
+    setData((prev) => ({ ...prev, todos: [...prev.todos, res.data] }));
+  };
+  const toggleTodo = async (todoId: number, done: boolean) => {
+    const res = await updateTeacherTodo(todoId, done);
+    setData((prev) => ({ ...prev, todos: prev.todos.map((t) => (t.todoId === todoId ? res.data : t)) }));
+  };
+  const removeTodo = async (todoId: number) => {
+    await deleteTeacherTodo(todoId);
+    setData((prev) => ({ ...prev, todos: prev.todos.filter((t) => t.todoId !== todoId) }));
+  };
 
   // 방을 만들거나 참여하면 목록에 추가
   const addRoom = (room: TeacherRoom) => {
@@ -38,19 +60,46 @@ function TeacherMain() {
       <Header showName />
 
       <main className="student-main teacher-main fit-screen">
-        {/* 달력: 담당 수행평가의 마감일 */}
+        {/* 달력: 담당 수행평가의 마감일 + 내 할 일 */}
         <Calendar
-          events={assessments.map((a) => ({
-            id: a.assessmentId,
-            date: toKey(new Date(a.dueAt)),
-            title: `${a.className} ${a.subject} ${a.title} 마감`,
-          }))}
+          events={[
+            ...assessments.map((a) => ({
+              id: a.assessmentId,
+              date: toKey(new Date(a.dueAt)),
+              title: `${a.className} ${a.subject} ${a.title} 마감`,
+            })),
+            ...todos.map((t) => ({ id: t.todoId, date: t.dueDate, title: t.content, done: t.done })),
+          ]}
           selected={selectedDate}
           onSelect={setSelectedDate}
         />
 
         <div className="student-side">
-          <GradingQueue assessments={assessments} />
+          {/* 채점 대기 / 오늘의 할 일을 한 카드에서 옆으로 넘겨 봄 */}
+          <SidePager
+            storageKey="sugo-teacher-side-page"
+            pages={[
+              {
+                key: "grading",
+                label: "채점 대기",
+                content: <GradingQueue assessments={assessments} className="grading-card pager-content" />,
+              },
+              {
+                key: "todo",
+                label: "오늘의 할 일",
+                content: (
+                  <TodoList
+                    todos={todos}
+                    selectedDate={selectedDate}
+                    onAdd={addTodo}
+                    onToggle={toggleTodo}
+                    onDelete={removeTodo}
+                    className="todo-card pager-content"
+                  />
+                ),
+              },
+            ]}
+          />
           <ClassList rooms={rooms} onAdded={addRoom} />
         </div>
       </main>
