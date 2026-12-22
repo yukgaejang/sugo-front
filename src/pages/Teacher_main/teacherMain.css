@@ -811,3 +811,25 @@
         max-height: none;
     }
 }
+
+/* 할 일 빈 화면: 입력칸 아래 남는 공간에 맞게 작게 (학생 메인 크기 그대로면 카드 밖으로 넘침) */
+.teacher-main .todo-card.pager-content .empty-state {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: calc(14 * var(--px));
+
+    min-height: 0;
+    padding: 0;
+}
+
+.teacher-main .todo-card.pager-content .empty-state svg {
+    width: calc(64 * var(--px));
+    height: auto;
+    max-height: 45%;
+}
+
+.teacher-main .todo-card.pager-content .empty-state p {
+    font-size: max(calc(16 * var(--px)), 13px);
+    font-weight: 500;
+    color: #BDBDBD;
+}
