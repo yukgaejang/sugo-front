@@ -1269,7 +1269,7 @@ html[data-theme="dark"] .my-question-button.primary:hover:not(:disabled) {
   background-color: #CEA722;
 }
 html[data-theme="dark"] .my-question-button.danger:hover:not(:disabled) {
-  background-color: #161617;
+  background-color: #241817;
 }
 html[data-theme="dark"] .my-question-answers {
   border-top-color: #37373B;

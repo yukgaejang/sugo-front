@@ -1003,7 +1003,7 @@
 }
 
 .my-question-button.danger:hover:not(:disabled) {
-    background-color: #FDF1F1;
+    background-color: #FBE6E4;
 }
 
 .my-question-button:disabled {
