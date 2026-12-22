@@ -1,0 +1,60 @@
+/* =========================================================
+   다크모드에서 직접 맞추는 곳 (자동으로 만든 dark.generated.css보다 뒤에 불러옴)
+========================================================= */
+
+/* 비활성 버튼(등록하기 / 다음 등): 밝은 화면에선 흰 글씨가 회색 칸에 묻혀 흐려 보이는데,
+   어두운 칸에선 흰 글씨가 또렷해서 눌리는 버튼처럼 보임 → 글씨를 흐리게
+   (버튼마다 규칙이 달라서 우선순위를 맞추기 어려워 !important) */
+html[data-theme="dark"] button:disabled {
+  color: #6E6E73 !important;
+}
+
+/* 헤더 다크모드 버튼: 어두울 때 해 아이콘은 노랗게 */
+html[data-theme="dark"] .theme-toggle svg {
+  color: #FFCE01;
+}
+
+/* 로고(그림 파일)도 다른 노란색처럼 덜 쨍하게 */
+html[data-theme="dark"] img[alt^="SU-GO"] {
+  filter: saturate(0.75) brightness(0.94);
+}
+
+/* TSX에 바로 적힌 노란 선(회원가입 / 비밀번호 찾기 뒤로가기 화살표)도 같은 탁한 노랑으로 */
+html[data-theme="dark"] [stroke="#FFCE01"] {
+  stroke: #D8B523;
+}
+
+/* 학생 메인 방 카드 "제출": 초록 대신 메인 색(노랑) */
+html[data-theme="dark"] .room-status.submitted {
+  color: #D8B523;
+}
+
+/* TSX 그림(SVG)에 바로 적힌 색: 자동 변환(CSS만 읽음)에 안 걸려서 직접 맞춤
+   - 흰 칠(빈 화면 클립보드 아이콘의 집게 등) → 카드 배경색
+   - 검은 선(답글 화살표, 채점 팝업 뒤로가기) → 밝은 회색
+   - 연회색 선(빈 화면 아이콘) → 밝은 화면에서처럼 은은하게 */
+html[data-theme="dark"] [fill="#FFFFFF"] {
+  fill: #1C1C1E;
+}
+
+html[data-theme="dark"] [stroke="#000000"] {
+  stroke: #D4D4D7;
+}
+
+html[data-theme="dark"] [stroke="#C4C4C4"],
+html[data-theme="dark"] [stroke="#BDBDBD"] {
+  stroke: #6E6E76;
+}
+
+/* 달력에서 고른 날(노란 칸): 글씨를 검정으로 (어두운 화면에선 흰 / 회색 글씨가 노란 칸에서 잘 안 보임)
+   마감일 고르는 달력(수행평가 등록)도 같은 노란 칸이라 같이 */
+html[data-theme="dark"] .day.selected,
+html[data-theme="dark"] .day.selected:hover,
+html[data-theme="dark"] .student-home .day.selected,
+html[data-theme="dark"] .student-home .day.selected:hover,
+html[data-theme="dark"] .teacher-main .day.selected,
+html[data-theme="dark"] .teacher-main .day.selected:hover,
+html[data-theme="dark"] .due-day.selected,
+html[data-theme="dark"] .due-day.selected:hover {
+  color: #000000;
+}

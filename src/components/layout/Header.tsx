@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../../assets/su-go 로고.png";
 import { clearAuth, getUser } from "../../utils/auth";
+import { getTheme, setTheme, type Theme } from "../../utils/theme";
 import "./header.css";
 
 type Props = {
@@ -18,6 +19,14 @@ function Header({ homePath, showName, extraMenu }: Props) {
   const navigate = useNavigate();
   const user = getUser();
   const nameLabel = user && (user.role === "TEACHER" ? `${user.name} 선생님` : user.name);
+  const [theme, setThemeState] = useState<Theme>(getTheme);
+
+  // 다크모드 켜기 / 끄기 (한 번 누르면 켜지고 다시 누르면 꺼짐)
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    setThemeState(next);
+  };
 
   // 로그인 때 저장한 토큰/사용자 정보를 지우고 로그인 화면으로 이동
   const handleLogout = () => {
@@ -36,6 +45,25 @@ function Header({ homePath, showName, extraMenu }: Props) {
       )}
 
       <nav className="app-header-menu">
+        {/* 다크모드 켜고 끄기: 밝을 땐 "다크모드"(달), 어두울 땐 "화이트모드"(해) */}
+        <button type="button" className="theme-toggle" onClick={toggleTheme}>
+          {theme === "dark" ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" fill="currentColor" />
+              <path
+                d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.3 8.3 0 1 0 10.8 10.8Z" fill="currentColor" />
+            </svg>
+          )}
+          {theme === "dark" ? "화이트모드" : "다크모드"}
+        </button>
         {showName && nameLabel && (
           <>
             <span className="header-link">{nameLabel}</span>
