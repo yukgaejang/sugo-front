@@ -69,7 +69,7 @@
 }
 
 .delete-confirm-cancel:hover:not(:disabled) {
-    background-color: #F7F5EE;
+    background-color: #FFFAE6;
 }
 
 /* 처음 포커스가 "취소"에 있어도 칠하지 않음 (키보드로 올 때만 테두리) */

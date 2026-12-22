@@ -252,13 +252,6 @@
     font-size: calc(16 * var(--px));
 }
 
-.student-room .file-box:hover {
-    border-color: #FFCE01;
-}
-
-.student-room .file-box.disabled:hover {
-    border-color: #E6DCC4;
-}
 
 
 .student-room .submit-button {
@@ -573,8 +566,7 @@
 }
 
 .student-room .submit-button.cancel-submit:hover {
-    border-color: #D23A3A;
-    background-color: #FDF3F2;
+    background-color: #FBE6E4;
 }
 
 /* 제출 취소 확인 팝업의 "제출 취소하기" */

@@ -94,7 +94,7 @@ html[data-theme="dark"] .delete-confirm-cancel {
   color: #A1A1A8;
 }
 html[data-theme="dark"] .delete-confirm-cancel:hover:not(:disabled) {
-  background-color: #19191B;
+  background-color: #211E14;
 }
 html[data-theme="dark"] .delete-confirm-cancel:focus-visible,
 html[data-theme="dark"] .delete-confirm-confirm:focus-visible {
@@ -322,7 +322,7 @@ html[data-theme="dark"] .theme-toggle {
   color: #BEBEC3;
 }
 html[data-theme="dark"] .theme-toggle:hover {
-  border-color: #D8B523;
+  background-color: #211E14;
 }
 html[data-theme="dark"] .theme-toggle svg {
   color: #ACACB3;
@@ -849,7 +849,7 @@ html[data-theme="dark"] .student-home .room-item {
   border-color: #36363A;
 }
 html[data-theme="dark"] .student-home .room-item:hover {
-  border-color: #D8B523;
+  background-color: #211E14;
 }
 html[data-theme="dark"] .student-home .room-subject {
   color: #C8C8CC;
@@ -987,7 +987,7 @@ html[data-theme="dark"] .similar-item {
   background-color: #1C1C1E;
 }
 html[data-theme="dark"] .similar-item:hover {
-  border-color: #D7C684;
+  background-color: #211E14;
 }
 html[data-theme="dark"] .similar-title {
   color: #D4D4D7;
@@ -1021,8 +1021,7 @@ html[data-theme="dark"] .ai-ask-button {
   color: #C8C8CC;
 }
 html[data-theme="dark"] .ai-ask-button:hover:not(:disabled) {
-  border-color: #D7C684;
-  background-color: #161617;
+  background-color: #2F2A19;
 }
 html[data-theme="dark"] .qna-ask-submit {
   background-color: #D8B523;
@@ -1129,7 +1128,10 @@ html[data-theme="dark"] .my-question-button {
   color: #B7B7BD;
 }
 html[data-theme="dark"] .my-question-button:hover:not(:disabled) {
-  border-color: #444449;
+  background-color: #211E14;
+}
+html[data-theme="dark"] .my-question-button:focus-visible {
+  outline-color: #D7C684;
 }
 html[data-theme="dark"] .my-question-button.primary {
   border-color: #D8B523;
@@ -1140,7 +1142,11 @@ html[data-theme="dark"] .my-question-button.danger {
   border-color: #39393D;
   color: #BB4B4B;
 }
-html[data-theme="dark"] .my-question-button.danger:hover {
+html[data-theme="dark"] .my-question-button.primary:hover:not(:disabled) {
+  border-color: #CEA722;
+  background-color: #CEA722;
+}
+html[data-theme="dark"] .my-question-button.danger:hover:not(:disabled) {
   background-color: #161617;
 }
 html[data-theme="dark"] .my-question-answers {
@@ -1220,17 +1226,11 @@ html[data-theme="dark"] .file-box {
   background-color: #151516;
   color: #8B8B94;
 }
-html[data-theme="dark"] .file-box:hover {
-  border-color: #D8B523;
-}
-html[data-theme="dark"] .file-box.disabled:hover {
-  border-color: #343438;
+html[data-theme="dark"] .file-box:not(.disabled):not(.has-files):hover {
+  background-color: #2F2A19;
 }
 html[data-theme="dark"] .file-box.has-files {
   background-color: #1C1C1E;
-}
-html[data-theme="dark"] .file-box.has-files:hover {
-  border-color: #343438;
 }
 html[data-theme="dark"] .file-add {
   color: #B59D5A;
@@ -1340,12 +1340,6 @@ html[data-theme="dark"] .student-room .submit-link:focus {
 html[data-theme="dark"] .student-room .file-box {
   border-color: #3C3C41;
 }
-html[data-theme="dark"] .student-room .file-box:hover {
-  border-color: #D8B523;
-}
-html[data-theme="dark"] .student-room .file-box.disabled:hover {
-  border-color: #3C3C41;
-}
 html[data-theme="dark"] .student-room .file-box.has-files {
   border-color: #36363A;
 }
@@ -1410,8 +1404,7 @@ html[data-theme="dark"] .student-room .submit-button.cancel-submit {
   color: #BB4B4B;
 }
 html[data-theme="dark"] .student-room .submit-button.cancel-submit:hover {
-  border-color: #BB4B4B;
-  background-color: #151517;
+  background-color: #241817;
 }
 html[data-theme="dark"] .modal .cancel-submit-confirm {
   background-color: #BB4B4B;
@@ -1497,7 +1490,7 @@ html[data-theme="dark"] .teacher-class-card .room-item {
   border-color: #36363A;
 }
 html[data-theme="dark"] .teacher-class-card .room-item:hover {
-  border-color: #D8B523;
+  background-color: #211E14;
 }
 html[data-theme="dark"] .teacher-class-card .room-subject {
   color: #C8C8CC;
@@ -1682,9 +1675,11 @@ html[data-theme="dark"] .teacher-room .delete-outline-button {
   background-color: #1C1C1E;
   color: #BB4B4B;
 }
+html[data-theme="dark"] .teacher-room .outline-button:hover {
+  background-color: #211E14;
+}
 html[data-theme="dark"] .teacher-room .delete-outline-button:hover {
-  border-color: #BB4B4B;
-  background-color: #151517;
+  background-color: #241817;
 }
 html[data-theme="dark"] .teacher-room .manage-empty p {
   color: #7B7B85;
@@ -1776,7 +1771,7 @@ html[data-theme="dark"] .room-item {
   background-color: #1C1C1E;
 }
 html[data-theme="dark"] .room-item:hover {
-  border-color: #D8B523;
+  background-color: #211E14;
 }
 html[data-theme="dark"] .room-subject {
   color: #D4D4D7;
