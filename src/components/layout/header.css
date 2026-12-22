@@ -63,25 +63,26 @@ span.header-link {
 }
 
 
-/* 다크모드 켜고 끄기 버튼 (이름 왼쪽, 아이콘 + 글씨) */
+/* 다크모드 켜고 끄기 버튼: 화면 오른쪽 아래에 떠 있는 동그라미 (아이콘만, 팝업보다는 아래) */
 .theme-toggle {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 90;
+
     display: flex;
     align-items: center;
-    gap: 5px;
+    justify-content: center;
 
-    height: 26px;
-    margin-right: 6px;
-    padding: 0 10px 0 8px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
 
     border: 1px solid #E5E0CC;
-    border-radius: 999px;
+    border-radius: 50%;
 
     background-color: #FFFFFF;
-
-    font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 500;
-    color: #555555;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 
     cursor: pointer;
 }
@@ -91,10 +92,8 @@ span.header-link {
 }
 
 .theme-toggle svg {
-    flex-shrink: 0;
-
-    width: 14px;
-    height: 14px;
+    width: 20px;
+    height: 20px;
 
     color: #8A7F55;
 }
@@ -105,6 +104,14 @@ span.header-link {
 ========================= */
 
 @media (max-width: 600px) {
+
+    .theme-toggle {
+        right: 16px;
+        bottom: 16px;
+
+        width: 40px;
+        height: 40px;
+    }
 
     .app-header {
         padding: 0 20px;
