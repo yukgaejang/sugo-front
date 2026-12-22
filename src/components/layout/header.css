@@ -63,6 +63,43 @@ span.header-link {
 }
 
 
+/* 다크모드 켜고 끄기 버튼 (이름 왼쪽, 아이콘 + 글씨) */
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    height: 26px;
+    margin-right: 6px;
+    padding: 0 10px 0 8px;
+
+    border: 1px solid #E5E0CC;
+    border-radius: 999px;
+
+    background-color: #FFFFFF;
+
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: #555555;
+
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    border-color: #FFCE01;
+}
+
+.theme-toggle svg {
+    flex-shrink: 0;
+
+    width: 14px;
+    height: 14px;
+
+    color: #8A7F55;
+}
+
+
 /* =========================
    모바일 화면
 ========================= */

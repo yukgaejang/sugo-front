@@ -270,6 +270,17 @@ html[data-theme="dark"] a.header-link:hover {
 html[data-theme="dark"] .header-divider {
   background-color: #737373;
 }
+html[data-theme="dark"] .theme-toggle {
+  border-color: #4E482F;
+  background-color: #282828;
+  color: #BDBDBD;
+}
+html[data-theme="dark"] .theme-toggle:hover {
+  border-color: #FFCE01;
+}
+html[data-theme="dark"] .theme-toggle svg {
+  color: #C5BB94;
+}
 html[data-theme="dark"] button.header-link.danger:hover {
   color: #D23A3A;
 }

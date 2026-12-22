@@ -8,3 +8,8 @@
 html[data-theme="dark"] button:disabled {
   color: #7A766C !important;
 }
+
+/* 헤더 다크모드 버튼: 어두울 때 해 아이콘은 노랗게 */
+html[data-theme="dark"] .theme-toggle svg {
+  color: #FFCE01;
+}

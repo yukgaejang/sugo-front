@@ -45,6 +45,25 @@ function Header({ homePath, showName, extraMenu }: Props) {
       )}
 
       <nav className="app-header-menu">
+        {/* 다크모드 켜고 끄기: 밝을 땐 "다크모드"(달), 어두울 땐 "화이트모드"(해) */}
+        <button type="button" className="theme-toggle" onClick={toggleTheme}>
+          {theme === "dark" ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" fill="currentColor" />
+              <path
+                d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.3 8.3 0 1 0 10.8 10.8Z" fill="currentColor" />
+            </svg>
+          )}
+          {theme === "dark" ? "화이트모드" : "다크모드"}
+        </button>
         {showName && nameLabel && (
           <>
             <span className="header-link">{nameLabel}</span>
@@ -67,10 +86,6 @@ function Header({ homePath, showName, extraMenu }: Props) {
         )}
         <button type="button" className="header-link" onClick={handleLogout}>
           로그아웃
-        </button>
-        <span className="header-divider" aria-hidden="true" />
-        <button type="button" className="header-link" onClick={toggleTheme} aria-pressed={theme === "dark"}>
-          다크모드
         </button>
       </nav>
     </header>
