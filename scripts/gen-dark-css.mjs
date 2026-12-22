@@ -60,18 +60,22 @@ const mapColor = (token, kind, disabled) => {
   const [h, s, l] = toHsl([r, g, b]);
   // 포인트 색 (노랑 버튼, 빨간 경고 등): 어두운 화면에서 너무 쨍하지 않게 채도만 낮춤 (#FFCE01 → #CFAD31 정도)
   if (s >= 0.45 && l >= 0.35 && l <= 0.75) return hex(toRgb([h, s * 0.62, l]), a);
-  // 테두리: 누런 기운 없이 연한 회색 (원래 진한 테두리일수록 조금 더 밝게)
-  if (kind === "border") return hex(toRgb([0, 0, 0.3 + (1 - l) * 0.4]), a);
   // 흰 글씨 (노란 버튼 위 등): 그대로 (비활성 버튼은 흐리게 보여야 해서 바꿈)
   if (isText && l >= 0.97 && !disabled) return token;
   // 반투명 검정 (흐린 막, 그림자): 그대로
   if (l <= 0.05 && a < 1) return token;
-  // 아주 밝거나 어두운 색은 HSL 채도가 과장돼서(#FFFEF9도 채도 100%), 실제 색 기운(최대 - 최소)으로 채도를 정함
+  // 나머지는 누런 기운 없는 중립 회색 (아주 살짝 푸른 기운, 참고 화면 #111113 느낌)
+  // 아주 밝거나 어두운 색은 HSL 채도가 과장돼서(#FFFEF9도 채도 100%), 실제 색 기운(최대 - 최소)으로 판단
   const chroma = (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
-  // 흰 카드는 페이지 배경(#FFFEF9 등)보다 조금 밝게 해서 구분되게
-  const nl = isText ? 0.94 - l * 0.6 : l >= 0.995 ? 0.155 : 0.95 - l * 0.83;
-  const ns = isText ? Math.min(0.3, chroma * 2) : Math.min(0.25, chroma * 2.5);
-  return hex(toRgb([h, ns, nl]), a);
+  const NEUTRAL = [240, 0.04];
+  // 테두리: 은은한 회색 (원래 진한 테두리일수록 조금 더 밝게)
+  if (kind === "border") return hex(toRgb([...NEUTRAL, 0.18 + (1 - l) * 0.4]), a);
+  // 글씨: 진한 글씨 → 흰색에 가깝게, 연한 회색 글씨 → 중간 회색
+  if (isText) return hex(toRgb([...NEUTRAL, 0.96 - l * 0.62]), a);
+  // 배경: 페이지(#FFFEF9 등) → 거의 검정, 흰 카드 → 그보다 조금 밝은 회색
+  // 연노랑 칩(방 참여 등)처럼 색 기운이 뚜렷한 배경만 노란 기운을 조금 남김
+  const nl = l >= 0.995 ? 0.115 : 0.95 - l * 0.89;
+  return chroma >= 0.08 ? hex(toRgb([h, Math.min(0.3, chroma * 2.5), nl]), a) : hex(toRgb([...NEUTRAL, nl]), a);
 };
 
 // ---------- CSS 읽기 (중괄호만 따라가는 단순한 방식, @media 같은 감싸는 규칙은 그대로 유지) ----------

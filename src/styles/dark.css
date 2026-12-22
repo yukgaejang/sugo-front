@@ -6,7 +6,7 @@
    어두운 칸에선 흰 글씨가 또렷해서 눌리는 버튼처럼 보임 → 글씨를 흐리게
    (버튼마다 규칙이 달라서 우선순위를 맞추기 어려워 !important) */
 html[data-theme="dark"] button:disabled {
-  color: #7A766C !important;
+  color: #6E6E73 !important;
 }
 
 /* 헤더 다크모드 버튼: 어두울 때 해 아이콘은 노랗게 */
