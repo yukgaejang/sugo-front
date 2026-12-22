@@ -62,8 +62,8 @@ type ServerNotification = Omit<Notification, "createdAt"> & { createdAt: string 
 
 const toNotification = (n: ServerNotification): Notification => ({ ...n, createdAt: toIso(n.createdAt) });
 
-const serverList = async (beforeId?: number): Promise<ApiResponse<NotificationList>> => {
-  const query = `size=${PAGE_SIZE}${beforeId ? `&beforeId=${beforeId}` : ""}`;
+const serverList = async (beforeId?: number, unreadOnly = false): Promise<ApiResponse<NotificationList>> => {
+  const query = `size=${PAGE_SIZE}${beforeId ? `&beforeId=${beforeId}` : ""}${unreadOnly ? "&unreadOnly=true" : ""}`;
   const [res, rooms] = await Promise.all([
     request<ApiResponse<ServerNotification[]>>("GET", `/api/notifications?${query}`),
     // 방 이름은 없어도 알림은 보여줌
@@ -115,11 +115,15 @@ const MOCK_ROOM_NAMES: Record<number, string> = { 1: "수학", 2: "영어", 3: "
    화면에서 쓰는 함수
 ========================= */
 
-// 내 알림 목록 (beforeId를 주면 그보다 오래된 알림)
-export const getNotifications = (beforeId?: number) =>
+// 내 알림 목록 (beforeId를 주면 그보다 오래된 알림, unreadOnly면 안 읽은 알림만 - 서버가 거름)
+export const getNotifications = (beforeId?: number, unreadOnly = false) =>
   isMock()
-    ? ok<NotificationList>({ items: beforeId ? [] : [...mockItems()], roomNames: MOCK_ROOM_NAMES, hasMore: false })
-    : serverList(beforeId);
+    ? ok<NotificationList>({
+        items: beforeId ? [] : mockItems().filter((n) => !unreadOnly || !n.read).map((n) => ({ ...n })),
+        roomNames: MOCK_ROOM_NAMES,
+        hasMore: false,
+      })
+    : serverList(beforeId, unreadOnly);
 
 // 안 읽은 알림 개수 (헤더 종 아이콘)
 export const getUnreadCount = async () => {
