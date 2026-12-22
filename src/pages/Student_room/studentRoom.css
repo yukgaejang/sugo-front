@@ -334,16 +334,13 @@
     cursor: pointer;
 }
 
-.file-box:hover {
-    border-color: #FFCE01;
+/* 호버: 테두리는 그대로, 배경이 진해짐 (막혔거나 파일 목록일 땐 그대로) */
+.file-box:not(.disabled):not(.has-files):hover {
+    background-color: #FFF6D1;
 }
 
 .file-box.disabled {
     cursor: default;
-}
-
-.file-box.disabled:hover {
-    border-color: #F3EFE2;
 }
 
 /* 고른 파일이 있으면: 파일 목록 + 아래 "+ 파일 추가" */
@@ -360,10 +357,6 @@
     background-color: #FFFFFF;
 
     cursor: default;
-}
-
-.file-box.has-files:hover {
-    border-color: #F3EFE2;
 }
 
 .file-list-footer {

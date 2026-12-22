@@ -252,13 +252,6 @@
     font-size: calc(16 * var(--px));
 }
 
-.student-room .file-box:hover {
-    border-color: #FFCE01;
-}
-
-.student-room .file-box.disabled:hover {
-    border-color: #E6DCC4;
-}
 
 
 .student-room .submit-button {
@@ -518,6 +511,20 @@
     color: #BDBDBD;
 }
 
+/* Q&A 빈 화면은 선생님 방과 같게 (같은 QnA 카드라 아이콘 80px / 글씨 14px / 간격 22px, 공용 .empty-state 값) */
+.student-room .qna-card .empty-state {
+    gap: 22px;
+}
+
+.student-room .qna-card .empty-state svg {
+    width: 80px;
+}
+
+.student-room .qna-card .empty-state p {
+    font-size: 14px;
+    font-weight: 400;
+}
+
 
 /* =========================
    제출하기 - 막힘(마감 / 채점 완료) / 제출 취소
@@ -559,8 +566,7 @@
 }
 
 .student-room .submit-button.cancel-submit:hover {
-    border-color: #D23A3A;
-    background-color: #FDF3F2;
+    background-color: #FBE6E4;
 }
 
 /* 제출 취소 확인 팝업의 "제출 취소하기" */

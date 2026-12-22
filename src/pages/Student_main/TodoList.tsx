@@ -1,20 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Todo } from "../../api/student";
-import { formatShort } from "../../utils/date";
+import { formatShort, todayKey } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
 import TodoDeleteModal from "./TodoDeleteModal";
 
 type Props = {
   todos: Todo[];
+  selectedDate: string; // 달력에서 고른 날 "YYYY-MM-DD" (새 할 일이 이 날로 등록됨)
   onAdd: (content: string) => Promise<void>;
   onToggle: (todoId: number, done: boolean) => Promise<void>;
   onDelete: (todoId: number) => Promise<void>;
 };
 
-function TodoList({ todos, onAdd, onToggle, onDelete }: Props) {
+function TodoList({ todos, selectedDate, onAdd, onToggle, onDelete }: Props) {
+  // 제목: 고른 날이 오늘이면 "오늘의 할 일", 아니면 "12/25 할 일"
+  // 화면을 켜 둔 채 자정이 지나도 바뀌게 자정마다 한 번 다시 그림 (고른 날이 오늘이 되면 "오늘의 할 일")
+  const [midnights, setMidnights] = useState(0);
+  useEffect(() => {
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const timer = setTimeout(() => setMidnights((n) => n + 1), nextMidnight.getTime() - now.getTime() + 1000);
+    return () => clearTimeout(timer);
+  }, [midnights]);
+  const title = selectedDate === todayKey() ? "오늘의 할 일" : `${formatShort(selectedDate)} 할 일`;
   const [text, setText] = useState("");
   const [adding, setAdding] = useState(false);
-  const [pendingIds, setPendingIds] = useState<number[]>([]); // 체크/삭제 요청 중인 할 일
+  const [pendingIds, setPendingIds] = useState<number[]>([]); // 체크 요청 중인 할 일
   const [error, setError] = useState("");
   const [confirmTodo, setConfirmTodo] = useState<Todo | null>(null); // 삭제할지 묻는 중인 할 일
 
@@ -35,7 +46,7 @@ function TodoList({ todos, onAdd, onToggle, onDelete }: Props) {
     }
   };
 
-  // 체크 / 삭제 공통: 요청 중에는 같은 항목을 또 누르지 못하게 막음
+  // 체크: 요청 중에는 같은 항목을 또 누르지 못하게 막음 (삭제는 팝업이 요청 중 / 실패를 보여줌)
   const runFor = async (todoId: number, action: () => Promise<void>, fallback: string) => {
     if (pendingIds.includes(todoId)) return;
 
@@ -52,7 +63,7 @@ function TodoList({ todos, onAdd, onToggle, onDelete }: Props) {
 
   return (
     <section className="card todo-card">
-      <h2 className="card-title">오늘의 할 일</h2>
+      <h2 className="card-title">{title}</h2>
 
       {/* 입력 */}
       <form className="todo-form" onSubmit={handleAdd}>
@@ -156,15 +167,12 @@ function TodoList({ todos, onAdd, onToggle, onDelete }: Props) {
         </ul>
       )}
 
-      {/* 삭제 버튼 → "이 항목을 삭제하시겠습니까?" → "항목 삭제"를 눌러야 삭제 */}
+      {/* 삭제 버튼 → "할 일을 삭제할까요?" → "삭제하기"를 눌러야 삭제
+          (다른 삭제 팝업과 같게: 요청 중엔 팝업에 "삭제 중...", 실패하면 팝업 안에 문구, 성공하면 닫힘) */}
       {confirmTodo && (
         <TodoDeleteModal
           todo={confirmTodo}
-          onConfirm={() => {
-            const { todoId } = confirmTodo;
-            setConfirmTodo(null);
-            runFor(todoId, () => onDelete(todoId), "할 일을 삭제하지 못했습니다");
-          }}
+          onConfirm={() => onDelete(confirmTodo.todoId)}
           onClose={() => setConfirmTodo(null)}
         />
       )}

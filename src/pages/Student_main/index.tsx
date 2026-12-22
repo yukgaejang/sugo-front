@@ -115,6 +115,7 @@ function StudentMain() {
         <div className="student-side">
           <TodoList
             todos={todos}
+            selectedDate={selectedDate}
             onAdd={addTodo}
             onToggle={toggleTodo}
             onDelete={removeTodo}
