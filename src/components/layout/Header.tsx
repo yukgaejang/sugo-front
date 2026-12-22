@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../../assets/su-go 로고.png";
 import { clearAuth, getUser } from "../../utils/auth";
+import { getTheme, setTheme, type Theme } from "../../utils/theme";
 import "./header.css";
 
 type Props = {
@@ -18,6 +19,14 @@ function Header({ homePath, showName, extraMenu }: Props) {
   const navigate = useNavigate();
   const user = getUser();
   const nameLabel = user && (user.role === "TEACHER" ? `${user.name} 선생님` : user.name);
+  const [theme, setThemeState] = useState<Theme>(getTheme);
+
+  // 다크모드 켜기 / 끄기 (한 번 누르면 켜지고 다시 누르면 꺼짐)
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    setThemeState(next);
+  };
 
   // 로그인 때 저장한 토큰/사용자 정보를 지우고 로그인 화면으로 이동
   const handleLogout = () => {
@@ -58,6 +67,10 @@ function Header({ homePath, showName, extraMenu }: Props) {
         )}
         <button type="button" className="header-link" onClick={handleLogout}>
           로그아웃
+        </button>
+        <span className="header-divider" aria-hidden="true" />
+        <button type="button" className="header-link" onClick={toggleTheme} aria-pressed={theme === "dark"}>
+          다크모드
         </button>
       </nav>
     </header>
