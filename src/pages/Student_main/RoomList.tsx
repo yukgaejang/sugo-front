@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { findClassByCode, INVITE_CODE_LENGTH, joinRoom, type MyRoom } from "../../api/student";
 import { formatShort, toKey } from "../../utils/date";
@@ -21,6 +21,7 @@ type Props = {
 function RoomList({ rooms, colors, onColorChange, onJoined }: Props) {
   const navigate = useNavigate();
   const [showJoin, setShowJoin] = useState(false);
+  const paletteId = useId(); // 색 고르는 창의 추천 색 목록 (아래 datalist)
 
   return (
     <section className="card room-card">
@@ -85,6 +86,7 @@ function RoomList({ rooms, colors, onColorChange, onJoined }: Props) {
                   <input
                     type="color"
                     value={color ?? DEFAULT_ROOM_COLOR}
+                    list={paletteId}
                     onChange={(e) => onColorChange(room.roomId, e.target.value)}
                     aria-label={`${room.subject} 달력 색 고르기`}
                   />
@@ -94,6 +96,11 @@ function RoomList({ rooms, colors, onColorChange, onJoined }: Props) {
           })}
         </ul>
       )}
+
+      {/* 색 고르는 창의 추천 색: 기본 노란색 (지원하는 브라우저에서 한 번에 골라 기본 상태로 되돌림) */}
+      <datalist id={paletteId}>
+        <option value={DEFAULT_ROOM_COLOR} />
+      </datalist>
 
       {showJoin && (
         <JoinRoomModal

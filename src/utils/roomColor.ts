@@ -9,12 +9,20 @@ export type RoomColors = Record<number, string>; // roomId → "#RRGGBB"
 // 안 고른 방의 색 (색 고르는 창을 열 때 처음 보여줄 색, calendar.css / studentHome.css와 같은 색)
 export const DEFAULT_ROOM_COLOR = "#FFCE01";
 
+// 노란색을 다시 고르면 "고른 색"이 아니라 기본 상태로 (다크 모드 노란색 / 고른 날 흰 막대가 기본과 같게)
+// - 색 입력칸 값은 소문자("#ffce01")로 들어와서 대소문자 무시하고 비교
+export const isDefaultColor = (color: string) => color.toUpperCase() === DEFAULT_ROOM_COLOR;
+
 const storageKey = () => `sugo-room-colors:${getUser()?.userId ?? "guest"}`;
 
 export const loadRoomColors = (): RoomColors => {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey()) ?? "{}");
-    return saved && typeof saved === "object" ? saved : {};
+    if (!saved || typeof saved !== "object") return {};
+    // 예전에 노란색을 "고른 색"으로 저장해 둔 방도 기본 상태로
+    return Object.fromEntries(
+      Object.entries(saved as Record<string, unknown>).filter(([, color]) => typeof color === "string" && !isDefaultColor(color))
+    ) as RoomColors;
   } catch {
     return {};
   }

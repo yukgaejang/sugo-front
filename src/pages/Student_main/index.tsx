@@ -16,7 +16,7 @@ import {
 } from "../../api/student";
 import { useApi } from "../../hooks/useApi";
 import { isPastDue, toKey, todayKey } from "../../utils/date";
-import { loadRoomColors, saveRoomColors } from "../../utils/roomColor";
+import { isDefaultColor, loadRoomColors, saveRoomColors } from "../../utils/roomColor";
 import "./studentMain.css";
 import "./studentHome.css";
 
@@ -30,8 +30,14 @@ function StudentMain() {
 
   // 방마다 학생이 고른 색 (방 카드에서 고름 → 달력 막대에도 같은 색, 이 브라우저에 저장)
   const [roomColors, setRoomColors] = useState(loadRoomColors);
+  // - 기본 노란색을 고르면 그 방 값을 지워서 기본 상태로 되돌림 (되돌리기 버튼 대신)
   const changeRoomColor = (roomId: number, color: string) => {
-    setRoomColors((prev) => ({ ...prev, [roomId]: color }));
+    setRoomColors((prev) => {
+      const next = { ...prev };
+      if (isDefaultColor(color)) delete next[roomId];
+      else next[roomId] = color;
+      return next;
+    });
   };
   // 저장은 바뀐 뒤 조금 있다가 한 번만 (색 고르는 창에서 끌면 onChange가 계속 불림)
   useEffect(() => {
