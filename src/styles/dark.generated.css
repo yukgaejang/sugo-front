@@ -332,7 +332,7 @@ html[data-theme="dark"] .app-header a.noti-bell {
 }
 html[data-theme="dark"] .app-header a.noti-bell:hover,
 html[data-theme="dark"] .app-header a.noti-bell.active {
-  color: #E9E9EB;
+  color: #D8B523;
 }
 html[data-theme="dark"] .noti-bell-badge {
   border-color: #2D2D31;

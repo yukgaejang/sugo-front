@@ -118,7 +118,7 @@ button.header-link.danger:hover {
 
 
 /* 알림 종 아이콘 (다크모드 버튼 왼쪽, 상자 없이 종 모양만, 안 읽은 개수는 빨간 동그라미)
-   마우스를 올리면 (알림 페이지에 있을 때도) 종 선이 진하고 굵어짐 */
+   마우스를 올리면 (알림 페이지에 있을 때도) 종 선이 메인 노란색으로 굵어짐 */
 .app-header a.noti-bell {
     position: relative;
 
@@ -139,7 +139,7 @@ button.header-link.danger:hover {
 
 .app-header a.noti-bell:hover,
 .app-header a.noti-bell.active {
-    color: #111111;
+    color: #FFCE01; /* 메인 노란색 (다크모드 버튼 테두리와 같은 색) */
 }
 
 .app-header a.noti-bell:hover svg path,
