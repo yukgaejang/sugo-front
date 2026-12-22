@@ -6,6 +6,7 @@ import { getAssessments, getQuestions, getRoom } from "../../api/room";
 import { useApi } from "../../hooks/useApi";
 import QuestionList from "./QuestionList";
 import AskCard from "./AskCard";
+import MyQuestionCard from "./MyQuestionCard";
 import "../Student_room/studentRoom.css";
 import "../Student_room/studentRoomPage.css";
 import "./studentQna.css";
@@ -32,6 +33,10 @@ function StudentQna() {
   // 비슷한 질문을 누르면 왼쪽 목록에서 그 질문을 펼침 (같은 질문을 또 눌러도 다시 보이게 n을 늘림)
   const [focus, setFocus] = useState<{ questionId: number; n: number } | null>(null);
   const showQuestion = (questionId: number) => setFocus((prev) => ({ questionId, n: (prev?.n ?? 0) + 1 }));
+
+  // 왼쪽에서 누른 내 질문 → 오른쪽에 크게 (없어졌으면 다시 질문 쓰는 칸)
+  const [mineId, setMineId] = useState<number | null>(null);
+  const myQuestion = qna.data?.find((q) => q.questionId === mineId && q.mine) ?? null;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -69,9 +74,9 @@ function StudentQna() {
         <div className="room-layout qna-layout">
           {qna.data ? (
             <QuestionList
-              roomId={roomId}
               questions={qna.data}
-              onDeleted={(questionId) => qna.setData((prev) => prev.filter((q) => q.questionId !== questionId))}
+              selectedId={myQuestion?.questionId ?? null}
+              onSelectMine={setMineId}
               focus={focus}
             />
           ) : (
@@ -80,7 +85,24 @@ function StudentQna() {
               <PageStatus error={qna.error && "질문 목록을 불러오지 못했어요"} onRetry={qna.reload} />
             </section>
           )}
+          {myQuestion && (
+            <MyQuestionCard
+              key={myQuestion.questionId} // 다른 질문으로 바꾸면 고치던 내용은 버림
+              roomId={roomId}
+              question={myQuestion}
+              onBack={() => setMineId(null)}
+              onUpdated={(updated) =>
+                qna.setData((prev) => prev.map((q) => (q.questionId === updated.questionId ? updated : q)))
+              }
+              onDeleted={(questionId) => {
+                setMineId(null);
+                qna.setData((prev) => prev.filter((q) => q.questionId !== questionId));
+              }}
+            />
+          )}
+          {/* 내 질문을 보는 동안에도 숨겨만 둠 → 쓰던 질문 / AI 답변이 그대로 남음 */}
           <AskCard
+            hidden={myQuestion !== null}
             roomId={roomId}
             questions={qna.data ?? null}
             onAsked={(q) => qna.setData((prev) => [...prev, q])}
