@@ -15,11 +15,15 @@ const TABS: { key: Tab; label: string; empty: string }[] = [
 
 type Props = {
   questions: Question[];
+  selectedId: number | null; // 오른쪽에 크게 보고 있는 내 질문
+  onSelectMine: (questionId: number) => void; // 내 질문을 누르면 오른쪽에서 전체 보기 / 수정 / 삭제
   focus?: { questionId: number; n: number } | null; // 바깥(비슷한 질문)에서 이 질문을 펼쳐 달라고 할 때
 };
 
-// 왼쪽: 질문 목록 (최신순) + 전체 / 답변 완료 / 답변 대기 탭, 질문을 누르면 아래로 펼쳐서 답변을 보여줌
-function QuestionList({ questions, focus = null }: Props) {
+// 왼쪽: 질문 목록 (최신순) + 전체 / 답변 완료 / 답변 대기 탭
+// - 다른 사람 질문: 누르면 아래로 펼쳐서 답변을 보여줌
+// - 내 질문: 누르면 오른쪽 칸에 크게 (수정 / 삭제 / 답변)
+function QuestionList({ questions, selectedId, onSelectMine, focus = null }: Props) {
   const [tab, setTab] = useState<Tab>("all");
   const [openId, setOpenId] = useState<number | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -77,21 +81,35 @@ function QuestionList({ questions, focus = null }: Props) {
           {shown.map((q) => {
             const done = isAnswered(q);
             const open = openId === q.questionId;
+            const selected = q.mine && selectedId === q.questionId;
             return (
-              <li key={q.questionId} className={`qna-question ${open ? "open" : ""}`}>
+              <li
+                key={q.questionId}
+                className={`qna-question ${open ? "open" : ""} ${q.mine ? "mine" : ""} ${selected ? "selected" : ""}`}
+              >
                 <button
                   type="button"
                   className="qna-question-head"
                   data-question-id={q.questionId}
-                  onClick={() => setOpenId(open ? null : q.questionId)}
-                  aria-expanded={open}
+                  onClick={() => {
+                    if (q.mine) {
+                      setOpenId(null);
+                      onSelectMine(q.questionId);
+                    } else {
+                      setOpenId(open ? null : q.questionId);
+                    }
+                  }}
+                  {...(q.mine ? { "aria-current": selected || undefined } : { "aria-expanded": open })}
                 >
                   <span className="qna-question-text">
                     <span className="qna-question-title">
                       {q.secret && <span aria-label="비밀글">🔒 </span>}
                       {q.content}
                     </span>
-                    <span className="qna-question-time">{timeAgo(q.createdAt)}</span>
+                    <span className="qna-question-time">
+                      {q.mine && <span className="qna-mine-tag">내 질문{q.anonymous ? " · 비밀댓글" : ""}</span>}
+                      {timeAgo(q.createdAt)}
+                    </span>
                   </span>
                   <span className={`qna-status ${done ? "done" : "waiting"}`}>{done ? "답변 완료" : "답변 대기"}</span>
                 </button>

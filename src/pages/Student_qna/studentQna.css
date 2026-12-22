@@ -192,6 +192,19 @@
     overflow-wrap: anywhere;
 }
 
+/* 내 질문: "내 질문" 표시, 누르면 오른쪽에서 크게 보고 있는 동안 노란 배경 */
+.qna-mine-tag {
+    margin-right: calc(6 * var(--px));
+
+    font-weight: 600;
+    color: #B08A00;
+}
+
+.qna-question.mine.selected .qna-question-head {
+    border-radius: calc(10 * var(--px));
+    background-color: #FFF8DC;
+}
+
 .qna-no-answer {
     font-size: max(calc(13 * var(--px)), 12px);
     color: #B3A991;
@@ -240,8 +253,10 @@
     display: block;
 
     width: 100%;
-    height: calc(236 * var(--px));
-    min-height: 120px;
+    /* 높이는 AskCard가 글 길이에 맞춰 정함 (짧으면 두 줄 정도, 길면 max-height까지 늘다가 안에서 스크롤) */
+    min-height: max(calc(120 * var(--px)), 104px);
+    max-height: max(calc(236 * var(--px)), 180px);
+    overflow-y: auto;
     padding: calc(22 * var(--px)) calc(22 * var(--px)) max(calc(54 * var(--px)), 46px);
 
     border: var(--line-1-5) solid #EEEADC;
@@ -265,11 +280,18 @@
 }
 
 /* "완료": 다 쓰고 누르면 비슷한 질문 찾기 */
-.similar-check {
+/* 입력칸 오른쪽 아래: 비밀댓글 토글 + "완료" */
+.qna-ask-tools {
     position: absolute;
     right: calc(16 * var(--px));
     bottom: calc(14 * var(--px));
 
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--px));
+}
+
+.similar-check {
     height: max(calc(24 * var(--px)), 24px);
     padding: 0 calc(16 * var(--px));
 
@@ -528,7 +550,7 @@
 ========================= */
 
 .ai-panel {
-    padding: calc(22 * var(--px)) calc(24 * var(--px));
+    padding: calc(26 * var(--px)) calc(30 * var(--px));
 
     border-radius: calc(12 * var(--px));
     background-color: #FCF8E8;
@@ -545,7 +567,7 @@
     align-items: center;
     gap: calc(6 * var(--px));
 
-    font-size: max(calc(13 * var(--px)), 12px);
+    font-size: max(calc(16 * var(--px)), 14px);
     font-weight: 600;
     color: #6B6553;
 }
@@ -557,7 +579,7 @@
     background: none;
 
     font-family: inherit;
-    font-size: max(calc(11 * var(--px)), 11px);
+    font-size: max(calc(14 * var(--px)), 13px);
     color: #B5AE9A;
 
     cursor: pointer;
@@ -571,7 +593,7 @@
     margin-top: calc(10 * var(--px));
     overflow: hidden;
 
-    font-size: max(calc(12 * var(--px)), 11px);
+    font-size: max(calc(14 * var(--px)), 13px);
     color: #A39E8E;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -580,22 +602,22 @@
 .ai-answer {
     margin-top: calc(14 * var(--px));
 
-    font-size: max(calc(13 * var(--px)), 13px);
-    line-height: 1.7;
+    font-size: max(calc(17 * var(--px)), 15px);
+    line-height: 1.75;
     color: #474343;
 }
 
 .ai-notice {
     margin-top: calc(14 * var(--px));
 
-    font-size: max(calc(11 * var(--px)), 11px);
+    font-size: max(calc(13 * var(--px)), 12px);
     color: #A39E8E;
 }
 
 .ai-error-title {
     margin-top: calc(12 * var(--px));
 
-    font-size: max(calc(13 * var(--px)), 12px);
+    font-size: max(calc(16 * var(--px)), 14px);
     font-weight: 600;
     color: #C0392B;
 }
@@ -603,7 +625,7 @@
 .ai-error-desc {
     margin-top: calc(6 * var(--px));
 
-    font-size: max(calc(13 * var(--px)), 12px);
+    font-size: max(calc(15 * var(--px)), 14px);
     line-height: 1.6;
     color: #6B6553;
 }
@@ -631,7 +653,7 @@
 
     margin-top: calc(16 * var(--px));
 
-    font-size: max(calc(14 * var(--px)), 13px);
+    font-size: max(calc(16 * var(--px)), 14px);
     font-weight: 500;
     color: #474343;
 }
@@ -712,7 +734,7 @@
 .ai-wait {
     margin-top: calc(16 * var(--px));
 
-    font-size: max(calc(11 * var(--px)), 11px);
+    font-size: max(calc(13 * var(--px)), 12px);
     color: #B5AE9A;
 }
 
@@ -775,11 +797,240 @@
     }
 
     .qna-page .qna-ask-input {
-        height: min(calc(236 * var(--px)), 26vh);
+        max-height: max(min(calc(236 * var(--px)), 26vh), 104px);
     }
 
     .qna-page .qna-ask-body {
         min-height: 0;
         overflow-y: auto;
     }
+}
+
+
+/* =========================
+   비밀댓글 토글 (친구들에게는 익명, 선생님에게는 실명)
+========================= */
+
+.secret-toggle {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    gap: calc(6 * var(--px));
+
+    font-size: max(calc(12 * var(--px)), 12px);
+    font-weight: 600;
+    color: #8C8778;
+
+    cursor: pointer;
+    user-select: none;
+}
+
+/* 진짜 체크박스는 투명하게 겹쳐 둠 (키보드 / 화면 읽기는 그대로) */
+.secret-toggle input {
+    position: absolute;
+    inset: 0;
+
+    opacity: 0;
+    cursor: pointer;
+}
+
+.secret-switch {
+    position: relative;
+
+    width: 30px;
+    height: 18px;
+
+    border-radius: 999px;
+    background-color: #E2DDCE;
+
+    transition: background-color 0.15s;
+}
+
+.secret-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+
+    width: 14px;
+    height: 14px;
+
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+
+    transition: transform 0.15s;
+}
+
+.secret-toggle input:checked + .secret-switch {
+    background-color: #F5C400;
+}
+
+.secret-toggle input:checked + .secret-switch::after {
+    transform: translateX(12px);
+}
+
+.secret-toggle:has(input:checked) {
+    color: #8A6D00;
+}
+
+.secret-toggle input:focus-visible + .secret-switch {
+    outline: 2px solid #E8D27A;
+    outline-offset: 2px;
+}
+
+.secret-hint {
+    flex: none;
+
+    margin-top: calc(8 * var(--px));
+
+    font-size: max(calc(12 * var(--px)), 12px);
+    color: #8A6D00;
+}
+
+
+/* =========================
+   오른쪽: 내 질문 크게 보기 (MyQuestionCard) - 수정 / 삭제 / 답변
+========================= */
+
+/* 내 질문을 보는 동안 질문 쓰는 칸은 숨기기만 (.qna-page .card의 display보다 우선) */
+.qna-page .card.is-hidden {
+    display: none;
+}
+
+.my-question-top {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.my-question-back {
+    padding: max(calc(7 * var(--px)), 5px) max(calc(16 * var(--px)), 12px);
+
+    border: none;
+    border-radius: 999px;
+    background-color: #FFF4C7;
+
+    font-family: inherit;
+    font-size: max(calc(14 * var(--px)), 12px);
+    font-weight: 600;
+    color: #8A6D00;
+
+    cursor: pointer;
+}
+
+.my-question-back:hover {
+    background-color: #FFE88A;
+}
+
+.my-question-meta {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(12 * var(--px));
+
+    margin-top: calc(22 * var(--px));
+
+    font-size: max(calc(13 * var(--px)), 12px);
+    color: #A39E8E;
+}
+
+.my-question-secret {
+    color: #8A6D00;
+}
+
+.my-question-content {
+    flex: none;
+
+    max-height: max(calc(236 * var(--px)), 180px);
+    margin-top: calc(16 * var(--px));
+    overflow-y: auto;
+
+    font-size: max(calc(18 * var(--px)), 16px);
+    line-height: 1.6;
+    color: #333333;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.my-question-input {
+    flex: none;
+
+    margin-top: calc(16 * var(--px));
+    padding-bottom: calc(22 * var(--px));
+}
+
+.my-question-actions {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    gap: calc(10 * var(--px));
+
+    margin-top: calc(16 * var(--px));
+}
+
+.my-question-button {
+    height: max(calc(38 * var(--px)), 34px);
+    padding: 0 calc(20 * var(--px));
+
+    border: 1.5px solid #E5E0D2;
+    border-radius: calc(10 * var(--px));
+    background-color: #FFFFFF;
+
+    font-family: inherit;
+    font-size: max(calc(14 * var(--px)), 13px);
+    font-weight: 600;
+    color: #6B6553;
+
+    cursor: pointer;
+}
+
+.my-question-button:hover:not(:disabled) {
+    border-color: #CFC8B4;
+}
+
+.my-question-button.primary {
+    border-color: #FFCE01;
+    background-color: #FFCE01;
+    color: #FFFFFF;
+}
+
+.my-question-button.danger {
+    border-color: #F3C9C9;
+    color: #D23A3A;
+}
+
+.my-question-button.danger:hover {
+    background-color: #FDF1F1;
+}
+
+.my-question-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* 답변: 남는 높이를 다 쓰고 길면 이 안에서 스크롤 */
+.my-question-answers {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: calc(10 * var(--px));
+
+    min-height: 0;
+    margin-top: calc(24 * var(--px));
+    padding-top: calc(20 * var(--px));
+    overflow-y: auto;
+
+    border-top: 1px solid #EEE8D8;
+}
+
+.my-question-answers-title {
+    flex: none;
+
+    font-size: max(calc(15 * var(--px)), 14px);
+    font-weight: 600;
+    color: #474343;
 }

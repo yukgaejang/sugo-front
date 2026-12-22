@@ -64,6 +64,7 @@ export type DbQuestion = {
   content: string;
   createdAt: string;
   secret?: boolean; // 비밀글 (더미 데이터는 기본 false)
+  anonymous?: boolean; // 비밀댓글: 학생에게는 익명, 선생님에게는 실명
   answers: DbAnswer[];
 };
 
