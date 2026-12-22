@@ -493,3 +493,207 @@
         padding-top: 0;
     }
 }
+
+/* =========================
+   학생 목록 (Q&A 아래)
+========================= */
+
+.teacher-room .student-list-card {
+    min-height: calc(220 * var(--px));
+    padding: calc(29 * var(--px)) calc(32 * var(--px)) calc(24 * var(--px)) calc(33 * var(--px));
+}
+
+.teacher-room .student-list-head {
+    display: flex;
+    align-items: baseline;
+    gap: calc(10 * var(--px));
+
+    margin: calc(8 * var(--px)) 0 calc(14 * var(--px)) calc(4 * var(--px));
+}
+
+.teacher-room .student-list-title {
+    font-size: calc(24 * var(--px));
+    font-weight: 700;
+    color: #474343;
+}
+
+.teacher-room .student-list-count {
+    font-size: max(calc(14 * var(--px)), 12px);
+    color: #A39B85;
+}
+
+/* 어떤 수행평가의 제출 상태를 볼지 + 제출 수 */
+.teacher-room .student-list-filter {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--px));
+
+    margin-bottom: calc(8 * var(--px));
+}
+
+.teacher-room .student-list-select {
+    flex: 1 1 auto;
+
+    min-width: 0;
+    height: max(calc(36 * var(--px)), 32px);
+    padding: 0 calc(10 * var(--px));
+
+    border: 1px solid #E5E0CC;
+    border-radius: calc(10 * var(--px));
+
+    background-color: #FFFDF6;
+
+    font-family: var(--font-sans);
+    font-size: max(calc(14 * var(--px)), 12px);
+    color: #474343;
+
+    cursor: pointer;
+}
+
+.teacher-room .student-list-select:focus-visible {
+    outline: 2px solid #FFCE01;
+    outline-offset: 1px;
+}
+
+.teacher-room .student-list-summary {
+    flex: none;
+
+    font-size: max(calc(13 * var(--px)), 12px);
+    font-weight: 600;
+    color: #8A7F55;
+}
+
+/* 학생이 많으면 카드 안에서 스크롤 */
+.teacher-room .student-list {
+    display: flex;
+    flex-direction: column;
+
+    max-height: calc(640 * var(--px)); /* 15명 정도까지 보이고 더 많으면 카드 안에서 스크롤 */
+    overflow-y: auto;
+
+    list-style: none;
+}
+
+.teacher-room .student-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(10 * var(--px));
+
+    padding: calc(11 * var(--px)) calc(4 * var(--px));
+
+    border-bottom: 1px solid #F3EEDF;
+}
+
+.teacher-room .student-row:last-child {
+    border-bottom: 0;
+}
+
+.teacher-room .student-name {
+    overflow: hidden;
+
+    font-size: max(calc(15 * var(--px)), 13px);
+    font-weight: 500;
+    color: #474343;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.teacher-room .student-email {
+    overflow: hidden;
+
+    font-size: max(calc(12 * var(--px)), 11px);
+    color: #A39B85;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 제출 / 작성 중 / 미제출 */
+.teacher-room .student-status {
+    flex: none;
+
+    padding: calc(3 * var(--px)) calc(10 * var(--px));
+
+    border-radius: 999px;
+
+    font-size: max(calc(12 * var(--px)), 11px);
+    font-weight: 600;
+}
+
+.teacher-room .student-status.submitted {
+    background-color: #EAF6EA;
+    color: #3C9A3C;
+}
+
+.teacher-room .student-status.draft {
+    background-color: #FFF4C6;
+    color: #B08900;
+}
+
+.teacher-room .student-status.none {
+    background-color: #FDECEC;
+    color: #D23A3A;
+}
+
+/* 제출 정보 없음 "-" (미제출과 구분, 회색) */
+.teacher-room .student-status.unknown {
+    background-color: #F1EFE8;
+    color: #A39B85;
+}
+
+/* 불러오는 중 / 없음 / 못 불러옴 */
+.teacher-room .student-list-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(10 * var(--px));
+
+    padding: calc(24 * var(--px)) 0;
+
+    font-size: max(calc(14 * var(--px)), 12px);
+    color: #A39B85;
+    text-align: center;
+}
+
+.teacher-room .student-list-retry {
+    padding: calc(6 * var(--px)) calc(14 * var(--px));
+
+    border: 1px solid #E5E0CC;
+    border-radius: 999px;
+
+    background-color: #FFFFFF;
+
+    font-family: var(--font-sans);
+    font-size: max(calc(13 * var(--px)), 12px);
+    color: #6B6553;
+
+    cursor: pointer;
+}
+
+.teacher-room .student-list-retry:hover {
+    background-color: #FFFAE6;
+}
+
+/* 한 화면 맞춤에서도 오른쪽 칸(Q&A + 학생 목록)은 화면 높이에 맞추지 않고 내용만큼 길게
+   → 학생 목록이 아래로 길게 보이고, 넘치면 페이지를 내려서 봄 (왼쪽 수행평가 관리 카드는 그대로 화면에 맞춤) */
+@media (min-width: 961px) and (min-height: 560px) {
+    .teacher-room.fit-screen .room-column + .room-column {
+        align-self: start;
+
+        padding-bottom: calc(var(--page-bottom) * var(--px)); /* 내려봤을 때 아래 여백 */
+    }
+
+    .teacher-room.fit-screen .room-column + .room-column .qna-card {
+        flex: none;
+    }
+
+    .teacher-room.fit-screen .room-column + .room-column .qna-list {
+        max-height: calc(360 * var(--px));
+    }
+
+    .teacher-room.fit-screen .student-list-card {
+        flex: none;
+    }
+}

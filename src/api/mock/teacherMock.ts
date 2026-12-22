@@ -2,6 +2,7 @@ import type { ClassInfo } from "../student";
 import type {
   AssessmentBody,
   CreateRoomBody,
+  RoomStudent,
   Submission,
   TeacherAssessment,
   TeacherRoom,
@@ -268,4 +269,36 @@ export const gradeSubmission = (submissionId: number, score: number) => {
 
   submission.score = score;
   return ok(toSubmission(submission));
+};
+
+/* =========================
+   방 학생 목록 (실제 서버와 같게: 이름순, 진행 중인 수행평가를 마감 빠른 순으로)
+   더미 데이터에는 임시 저장이 없어서 제출했으면 SUBMITTED, 아니면 null
+========================= */
+
+export const getRoomStudents = (roomId: number) => {
+  const user = teacher();
+  if (typeof user === "string") return fail(user);
+
+  const room = findRoom(roomId);
+  if (!isMine(room, user)) return fail("담당하지 않는 방입니다");
+
+  const open = db.assessments
+    .filter((a) => a.roomId === roomId && isOpen(a.dueAt))
+    .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+
+  const students: RoomStudent[] = room!.studentIds
+    .map((studentId) => ({
+      studentId,
+      name: userName(studentId),
+      email: "",
+      submissions: open.map((a) => ({
+        assessmentId: a.assessmentId,
+        status: db.submissions.some((s) => s.assessmentId === a.assessmentId && s.studentId === studentId)
+          ? ("SUBMITTED" as const)
+          : null,
+      })),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  return ok(students);
 };

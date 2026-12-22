@@ -119,3 +119,17 @@ html[data-theme="dark"] .detail-tone.custom {
 html[data-theme="dark"] .day.selected .day-bar.custom {
   box-shadow: 0 0 0 1.5px #FFFFFF, inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
+
+/* 선생님 방 학생 목록 제출 상태: 자동 변환하면 초록(제출)이 회색이 돼서 직접 (제출 초록 / 작성 중 노랑 / 미제출 빨강) */
+html[data-theme="dark"] .teacher-room .student-status.submitted {
+  background-color: #1C2A1E;
+  color: #6CC47A;
+}
+html[data-theme="dark"] .teacher-room .student-status.draft {
+  background-color: #35301C;
+  color: #D8B523;
+}
+html[data-theme="dark"] .teacher-room .student-status.none {
+  background-color: #2E1C1C;
+  color: #E06B6B;
+}

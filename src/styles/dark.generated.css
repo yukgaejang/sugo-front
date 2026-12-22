@@ -1931,6 +1931,59 @@ html[data-theme="dark"] .teacher-room .qna-form input {
   border-color: #36363A;
   color: #C8C8CC;
 }
+html[data-theme="dark"] .teacher-room .student-list-title {
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .teacher-room .student-list-count {
+  color: #95959D;
+}
+html[data-theme="dark"] .teacher-room .student-list-select {
+  border-color: #3B3B40;
+  background-color: #131314;
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .teacher-room .student-list-select:focus-visible {
+  outline-color: #D8B523;
+}
+html[data-theme="dark"] .teacher-room .student-list-summary {
+  color: #ACACB3;
+}
+html[data-theme="dark"] .teacher-room .student-row {
+  border-bottom-color: #353539;
+}
+html[data-theme="dark"] .teacher-room .student-name {
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .teacher-room .student-email {
+  color: #95959D;
+}
+html[data-theme="dark"] .teacher-room .student-status.submitted {
+  background-color: #1C1C1E;
+  color: #AFAFB6;
+}
+html[data-theme="dark"] .teacher-room .student-status.draft {
+  background-color: #35301C;
+  color: #BCBCC1;
+}
+html[data-theme="dark"] .teacher-room .student-status.none {
+  background-color: #18181A;
+  color: #BB4B4B;
+}
+html[data-theme="dark"] .teacher-room .student-status.unknown {
+  background-color: #1E1E21;
+  color: #95959D;
+}
+html[data-theme="dark"] .teacher-room .student-list-message {
+  color: #95959D;
+}
+html[data-theme="dark"] .teacher-room .student-list-retry {
+  border-color: #3B3B40;
+  background-color: #1C1C1E;
+  color: #B7B7BD;
+}
+html[data-theme="dark"] .teacher-room .student-list-retry:hover {
+  background-color: #211E14;
+}
 
 /* pages/login/login.css */
 html[data-theme="dark"] .page {

@@ -2,6 +2,8 @@ import { request, type ApiResponse } from "./client";
 import type {
   AssessmentBody,
   CreateRoomBody,
+  RoomStudent,
+  SubmitStatus,
   Submission,
   TeacherAssessment,
   TeacherRoom,
@@ -44,6 +46,15 @@ type ServerGradingSummary = {
   submittedCount: number;
   gradedCount: number;
   pendingCount: number;
+};
+
+// GET /api/classrooms/{classroomId}/students - 방 학생 목록 (이름순)
+type ServerClassroomStudent = {
+  studentId: number;
+  name: string;
+  email: string;
+  joinedAt: string;
+  submissions: { assessmentId: number; status: SubmitStatus }[] | null;
 };
 
 const toTeacherRoom = (c: ServerClassroom): TeacherRoom => ({
@@ -223,4 +234,20 @@ export const gradeSubmission = async (submissionId: number, score: number): Prom
     score,
   });
   return mapData(res, toSubmission);
+};
+
+/* =========================
+   방 학생 목록
+========================= */
+
+export const getRoomStudents = async (roomId: number): Promise<ApiResponse<RoomStudent[]>> => {
+  const res = await request<ApiResponse<ServerClassroomStudent[]>>("GET", `/api/classrooms/${roomId}/students`);
+  return mapData(res, (list) =>
+    (list ?? []).map((s) => ({
+      studentId: s.studentId,
+      name: s.name,
+      email: s.email ?? "",
+      submissions: (s.submissions ?? []).map((x) => ({ assessmentId: x.assessmentId, status: x.status ?? null })),
+    }))
+  );
 };
