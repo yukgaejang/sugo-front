@@ -117,7 +117,7 @@ button.header-link.danger:hover {
 }
 
 
-/* 알림 종 아이콘 (다크모드 버튼 왼쪽, 안 읽은 개수는 빨간 동그라미) */
+/* 알림 종 아이콘 (다크모드 버튼 왼쪽, 배경 없이 테두리만, 안 읽은 개수는 빨간 동그라미) */
 .app-header a.noti-bell {
     position: relative;
 
@@ -128,15 +128,17 @@ button.header-link.danger:hover {
     height: 32px;
     margin-right: 4px;
 
+    border: 1px solid #E5E0CC;
     border-radius: 9px;
 
-    background-color: #FFF3C4;
+    background-color: transparent;
     color: #333333;
 }
 
+/* 마우스를 올리면 (알림 페이지에 있을 때도) 테두리만 진하게 */
 .app-header a.noti-bell:hover,
 .app-header a.noti-bell.active {
-    background-color: #FFE88A;
+    border-color: #8A7F55;
 }
 
 .noti-bell svg {
