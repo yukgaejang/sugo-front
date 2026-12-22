@@ -6,6 +6,7 @@ import closeEye from "../../assets/close_eye.png";
 import { login } from "../../api/auth";
 import { getUser, homePathFor, isDevGuest, normalizeRole, saveAuth } from "../../utils/auth";
 import "./login.css";
+import { SPACE_ERROR, hasSpace } from "../../utils/auth";
 
 const NETWORK_ERROR = "서버에 연결할 수 없습니다";
 const DEFAULT_ERROR = "로그인에 실패했습니다";
@@ -32,9 +33,14 @@ function Login() {
 
   const [loading, setLoading] = useState(false);
 
+  // 공백이 들어가면 입력하는 동안 바로 오류 표시
+  const emailSpace = hasSpace(email);
+  const passwordSpace = hasSpace(password);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return; // 요청 중에 또 누르는 것 방지
+    if (emailSpace || passwordSpace) return; // 공백 오류는 이미 칸 아래에 보이는 중
 
     // 이메일 형식 검사 (도메인 상관없이 이메일 형식이면 통과)
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -119,7 +125,8 @@ function Login() {
               </label>
 
               <input
-                type="email"
+                type="text"
+                inputMode="email"
                 id="email"
                 placeholder="이메일을 입력하세요"
                 value={email}
@@ -129,9 +136,9 @@ function Login() {
                 }}
               />
 
-              {emailError && (
+              {(emailSpace || emailError) && (
                 <p className="error-message">
-                  {emailErrorMessage}
+                  {emailSpace ? SPACE_ERROR : emailErrorMessage}
                 </p>
               )}
             </div>
@@ -169,9 +176,9 @@ function Login() {
                 )}
               </div>
 
-              {passwordError && (
+              {(passwordSpace || passwordError) && (
                 <p className="error-message">
-                  {passwordErrorMessage}
+                  {passwordSpace ? SPACE_ERROR : passwordErrorMessage}
                 </p>
               )}
             </div>

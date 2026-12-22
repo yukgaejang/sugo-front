@@ -82,3 +82,7 @@ export const homePathFor = (role: unknown) => {
   if (normalized === "STUDENT") return "/student";
   return "/login";
 };
+
+// 로그인 / 회원가입 / 비밀번호 찾기 입력칸: 공백(띄어쓰기, 탭 등)은 쓸 수 없음
+export const SPACE_ERROR = "공백은 사용할 수 없습니다";
+export const hasSpace = (value: string) => /\s/.test(value);
