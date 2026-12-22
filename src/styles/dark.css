@@ -28,3 +28,19 @@ html[data-theme="dark"] [stroke="#FFCE01"] {
 html[data-theme="dark"] .room-status.submitted {
   color: #D8B523;
 }
+
+/* TSX 그림(SVG)에 바로 적힌 색: 자동 변환(CSS만 읽음)에 안 걸려서 직접 맞춤
+   - 흰 칠(빈 화면 클립보드 아이콘의 집게 등) → 카드 배경색
+   - 검은 선(답글 화살표, 채점 팝업 뒤로가기) → 밝은 회색
+   - 연회색 선(빈 화면 아이콘) → 밝은 화면에서처럼 은은하게 */
+html[data-theme="dark"] [fill="#FFFFFF"] {
+  fill: #1C1C1E;
+}
+
+html[data-theme="dark"] [stroke="#000000"] {
+  stroke: #D4D4D7;
+}
+
+html[data-theme="dark"] [stroke="#C4C4C4"] {
+  stroke: #6E6E76;
+}
