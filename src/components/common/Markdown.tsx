@@ -44,12 +44,26 @@ const remarkRehypeOptions: Options["remarkRehypeOptions"] = {
 };
 
 // 링크는 새 탭에서 열기
+// - 같은 글 안으로 가는 링크(#..., 각주 등)는 같은 탭에서, id / aria-label 같은 나머지 속성도 그대로
+// - rehype-sanitize가 글 안의 id에 "user-content-"를 붙이므로(페이지의 다른 id와 안 겹치게)
+//   #으로 시작하는 링크에도 같은 접두사를 붙여서 맞춤 (GitHub와 같은 방식)
+//   예: 각주 링크 #user-content-fn-1 → 실제 id user-content-user-content-fn-1
 const components: Components = {
-  a: ({ href, children }) => (
-    <a href={href} target="_blank" rel="noopener noreferrer">
-      {children}
-    </a>
-  ),
+  a: ({ node, href, children, ...rest }) => {
+    void node;
+    if (href?.startsWith("#")) {
+      return (
+        <a {...rest} href={`#user-content-${href.slice(1)}`}>
+          {children}
+        </a>
+      );
+    }
+    return (
+      <a {...rest} href={href} target="_blank" rel="noopener noreferrer">
+        {children}
+      </a>
+    );
+  },
 };
 
 export type MarkdownProps = {
