@@ -293,7 +293,7 @@
     height: 34px;
     padding: 0 10px;
 
-    border: 1.5px solid #E5E0CC;
+    border: var(--line-1-5) solid #E5E0CC;
     border-radius: 6px;
 
     outline: none;
