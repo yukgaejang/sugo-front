@@ -833,3 +833,13 @@
     font-weight: 500;
     color: #BDBDBD;
 }
+
+/* 할 일을 못 불러왔을 때: 페이지 전체용 여백(위아래 80px) 대신 카드 안 남는 공간 가운데에 (리뷰 반영) */
+.teacher-main .todo-card.pager-content .page-status {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: calc(12 * var(--px));
+
+    min-height: 0;
+    padding: 0;
+}
