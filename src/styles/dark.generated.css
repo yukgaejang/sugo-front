@@ -7,7 +7,7 @@ html[data-theme="dark"] {
 
 /* components/common/calendar.css */
 html[data-theme="dark"] .month-button {
-  border: 1.5px solid #4E482F;
+  border-color: #4E482F;
   background-color: #282828;
   color: #B0A993;
 }
@@ -38,7 +38,7 @@ html[data-theme="dark"] .day.selected .day-dot {
   background-color: #282828;
 }
 html[data-theme="dark"] .calendar-detail {
-  border-top: 2px dashed #343434;
+  border-top-color: #343434;
 }
 html[data-theme="dark"] .detail-date {
   color: #B0A993;
@@ -65,7 +65,7 @@ html[data-theme="dark"] .markdown a {
   color: #C29200;
 }
 html[data-theme="dark"] .markdown blockquote {
-  border-left: 3px solid #3E3729;
+  border-left-color: #3E3729;
   color: #B0A993;
 }
 html[data-theme="dark"] .markdown code {
@@ -77,14 +77,14 @@ html[data-theme="dark"] .markdown pre {
 }
 html[data-theme="dark"] .markdown th,
 html[data-theme="dark"] .markdown td {
-  border: 1px solid #3E3729;
+  border-color: #3E3729;
 }
 html[data-theme="dark"] .markdown th {
   background-color: #2B2922;
   color: #C8C5C5;
 }
 html[data-theme="dark"] .markdown hr {
-  border-top: 1px solid #3E3729;
+  border-top-color: #3E3729;
 }
 html[data-theme="dark"] .markdown del {
   color: #7E7E7E;
@@ -95,7 +95,7 @@ html[data-theme="dark"] .page-status {
   color: #A69D83;
 }
 html[data-theme="dark"] .page-spinner {
-  border: 3px solid #383428;
+  border-color: #383428;
   border-top-color: #FFCE01;
 }
 
@@ -108,7 +108,7 @@ html[data-theme="dark"] .qna-more:hover {
   background-color: #635B3B;
 }
 html[data-theme="dark"] .qna-thread {
-  border-bottom: 1px solid #3B3B3B;
+  border-bottom-color: #3B3B3B;
 }
 html[data-theme="dark"] .qna-content {
   color: #D1D1D1;
@@ -120,7 +120,7 @@ html[data-theme="dark"] .qna-secret {
   color: #B0A993;
 }
 html[data-theme="dark"] .qna-form input {
-  border: 1.5px solid #3D392B;
+  border-color: #3D392B;
 }
 html[data-theme="dark"] .qna-form input::placeholder {
   color: #7E7E7E;
@@ -162,7 +162,7 @@ html[data-theme="dark"] .question-delete-desc {
   color: #9F9681;
 }
 html[data-theme="dark"] .question-delete-cancel {
-  border: 1px solid #4D483B;
+  border-color: #4D483B;
   background-color: #282828;
   color: #B0A993;
 }
@@ -171,7 +171,7 @@ html[data-theme="dark"] .question-delete-cancel:hover:not(:disabled) {
 }
 html[data-theme="dark"] .question-delete-cancel:focus-visible,
 html[data-theme="dark"] .question-delete-confirm:focus-visible {
-  outline: 2px solid #E8D27A;
+  outline-color: #E8D27A;
 }
 html[data-theme="dark"] .question-delete-confirm {
   background-color: #B5403A;
@@ -192,7 +192,7 @@ html[data-theme="dark"] .room-modal .modal-label {
   color: #DCD9D6;
 }
 html[data-theme="dark"] .room-modal .code-input {
-  border-bottom: 2px solid #83724E;
+  border-bottom-color: #83724E;
   color: #DCD9D6;
 }
 html[data-theme="dark"] .room-modal .code-input::placeholder {
@@ -214,7 +214,7 @@ html[data-theme="dark"] .room-modal .modal-hint {
   color: #AF996A;
 }
 html[data-theme="dark"] .create-modal .grade-option {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
   color: #BDAD90;
 }
 html[data-theme="dark"] .create-modal .grade-option.selected {
@@ -223,7 +223,7 @@ html[data-theme="dark"] .create-modal .grade-option.selected {
   color: #FFFFFF;
 }
 html[data-theme="dark"] .create-modal .modal-underline-input {
-  border-bottom: 2px solid #83724E;
+  border-bottom-color: #83724E;
   color: #DCD9D6;
 }
 html[data-theme="dark"] .create-modal .modal-underline-input::placeholder {
@@ -233,7 +233,7 @@ html[data-theme="dark"] .create-modal .modal-underline-input:focus {
   border-bottom-color: #FFCE01;
 }
 html[data-theme="dark"] .created-class-name {
-  border-bottom: 2px solid #83724E;
+  border-bottom-color: #83724E;
   color: #DCD9D6;
 }
 html[data-theme="dark"] .created-share-hint {
@@ -244,7 +244,7 @@ html[data-theme="dark"] .created-code-box {
   color: #EFA124;
 }
 html[data-theme="dark"] .copy-code-button {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
   background-color: #282828;
   color: #BDAD90;
 }
@@ -257,7 +257,7 @@ html[data-theme="dark"] .create-modal .created-error {
 
 /* components/layout/header.css */
 html[data-theme="dark"] .app-header {
-  border-bottom: 1px solid #3D392B;
+  border-bottom-color: #3D392B;
   background-color: #23221F;
 }
 html[data-theme="dark"] .header-link {
@@ -284,7 +284,7 @@ html[data-theme="dark"] .form-label {
   color: #C4BEA9;
 }
 html[data-theme="dark"] .form-field input[type="text"] {
-  border-bottom: 2px solid #585035;
+  border-bottom-color: #585035;
   color: #F0F0F0;
 }
 html[data-theme="dark"] .form-field input::placeholder {
@@ -306,7 +306,7 @@ html[data-theme="dark"] .target-room .checked {
   color: #F0F0F0;
 }
 html[data-theme="dark"] .form-content textarea {
-  border: 1.5px solid #3D392B;
+  border-color: #3D392B;
   color: #D1D1D1;
 }
 html[data-theme="dark"] .form-content textarea::placeholder {
@@ -329,7 +329,7 @@ html[data-theme="dark"] .assessment-form-page .form-label {
   color: #C2B49D;
 }
 html[data-theme="dark"] .assessment-form-page .form-field input[type="text"] {
-  border-bottom: 2px solid #585035;
+  border-bottom-color: #585035;
   color: #C8C5C5;
 }
 html[data-theme="dark"] .assessment-form-page .form-field input::placeholder,
@@ -340,7 +340,7 @@ html[data-theme="dark"] .assessment-form-page .form-field input:focus {
   border-bottom-color: #FFCE01;
 }
 html[data-theme="dark"] .due-trigger {
-  border-bottom: 2px solid #585035;
+  border-bottom-color: #585035;
   color: #C8C5C5;
 }
 html[data-theme="dark"] .due-trigger.empty {
@@ -358,7 +358,7 @@ html[data-theme="dark"] .due-trigger:focus-visible {
   border-bottom-color: #FFCE01;
 }
 html[data-theme="dark"] .due-popover {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
   background-color: #282828;
 }
 html[data-theme="dark"] .due-month {
@@ -412,7 +412,7 @@ html[data-theme="dark"] .due-link:hover {
   background-color: #423D27;
 }
 html[data-theme="dark"] .due-time {
-  border-left: 2px dashed #3E3729;
+  border-left-color: #3E3729;
 }
 html[data-theme="dark"] .due-time-label {
   color: #B8A784;
@@ -442,7 +442,7 @@ html[data-theme="dark"] .due-done:disabled {
 }
 @media (max-width: 600px) {
   html[data-theme="dark"] .due-time {
-    border-top: 2px dashed #3E3729;
+    border-top-color: #3E3729;
   }
 }
 html[data-theme="dark"] .assessment-form-page .target-room {
@@ -452,13 +452,13 @@ html[data-theme="dark"] .assessment-form-page .target-room .checked {
   color: #C8C5C5;
 }
 html[data-theme="dark"] .assessment-form-page .target-room .checkbox {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
 }
 html[data-theme="dark"] .assessment-form-page .form-note {
   color: #AD9B71;
 }
 html[data-theme="dark"] .assessment-form-page .form-content textarea {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
   color: #C8C5C5;
 }
 html[data-theme="dark"] .assessment-form-page .form-content textarea::placeholder {
@@ -477,14 +477,14 @@ html[data-theme="dark"] .md-help-button {
   color: #B2A889;
 }
 html[data-theme="dark"] .md-help-label {
-  border-bottom: calc(3 * var(--px, 1px)) solid #EFCF48;
+  border-bottom-color: #EFCF48;
 }
 html[data-theme="dark"] .md-help-button:hover .md-help-label,
 html[data-theme="dark"] .md-help-button[aria-expanded="true"] .md-help-label {
   color: #C4BEA9;
 }
 html[data-theme="dark"] .md-help-popup {
-  border: 1px solid #38372C;
+  border-color: #38372C;
   background-color: #282827;
 }
 html[data-theme="dark"] .md-help-head {
@@ -503,7 +503,7 @@ html[data-theme="dark"] .md-help-cols {
   color: #A9A396;
 }
 html[data-theme="dark"] .md-help-row {
-  border-bottom: 1px solid #3C3829;
+  border-bottom-color: #3C3829;
 }
 html[data-theme="dark"] .md-help-row code {
   background-color: #47432B;
@@ -523,7 +523,7 @@ html[data-theme="dark"] .md-help-row .md-help-code {
   color: #C8C5C5;
 }
 html[data-theme="dark"] .md-help-quote {
-  border-left: calc(3 * var(--px, 1px)) solid #F1D651;
+  border-left-color: #F1D651;
 }
 
 /* pages/Grading/grading.css */
@@ -540,11 +540,11 @@ html[data-theme="dark"] .grading-stat span {
   color: #A69D83;
 }
 html[data-theme="dark"] .grading-table th {
-  border-bottom: 2px solid #544D35;
+  border-bottom-color: #544D35;
   color: #B0A993;
 }
 html[data-theme="dark"] .grading-table td {
-  border-bottom: 1.5px solid #544D35;
+  border-bottom-color: #544D35;
   color: #DBDBDB;
 }
 html[data-theme="dark"] .submission-item .link-button {
@@ -615,17 +615,17 @@ html[data-theme="dark"] .resend-button {
   color: #D1D1D1;
 }
 html[data-theme="dark"] .agree-box {
-  border: 1.5px solid #C8C8C8;
+  border-color: #C8C8C8;
   background-color: #282828;
 }
 html[data-theme="dark"] .agree-check input:checked + .agree-box {
   background-color: #C8C8C8;
 }
 html[data-theme="dark"] .agree-check input:checked + .agree-box::after {
-  border: solid #282828;
+  border-color: #282828;
 }
 html[data-theme="dark"] .agree-check input:focus-visible + .agree-box {
-  outline: 2px solid #FFCE01;
+  outline-color: #FFCE01;
 }
 html[data-theme="dark"] .agree-link {
   color: #DBDBDB;
@@ -664,7 +664,7 @@ html[data-theme="dark"] .policy-modal {
   color: #DBDBDB;
 }
 html[data-theme="dark"] .policy-header {
-  border-bottom: 1px solid #2D2D2D;
+  border-bottom-color: #2D2D2D;
 }
 html[data-theme="dark"] .policy-title {
   color: #DBDBDB;
@@ -693,7 +693,7 @@ html[data-theme="dark"] .policy-note {
   color: #A8A8A8;
 }
 html[data-theme="dark"] .policy-footer {
-  border-top: 1px solid #2D2D2D;
+  border-top-color: #2D2D2D;
 }
 html[data-theme="dark"] .policy-confirm {
   background-color: #FFCE01;
@@ -705,13 +705,13 @@ html[data-theme="dark"] .policy-confirm:hover {
 
 /* pages/Student_main/studentHome.css */
 html[data-theme="dark"] .student-home .card {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
 }
 html[data-theme="dark"] .student-home .card-title {
   color: #C8C5C5;
 }
 html[data-theme="dark"] .student-home .month-button {
-  border: 2px solid #483F2C;
+  border-color: #483F2C;
   color: #BDAD90;
 }
 html[data-theme="dark"] .student-home .month-label {
@@ -738,7 +738,7 @@ html[data-theme="dark"] .student-home .day.selected .day-dot {
   background-color: #282828;
 }
 html[data-theme="dark"] .student-home .calendar-detail {
-  border-top: 2px dashed #413929;
+  border-top-color: #413929;
 }
 html[data-theme="dark"] .student-home .detail-date {
   color: #B8A784;
@@ -748,13 +748,13 @@ html[data-theme="dark"] .student-home .detail-empty {
   color: #AD9B71;
 }
 html[data-theme="dark"] .student-home .todo-form input {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
 }
 html[data-theme="dark"] .student-home .todo-form input:focus {
   border-color: #FFCE01;
 }
 html[data-theme="dark"] .student-home .checkbox {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
 }
 html[data-theme="dark"] .student-home .todo-title {
   color: #C8C5C5;
@@ -770,7 +770,7 @@ html[data-theme="dark"] .student-home .room-join:hover {
   background-color: #524C31;
 }
 html[data-theme="dark"] .student-home .room-item {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
 }
 html[data-theme="dark"] .student-home .room-item:hover {
   border-color: #FFCE01;
@@ -787,7 +787,7 @@ html[data-theme="dark"] .student-home .empty-state p {
 
 /* pages/Student_main/studentMain.css */
 html[data-theme="dark"] .todo-form input {
-  border: 1.5px solid #4E482F;
+  border-color: #4E482F;
 }
 html[data-theme="dark"] .todo-form input::placeholder {
   color: #7E7E7E;
@@ -845,7 +845,7 @@ html[data-theme="dark"] .qna-list-empty {
   color: #AD9B71;
 }
 html[data-theme="dark"] .qna-question + .qna-question {
-  border-top: 1px solid #333027;
+  border-top-color: #333027;
 }
 html[data-theme="dark"] .qna-question-head:hover {
   background-color: #282722;
@@ -884,7 +884,7 @@ html[data-theme="dark"] .qna-answer-content {
   color: #D1D1D1;
 }
 html[data-theme="dark"] .qna-ask-input {
-  border: 1.5px solid #3D392B;
+  border-color: #3D392B;
   color: #D1D1D1;
 }
 html[data-theme="dark"] .qna-ask-input::placeholder {
@@ -910,7 +910,7 @@ html[data-theme="dark"] .similar-label.error {
   color: #C0392B;
 }
 html[data-theme="dark"] .similar-item {
-  border: 1.5px solid #3D392B;
+  border-color: #3D392B;
   background-color: #282828;
 }
 html[data-theme="dark"] .similar-item:hover {
@@ -932,7 +932,7 @@ html[data-theme="dark"] .ai-scope {
   color: #B0A993;
 }
 html[data-theme="dark"] .ai-scope select {
-  border: 1.5px solid #3D392B;
+  border-color: #3D392B;
   background-color: #282828;
   color: #C8C5C5;
 }
@@ -940,10 +940,10 @@ html[data-theme="dark"] .ai-scope select:focus {
   border-color: #FFCE01;
 }
 html[data-theme="dark"] .qna-ask-footer {
-  border-top: 1px solid #3D392B;
+  border-top-color: #3D392B;
 }
 html[data-theme="dark"] .ai-ask-button {
-  border: 1.5px solid #3D392B;
+  border-color: #3D392B;
   background-color: #282828;
   color: #C8C5C5;
 }
@@ -962,7 +962,7 @@ html[data-theme="dark"] .ai-ask-button[aria-busy="true"] {
   color: #A9A396;
 }
 html[data-theme="dark"] .ai-button-spinner {
-  border: 2px solid #544D32;
+  border-color: #544D32;
   border-top-color: #E0B43C;
 }
 html[data-theme="dark"] .ai-panel {
@@ -1065,7 +1065,7 @@ html[data-theme="dark"] .submit-target {
   color: #A08A3C;
 }
 html[data-theme="dark"] .submit-link {
-  border: 1.5px solid #4E482F;
+  border-color: #4E482F;
 }
 html[data-theme="dark"] .submit-link::placeholder {
   color: #7E7E7E;
@@ -1074,7 +1074,7 @@ html[data-theme="dark"] .submit-link:focus {
   border-color: #FFCE01;
 }
 html[data-theme="dark"] .file-box {
-  border: 1px dashed #383428;
+  border-color: #383428;
   background-color: #282721;
   color: #8E8E8E;
 }
@@ -1141,7 +1141,7 @@ html[data-theme="dark"] .preview-retry {
   color: #C8A84C;
 }
 html[data-theme="dark"] .score-item {
-  border-bottom: 1px solid #3B3B3B;
+  border-bottom-color: #3B3B3B;
 }
 html[data-theme="dark"] .score-title {
   color: #D1D1D1;
@@ -1170,7 +1170,7 @@ html[data-theme="dark"] .student-room .room-title p {
   color: #AD9B71;
 }
 html[data-theme="dark"] .student-room .card {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
 }
 html[data-theme="dark"] .student-room .card-title {
   color: #C8C5C5;
@@ -1189,14 +1189,14 @@ html[data-theme="dark"] .student-room .submit-target {
   color: #D59C56;
 }
 html[data-theme="dark"] .student-room .submit-link {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
   color: #C8C5C5;
 }
 html[data-theme="dark"] .student-room .submit-link:focus {
   border-color: #FFCE01;
 }
 html[data-theme="dark"] .student-room .file-box {
-  border: 2px dashed #524831;
+  border-color: #524831;
 }
 html[data-theme="dark"] .student-room .file-box:hover {
   border-color: #FFCE01;
@@ -1208,7 +1208,7 @@ html[data-theme="dark"] .student-room .file-box.has-files {
   border-color: #3E3729;
 }
 html[data-theme="dark"] .student-room .qna-thread {
-  border-bottom: 1px solid #585035;
+  border-bottom-color: #585035;
 }
 html[data-theme="dark"] .student-room .qna-content {
   color: #C8C5C5;
@@ -1217,14 +1217,14 @@ html[data-theme="dark"] .student-room .qna-meta {
   color: #AF996A;
 }
 html[data-theme="dark"] .student-room .qna-form input {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
   color: #C8C5C5;
 }
 html[data-theme="dark"] .student-room .qna-form input:focus {
   border-color: #FFCE01;
 }
 html[data-theme="dark"] .student-room .score-item {
-  border-bottom: 1px solid #413B2A;
+  border-bottom-color: #413B2A;
 }
 html[data-theme="dark"] .student-room .score-title {
   color: #C8C5C5;
@@ -1263,7 +1263,7 @@ html[data-theme="dark"] .student-room .submit-card.locked .submit-button:disable
   background-color: #464239;
 }
 html[data-theme="dark"] .student-room .submit-button.cancel-submit {
-  border: 2px solid #432B28;
+  border-color: #432B28;
   background-color: #282828;
   color: #D23A3A;
 }
@@ -1280,13 +1280,13 @@ html[data-theme="dark"] .modal .cancel-submit-confirm:hover {
 
 /* pages/Teacher_main/teacherMain.css */
 html[data-theme="dark"] .teacher-main .card {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
 }
 html[data-theme="dark"] .teacher-main .card-title {
   color: #C8C5C5;
 }
 html[data-theme="dark"] .teacher-main .month-button {
-  border: 2px solid #483F2C;
+  border-color: #483F2C;
   color: #BDAD90;
 }
 html[data-theme="dark"] .teacher-main .month-label {
@@ -1313,7 +1313,7 @@ html[data-theme="dark"] .teacher-main .day.selected .day-dot {
   background-color: #282828;
 }
 html[data-theme="dark"] .teacher-main .calendar-detail {
-  border-top: 2px dashed #413929;
+  border-top-color: #413929;
 }
 html[data-theme="dark"] .teacher-main .detail-date {
   color: #B8A784;
@@ -1326,7 +1326,7 @@ html[data-theme="dark"] .grading-group-label {
   color: #C8C5C5;
 }
 html[data-theme="dark"] .grading-item {
-  border-bottom: 1px solid #585035;
+  border-bottom-color: #585035;
 }
 html[data-theme="dark"] .grading-class {
   color: #C8C5C5;
@@ -1352,7 +1352,7 @@ html[data-theme="dark"] .teacher-class-card .room-join:hover {
   background-color: #524C31;
 }
 html[data-theme="dark"] .teacher-class-card .room-item {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
 }
 html[data-theme="dark"] .teacher-class-card .room-item:hover {
   border-color: #FFCE01;
@@ -1370,7 +1370,7 @@ html[data-theme="dark"] .class-open-count {
   color: #D59C56;
 }
 html[data-theme="dark"] .grade-option {
-  border: 1.5px solid #4E482F;
+  border-color: #4E482F;
   background-color: #282828;
   color: #B0A993;
 }
@@ -1383,7 +1383,7 @@ html[data-theme="dark"] .grade-option.selected {
   color: #FFFFFF;
 }
 html[data-theme="dark"] .modal-underline-input {
-  border-bottom: 2px solid #585035;
+  border-bottom-color: #585035;
   color: #F0F0F0;
 }
 html[data-theme="dark"] .modal-underline-input::placeholder {
@@ -1401,7 +1401,7 @@ html[data-theme="dark"] .teacher-page .room-title p {
   color: #AD9B71;
 }
 html[data-theme="dark"] .teacher-page .card {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
 }
 
 /* pages/Teacher_room/teacherRoom.css */
@@ -1429,7 +1429,7 @@ html[data-theme="dark"] .yellow-button:disabled {
   background-color: #383838;
 }
 html[data-theme="dark"] .outline-button {
-  border: 1.5px solid #4E482F;
+  border-color: #4E482F;
   background-color: #282828;
   color: #D1D1D1;
 }
@@ -1448,7 +1448,7 @@ html[data-theme="dark"] .filter-chip.selected {
   color: #D1D1D1;
 }
 html[data-theme="dark"] .manage-item {
-  border: 2px solid #3D392B;
+  border-color: #3D392B;
 }
 html[data-theme="dark"] .status-badge.open {
   background-color: #46402A;
@@ -1471,7 +1471,7 @@ html[data-theme="dark"] .manage-heading span {
   color: #A69D83;
 }
 html[data-theme="dark"] .manage-stats > div + div {
-  border-left: 2px solid #3B3B3B;
+  border-left-color: #3B3B3B;
 }
 html[data-theme="dark"] .manage-stats dt {
   color: #D1D1D1;
@@ -1506,7 +1506,7 @@ html[data-theme="dark"] .teacher-room .filter-chip.selected {
   color: #8F4C2B;
 }
 html[data-theme="dark"] .teacher-room .manage-item {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
 }
 html[data-theme="dark"] .teacher-room .status-badge.open {
   background-color: #443F29;
@@ -1529,7 +1529,7 @@ html[data-theme="dark"] .teacher-room .manage-heading span {
   color: #7E7E7E;
 }
 html[data-theme="dark"] .teacher-room .manage-stats > div + div {
-  border-left: 2px solid #585035;
+  border-left-color: #585035;
 }
 html[data-theme="dark"] .teacher-room .manage-stats dt {
   color: #C8C5C5;
@@ -1542,11 +1542,11 @@ html[data-theme="dark"] .teacher-room .yellow-button {
   color: #C8C5C5;
 }
 html[data-theme="dark"] .teacher-room .outline-button {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
   background-color: #23221F;
 }
 html[data-theme="dark"] .teacher-room .delete-outline-button {
-  border: 2px solid #432B28;
+  border-color: #432B28;
   background-color: #282828;
   color: #D23A3A;
 }
@@ -1561,7 +1561,7 @@ html[data-theme="dark"] .teacher-room .qna-title {
   color: #C8C5C5;
 }
 html[data-theme="dark"] .teacher-room .qna-thread {
-  border-bottom: 1px solid #585035;
+  border-bottom-color: #585035;
 }
 html[data-theme="dark"] .teacher-room .qna-content {
   color: #C8C5C5;
@@ -1570,7 +1570,7 @@ html[data-theme="dark"] .teacher-room .qna-meta {
   color: #AF996A;
 }
 html[data-theme="dark"] .teacher-room .qna-form input {
-  border: 2px solid #3E3729;
+  border-color: #3E3729;
   color: #C8C5C5;
 }
 
@@ -1588,7 +1588,7 @@ html[data-theme="dark"] .input-group label {
   color: #DBDBDB;
 }
 html[data-theme="dark"] .input-group input {
-  border-bottom: 2px solid #585035;
+  border-bottom-color: #585035;
   color: #DBDBDB;
 }
 html[data-theme="dark"] .input-group input::placeholder {
@@ -1620,7 +1620,7 @@ html[data-theme="dark"] .student-page {
   color: #D1D1D1;
 }
 html[data-theme="dark"] .card {
-  border: 1.5px solid #3D392B;
+  border-color: #3D392B;
   background-color: #282828;
 }
 html[data-theme="dark"] .card-title {
@@ -1640,7 +1640,7 @@ html[data-theme="dark"] .room-join:hover {
   background-color: #595135;
 }
 html[data-theme="dark"] .room-item {
-  border: 1.5px solid #3D392B;
+  border-color: #3D392B;
   background-color: #282828;
 }
 html[data-theme="dark"] .room-item:hover {
@@ -1662,7 +1662,7 @@ html[data-theme="dark"] .empty-state p {
   color: #7E7E7E;
 }
 html[data-theme="dark"] .checkbox {
-  border: 1.5px solid #4E482F;
+  border-color: #4E482F;
   background-color: #282828;
 }
 html[data-theme="dark"] .todo-check input:checked + .checkbox {
@@ -1670,7 +1670,7 @@ html[data-theme="dark"] .todo-check input:checked + .checkbox {
   background-color: #FFCE01;
 }
 html[data-theme="dark"] .todo-check input:focus-visible + .checkbox {
-  outline: 2px solid #FFCE01;
+  outline-color: #FFCE01;
 }
 html[data-theme="dark"] .modal-overlay {
   background-color: rgba(0, 0, 0, 0.35);
@@ -1685,7 +1685,7 @@ html[data-theme="dark"] .modal-label {
   color: #F0F0F0;
 }
 html[data-theme="dark"] :where(.modal) .code-input {
-  border-bottom: 2px solid #7F714C;
+  border-bottom-color: #7F714C;
   color: #F0F0F0;
 }
 html[data-theme="dark"] :where(.modal) .code-input::placeholder {
@@ -1729,7 +1729,7 @@ html[data-theme="dark"] .submit-modal-error {
   color: #D23A3A;
 }
 html[data-theme="dark"] .cancel-button {
-  border: 1.5px solid #4E482F;
+  border-color: #4E482F;
   background-color: #282828;
   color: #B0A993;
 }

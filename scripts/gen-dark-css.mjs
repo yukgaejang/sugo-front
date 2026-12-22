@@ -116,8 +116,20 @@ const convert = (css) => {
         if (!m || !COLOR_PROPS.test(m[1])) continue;
         const [, prop, value] = m;
         if (!value.match(COLOR_TOKEN)) continue;
+        const mapped = (v) => v.replace(COLOR_TOKEN, (t) => mapColor(t, prop === "color" || prop === "caret-color", /disabled/.test(head)));
+        const colors = value.match(COLOR_TOKEN);
+        // border / outline / text-decoration 줄임 속성은 색만 바꿈 (굵기 / 모양은 원래 규칙을 따르게)
+        if (/^(border(-(top|right|bottom|left))?|outline|text-decoration)$/.test(prop) && colors.length === 1) {
+          decls.push(`${prop}-color: ${mapped(colors[0])}`);
+          continue;
+        }
+        // background에 색 하나만 있으면 background-color로 (그림 / 위치 등은 원래 규칙을 따르게)
+        if (prop === "background" && colors.length === 1 && !/gradient|url\(/.test(value)) {
+          decls.push(`background-color: ${mapped(colors[0])}`);
+          continue;
+        }
         // 다크 규칙이 원래 :hover 등을 덮지 않게, 바뀌지 않는 색도 같이 적음
-        decls.push(`${prop}: ${value.replace(COLOR_TOKEN, (t) => mapColor(t, prop === "color" || prop === "caret-color", /disabled/.test(head)))}`);
+        decls.push(`${prop}: ${mapped(value)}`);
       }
       if (decls.length) text += `${indent}${darkSelector(head).replace(/\n/g, "\n" + indent)} {\n${decls.map((d) => `${indent}  ${d};`).join("\n")}\n${indent}}\n`;
     }
