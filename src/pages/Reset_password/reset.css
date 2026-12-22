@@ -17,7 +17,8 @@
     color: white;
 
     font-size: 20px;
-    font-weight: 400; /* 로그인 버튼과 같게 (디자인) */
+    font-weight: 300; /* 로그인 버튼과 같게 */
+    letter-spacing: 0.06em;
 }
 
 .reset-box .login-button:hover {

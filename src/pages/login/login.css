@@ -205,7 +205,8 @@
 
     font-family: var(--font-sans);
     font-size: 20px;
-    font-weight: 400; /* 디자인: 버튼 글씨는 보통 굵기 */
+    font-weight: 300; /* 디자인보다 조금 가늘게 (요청) */
+    letter-spacing: 0.06em;
 
     cursor: pointer;
 }
