@@ -6,6 +6,7 @@ import { useApi } from "../../hooks/useApi";
 import {
   deleteNotification,
   getNotifications,
+  getUnreadCount,
   readAllNotifications,
   readNotification,
   type Notification,
@@ -19,14 +20,19 @@ import "./notifications.css";
 type Filter = "전체" | "안 읽음";
 
 // 알림 페이지 (학생 /student/notifications, 선생님 /teacher/notifications)
-// - 위 칩으로 전체 / 안 읽음만 거르기, 날짜(오늘 / 어제 / M월 D일)별로 묶어서 최신순
+// - 위 칩으로 전체 / 안 읽음 거르기 (안 읽음은 서버의 unreadOnly로 받음), 날짜(오늘 / 어제 / M월 D일)별로 묶어서 최신순
+// - 안 읽은 개수는 헤더와 같은 서버 unread-count (불러온 50개 밖의 알림도 셈)
 // - "OOO 보기"를 누르면 읽음 처리하고 그 화면으로 이동
 function Notifications() {
   const navigate = useNavigate();
   const role = getUser()?.role ?? null;
   const homePath = homePathFor(role);
-  const { data, error, reload, setData } = useApi(async () => (await getNotifications()).data, []);
   const [filter, setFilter] = useState<Filter>("전체");
+  // 칩을 바꾸면 reload()로 다시 받음 (이전 목록은 받는 동안 그대로 두고, data.filter로 어느 칩 목록인지 구분)
+  const { data, error, reload, setData } = useApi(async () => {
+    const [list, unreadCount] = await Promise.all([getNotifications(undefined, filter === "안 읽음"), getUnreadCount()]);
+    return { ...list.data, unreadCount, filter };
+  }, []);
   const [actionError, setActionError] = useState("");
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -39,16 +45,22 @@ function Notifications() {
     );
   }
 
-  const { items, roomNames, hasMore } = data;
-  const unread = items.filter((n) => !n.read).length;
+  const { items, roomNames, hasMore, unreadCount: unread } = data;
+  const switching = data.filter !== filter; // 다른 칩 목록을 받는 중
 
-  // 칩: 전체 / 안 읽음만
-  const chips: { key: Filter; count: number }[] = [
-    { key: "전체", count: items.length },
+  // 칩: 전체 / 안 읽음 (전체 개수는 다 불러왔을 때만 앎)
+  const chips: { key: Filter; count: number | null }[] = [
+    { key: "전체", count: data.filter === "전체" && !hasMore ? items.length : null },
     { key: "안 읽음", count: unread },
   ];
 
-  const shown = filter === "전체" ? items : items.filter((n) => !n.read);
+  const shown = items;
+
+  const pickFilter = (next: Filter) => {
+    if (next === filter) return;
+    setFilter(next);
+    reload();
+  };
 
   // 날짜별 묶음 (이미 최신순이라 순서대로 붙이면 됨)
   const groups: { label: string; list: Notification[] }[] = [];
@@ -59,8 +71,10 @@ function Notifications() {
     else groups.push({ label, list: [n] });
   }
 
-  const patch = (fn: (list: Notification[]) => Notification[]) =>
-    setData((prev) => (prev ? { ...prev, items: fn(prev.items) } : prev));
+  const patch = (fn: (list: Notification[]) => Notification[], unreadDelta = 0) =>
+    setData((prev) =>
+      prev ? { ...prev, items: fn(prev.items), unreadCount: Math.max(0, prev.unreadCount + unreadDelta) } : prev
+    );
 
   const run = async (job: () => Promise<void>, fail: string) => {
     setActionError("");
@@ -74,32 +88,37 @@ function Notifications() {
   const markAll = () =>
     run(async () => {
       await readAllNotifications();
-      patch((list) => list.map((n) => ({ ...n, read: true })));
+      patch((list) => list.map((n) => ({ ...n, read: true })), -unread);
     }, "모두 읽음 처리하지 못했어요");
 
-  const remove = (id: number) =>
+  const remove = (n: Notification) =>
     run(async () => {
-      await deleteNotification(id);
-      patch((list) => list.filter((n) => n.id !== id));
+      await deleteNotification(n.id);
+      patch((list) => list.filter((x) => x.id !== n.id), n.read ? 0 : -1);
     }, "알림을 지우지 못했어요");
 
   // 링크를 누르면 읽음 처리 후 이동 (읽음 처리가 실패해도 이동은 함)
   const open = (n: Notification, to: string) => {
     if (!n.read) {
-      patch((list) => list.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
+      patch((list) => list.map((x) => (x.id === n.id ? { ...x, read: true } : x)), -1);
       readNotification(n.id).catch(() => {});
     }
     navigate(to);
   };
 
+  // 이전 알림 더 받기 (불러온 알림을 다 지워서 기준이 없으면 처음부터 다시 받음)
   const loadMore = async () => {
     const last = items[items.length - 1];
-    if (!last) return;
+    if (!last) {
+      reload();
+      return;
+    }
     setLoadingMore(true);
     await run(async () => {
-      const res = await getNotifications(last.id);
+      const res = await getNotifications(last.id, data.filter === "안 읽음");
       setData((prev) =>
         prev && {
+          ...prev,
           items: [...prev.items, ...res.data.items.filter((n) => !prev.items.some((x) => x.id === n.id))],
           roomNames: { ...prev.roomNames, ...res.data.roomNames },
           hasMore: res.data.hasMore,
@@ -148,16 +167,22 @@ function Notifications() {
                 role="tab"
                 aria-selected={filter === c.key}
                 className={`noti-chip${filter === c.key ? " active" : ""}`}
-                onClick={() => setFilter(c.key)}
+                onClick={() => pickFilter(c.key)}
               >
                 {c.key}
-                <span className={`noti-chip-count${c.key === "안 읽음" && c.count > 0 ? " unread" : ""}`}>{c.count}</span>
+                {c.count !== null && (
+                  <span className={`noti-chip-count${c.key === "안 읽음" && c.count > 0 ? " unread" : ""}`}>{c.count}</span>
+                )}
               </button>
             ))}
           </div>
 
           <div className="noti-list">
-            {groups.length === 0 ? (
+            {switching ? (
+              <p className="noti-empty" role="status">
+                불러오는 중...
+              </p>
+            ) : groups.length === 0 ? (
               <p className="noti-empty">{filter === "안 읽음" ? "안 읽은 알림이 없어요" : "알림이 없어요"}</p>
             ) : (
               groups.map((g) => (
@@ -193,7 +218,7 @@ function Notifications() {
                           </div>
                           <div className="noti-side">
                             <time dateTime={n.createdAt}>{formatTime(n.createdAt)}</time>
-                            <button type="button" className="noti-delete" aria-label="알림 지우기" onClick={() => remove(n.id)}>
+                            <button type="button" className="noti-delete" aria-label="알림 지우기" onClick={() => remove(n)}>
                               <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                               </svg>
@@ -206,7 +231,7 @@ function Notifications() {
                 </div>
               ))
             )}
-            {hasMore && (
+            {hasMore && !switching && (
               <button type="button" className="noti-more" onClick={loadMore} disabled={loadingMore}>
                 {loadingMore ? "불러오는 중..." : "이전 알림 더 보기"}
               </button>
