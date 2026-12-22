@@ -1,7 +1,7 @@
 import { request, type ApiResponse } from "./client";
 import type { Assessment, MySubmission, RoomDetail, ScoreItem, SubmissionResult, SubmitBody } from "./room";
 import { FILE_TOO_BIG_MESSAGE, MAX_SUBMIT_FILE_SIZE, MAX_SUBMIT_FILES, type UploadProgress } from "./room";
-import type { MyRoom, Todo, TodoBody } from "./student";
+import type { MyRoom, Schedule, Todo, TodoBody } from "./student";
 import {
   isSubmitted,
   mapData,
@@ -152,6 +152,27 @@ export const getMyRooms = async (): Promise<ApiResponse<MyRoom[]>> => {
   ]);
   const ongoing = await Promise.all(res.data.map((c) => fetchOngoing(c.id)));
   return mapData(res, (list) => list.map((c, i) => toMyRoom(c, ongoing[i].data, subs)));
+};
+
+// 메인 달력용: 참여한 방들의 수행평가 전체 (방 하나가 실패해도 나머지는 보여줌, 제출 내역을 못 받으면 전부 미제출로)
+export const getSchedules = async (rooms: MyRoom[]): Promise<ApiResponse<Schedule[]>> => {
+  const [lists, subs] = await Promise.all([
+    Promise.all(rooms.map((r) => fetchRoomAssessments(r.roomId).then((res) => res.data, () => []))),
+    fetchMySubmissions().catch((): SubmissionMap => new Map()),
+  ]);
+  const data = rooms
+    .flatMap((r, i) =>
+      lists[i].map((a) => ({
+        assessmentId: a.id,
+        roomId: r.roomId,
+        subject: r.subject,
+        title: a.title,
+        dueAt: toIso(a.dueDate),
+        submitted: isMineSubmitted(subs, a.id),
+      }))
+    )
+    .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+  return { success: true, code: "OK", message: "성공", data };
 };
 
 // 학생 토큰이면 학생으로 참여 (초대 코드 영문 대문자 + 숫자 6자리)

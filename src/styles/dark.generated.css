@@ -37,6 +37,30 @@ html[data-theme="dark"] .day-dot {
 html[data-theme="dark"] .day.selected .day-dot {
   background-color: #1C1C1E;
 }
+html[data-theme="dark"] .day-bar-dot {
+  background-color: #D8B523;
+}
+html[data-theme="dark"] .day.selected .day-bar-dot {
+  background-color: #1C1C1E;
+}
+html[data-theme="dark"] .tone-0 {
+  background-color: #9A5ABD;
+}
+html[data-theme="dark"] .tone-1 {
+  background-color: #5181D6;
+}
+html[data-theme="dark"] .tone-2 {
+  background-color: #349267;
+}
+html[data-theme="dark"] .tone-3 {
+  background-color: #D47D45;
+}
+html[data-theme="dark"] .tone-4 {
+  background-color: #CC608E;
+}
+html[data-theme="dark"] .tone-5 {
+  background-color: #33929D;
+}
 html[data-theme="dark"] .calendar-detail {
   border-top-color: #36363B;
 }
@@ -45,6 +69,12 @@ html[data-theme="dark"] .detail-date {
 }
 html[data-theme="dark"] .detail-list li,
 html[data-theme="dark"] .detail-empty {
+  color: #92929A;
+}
+html[data-theme="dark"] .calendar-detail .detail-list li.detail-schedule {
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .detail-schedule-status {
   color: #92929A;
 }
 
@@ -772,6 +802,12 @@ html[data-theme="dark"] .student-home .day-dot {
   background-color: #D5AD52;
 }
 html[data-theme="dark"] .student-home .day.selected .day-dot {
+  background-color: #1C1C1E;
+}
+html[data-theme="dark"] .student-home .day-bar-dot {
+  background-color: #D5AD52;
+}
+html[data-theme="dark"] .student-home .day.selected .day-bar-dot {
   background-color: #1C1C1E;
 }
 html[data-theme="dark"] .student-home .calendar-detail {

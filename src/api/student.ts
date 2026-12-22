@@ -39,6 +39,16 @@ export type MyRoom = {
   } | null;
 };
 
+// 메인 달력에 보이는 수행평가 마감 일정 (내가 참여한 방 전체)
+export type Schedule = {
+  assessmentId: number;
+  roomId: number;
+  subject: string;
+  title: string;
+  dueAt: string; // ISO
+  submitted: boolean; // 내가 제출했는지
+};
+
 // 초대 코드로 찾은 클래스 정보
 export type ClassInfo = {
   roomId: number;
@@ -95,6 +105,15 @@ export const INVITE_CODE_LENGTH = USE_MOCK ? MOCK_INVITE_CODE_LENGTH : SERVER_IN
  * Response: ApiResponse<MyRoom[]>
  */
 export const getMyRooms = () => (USE_MOCK ? mock.getMyRooms() : server.getMyRooms());
+
+/**
+ * 내가 참여한 방들의 수행평가 마감 일정 (메인 달력에 막대로 표시, 할 일로 따로 추가하지 않아도 보임)
+ * 서버: 방마다 GET /api/assessments/classroom/{id}?status=all + GET /api/submissions/my (제출 여부)
+ *       - 방 하나를 못 받아와도 나머지 방 일정은 보여줌
+ * Response: ApiResponse<Schedule[]> (마감 빠른 순)
+ */
+export const getSchedules = (rooms: MyRoom[]) =>
+  USE_MOCK ? mock.getSchedules(rooms) : server.getSchedules(rooms);
 
 /**
  * 초대 코드로 클래스 확인 (참여 전 미리보기, 선생님 화면과 같은 API)

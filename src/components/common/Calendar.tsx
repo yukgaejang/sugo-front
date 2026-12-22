@@ -1,14 +1,22 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { WEEKDAYS, toKey, todayKey, formatLong } from "../../utils/date";
 import "./calendar.css";
 
-// 달력에 표시할 일정 (학생: 할 일 / 선생님: 수행평가 마감)
+// 달력에 표시할 일정 (학생: 할 일 + 참여한 방의 수행평가 마감 / 선생님: 수행평가 마감)
 export type CalendarEvent = {
   id: number;
   date: string; // "YYYY-MM-DD"
   title: string;
   done?: boolean; // true면 줄 긋기
+  // 있으면 날짜 아래 점 대신 색 막대 (학생 메인: 방마다 다른 색의 수행평가 마감, calendar.css의 tone-0 ~ tone-5)
+  tone?: number;
+  href?: string; // 있으면 아래 목록에서 눌러서 이동 (수행평가 → 그 방)
+  status?: string; // 목록 오른쪽 작은 글씨 ("제출 완료" / "미제출" 등)
 };
+
+const TONE_COUNT = 6; // 방이 6개보다 많으면 색을 돌려 씀
+const MAX_BARS = 3; // 하루에 마감이 더 많아도 막대는 3개까지 (목록에는 다 보임)
 
 type Props = {
   events: CalendarEvent[];
@@ -40,9 +48,16 @@ function Calendar({ events, selected, onSelect }: Props) {
     ...Array.from({ length: lastDate }, (_, i) => toKey(new Date(year, month, i + 1))),
   ];
 
-  // 일정이 있는 날짜 모음 (점 표시용)
-  const dueDates = new Set(events.map((e) => e.date));
-  const selectedItems = events.filter((e) => e.date === selected);
+  // 날짜별 표시: 색이 있는 일정(수행평가)은 막대, 나머지(할 일 등)는 점
+  const dotDates = new Set(events.filter((e) => e.tone === undefined).map((e) => e.date));
+  const barsByDate = new Map<string, CalendarEvent[]>();
+  events.forEach((e) => {
+    if (e.tone !== undefined) barsByDate.set(e.date, [...(barsByDate.get(e.date) ?? []), e]);
+  });
+  // 고른 날 목록: 수행평가 마감을 먼저
+  const selectedItems = events
+    .filter((e) => e.date === selected)
+    .sort((a, b) => Number(a.tone === undefined) - Number(b.tone === undefined));
 
   return (
     <section className="card calendar-card">
@@ -83,10 +98,11 @@ function Calendar({ events, selected, onSelect }: Props) {
 
       {/* 날짜 */}
       <div className="calendar-grid days">
-        {cells.map((key, i) =>
-          key === null ? (
-            <span key={`empty-${i}`} />
-          ) : (
+        {cells.map((key, i) => {
+          if (key === null) return <span key={`empty-${i}`} />;
+          const bars = barsByDate.get(key) ?? [];
+          const hasDot = dotDates.has(key);
+          return (
             <button
               key={key}
               type="button"
@@ -98,12 +114,23 @@ function Calendar({ events, selected, onSelect }: Props) {
                 .filter(Boolean)
                 .join(" ")}
               onClick={() => onSelect(key)}
+              aria-label={bars.length > 0 ? `${Number(key.slice(-2))}일, 수행평가 마감 ${bars.length}개` : undefined}
             >
               {Number(key.slice(-2))}
-              {dueDates.has(key) && <span className="day-dot" />}
+              {/* 막대가 있으면 할 일 점도 막대 줄 끝에 (숫자와 겹치지 않게 한 줄로) */}
+              {bars.length > 0 ? (
+                <span className="day-bars" aria-hidden="true">
+                  {bars.slice(0, MAX_BARS).map((e) => (
+                    <span key={e.id} className={`day-bar tone-${e.tone! % TONE_COUNT}`} />
+                  ))}
+                  {hasDot && <span className="day-bar-dot" />}
+                </span>
+              ) : (
+                hasDot && <span className="day-dot" />
+              )}
             </button>
-          )
-        )}
+          );
+        })}
       </div>
 
       {/* 선택한 날짜의 일정 */}
@@ -115,11 +142,23 @@ function Calendar({ events, selected, onSelect }: Props) {
 
         {selectedItems.length > 0 ? (
           <ul className="detail-list">
-            {selectedItems.map((item) => (
-              <li key={item.id} className={item.done ? "done" : ""}>
-                {item.title}
-              </li>
-            ))}
+            {selectedItems.map((item) =>
+              item.tone !== undefined ? (
+                <li key={`a-${item.id}`} className="detail-schedule">
+                  {item.href ? (
+                    <Link to={item.href} className="detail-schedule-link">
+                      <ScheduleRow item={item} />
+                    </Link>
+                  ) : (
+                    <ScheduleRow item={item} />
+                  )}
+                </li>
+              ) : (
+                <li key={`t-${item.id}`} className={item.done ? "done" : ""}>
+                  {item.title}
+                </li>
+              )
+            )}
           </ul>
         ) : (
           <p className="detail-empty">등록된 일정이 없어요.</p>
@@ -127,6 +166,17 @@ function Calendar({ events, selected, onSelect }: Props) {
       </div>
 
     </section>
+  );
+}
+
+// 고른 날 목록의 수행평가 한 줄: 색 표시 + 제목 + 제출 상태
+function ScheduleRow({ item }: { item: CalendarEvent }) {
+  return (
+    <>
+      <span className={`detail-tone tone-${item.tone! % TONE_COUNT}`} aria-hidden="true" />
+      <span className="detail-schedule-title">{item.title}</span>
+      {item.status && <span className="detail-schedule-status">{item.status}</span>}
+    </>
   );
 }
 
