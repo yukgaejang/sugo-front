@@ -58,8 +58,8 @@ const mapColor = (token, kind, disabled) => {
   const isText = kind === "text";
   const [r, g, b, a] = parse(token);
   const [h, s, l] = toHsl([r, g, b]);
-  // 포인트 색 (노랑 버튼, 빨간 경고 등): 어두운 화면에서 너무 쨍하지 않게 채도만 낮춤 (#FFCE01 → #CFAD31 정도)
-  if (s >= 0.45 && l >= 0.35 && l <= 0.75) return hex(toRgb([h, s * 0.62, l]), a);
+  // 포인트 색 (노랑 버튼, 빨간 경고 등): 어두운 화면에서 너무 쨍하지 않게 채도만 낮춤 (#FFCE01 → #E8C217 정도, 노란색은 보이되 쨍하지 않게)
+  if (s >= 0.45 && l >= 0.35 && l <= 0.75) return hex(toRgb([h, s * 0.82, l]), a);
   // 흰 글씨 (노란 버튼 위 등): 그대로 (비활성 버튼은 흐리게 보여야 해서 바꿈)
   if (isText && l >= 0.97 && !disabled) return token;
   // 반투명 검정 (흐린 막, 그림자): 그대로
