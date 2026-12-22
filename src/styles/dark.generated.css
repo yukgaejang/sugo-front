@@ -1723,6 +1723,38 @@ html[data-theme="dark"] .modal-underline-input::placeholder {
 html[data-theme="dark"] .modal-underline-input:focus {
   border-bottom-color: #D8B523;
 }
+html[data-theme="dark"] .pager-arrow {
+  border-color: #36363A;
+  background-color: #1C1C1E;
+  color: #A9A9B0;
+}
+html[data-theme="dark"] .pager-arrow:hover {
+  border-color: #D8B523;
+}
+html[data-theme="dark"] .pager-dot {
+  background-color: #3E3925;
+}
+html[data-theme="dark"] .pager-dot:hover {
+  background-color: #6E613B;
+}
+html[data-theme="dark"] .pager-dot.active {
+  background-color: #D8B523;
+}
+html[data-theme="dark"] .teacher-main .todo-form input {
+  border-color: #36363A;
+}
+html[data-theme="dark"] .teacher-main .todo-form input:focus {
+  border-color: #D8B523;
+}
+html[data-theme="dark"] .teacher-main .todo-list .checkbox {
+  border-color: #36363A;
+}
+html[data-theme="dark"] .teacher-main .todo-title {
+  color: #C8C8CC;
+}
+html[data-theme="dark"] .teacher-main .todo-due {
+  color: #898992;
+}
 
 /* pages/Teacher_room/teacherPage.css */
 html[data-theme="dark"] .teacher-page .room-title h1 {
