@@ -355,6 +355,7 @@
     height: calc(18 * var(--px));
 
     border-radius: 50%;
+    background-color: #FFCE01; /* 안 고른 방: 시그니처 노란색 */
     box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3px #E5DDCB;
     cursor: pointer;
     transition: transform 0.15s;
@@ -367,38 +368,6 @@
 .student-home .room-color:has(input:focus-visible) {
     outline: 2px solid #FFCE01;
     outline-offset: 3px;
-}
-
-/* 색 동그라미 왼쪽 "기본 색으로" 버튼 (직접 고른 색이 있을 때만 보임) */
-.student-home .room-color-reset {
-    position: absolute;
-    top: calc(12 * var(--px));
-    right: calc(40 * var(--px));
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: calc(22 * var(--px));
-    height: calc(22 * var(--px));
-    padding: 0;
-
-    border: 0;
-    border-radius: 50%;
-    background-color: transparent;
-    color: #A39B85;
-
-    cursor: pointer;
-}
-
-.student-home .room-color-reset:hover {
-    background-color: #FFFAE6;
-    color: #6B6553;
-}
-
-.student-home .room-color-reset svg {
-    width: calc(16 * var(--px));
-    height: calc(16 * var(--px));
 }
 
 /* 실제 색 입력칸은 동그라미 위에 투명하게 겹쳐 둠 (고르는 창이 동그라미 옆에 뜸) */

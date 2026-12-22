@@ -16,7 +16,7 @@ import {
 } from "../../api/student";
 import { useApi } from "../../hooks/useApi";
 import { isPastDue, toKey, todayKey } from "../../utils/date";
-import { loadRoomColors, saveRoomColors } from "../../utils/roomColor";
+import { isDefaultColor, loadRoomColors, saveRoomColors } from "../../utils/roomColor";
 import "./studentMain.css";
 import "./studentHome.css";
 
@@ -29,13 +29,13 @@ function StudentMain() {
   const [selectedDate, setSelectedDate] = useState(todayKey);
 
   // 방마다 학생이 고른 색 (방 카드에서 고름 → 달력 막대에도 같은 색, 이 브라우저에 저장)
-  // - color가 null이면 고른 색을 지우고 자동 색으로 되돌림
   const [roomColors, setRoomColors] = useState(loadRoomColors);
-  const changeRoomColor = (roomId: number, color: string | null) => {
+  // - 기본 노란색을 고르면 그 방 값을 지워서 기본 상태로 되돌림 (되돌리기 버튼 대신)
+  const changeRoomColor = (roomId: number, color: string) => {
     setRoomColors((prev) => {
       const next = { ...prev };
-      if (color) next[roomId] = color;
-      else delete next[roomId];
+      if (isDefaultColor(color)) delete next[roomId];
+      else next[roomId] = color;
       return next;
     });
   };
@@ -115,7 +115,7 @@ function StudentMain() {
               date: toKey(new Date(s.dueAt)),
               // 제목에 과목이 이미 있으면("사회 보고서") 과목을 또 붙이지 않음
               title: `${s.title.startsWith(s.subject) ? "" : `${s.subject} · `}${s.title} 마감`,
-              tone: s.roomId, // 방마다 고정된 색 (방에 들어가거나 나가도 다른 방 색은 그대로)
+              bar: true, // 점 대신 막대 (기본 노란색)
               color: roomColors[s.roomId], // 학생이 고른 색이 있으면 그 색
               href: `/student/room/${s.roomId}`,
               status: scheduleStatus(s),
