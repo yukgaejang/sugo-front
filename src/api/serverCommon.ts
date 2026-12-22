@@ -181,6 +181,7 @@ const toAnswer = (q: ServerQna): Answer => ({
   content: q.content,
   authorName: qnaAuthor(q),
   fromTeacher: isTeacherWriter(q),
+  mine: q.mine === true,
   createdAt: toIso(q.createdAt),
 });
 
@@ -251,5 +252,5 @@ export const postRoomReply = async (
     content,
     parentId: questionId,
   });
-  return mapData(res, toAnswer);
+  return mapData(res, (q) => ({ ...toAnswer(q), mine: true })); // 방금 내가 쓴 글
 };

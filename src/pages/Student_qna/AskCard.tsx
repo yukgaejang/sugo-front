@@ -13,10 +13,10 @@ type Props = {
   roomId: number;
   questions: Question[] | null; // 왼쪽 목록 (못 불러왔으면 null)
   onAsked: (question: Question) => void; // 질문 등록 성공 → 왼쪽 목록에 추가
-  onShowQuestion: (questionId: number) => void; // 비슷한 질문을 누르면 왼쪽 목록에서 펼침
+  onShowQuestion: (questionId: number) => void; // 비슷한 질문을 누르면 오른쪽에 크게 보여줌
   assessments: Assessment[]; // AI가 참고할 수행평가 고르기 (못 불러왔으면 [] → 고르는 칸 없이 학급 전체로 물음)
   initialAssessmentId: number | null; // 방에서 보던 수행평가 (Q&A "전체 보기" 주소의 ?assessment=)
-  hidden?: boolean; // 오른쪽에 내 질문을 보는 중 → 숨기기만 (쓰던 글 / AI 답변은 그대로)
+  hidden?: boolean; // 오른쪽에 다른 질문을 보는 중 → 숨기기만 (쓰던 글 / AI 답변은 그대로)
 };
 
 // 하루 제한 / 1분 제한 안내

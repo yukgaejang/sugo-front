@@ -285,8 +285,18 @@
     padding: calc(29 * var(--px)) calc(32 * var(--px)) calc(30 * var(--px)) calc(33 * var(--px));
 }
 
+/* "전체보기 ›" (학생 방의 "질문하러 가기"와 같은 자리 / 크기) */
+.teacher-room .qna-more {
+    top: calc(36 * var(--px));
+    right: calc(32 * var(--px));
+
+    padding: max(calc(7 * var(--px)), 5px) max(calc(16 * var(--px)), 12px);
+
+    font-size: max(calc(14 * var(--px)), 12px);
+}
+
 .teacher-room .qna-title {
-    margin: 0 0 calc(24 * var(--px)) calc(4 * var(--px));
+    margin: calc(8 * var(--px)) 0 calc(16 * var(--px)) calc(4 * var(--px));
 
     font-size: calc(24 * var(--px));
     font-weight: 700;

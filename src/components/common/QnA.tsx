@@ -1,22 +1,25 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { ApiResponse } from "../../api/client";
-import { createAnswer, type Answer, type Question } from "../../api/room";
+import { createAnswer, createQuestion, deleteQuestion, type Answer, type Question } from "../../api/room";
 import { timeAgo } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
+import { withAnswer } from "../../utils/qna";
 import QuestionDeleteModal from "./QuestionDeleteModal";
 import "./qna.css";
+
+const MAX_LENGTH = 1000; // 서버 Q&A 글자 수 제한
 
 type Props = {
   roomId: number;
   questions: Question[];
   onChange: (update: (prev: Question[]) => Question[]) => void;
-  // student: ↵ = 그 질문에 답글 (새 질문은 "질문하러 가기 ›"로 Q&A 페이지에서만 → AI / 비슷한 질문 찾기를 거치게)
+  // student: ↵ = 그 질문에 답글, 아래 입력창 = 새 질문 (AI / 비슷한 질문 / 비밀댓글은 "질문하러 가기 ›"의 Q&A 페이지에서)
   // teacher: ↵ = 답변할 질문 선택, 아래 입력창 = 선택한 질문에 답변
   mode?: "student" | "teacher";
   // 답글 / 답변 등록 함수 (선생님 방은 teacher.ts의 answerRoomQuestion을 넘김, 안 넘기면 room.ts의 createAnswer)
   answer?: (questionId: number, content: string) => Promise<ApiResponse<Answer>>;
-  // 오른쪽 위 "질문하러 가기 ›" 버튼 (학생 방 → Q&A 페이지, 안 넘기면 안 보임)
+  // 오른쪽 위 버튼: 학생 "질문하러 가기 ›" / 선생님 "전체보기 ›" → Q&A 페이지 (안 넘기면 안 보임)
   moreTo?: string;
 };
 
@@ -48,6 +51,33 @@ function QnA({
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState<Question | null>(null); // 삭제 확인 팝업을 연 내 질문
 
+  // 새 질문은 목록 맨 아래에 붙으니 등록하면 거기까지 스크롤
+  const listRef = useRef<HTMLUListElement>(null);
+  const [askedId, setAskedId] = useState<number | null>(null);
+  useEffect(() => {
+    if (askedId !== null) listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+  }, [askedId]);
+
+  // 학생: 아래 입력창으로 새 질문 등록
+  const handleAsk = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const content = text.trim();
+    if (content === "" || loading) return;
+
+    setLoading(true);
+    setError("");
+    try {
+      const res = await createQuestion(roomId, content);
+      onChange((prev) => [...prev, res.data]);
+      setAskedId(res.data.questionId);
+      setText("");
+    } catch (err) {
+      setError(getErrorMessage(err, "질문을 등록하지 못했습니다"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // 선생님은 아래 입력창(text)으로, 학생은 질문 밑 답글창(replyText)으로 작성
   const handleReply = async (e: React.FormEvent, questionId: number) => {
     e.preventDefault();
@@ -58,25 +88,9 @@ function QnA({
     setError("");
     try {
       const res = await answer(questionId, content);
-      onChange((prev) =>
-        prev.map((q) =>
-          q.questionId === questionId
-            ? {
-                ...q,
-                // 내 익명 질문에 단 답글은 새로고침 전에도 "내 이름 (비밀댓글)"로 (목록을 다시 받을 때와 같게)
-                // - 실제 서버 응답은 이름만 와서 붙이고, 더미는 이미 붙어 와서 그대로
-                answers: [
-                  ...q.answers,
-                  q.anonymous && q.mine && !res.data.authorName.endsWith("(비밀댓글)")
-                    ? { ...res.data, authorName: `${res.data.authorName} (비밀댓글)` }
-                    : res.data,
-                ],
-              }
-            : q
-        )
-      );
+      onChange((prev) => prev.map((q) => (q.questionId === questionId ? withAnswer(q, res.data) : q)));
       setReplyText("");
-      setText("");
+      if (isTeacher) setText(""); // 학생의 text는 쓰던 새 질문이라 그대로 둠
       // 선생님은 다음으로 답변 안 된 질문을 바로 선택, 학생은 답글창 닫기
       setReplyTo(
         isTeacher
@@ -102,7 +116,7 @@ function QnA({
       <h2 className="card-title qna-title">Q&amp;A</h2>
       {moreTo && (
         <Link to={moreTo} state={{ fromRoom: true }} className="qna-more">
-          질문하러 가기 ›
+          {isTeacher ? "전체보기 ›" : "질문하러 가기 ›"}
         </Link>
       )}
 
@@ -115,7 +129,7 @@ function QnA({
           <p>아직 등록된 질문이 없어요</p>
         </div>
       ) : (
-        <ul className="qna-list">
+        <ul className="qna-list" ref={listRef}>
           {questions.map((q) => (
             <li
               key={q.questionId}
@@ -161,6 +175,8 @@ function QnA({
                     type="text"
                     placeholder="답글을 입력하세요"
                     value={replyText}
+                    maxLength={MAX_LENGTH}
+                    aria-label="답글 내용"
                     onChange={(e) => setReplyText(e.target.value)}
                     autoFocus
                   />
@@ -178,9 +194,10 @@ function QnA({
 
       {deleting && (
         <QuestionDeleteModal
-          roomId={roomId}
-          question={deleting}
-          onDeleted={(questionId) => {
+          hasAnswers={deleting.answers.length > 0}
+          remove={() => deleteQuestion(roomId, deleting.questionId)}
+          onDeleted={() => {
+            const { questionId } = deleting;
             onChange((prev) => prev.filter((q) => q.questionId !== questionId));
             if (replyTo === questionId) setReplyTo(null);
           }}
@@ -194,7 +211,24 @@ function QnA({
         </p>
       )}
 
-      {/* 선생님: 아래 입력창 = 선택한 질문에 답변 (학생은 새 질문을 Q&A 페이지에서만 씀) */}
+      {/* 학생: 아래 입력창 = 새 질문 */}
+      {!isTeacher && (
+        <form className="qna-form" onSubmit={handleAsk}>
+          <input
+            type="text"
+            placeholder="질문을 입력하세요"
+            value={text}
+            maxLength={MAX_LENGTH}
+            onChange={(e) => setText(e.target.value)}
+            aria-label="새 질문 내용"
+          />
+          <button type="submit" disabled={loading || text.trim() === ""}>
+            질문
+          </button>
+        </form>
+      )}
+
+      {/* 선생님: 아래 입력창 = 선택한 질문에 답변 */}
       {isTeacher && (
         <form className="qna-form" onSubmit={(e) => (replyTo !== null ? handleReply(e, replyTo) : e.preventDefault())}>
           <input

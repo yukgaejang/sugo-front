@@ -115,6 +115,7 @@ function TeacherRoomPage() {
               questions={questions}
               onChange={updateQuestions}
               mode="teacher"
+              moreTo={`/teacher/room/${roomId}/qna`}
               answer={(questionId, content) => answerRoomQuestion(roomId, questionId, content)}
             />
           </div>

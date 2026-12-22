@@ -76,6 +76,7 @@ const toQuestion = (q: DbQuestion, room: DbRoom, userId: number): Question => ({
     content: a.content,
     authorName: answerAuthor(a.authorId, q, room, userId),
     fromTeacher: isTeacherUser(a.authorId),
+    mine: a.authorId === userId,
     createdAt: a.createdAt,
   })),
 });
@@ -288,8 +289,34 @@ export const createAnswer = (questionId: number, content: string) => {
     content,
     authorName: answerAuthor(answer.authorId, question, access.room, access.user.userId),
     fromTeacher: isTeacherUser(answer.authorId),
+    mine: true,
     createdAt: answer.createdAt,
   });
+};
+
+// 서버처럼 답변 수정은 쓴 사람만
+export const updateAnswer = (roomId: number, answerId: number, content: string) => {
+  const access = accessRoom(roomId);
+  if (typeof access === "string") return fail(access);
+  const answer = db.questions.filter((q) => q.roomId === roomId).flatMap((q) => q.answers).find((a) => a.answerId === answerId);
+  if (!answer) return fail("글을 찾을 수 없습니다");
+  if (answer.authorId !== access.user.userId) return fail("본인이 작성한 글만 수정할 수 있습니다");
+  answer.content = content;
+  return ok({ content });
+};
+
+// 서버처럼 답변 삭제는 쓴 사람 또는 그 방 선생님
+export const deleteAnswer = (roomId: number, answerId: number) => {
+  const access = accessRoom(roomId);
+  if (typeof access === "string") return fail(access);
+  const question = db.questions.find((q) => q.roomId === roomId && q.answers.some((a) => a.answerId === answerId));
+  const answer = question?.answers.find((a) => a.answerId === answerId);
+  if (!question || !answer) return fail("글을 찾을 수 없습니다");
+  if (answer.authorId !== access.user.userId && !access.room.teacherIds.includes(access.user.userId)) {
+    return fail("본인이 작성한 글만 삭제할 수 있습니다");
+  }
+  question.answers = question.answers.filter((a) => a !== answer);
+  return ok(null);
 };
 
 /* =========================

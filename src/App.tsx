@@ -7,6 +7,7 @@ import StudentRoom from "./pages/Student_room";
 import StudentQna from "./pages/Student_qna";
 import TeacherMain from "./pages/Teacher_main";
 import TeacherRoom from "./pages/Teacher_room";
+import TeacherQna from "./pages/Teacher_qna";
 import AssessmentForm from "./pages/Assessment_form";
 import Grading from "./pages/Grading";
 import RequireRole from "./components/common/RequireRole";
@@ -38,6 +39,7 @@ function App() {
         <Route element={<RequireRole role="TEACHER" />}>
           <Route path="/teacher" element={<TeacherMain />} />
           <Route path="/teacher/room/:id" element={<TeacherRoom />} />
+          <Route path="/teacher/room/:id/qna" element={<TeacherQna />} />
           <Route path="/teacher/room/:id/assessments/new" element={<AssessmentForm />} />
           <Route path="/teacher/assessments/:assessmentId/edit" element={<AssessmentForm />} />
           <Route path="/teacher/assessments/:assessmentId/grade" element={<Grading />} />

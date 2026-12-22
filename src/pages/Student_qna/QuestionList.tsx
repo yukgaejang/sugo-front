@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Question } from "../../api/room";
 import { timeAgo } from "../../utils/date";
-
-// 선생님 답변이 하나라도 있으면 "답변 완료" (학생끼리 단 답글만 있으면 아직 대기)
-const isAnswered = (q: Question) => q.answers.some((a) => a.fromTeacher);
+import { isAnswered } from "../../utils/qna";
 
 type Tab = "all" | "answered" | "waiting";
 
@@ -15,30 +13,26 @@ const TABS: { key: Tab; label: string; empty: string }[] = [
 
 type Props = {
   questions: Question[];
-  selectedId: number | null; // 오른쪽에 크게 보고 있는 내 질문
-  onSelectMine: (questionId: number) => void; // 내 질문을 누르면 오른쪽에서 전체 보기 / 수정 / 삭제
-  focus?: { questionId: number; n: number } | null; // 바깥(비슷한 질문)에서 이 질문을 펼쳐 달라고 할 때
+  selectedId: number | null; // 오른쪽에 크게 보고 있는 질문
+  onSelect: (questionId: number) => void; // 질문을 누르면 오른쪽에서 전체 보기 / 답글 (내 질문은 수정 / 삭제도)
+  showAuthor?: boolean; // 시간 앞에 쓴 사람 이름 (선생님 페이지)
+  focus?: { questionId: number; n: number } | null; // 바깥(비슷한 질문)에서 이 질문이 목록에 보이게 해 달라고 할 때
 };
 
 // 왼쪽: 질문 목록 (최신순) + 전체 / 답변 완료 / 답변 대기 탭
-// - 다른 사람 질문: 누르면 아래로 펼쳐서 답변을 보여줌
-// - 내 질문: 누르면 오른쪽 칸에 크게 (수정 / 삭제 / 답변)
-function QuestionList({ questions, selectedId, onSelectMine, focus = null }: Props) {
+// - 누르면 오른쪽 칸에 크게 (QuestionDetailCard)
+function QuestionList({ questions, selectedId, onSelect, showAuthor = false, focus = null }: Props) {
   const [tab, setTab] = useState<Tab>("all");
-  const [openId, setOpenId] = useState<number | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
-  // 비슷한 질문을 눌렀을 때: 전체 탭으로 바꾸고 그 질문을 펼침 (그리는 중에 바로 맞춤)
+  // 비슷한 질문을 눌렀을 때: 전체 탭으로 바꿈 (그리는 중에 바로 맞춤)
   const [seenFocus, setSeenFocus] = useState(focus);
   if (focus !== seenFocus) {
     setSeenFocus(focus);
-    if (focus) {
-      setTab("all");
-      setOpenId(focus.questionId);
-    }
+    if (focus) setTab("all");
   }
 
-  // 펼친 질문이 보이게 스크롤하고, 키보드 포커스도 옮김
+  // 그 질문이 보이게 스크롤하고, 키보드 포커스도 옮김
   useEffect(() => {
     if (!focus) return;
     const head = listRef.current?.querySelector<HTMLButtonElement>(`[data-question-id="${focus.questionId}"]`);
@@ -80,26 +74,18 @@ function QuestionList({ questions, selectedId, onSelectMine, focus = null }: Pro
         <ul className="qna-questions" ref={listRef}>
           {shown.map((q) => {
             const done = isAnswered(q);
-            const open = openId === q.questionId;
-            const selected = q.mine && selectedId === q.questionId;
+            const selected = selectedId === q.questionId;
             return (
               <li
                 key={q.questionId}
-                className={`qna-question ${open ? "open" : ""} ${q.mine ? "mine" : ""} ${selected ? "selected" : ""}`}
+                className={`qna-question ${selected ? "selected" : ""}`}
               >
                 <button
                   type="button"
                   className="qna-question-head"
                   data-question-id={q.questionId}
-                  onClick={() => {
-                    if (q.mine) {
-                      setOpenId(null);
-                      onSelectMine(q.questionId);
-                    } else {
-                      setOpenId(open ? null : q.questionId);
-                    }
-                  }}
-                  {...(q.mine ? { "aria-current": selected || undefined } : { "aria-expanded": open })}
+                  onClick={() => onSelect(q.questionId)}
+                  aria-current={selected || undefined}
                 >
                   <span className="qna-question-text">
                     <span className="qna-question-title">
@@ -108,28 +94,12 @@ function QuestionList({ questions, selectedId, onSelectMine, focus = null }: Pro
                     </span>
                     <span className="qna-question-time">
                       {q.mine && <span className="qna-mine-tag">내 질문{q.anonymous ? " · 비밀댓글" : ""}</span>}
+                      {showAuthor && `${q.authorName} · `}
                       {timeAgo(q.createdAt)}
                     </span>
                   </span>
                   <span className={`qna-status ${done ? "done" : "waiting"}`}>{done ? "답변 완료" : "답변 대기"}</span>
                 </button>
-
-                {open && (
-                  <div className="qna-question-body">
-                    {q.answers.length === 0 ? (
-                      <p className="qna-no-answer">아직 답변이 없어요. 선생님이 답변하면 여기에 보여요.</p>
-                    ) : (
-                      q.answers.map((a) => (
-                        <div key={a.answerId} className={`qna-answer ${a.fromTeacher ? "teacher" : ""}`}>
-                          <p className="qna-answer-meta">
-                            {a.authorName} · {timeAgo(a.createdAt)}
-                          </p>
-                          <p className="qna-answer-content">{a.content}</p>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                )}
               </li>
             );
           })}
