@@ -518,6 +518,20 @@
     color: #BDBDBD;
 }
 
+/* Q&A 빈 화면은 선생님 방과 같게 (같은 QnA 카드라 아이콘 80px / 글씨 14px / 간격 22px, 공용 .empty-state 값) */
+.student-room .qna-card .empty-state {
+    gap: 22px;
+}
+
+.student-room .qna-card .empty-state svg {
+    width: 80px;
+}
+
+.student-room .qna-card .empty-state p {
+    font-size: 14px;
+    font-weight: 400;
+}
+
 
 /* =========================
    제출하기 - 막힘(마감 / 채점 완료) / 제출 취소

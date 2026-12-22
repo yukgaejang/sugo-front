@@ -78,6 +78,36 @@ html[data-theme="dark"] .detail-schedule-status {
   color: #92929A;
 }
 
+/* components/common/deleteConfirmModal.css */
+html[data-theme="dark"] .delete-confirm-title {
+  color: #D2D2D5;
+}
+html[data-theme="dark"] .delete-confirm-desc {
+  color: #8E8E96;
+}
+html[data-theme="dark"] .delete-confirm-target {
+  color: #B7B7BD;
+}
+html[data-theme="dark"] .delete-confirm-cancel {
+  border-color: #3D3D42;
+  background-color: #1C1C1E;
+  color: #A1A1A8;
+}
+html[data-theme="dark"] .delete-confirm-cancel:hover:not(:disabled) {
+  background-color: #19191B;
+}
+html[data-theme="dark"] .delete-confirm-cancel:focus-visible,
+html[data-theme="dark"] .delete-confirm-confirm:focus-visible {
+  outline-color: #D7C684;
+}
+html[data-theme="dark"] .delete-confirm-confirm {
+  background-color: #A14E4A;
+  color: #FFFFFF;
+}
+html[data-theme="dark"] .delete-confirm-confirm:hover:not(:disabled) {
+  background-color: #8C423E;
+}
+
 /* components/common/markdown.css */
 html[data-theme="dark"] .markdown h1,
 html[data-theme="dark"] .markdown h2,
@@ -195,33 +225,6 @@ html[data-theme="dark"] .qna-delete {
 }
 html[data-theme="dark"] .qna-delete:hover {
   color: #BB4B4B;
-}
-
-/* components/common/questionDeleteModal.css */
-html[data-theme="dark"] .question-delete-title {
-  color: #D2D2D5;
-}
-html[data-theme="dark"] .question-delete-desc {
-  color: #8E8E96;
-}
-html[data-theme="dark"] .question-delete-cancel {
-  border-color: #3D3D42;
-  background-color: #1C1C1E;
-  color: #A1A1A8;
-}
-html[data-theme="dark"] .question-delete-cancel:hover:not(:disabled) {
-  background-color: #19191B;
-}
-html[data-theme="dark"] .question-delete-cancel:focus-visible,
-html[data-theme="dark"] .question-delete-confirm:focus-visible {
-  outline-color: #D7C684;
-}
-html[data-theme="dark"] .question-delete-confirm {
-  background-color: #A14E4A;
-  color: #FFFFFF;
-}
-html[data-theme="dark"] .question-delete-confirm:hover:not(:disabled) {
-  background-color: #8C423E;
 }
 
 /* components/common/roomModal.css */
@@ -1015,9 +1018,6 @@ html[data-theme="dark"] .todo-delete:hover {
 html[data-theme="dark"] .todo-add:disabled {
   background-color: #363123;
 }
-html[data-theme="dark"] .todo-confirm-text {
-  color: #A1A1A8;
-}
 
 /* pages/Student_qna/studentQna.css */
 html[data-theme="dark"] .qna-card-title {
@@ -1742,16 +1742,6 @@ html[data-theme="dark"] .manage-stats dt {
 }
 html[data-theme="dark"] .manage-stats dd {
   color: #D4D4D7;
-}
-html[data-theme="dark"] .delete-icon {
-  background-color: #261817;
-}
-html[data-theme="dark"] .delete-room-name {
-  color: #D4D4D7;
-}
-html[data-theme="dark"] .delete-warning {
-  background-color: #151516;
-  color: #B7B7BD;
 }
 
 /* pages/Teacher_room/teacherRoomPage.css */

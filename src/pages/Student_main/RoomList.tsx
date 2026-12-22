@@ -4,6 +4,12 @@ import { findClassByCode, INVITE_CODE_LENGTH, joinRoom, type MyRoom } from "../.
 import { formatShort, toKey } from "../../utils/date";
 import JoinRoomModal from "../../components/common/JoinRoomModal";
 
+// 과목 이름이 길면 글씨를 줄여서 카드 안에 맞춤 ("사회" → 크게, "가전기기시스템SW개발" → 작게)
+const subjectSize = (subject: string) => {
+  const length = [...subject].length;
+  return length > 10 ? "longer" : length > 6 ? "long" : "";
+};
+
 type Props = {
   rooms: MyRoom[];
   onJoined: (room: MyRoom) => void;
@@ -45,7 +51,9 @@ function RoomList({ rooms, onJoined }: Props) {
                   className="room-item"
                   onClick={() => navigate(`/student/room/${room.roomId}`)}
                 >
-                  <span className="room-subject">{room.subject}</span>
+                  <span className={`room-subject ${subjectSize(room.subject)}`} title={room.subject}>
+                    {room.subject}
+                  </span>
 
                   {next ? (
                     <>

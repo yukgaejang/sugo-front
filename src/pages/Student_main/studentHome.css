@@ -347,6 +347,25 @@
     font-size: calc(28 * var(--px));
     font-weight: 700;
     color: #474343;
+
+    /* 길어도 단어 단위로 줄바꿈, 두 줄 넘으면 … */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+
+    line-height: 1.25;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+/* 과목 이름이 길면 글씨를 줄임 (RoomList의 subjectSize: 7~10자 long, 11자 이상 longer) */
+.student-home .room-subject.long {
+    font-size: calc(22 * var(--px));
+}
+
+.student-home .room-subject.longer {
+    font-size: calc(18 * var(--px));
 }
 
 .student-home .room-due {
@@ -427,6 +446,14 @@
 
     .student-home .room-subject {
         font-size: 22px;
+    }
+
+    .student-home .room-subject.long {
+        font-size: 18px;
+    }
+
+    .student-home .room-subject.longer {
+        font-size: 15px;
     }
 }
 
