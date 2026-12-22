@@ -11,9 +11,11 @@ type Props = {
   onToggle: (todoId: number, done: boolean) => Promise<void>;
   onDelete: (todoId: number) => Promise<void>;
   className?: string; // 선생님 메인의 넘기는 카드 안에 넣을 때는 카드 테두리 없이
+  loadError?: string; // 목록을 못 불러왔을 때 문구 (있으면 "할 일이 없어요" 대신 보여줌)
+  onRetry?: () => void; // loadError일 때 "다시 시도"
 };
 
-function TodoList({ todos, selectedDate, onAdd, onToggle, onDelete, className = "card todo-card" }: Props) {
+function TodoList({ todos, selectedDate, onAdd, onToggle, onDelete, className = "card todo-card", loadError, onRetry }: Props) {
   // 제목: 고른 날이 오늘이면 "오늘의 할 일", 아니면 "12/25 할 일"
   // 화면을 켜 둔 채 자정이 지나도 바뀌게 자정마다 한 번 다시 그림 (고른 날이 오늘이 되면 "오늘의 할 일")
   const [midnights, setMidnights] = useState(0);
@@ -87,8 +89,19 @@ function TodoList({ todos, selectedDate, onAdd, onToggle, onDelete, className = 
 
       {error && <p className="inline-error">{error}</p>}
 
-      {/* 목록 (없으면 빈 화면) */}
-      {todos.length === 0 ? (
+      {/* 목록 (못 불러왔으면 오류, 없으면 빈 화면) */}
+      {loadError ? (
+        <div className="page-status" role="alert">
+          <p className="page-status-error">{loadError}</p>
+          {onRetry && (
+            <div className="page-status-actions">
+              <button type="button" onClick={onRetry}>
+                다시 시도
+              </button>
+            </div>
+          )}
+        </div>
+      ) : todos.length === 0 ? (
         <div className="empty-state">
           <svg width="100" height="90" viewBox="0 0 100 90" fill="none" aria-hidden="true">
             <path

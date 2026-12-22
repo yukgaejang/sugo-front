@@ -19,7 +19,7 @@ function TeacherMain() {
     const [roomRes, assessmentRes, todos] = await Promise.all([
       getTeacherRooms(),
       getTeacherAssessments(),
-      getTeacherTodos().then((res) => res.data, () => []),
+      getTeacherTodos().then((res) => res.data, () => null), // 못 받으면 null → 할 일 칸에만 오류
     ]);
     return { rooms: roomRes.data, assessments: assessmentRes.data, todos };
   }, []);
@@ -34,20 +34,29 @@ function TeacherMain() {
     );
   }
 
-  const { rooms, assessments, todos } = data;
+  const { rooms, assessments } = data;
+  const todos = data.todos ?? [];
+
+  // 할 일만 다시 불러오기 (못 불러왔을 때 "다시 시도")
+  const reloadTodos = () => {
+    getTeacherTodos().then(
+      (res) => setData((prev) => ({ ...prev, todos: res.data })),
+      () => {},
+    );
+  };
 
   // 할 일 (학생 메인과 같음: 새 할 일은 달력에서 고른 날로, 실패하면 TodoList가 문구로 보여줌)
   const addTodo = async (content: string) => {
     const res = await createTeacherTodo({ content, dueDate: selectedDate });
-    setData((prev) => ({ ...prev, todos: [...prev.todos, res.data] }));
+    setData((prev) => ({ ...prev, todos: [...(prev.todos ?? []), res.data] }));
   };
   const toggleTodo = async (todoId: number, done: boolean) => {
     const res = await updateTeacherTodo(todoId, done);
-    setData((prev) => ({ ...prev, todos: prev.todos.map((t) => (t.todoId === todoId ? res.data : t)) }));
+    setData((prev) => ({ ...prev, todos: (prev.todos ?? []).map((t) => (t.todoId === todoId ? res.data : t)) }));
   };
   const removeTodo = async (todoId: number) => {
     await deleteTeacherTodo(todoId);
-    setData((prev) => ({ ...prev, todos: prev.todos.filter((t) => t.todoId !== todoId) }));
+    setData((prev) => ({ ...prev, todos: (prev.todos ?? []).filter((t) => t.todoId !== todoId) }));
   };
 
   // 방을 만들거나 참여하면 목록에 추가
@@ -95,6 +104,8 @@ function TeacherMain() {
                     onToggle={toggleTodo}
                     onDelete={removeTodo}
                     className="todo-card pager-content"
+                    loadError={data.todos ? undefined : "할 일을 불러오지 못했어요"}
+                    onRetry={reloadTodos}
                   />
                 ),
               },
