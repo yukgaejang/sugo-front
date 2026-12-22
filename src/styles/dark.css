@@ -41,7 +41,8 @@ html[data-theme="dark"] [stroke="#000000"] {
   stroke: #D4D4D7;
 }
 
-html[data-theme="dark"] [stroke="#C4C4C4"] {
+html[data-theme="dark"] [stroke="#C4C4C4"],
+html[data-theme="dark"] [stroke="#BDBDBD"] {
   stroke: #6E6E76;
 }
 

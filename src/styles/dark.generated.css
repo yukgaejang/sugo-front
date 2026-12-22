@@ -491,6 +491,19 @@ html[data-theme="dark"] .assessment-form-page .form-content textarea::placeholde
 html[data-theme="dark"] .assessment-form-page .form-content textarea:focus {
   border-color: #D8B523;
 }
+html[data-theme="dark"] .assessment-form-page .content-preview {
+  border-color: #36363A;
+  background-color: #131314;
+}
+html[data-theme="dark"] .assessment-form-page .content-preview-title {
+  color: #8B8B94;
+}
+html[data-theme="dark"] .assessment-form-page .content-preview-body {
+  color: #91919A;
+}
+html[data-theme="dark"] .assessment-form-page .content-preview-empty {
+  color: #797983;
+}
 html[data-theme="dark"] .assessment-form-page .content-count {
   color: #8C8C95;
 }
@@ -512,13 +525,13 @@ html[data-theme="dark"] .md-help-popup {
   background-color: #1C1C1E;
 }
 html[data-theme="dark"] .md-help-head {
-  background-color: #242316;
+  background-color: #262214;
 }
 html[data-theme="dark"] .md-help-title {
   color: #C8C8CC;
 }
 html[data-theme="dark"] .md-help-desc {
-  color: #A4A4AB;
+  color: #ADADB3;
 }
 html[data-theme="dark"] .md-help-close {
   color: #B4B4B9;
@@ -527,11 +540,11 @@ html[data-theme="dark"] .md-help-cols {
   color: #9E9EA6;
 }
 html[data-theme="dark"] .md-help-row {
-  border-bottom-color: #35353A;
+  border-bottom-color: #36363B;
 }
 html[data-theme="dark"] .md-help-row code {
-  background-color: #38351E;
-  color: #9898A0;
+  background-color: #38331E;
+  color: #93939C;
 }
 html[data-theme="dark"] .md-help-row dd {
   color: #F4F4F5;
@@ -1688,7 +1701,7 @@ html[data-theme="dark"] .error-message {
   color: #C53131;
 }
 html[data-theme="dark"] .login-button {
-  background-color: #D7B023;
+  background-color: #D8B523;
   color: white;
 }
 html[data-theme="dark"] .login-button:hover {
