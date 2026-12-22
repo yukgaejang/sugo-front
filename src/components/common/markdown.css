@@ -30,7 +30,8 @@ div.markdown li {
 .markdown ol,
 .markdown blockquote,
 .markdown pre,
-.markdown table {
+.markdown table,
+.markdown details {
     margin: 0 0 0.7em;
 }
 
@@ -38,7 +39,9 @@ div.markdown li {
 .markdown h1,
 .markdown h2,
 .markdown h3,
-.markdown h4 {
+.markdown h4,
+.markdown h5,
+.markdown h6 {
     margin: 1em 0 0.5em;
 
     font-weight: 700;
@@ -57,6 +60,11 @@ div.markdown li {
 .markdown h3,
 .markdown h4 {
     font-size: 1.1em;
+}
+
+.markdown h5,
+.markdown h6 {
+    font-size: 1em;
 }
 
 .markdown strong {
@@ -202,4 +210,155 @@ div.markdown img {
 
     overflow-x: auto;
     overflow-y: hidden;
+}
+
+
+/* =========================
+   HTML 태그로 쓰는 것 (<u> <mark> <kbd> <details>)
+========================= */
+
+.markdown u,
+.markdown ins {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
+/* 형광펜: 메인 노란색을 연하게 */
+.markdown mark {
+    padding: 0 0.15em;
+
+    border-radius: 3px;
+
+    background-color: #FFEB99;
+    color: inherit;
+}
+
+/* 키보드 키 (Ctrl + C) */
+.markdown kbd {
+    display: inline-block;
+
+    padding: 0.05em 0.4em;
+
+    border: 1px solid #E5E0CC;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+
+    background-color: #FFFFFF;
+
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85em;
+    color: #474343;
+}
+
+.markdown sub,
+.markdown sup {
+    font-size: 0.75em;
+    line-height: 0;
+}
+
+/* 접기 (<details><summary>제목</summary>내용</details>) */
+.markdown details {
+    padding: 0.5em 0.8em;
+
+    border: 1px solid #F0E9DB;
+    border-radius: 8px;
+}
+
+.markdown summary {
+    font-weight: 600;
+    color: #474343;
+
+    cursor: pointer;
+}
+
+.markdown details[open] > summary {
+    margin-bottom: 0.5em;
+}
+
+
+/* 각주 ([^1]) */
+.markdown sup a {
+    text-decoration: none;
+}
+
+.markdown .footnotes {
+    margin-top: 1.2em;
+    padding-top: 0.6em;
+
+    border-top: 1px solid #F0E9DB;
+
+    font-size: 0.88em;
+    color: #8C8778;
+}
+
+/* "각주" 제목은 화면엔 안 보이고 화면 낭독기만 읽음 */
+.markdown .sr-only {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+
+/* =========================
+   코드 색칠 (```js 처럼 언어를 적은 코드 블록, rehype-highlight)
+   배경(#F6F1E4)에 맞춘 차분한 색
+========================= */
+
+.markdown .hljs-comment,
+.markdown .hljs-quote {
+    color: #9A9483;
+    font-style: italic;
+}
+
+.markdown .hljs-keyword,
+.markdown .hljs-selector-tag,
+.markdown .hljs-built_in,
+.markdown .hljs-meta .hljs-keyword {
+    color: #A0522D;
+}
+
+.markdown .hljs-string,
+.markdown .hljs-regexp,
+.markdown .hljs-attr .hljs-string {
+    color: #4D7A2E;
+}
+
+.markdown .hljs-number,
+.markdown .hljs-literal,
+.markdown .hljs-symbol {
+    color: #2F6FA6;
+}
+
+.markdown .hljs-title,
+.markdown .hljs-title.function_,
+.markdown .hljs-section {
+    color: #8A5A00;
+    font-weight: 600;
+}
+
+.markdown .hljs-attr,
+.markdown .hljs-attribute,
+.markdown .hljs-variable,
+.markdown .hljs-property {
+    color: #7A4F9A;
+}
+
+.markdown .hljs-type,
+.markdown .hljs-class .hljs-title,
+.markdown .hljs-tag,
+.markdown .hljs-name {
+    color: #B0612A;
+}
+
+.markdown .hljs-deletion {
+    color: #C0392B;
+}
+
+.markdown .hljs-addition {
+    color: #2E7D32;
 }
