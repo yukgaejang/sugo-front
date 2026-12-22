@@ -326,8 +326,10 @@
 }
 
 .student-room .qna-more {
-    top: calc(36 * var(--px));
+    top: calc(28 * var(--px));
     right: calc(32 * var(--px));
+
+    padding: max(calc(7 * var(--px)), 5px) max(calc(16 * var(--px)), 12px);
 
     font-size: max(calc(14 * var(--px)), 12px);
 }
@@ -430,26 +432,69 @@
 }
 
 .student-room .score-item {
-    gap: calc(10 * var(--px));
+    flex: none; /* 칸이 좁아도 한 줄씩은 다 보이게 (넘치면 목록이 스크롤) */
+    gap: calc(16 * var(--px));
 
-    padding: calc(16 * var(--px)) calc(6 * var(--px));
+    min-height: max(calc(64 * var(--px)), 52px);
+    padding: calc(12 * var(--px)) calc(6 * var(--px));
 
-    border-bottom: 1px solid #DBD5C2;
+    border-bottom: 1px solid #EEE8D8;
 }
 
+.student-room .score-item:last-child {
+    border-bottom: none;
+}
+
+/* 제목이 길면 한 줄로 자르고 점수 / 상태는 오른쪽에 그대로 */
 .student-room .score-title {
-    font-size: calc(16 * var(--px)); /* Q&A 내용과 같게 */
+    flex: 1 1 auto;
+
+    min-width: 0;
+    overflow: hidden;
+
+    font-size: max(calc(17 * var(--px)), 15px);
     font-weight: 500;
     color: #474343;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
+/* 점수: 숫자는 크게, "점"은 작게 */
 .student-room .score-value {
-    font-size: calc(20 * var(--px)); /* 선생님 방 제출 수 숫자와 같게 */
-    color: #474343;
+    flex: none;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+
+    font-size: max(calc(28 * var(--px)), 22px);
+    font-weight: 700;
+    line-height: 1;
+    color: #333333;
 }
 
+.student-room .score-value small {
+    font-size: max(calc(15 * var(--px)), 13px);
+    font-weight: 600;
+    color: #8C8778;
+}
+
+/* 미제출 / 채점 전: 작은 알약 모양 */
 .student-room .score-pending {
-    font-size: calc(14 * var(--px));
+    flex: none;
+
+    padding: max(calc(5 * var(--px)), 4px) max(calc(12 * var(--px)), 10px);
+
+    border-radius: 999px;
+    background-color: #F3F0E7;
+
+    font-size: max(calc(14 * var(--px)), 13px);
+    font-weight: 600;
+    color: #9C9684;
+}
+
+.student-room .score-pending.waiting {
+    background-color: #FFF4C7;
+    color: #9A7B00;
 }
 
 
@@ -640,17 +685,16 @@
        (실제 서버는 링크만 받아서 파일 선택이 없음 → 제출하기는 내용 높이, 수행평가 칸이 나머지를 씀) */
     .student-room.fit-screen .room-column:has(> .submit-card :is(.file-box, .submission-preview)) {
         display: grid;
-        grid-template-rows: minmax(0, 4fr) minmax(0, 3fr);
+        grid-template-rows: minmax(0, 4fr) minmax(min-content, 3fr); /* 제출하기는 내용보다 작아지지 않음 (버튼이 카드 밖으로 안 나가게) */
     }
 
     .student-room.fit-screen .submit-card:has(:is(.file-box, .submission-preview)) {
         min-height: 0;
     }
 
+    /* 폼은 내용보다 작아지지 않고 남는 높이만 채움 (줄어들면 제출하기 버튼이 카드 밖으로 나감) */
     .student-room.fit-screen .submit-card:has(:is(.file-box, .submission-preview)) form {
-        flex: 1 1 0;
-
-        min-height: 0;
+        flex: 1 0 auto;
     }
 
     .student-room.fit-screen .submit-card .file-box {
@@ -690,14 +734,52 @@
         overflow-y: auto;
     }
 
+    /* 오른쪽 칸이 좁을 때: Q&A / 점수 확인 둘 다 최소 두 줄(1개뿐이면 한 줄)은 보이게 줄어듦
+       - 카드는 내용(아래 목록 최소 높이 포함)보다 작아지지 않음 → 목록이 반쯤 잘린 채 남거나 입력칸이 카드 밖으로 안 나감
+       - 그래도 칸이 모자라면(아주 낮은 화면) 오른쪽 칸 전체가 스크롤 */
+    /* Q&A: 목록은 최소 질문 두 개 높이(하나뿐이면 한 개), 남는 칸을 채움 (카드 최소 = 제목 + 질문 두 개 + 입력칸) */
+    .student-room.fit-screen .qna-card:has(.qna-list) {
+        --qna-two: max(calc(160 * var(--px)), 134px); /* 질문 한 개(.qna-thread) ≈ 66 * px + 테두리 */
+
+        flex: 1 1 auto;
+
+        min-height: auto;
+    }
+
+    .student-room.fit-screen .qna-list:has(> .qna-thread) {
+        height: max(calc(75 * var(--px)), 60px);
+        min-height: max(calc(75 * var(--px)), 60px);
+    }
+
+    .student-room.fit-screen .qna-list:has(> .qna-thread:nth-child(2)) {
+        height: var(--qna-two);
+        min-height: var(--qna-two);
+    }
+
+    /* 점수 확인: 내용 높이(오른쪽 칸 절반까지), 칸이 모자라면 Q&A와 같이 줄어들되 최소 두 줄은 보임
+       - 카드 최소 높이 = 위아래 여백 + 제목 + 점수 줄 (줄 높이 = .score-item min-height) */
     .student-room.fit-screen .score-card {
+        --score-row: max(calc(64 * var(--px)), 52px);
+        --score-chrome: calc(104 * var(--px) + 4px);
+
         flex: 0 1 auto;
 
-        min-height: 0;
+        min-height: calc(var(--score-chrome) + var(--score-row));
+        max-height: 50%;
+    }
+
+    .student-room.fit-screen .score-card:has(.score-item:nth-child(2)) {
+        min-height: calc(var(--score-chrome) + 2 * var(--score-row));
     }
 
     .student-room.fit-screen .score-list {
+        flex: 1 1 auto;
+
         min-height: 0;
+        overflow-y: auto;
+    }
+
+    .student-room.fit-screen .room-column:has(> .score-card) {
         overflow-y: auto;
     }
 
@@ -774,5 +856,40 @@
     .student-room.fit-screen .submit-card:not(.submit-side) .file-tile {
         width: calc(34 * var(--px));
         height: calc(34 * var(--px));
+    }
+}
+
+/* 한 화면 맞춤인데 낮은 화면 (노트북 등): 오른쪽 카드 위아래 여백을 줄여서
+   Q&A 질문 두 개 + 점수 두 줄이 같이 보이게 */
+@media (min-width: 961px) and (min-height: 560px) and (max-height: 860px) {
+    .student-room.fit-screen .qna-card,
+    .student-room.fit-screen .score-card {
+        padding-top: calc(20 * var(--px));
+        padding-bottom: calc(20 * var(--px));
+    }
+
+    .student-room.fit-screen .qna-more {
+        top: calc(19 * var(--px));
+    }
+
+    .student-room.fit-screen .qna-title {
+        margin-bottom: calc(12 * var(--px));
+    }
+
+    .student-room.fit-screen .qna-form {
+        margin-top: calc(16 * var(--px));
+    }
+
+    .student-room.fit-screen .score-list {
+        margin-top: calc(4 * var(--px));
+    }
+
+    .student-room.fit-screen .score-card {
+        --score-row: max(calc(56 * var(--px)), 48px);
+        --score-chrome: calc(78 * var(--px) + 4px);
+    }
+
+    .student-room.fit-screen .score-item {
+        min-height: var(--score-row);
     }
 }

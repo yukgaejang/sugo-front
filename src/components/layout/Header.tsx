@@ -7,7 +7,7 @@ import "./header.css";
 type Props = {
   // 메인으로 돌아갈 링크 (메인 페이지 자체에서는 숨김)
   homePath?: string;
-  // 메인 링크 대신 "OOO 선생님" 표시 (선생님 메인)
+  // 메인 링크 대신 내 이름 표시 (선생님 메인 "OOO 선생님" / 학생 메인 "OOO")
   showName?: boolean;
   // 메인 왼쪽에 넣을 페이지별 메뉴 (예: 선생님 방의 "방 삭제")
   extraMenu?: ReactNode;

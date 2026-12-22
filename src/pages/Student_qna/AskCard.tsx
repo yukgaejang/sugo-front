@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { askAi, checkAiQuota, findSimilarQuestions, markAiDayUsedUp, recordAiUse } from "../../api/ai";
 import { ApiError } from "../../api/client";
-import { createQuestion, type Assessment, type Question } from "../../api/room";
+import { ANONYMOUS_QUESTION_ENABLED, createQuestion, type Assessment, type Question } from "../../api/room";
 import { getUser } from "../../utils/auth";
 import { getErrorMessage } from "../../utils/error";
 import AiPanel, { SparkleIcon, type AiState } from "./AiPanel";
@@ -16,6 +16,7 @@ type Props = {
   onShowQuestion: (questionId: number) => void; // 비슷한 질문을 누르면 왼쪽 목록에서 펼침
   assessments: Assessment[]; // AI가 참고할 수행평가 고르기 (못 불러왔으면 [] → 고르는 칸 없이 학급 전체로 물음)
   initialAssessmentId: number | null; // 방에서 보던 수행평가 (Q&A "전체 보기" 주소의 ?assessment=)
+  hidden?: boolean; // 오른쪽에 내 질문을 보는 중 → 숨기기만 (쓰던 글 / AI 답변은 그대로)
 };
 
 // 하루 제한 / 1분 제한 안내
@@ -37,8 +38,10 @@ const limitKind = (e: ApiError): "day" | "minute" | "busy" => {
 };
 
 // 오른쪽: 새 질문 입력 + "완료"(비슷한 질문 찾기) + "AI에게 물어보기"(로딩 12~17초) + "질문 등록"
-function AskCard({ roomId, questions, onAsked, onShowQuestion, assessments, initialAssessmentId }: Props) {
+function AskCard({ roomId, questions, onAsked, onShowQuestion, assessments, initialAssessmentId, hidden = false }: Props) {
   const [text, setText] = useState("");
+  // 비밀댓글: 친구들에게는 익명, 선생님에게는 실명으로 보임
+  const [anonymous, setAnonymous] = useState(false);
   // AI에게 보낼 수행평가 (null = 학급 전체). 목록에 없는 id(삭제됨 / 아직 못 불러옴)면 학급 전체로 보냄
   const [scopeId, setScopeId] = useState<number | null>(initialAssessmentId);
   const scope = assessments.some((a) => a.assessmentId === scopeId) ? scopeId : null;
@@ -53,6 +56,22 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion, assessments, init
 
   const content = text.trim();
   const aiLoading = ai.kind === "loading";
+
+  // 입력칸 높이를 글 길이에 맞춤 (CSS의 min-height ~ max-height 사이, 넘치면 안에서 스크롤)
+  // - 짧을 땐 작게 → 아래 AI 답변 칸이 넓게 보임 / 창 폭이 바뀌면 줄 수가 달라지니 그때도 다시 맞춤
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    if (hidden) return; // 숨겨진 동안은 높이가 0으로 재져서 건너뜀 → 다시 보일 때(hidden이 바뀔 때) 맞춤
+    const fit = () => {
+      el.style.height = "auto"; // 먼저 줄여야 글을 지웠을 때도 작아짐
+      el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`; // + 위아래 테두리
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [text, hidden]);
 
   const ask = async (question: string) => {
     const user = getUser();
@@ -155,11 +174,25 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion, assessments, init
     setPosting(true);
     setPostMessage(null);
     try {
-      const res = await createQuestion(roomId, content);
+      const res = await createQuestion(roomId, content, ANONYMOUS_QUESTION_ENABLED && anonymous);
       onAsked(res.data);
       setText("");
       clearSimilar();
-      setPostMessage({ ok: true, text: "질문을 등록했어요. 선생님이 답변하면 왼쪽 목록에서 볼 수 있어요" });
+      if (anonymous && !res.data.anonymous) {
+        // 서버가 아직 비밀댓글을 모르면 실명으로 등록됨 → 숨기지 않고 바로 알려줌 (왼쪽에서 눌러 삭제 가능)
+        setPostMessage({
+          ok: false,
+          text: "아직 비밀댓글을 쓸 수 없어서 실명으로 등록됐어요. 원하면 왼쪽 목록에서 내 질문을 눌러 삭제할 수 있어요",
+        });
+      } else {
+        setPostMessage({
+          ok: true,
+          text: anonymous
+            ? "비밀댓글로 등록했어요. 친구들에게는 익명, 선생님에게는 이름이 보여요"
+            : "질문을 등록했어요. 선생님이 답변하면 왼쪽 목록에서 볼 수 있어요",
+        });
+      }
+      setAnonymous(false);
     } catch (e) {
       setPostMessage({ ok: false, text: getErrorMessage(e, "질문을 등록하지 못했어요") });
     } finally {
@@ -168,13 +201,14 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion, assessments, init
   };
 
   return (
-    <section className="card qna-ask-card" aria-labelledby="qna-ask-title">
+    <section className={`card qna-ask-card ${hidden ? "is-hidden" : ""}`} aria-labelledby="qna-ask-title">
       <h2 id="qna-ask-title" className="qna-card-title">
         새 질문
       </h2>
 
       <div className="qna-ask-field">
         <textarea
+          ref={inputRef}
           className="qna-ask-input"
           placeholder="무엇이 궁금한가요?"
           value={text}
@@ -186,16 +220,39 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion, assessments, init
           }}
           aria-label="질문 내용"
         />
-        <button
-          type="button"
-          className="similar-check"
-          onClick={checkSimilar}
-          disabled={!content || similar.kind === "checking"}
-          aria-label="다 썼어요. 비슷한 질문 찾기"
-        >
-          완료
-        </button>
+        {/* 입력칸 오른쪽 아래: 비밀댓글 토글 + "완료" */}
+        <div className="qna-ask-tools">
+          {/* 실제 서버는 백엔드가 비밀댓글을 지원한 뒤에만 보임 (ANONYMOUS_QUESTION_ENABLED) */}
+          {ANONYMOUS_QUESTION_ENABLED && (
+            <>
+              <label className="secret-toggle" title="켜면 친구들에게는 익명, 선생님에게는 이름이 보여요">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={anonymous}
+                  onChange={(e) => setAnonymous(e.target.checked)}
+                  aria-describedby="secret-toggle-desc"
+                />
+                <span className="secret-switch" aria-hidden="true" />
+                비밀댓글
+              </label>
+              <span id="secret-toggle-desc" className="sr-only">
+                켜면 친구들에게는 익명, 선생님에게는 이름이 보여요
+              </span>
+            </>
+          )}
+          <button
+            type="button"
+            className="similar-check"
+            onClick={checkSimilar}
+            disabled={!content || similar.kind === "checking"}
+            aria-label="다 썼어요. 비슷한 질문 찾기"
+          >
+            완료
+          </button>
+        </div>
       </div>
+      {anonymous && <p className="secret-hint">친구들에게는 "익명"으로, 선생님에게는 내 이름으로 보여요</p>}
 
       <div className="qna-ask-body">
         <SimilarPanel state={similar} questions={questions} onOpen={onShowQuestion} />

@@ -1,7 +1,7 @@
 import { FILE_UPLOAD, USE_MOCK } from "./client";
 import * as mock from "./mock/roomMock";
 import * as server from "./studentServer";
-import { fetchRoomQna, postRoomQuestion, postRoomReply } from "./serverCommon";
+import { deleteRoomQna, fetchRoomQna, postRoomQuestion, postRoomReply, putRoomQna } from "./serverCommon";
 
 // 방 상세 화면용 API (방 정보 / 수행평가 / 제출 / Q&A / 점수)
 // 방 정보와 Q&A는 학생 / 선생님 화면이 같이 사용 — 서버가 토큰의 역할로 권한을 확인
@@ -48,6 +48,9 @@ export type Question = {
   authorName: string;
   createdAt: string; // ISO
   secret: boolean; // 비밀글 (작성자와 선생님에게만 보임)
+  mine: boolean; // 내가 쓴 질문인지 (수정 / 삭제)
+  // 비밀댓글(익명 질문): 다른 학생에게는 "익명", 선생님과 본인에게는 실명 + "(비밀댓글)" (authorName에 이미 반영돼서 옴)
+  anonymous: boolean;
   answers: Answer[];
 };
 
@@ -165,13 +168,36 @@ export const cancelSubmission = (assessmentId: number) =>
 export const getQuestions = (roomId: number) =>
   USE_MOCK ? mock.getQuestions(roomId) : fetchRoomQna(roomId);
 
+// 비밀댓글(익명 질문) 토글을 보여줄지
+// - 서버가 isAnonymous를 지원함 (2026-12-22) → 기본으로 보임
+// - 서버 쪽에 문제가 생기면 .env에 VITE_QNA_ANONYMOUS=false로 실제 서버에서만 숨김
+//   (서버가 익명을 모르면 실명으로 등록된 뒤에야 알 수 있어서, 그 사이 친구들에게 이름이 보일 수 있음)
+export const ANONYMOUS_QUESTION_ENABLED = USE_MOCK || import.meta.env.VITE_QNA_ANONYMOUS !== "false";
+
 /**
  * 질문 등록 (학생)
- * 서버: POST /api/classrooms/{classroomId}/qna  { content }
+ * 서버: POST /api/classrooms/{classroomId}/qna  { content, isAnonymous? }
+ * - anonymous(비밀댓글): 다른 학생에게는 익명, 선생님과 본인에게는 실명 (serverCommon.ts 참고)
  * Response: ApiResponse<Question>
  */
-export const createQuestion = (roomId: number, content: string) =>
-  USE_MOCK ? mock.createQuestion(roomId, content) : postRoomQuestion(roomId, content);
+export const createQuestion = (roomId: number, content: string, anonymous = false) =>
+  USE_MOCK ? mock.createQuestion(roomId, content, anonymous) : postRoomQuestion(roomId, content, anonymous);
+
+/**
+ * 내 질문 내용 수정
+ * 서버: PUT /api/classrooms/{classroomId}/qna/{qnaId}  { content } (작성자 본인만)
+ * Response: ApiResponse<Question> (서버 응답이 비어 있으면 화면에서 내용만 바꿈)
+ */
+export const updateQuestion = (roomId: number, questionId: number, content: string) =>
+  USE_MOCK ? mock.updateQuestion(roomId, questionId, content) : putRoomQna(roomId, questionId, content);
+
+/**
+ * 내 질문 삭제 (달린 답변 / 답글도 같이 지워짐)
+ * 서버: DELETE /api/classrooms/{classroomId}/qna/{qnaId} (작성자 본인 또는 학급 선생님만)
+ * Response: ApiResponse<null>
+ */
+export const deleteQuestion = (roomId: number, questionId: number) =>
+  USE_MOCK ? mock.deleteQuestion(roomId, questionId) : deleteRoomQna(roomId, questionId);
 
 /**
  * 답글 등록 (학생) - 선생님 답변은 teacher.ts의 answerRoomQuestion
