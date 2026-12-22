@@ -63,8 +63,14 @@ function QnA({
           q.questionId === questionId
             ? {
                 ...q,
-                // 내 익명 질문에 단 답글은 새로고침 전에도 "익명 (나)"로 (목록을 다시 받을 때와 같게)
-                answers: [...q.answers, q.anonymous && q.mine ? { ...res.data, authorName: "익명 (나)" } : res.data],
+                // 내 익명 질문에 단 답글은 새로고침 전에도 "내 이름 (비밀댓글)"로 (목록을 다시 받을 때와 같게)
+                // - 실제 서버 응답은 이름만 와서 붙이고, 더미는 이미 붙어 와서 그대로
+                answers: [
+                  ...q.answers,
+                  q.anonymous && q.mine && !res.data.authorName.endsWith("(비밀댓글)")
+                    ? { ...res.data, authorName: `${res.data.authorName} (비밀댓글)` }
+                    : res.data,
+                ],
               }
             : q
         )

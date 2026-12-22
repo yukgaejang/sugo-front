@@ -49,7 +49,7 @@ export type Question = {
   createdAt: string; // ISO
   secret: boolean; // 비밀글 (작성자와 선생님에게만 보임)
   mine: boolean; // 내가 쓴 질문인지 (수정 / 삭제)
-  // 비밀댓글(익명 질문): 학생에게는 "익명", 선생님에게는 실명 + "(비밀댓글)"로 보임 (authorName에 이미 반영돼서 옴)
+  // 비밀댓글(익명 질문): 다른 학생에게는 "익명", 선생님과 본인에게는 실명 + "(비밀댓글)" (authorName에 이미 반영돼서 옴)
   anonymous: boolean;
   answers: Answer[];
 };
@@ -169,14 +169,15 @@ export const getQuestions = (roomId: number) =>
   USE_MOCK ? mock.getQuestions(roomId) : fetchRoomQna(roomId);
 
 // 비밀댓글(익명 질문) 토글을 보여줄지
-// - 더미 데이터: 항상 / 실제 서버: 백엔드가 isAnonymous를 지원한 뒤 .env에 VITE_QNA_ANONYMOUS=true
-//   (지원 전에 켜면 실명으로 등록된 뒤에야 알 수 있어서, 그 사이 친구들에게 이름이 보일 수 있음)
-export const ANONYMOUS_QUESTION_ENABLED = USE_MOCK || import.meta.env.VITE_QNA_ANONYMOUS === "true";
+// - 서버가 isAnonymous를 지원함 (2026-12-22) → 기본으로 보임
+// - 서버 쪽에 문제가 생기면 .env에 VITE_QNA_ANONYMOUS=false로 실제 서버에서만 숨김
+//   (서버가 익명을 모르면 실명으로 등록된 뒤에야 알 수 있어서, 그 사이 친구들에게 이름이 보일 수 있음)
+export const ANONYMOUS_QUESTION_ENABLED = USE_MOCK || import.meta.env.VITE_QNA_ANONYMOUS !== "false";
 
 /**
  * 질문 등록 (학생)
  * 서버: POST /api/classrooms/{classroomId}/qna  { content, isAnonymous? }
- * - anonymous(비밀댓글): 학생에게는 익명, 선생님에게는 실명 ※ 서버 지원 필요 (serverCommon.ts 참고)
+ * - anonymous(비밀댓글): 다른 학생에게는 익명, 선생님과 본인에게는 실명 (serverCommon.ts 참고)
  * Response: ApiResponse<Question>
  */
 export const createQuestion = (roomId: number, content: string, anonymous = false) =>

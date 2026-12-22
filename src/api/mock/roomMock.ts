@@ -52,11 +52,11 @@ const accessRoom = (roomId: number): { room: DbRoom; user: DbUser } | string => 
   return { room, user };
 };
 
-// 비밀댓글 작성자: 그 방 선생님에게는 실명 + (비밀댓글), 학생에게는 익명 (내 글이면 "익명 (나)") - 서버와 같은 모양
+// 비밀댓글 작성자: 그 방 선생님과 본인에게는 실명 + (비밀댓글), 다른 학생에게는 익명 - 서버와 같은 모양
 const questionAuthor = (q: DbQuestion, room: DbRoom, userId: number) => {
   if (!q.anonymous) return authorName(q.authorId);
-  if (room.teacherIds.includes(userId)) return `${authorName(q.authorId)} (비밀댓글)`;
-  return q.authorId === userId ? "익명 (나)" : "익명";
+  if (room.teacherIds.includes(userId) || q.authorId === userId) return `${authorName(q.authorId)} (비밀댓글)`;
+  return "익명";
 };
 
 // 답글 작성자: 익명 질문에 작성자 본인이 단 답글은 질문과 똑같이 가림

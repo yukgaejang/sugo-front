@@ -147,9 +147,8 @@ export const findClassByCode = async (code: string): Promise<ApiResponse<ClassIn
    POST /api/classrooms/{id}/qna   { content, parentId? }  parentId 없으면 질문, 있으면 그 질문에 답글 / 답변
    PUT    /api/classrooms/{id}/qna/{qnaId}  { content }  작성자 본인만 수정
    DELETE /api/classrooms/{id}/qna/{qnaId}  작성자 본인 또는 학급 선생님만 (질문을 지우면 답변도 같이 지워짐)
-   비밀댓글(익명 질문) ※ 서버 지원 필요 - 백엔드와 맞춘 약속:
-     POST에 isAnonymous: true → 응답 anonymous: true,
-     학생이 받는 writerName은 "익명"(서버가 가림), 선생님은 실명 그대로
+   비밀댓글(익명 질문): POST에 isAnonymous: true (학생 글만) → 응답 anonymous: true
+     writerName은 다른 학생에게는 "익명"(서버가 가림), 선생님과 작성자 본인에게는 실명
    (서버의 isSecret은 "작성자와 선생님에게만 보임"이라 다른 기능 - 여기서는 안 씀)
    - 서버는 질문을 최신순으로 주지만 화면은 오래된 순(새 글이 아래)이라 다시 정렬
    - 작성자는 실명으로 표시 (선생님은 "OOO 선생님")
@@ -185,8 +184,7 @@ const toAnswer = (q: ServerQna): Answer => ({
   createdAt: toIso(q.createdAt),
 });
 
-// 비밀댓글 작성자 표시: 서버가 이름을 가렸으면(학생) "익명", 실명이 왔으면(선생님) "실명 (비밀댓글)"
-// 내 질문이면 학생 화면에서도 "익명 (나)"로 내 글인 걸 알 수 있게
+// 비밀댓글 작성자 표시: 서버가 이름을 가렸으면(다른 학생) "익명", 실명이 왔으면(선생님 / 본인) "실명 (비밀댓글)"
 export const ANONYMOUS_NAME = "익명";
 const questionAuthor = (q: ServerQna) => {
   if (q.anonymous !== true) return qnaAuthor(q);
