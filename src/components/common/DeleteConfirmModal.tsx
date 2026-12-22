@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useModal } from "../../hooks/useModal";
 import { getErrorMessage } from "../../utils/error";
 import "./deleteConfirmModal.css";
@@ -34,7 +35,8 @@ function DeleteConfirmModal({ title, children, onConfirm, errorMessage = "삭제
     }
   };
 
-  return (
+  // body에 바로 그림: 부모에 transform이 있으면(선생님 메인의 넘기는 카드) position: fixed가 화면 기준이 아니게 돼서
+  return createPortal(
     <div className="modal-overlay" onClick={handleOverlayClick}>
       <div
         className="modal delete-confirm-modal"
@@ -66,7 +68,8 @@ function DeleteConfirmModal({ title, children, onConfirm, errorMessage = "삭제
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

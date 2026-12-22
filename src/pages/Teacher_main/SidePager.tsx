@@ -37,6 +37,8 @@ function SidePager({ pages, storageKey }: Props) {
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    // 팝업(portal)에서 올라온 키는 무시: React에선 portal 안 이벤트도 여기까지 올라옴
+    if (!e.currentTarget.contains(e.target as Node)) return;
     if (isTyping(e.target) || e.defaultPrevented) return;
     if (e.key === "ArrowRight") setPage(page + 1);
     else if (e.key === "ArrowLeft") setPage(page - 1);
