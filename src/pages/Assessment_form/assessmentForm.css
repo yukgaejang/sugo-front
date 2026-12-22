@@ -863,7 +863,7 @@
 
     padding: calc(17 * var(--px, 1px)) calc(24 * var(--px, 1px)) calc(14 * var(--px, 1px));
 
-    background-color: #FCF9E3;
+    background-color: #FFF9E0; /* 디자인 색 (예전 #FCF9E3는 초록빛이 돌았음) */
 }
 
 .md-help-title {
@@ -876,7 +876,7 @@
     margin-top: calc(6 * var(--px, 1px));
 
     font-size: max(calc(11 * var(--px, 1px)), 10px);
-    color: #8A8770;
+    color: #7F795F;
 }
 
 .md-help-close {
@@ -924,7 +924,7 @@
 .md-help-row {
     min-height: calc(38 * var(--px, 1px));
 
-    border-bottom: 1px solid #F0ECDD;
+    border-bottom: 1px solid #F2EAD7;
 }
 
 .md-help-row dt,
@@ -939,11 +939,11 @@
 
     border-radius: calc(5 * var(--px, 1px));
 
-    background-color: #F8F2C7;
+    background-color: #FDF2C2;
 
     font-family: inherit;
     font-size: max(calc(11 * var(--px, 1px)), 10px);
-    color: #9B9683;
+    color: #A69E87;
 }
 
 .md-help-row dd {
