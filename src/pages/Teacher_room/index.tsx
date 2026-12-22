@@ -5,6 +5,7 @@ import PageStatus from "../../components/common/PageStatus";
 import QnA from "../../components/common/QnA";
 import AssessmentManager from "./AssessmentManager";
 import DeleteRoomModal from "./DeleteRoomModal";
+import StudentList from "./StudentList";
 import type { Question } from "../../api/room";
 import { answerRoomQuestion, getRoomAssessments, getRoomQuestions, getTeacherRoom } from "../../api/teacher";
 import { useApi } from "../../hooks/useApi";
@@ -118,6 +119,9 @@ function TeacherRoomPage() {
               moreTo={`/teacher/room/${roomId}/qna`}
               answer={(questionId, content) => answerRoomQuestion(roomId, questionId, content)}
             />
+
+            {/* 방에 들어온 학생 + 진행 중인 수행평가 제출 / 미제출 */}
+            <StudentList roomId={roomId} assessments={assessments} />
           </div>
         </div>
       </main>

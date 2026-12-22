@@ -66,6 +66,17 @@ export type Submission = {
   score: number | null; // 채점 전이면 null
 };
 
+// 방에 들어온 학생 (선생님 방의 학생 목록)
+// submissions: 진행 중인 수행평가마다 제출 상태 (마감 빠른 순)
+//   SUBMITTED 제출 / DRAFT 임시 저장(제출 취소 포함) / null 아직 아무것도 안 함
+export type SubmitStatus = "SUBMITTED" | "DRAFT" | null;
+export type RoomStudent = {
+  studentId: number;
+  name: string;
+  email: string;
+  submissions: { assessmentId: number; status: SubmitStatus }[];
+};
+
 /* =========================
    내 클래스 / 방 만들기 / 방 참여
 ========================= */
@@ -192,6 +203,14 @@ export const getSubmissions = (assessmentId: number) =>
  */
 export const gradeSubmission = (submissionId: number, score: number) =>
   TEACHER_USE_MOCK ? mock.gradeSubmission(submissionId, score) : server.gradeSubmission(submissionId, score);
+
+/**
+ * 방에 들어온 학생 목록 (이름순) + 진행 중인 수행평가별 제출 상태
+ * 서버: GET /api/classrooms/{classroomId}/students (그 방 담당 선생님만)
+ * Response: ApiResponse<RoomStudent[]>
+ */
+export const getRoomStudents = (roomId: number) =>
+  TEACHER_USE_MOCK ? mock.getRoomStudents(roomId) : server.getRoomStudents(roomId);
 
 /* =========================
    방 Q&A (선생님 방)
