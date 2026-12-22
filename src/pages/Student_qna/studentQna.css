@@ -1026,7 +1026,7 @@
     margin-top: calc(16 * var(--px));
 }
 
-/* 답변 "수정" / 고치는 칸 (선생님 Q&A 페이지) */
+/* 답변 "수정" / 고치는 칸 */
 .qna-delete.qna-edit:hover {
     color: #474343;
 }

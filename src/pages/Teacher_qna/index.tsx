@@ -53,11 +53,10 @@ function TeacherQna() {
   const { title, questions } = data;
 
   // 처음 / 보던 질문을 지운 뒤: 답변 대기 중인 최신 질문, 없으면 최신 질문
-  // - 정해진 질문을 기억해 둠 → 답변을 달아 "답변 완료"가 돼도 다른 질문으로 넘어가지 않음
+  // - 계산으로만 정함 (selectedId는 직접 누르거나 답변을 달았을 때만 저장)
   const picked = questions.find((q) => q.questionId === selectedId);
   const newest = [...questions].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const selected = picked ?? newest.find((q) => !isAnswered(q)) ?? newest[0] ?? null;
-  if (!picked && selected) setSelectedId(selected.questionId);
 
   return (
     <div className="student-page">
@@ -89,15 +88,19 @@ function TeacherQna() {
               question={selected}
               teacher
               scrollSignal={clicks}
-              onUpdate={(update) =>
+              onUpdate={(update) => {
+                // 기본으로 열린 질문이면 고정 → 답변을 달아 "답변 완료"가 돼도 다른 질문으로 안 넘어감
+                // (그 사이 다른 질문을 눌렀으면 그대로 둠)
+                setSelectedId((prev) => prev ?? selected.questionId);
                 setData((prev) => ({
                   ...prev,
                   questions: prev.questions.map((q) => (q.questionId === selected.questionId ? update(q) : q)),
-                }))
-              }
-              onDeleted={(questionId) =>
-                setData((prev) => ({ ...prev, questions: prev.questions.filter((q) => q.questionId !== questionId) }))
-              }
+                }));
+              }}
+              onDeleted={(questionId) => {
+                setSelectedId(null);
+                setData((prev) => ({ ...prev, questions: prev.questions.filter((q) => q.questionId !== questionId) }));
+              }}
             />
           ) : (
             <section className="card qna-ask-card">

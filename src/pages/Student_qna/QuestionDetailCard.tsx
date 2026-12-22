@@ -1,5 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createAnswer, deleteQuestion, updateQuestion, type Answer, type Question } from "../../api/room";
+import {
+  createAnswer,
+  deleteAnswer,
+  deleteQuestion,
+  updateAnswer,
+  updateQuestion,
+  type Answer,
+  type Question,
+} from "../../api/room";
 import { answerRoomQuestion, deleteRoomAnswer, deleteRoomQuestion, updateRoomAnswer } from "../../api/teacher";
 import QuestionDeleteModal from "../../components/common/QuestionDeleteModal";
 import { timeAgo } from "../../utils/date";
@@ -40,7 +48,7 @@ type AnswerItemProps = {
   onDeleted: () => void;
 };
 
-// 답변 한 개 (선생님 페이지에서는 내 답변 "수정", 모든 답변 "삭제")
+// 답변 한 개 (내가 쓴 글은 수정 / 삭제, 선생님은 남이 쓴 답변도 삭제)
 function AnswerItem({ roomId, answer, teacher, onEdited, onDeleted }: AnswerItemProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(answer.content);
@@ -57,7 +65,7 @@ function AnswerItem({ roomId, answer, teacher, onEdited, onDeleted }: AnswerItem
     setSaving(true);
     setError("");
     try {
-      const res = await updateRoomAnswer(roomId, answer.answerId, content);
+      const res = await (teacher ? updateRoomAnswer : updateAnswer)(roomId, answer.answerId, content);
       onEdited(res.data?.content ?? content);
       setEditing(false);
     } catch (e) {
@@ -71,7 +79,7 @@ function AnswerItem({ roomId, answer, teacher, onEdited, onDeleted }: AnswerItem
     <div className={`qna-answer ${answer.fromTeacher ? "teacher" : ""}`}>
       <p className="qna-answer-meta">
         {answer.authorName} · {timeAgo(answer.createdAt)}
-        {teacher && !editing && (
+        {(answer.mine || teacher) && !editing && (
           <>
             {answer.mine && (
               <>
@@ -129,7 +137,7 @@ function AnswerItem({ roomId, answer, teacher, onEdited, onDeleted }: AnswerItem
       {deleting && (
         <QuestionDeleteModal
           target="답변"
-          remove={() => deleteRoomAnswer(roomId, answer.answerId)}
+          remove={() => (teacher ? deleteRoomAnswer : deleteAnswer)(roomId, answer.answerId)}
           onDeleted={onDeleted}
           onClose={() => setDeleting(false)}
         />
@@ -138,7 +146,7 @@ function AnswerItem({ roomId, answer, teacher, onEdited, onDeleted }: AnswerItem
   );
 }
 
-// 오른쪽: 왼쪽 목록에서 누른 질문 전체 보기 + 달린 답변 + 답글 달기 (수정 / 삭제는 내 질문만)
+// 오른쪽: 왼쪽 목록에서 누른 질문 전체 보기 + 달린 답변 + 답글 달기 (수정 / 삭제는 내가 쓴 글만)
 function QuestionDetailCard({
   roomId,
   question,

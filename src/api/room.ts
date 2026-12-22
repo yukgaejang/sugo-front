@@ -208,6 +208,16 @@ export const deleteQuestion = (roomId: number, questionId: number) =>
 export const createAnswer = (roomId: number, questionId: number, content: string) =>
   USE_MOCK ? mock.createAnswer(questionId, content) : postRoomReply(roomId, questionId, content);
 
+/**
+ * 내 답글 수정 / 삭제 (서버가 쓴 사람만 허용)
+ * 서버: PUT / DELETE /api/classrooms/{classroomId}/qna/{answerId}
+ */
+export const updateAnswer = (roomId: number, answerId: number, content: string): Promise<{ data: { content: string } | null }> =>
+  USE_MOCK ? mock.updateAnswer(roomId, answerId, content) : putRoomQna(roomId, answerId, content);
+
+export const deleteAnswer = (roomId: number, answerId: number) =>
+  USE_MOCK ? mock.deleteAnswer(roomId, answerId) : deleteRoomQna(roomId, answerId);
+
 /* =========================
    점수 (학생)
 ========================= */
