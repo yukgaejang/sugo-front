@@ -51,13 +51,21 @@ const accessRoom = (roomId: number): { room: DbRoom; user: DbUser } | string => 
   return { room, user };
 };
 
-const toQuestion = (q: DbQuestion, userId: number): Question => ({
+// 비밀댓글 작성자: 그 방 선생님에게는 실명 + (비밀댓글), 학생에게는 익명 (내 글이면 "익명 (나)") - 서버와 같은 모양
+const questionAuthor = (q: DbQuestion, room: DbRoom, userId: number) => {
+  if (!q.anonymous) return authorName(q.authorId);
+  if (room.teacherIds.includes(userId)) return `${authorName(q.authorId)} (비밀댓글)`;
+  return q.authorId === userId ? "익명 (나)" : "익명";
+};
+
+const toQuestion = (q: DbQuestion, room: DbRoom, userId: number): Question => ({
   questionId: q.questionId,
   content: q.content,
-  authorName: authorName(q.authorId),
+  authorName: questionAuthor(q, room, userId),
   createdAt: q.createdAt,
   secret: q.secret ?? false,
   mine: q.authorId === userId,
+  anonymous: q.anonymous ?? false,
   answers: q.answers.map((a) => ({
     answerId: a.answerId,
     content: a.content,
@@ -210,10 +218,10 @@ export const getQuestions = (roomId: number) => {
   const access = accessRoom(roomId);
   if (typeof access === "string") return fail(access);
 
-  return ok(db.questions.filter((q) => q.roomId === roomId).map((q) => toQuestion(q, access.user.userId)));
+  return ok(db.questions.filter((q) => q.roomId === roomId).map((q) => toQuestion(q, access.room, access.user.userId)));
 };
 
-export const createQuestion = (roomId: number, content: string) => {
+export const createQuestion = (roomId: number, content: string, anonymous = false) => {
   const access = accessRoom(roomId);
   if (typeof access === "string") return fail(access);
 
@@ -223,10 +231,22 @@ export const createQuestion = (roomId: number, content: string) => {
     authorId: access.user.userId,
     content,
     createdAt: new Date().toISOString(),
+    anonymous,
     answers: [],
   };
   db.questions = [...db.questions, question];
-  return ok(toQuestion(question, access.user.userId));
+  return ok(toQuestion(question, access.room, access.user.userId));
+};
+
+// 서버처럼 작성자 본인만 수정
+export const updateQuestion = (roomId: number, questionId: number, content: string) => {
+  const access = accessRoom(roomId);
+  if (typeof access === "string") return fail(access);
+  const question = db.questions.find((q) => q.questionId === questionId && q.roomId === roomId);
+  if (!question) return fail("존재하지 않는 질문입니다");
+  if (question.authorId !== access.user.userId) return fail("본인이 작성한 질문만 수정할 수 있습니다");
+  question.content = content;
+  return ok(toQuestion(question, access.room, access.user.userId));
 };
 
 // 서버처럼 작성자 본인 또는 그 방 선생님만 삭제 (답변도 같이 지워짐)

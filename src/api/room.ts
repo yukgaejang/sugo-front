@@ -1,7 +1,7 @@
 import { FILE_UPLOAD, USE_MOCK } from "./client";
 import * as mock from "./mock/roomMock";
 import * as server from "./studentServer";
-import { deleteRoomQna, fetchRoomQna, postRoomQuestion, postRoomReply } from "./serverCommon";
+import { deleteRoomQna, fetchRoomQna, postRoomQuestion, postRoomReply, putRoomQna } from "./serverCommon";
 
 // 방 상세 화면용 API (방 정보 / 수행평가 / 제출 / Q&A / 점수)
 // 방 정보와 Q&A는 학생 / 선생님 화면이 같이 사용 — 서버가 토큰의 역할로 권한을 확인
@@ -48,7 +48,9 @@ export type Question = {
   authorName: string;
   createdAt: string; // ISO
   secret: boolean; // 비밀글 (작성자와 선생님에게만 보임)
-  mine: boolean; // 내가 쓴 질문인지 (삭제 버튼)
+  mine: boolean; // 내가 쓴 질문인지 (수정 / 삭제)
+  // 비밀댓글(익명 질문): 학생에게는 "익명", 선생님에게는 실명 + "(비밀댓글)"로 보임 (authorName에 이미 반영돼서 옴)
+  anonymous: boolean;
   answers: Answer[];
 };
 
@@ -163,11 +165,20 @@ export const getQuestions = (roomId: number) =>
 
 /**
  * 질문 등록 (학생)
- * 서버: POST /api/classrooms/{classroomId}/qna  { content }
+ * 서버: POST /api/classrooms/{classroomId}/qna  { content, isAnonymous? }
+ * - anonymous(비밀댓글): 학생에게는 익명, 선생님에게는 실명 ※ 서버 지원 필요 (serverCommon.ts 참고)
  * Response: ApiResponse<Question>
  */
-export const createQuestion = (roomId: number, content: string) =>
-  USE_MOCK ? mock.createQuestion(roomId, content) : postRoomQuestion(roomId, content);
+export const createQuestion = (roomId: number, content: string, anonymous = false) =>
+  USE_MOCK ? mock.createQuestion(roomId, content, anonymous) : postRoomQuestion(roomId, content, anonymous);
+
+/**
+ * 내 질문 내용 수정
+ * 서버: PUT /api/classrooms/{classroomId}/qna/{qnaId}  { content } (작성자 본인만)
+ * Response: ApiResponse<Question> (서버 응답이 비어 있으면 화면에서 내용만 바꿈)
+ */
+export const updateQuestion = (roomId: number, questionId: number, content: string) =>
+  USE_MOCK ? mock.updateQuestion(roomId, questionId, content) : putRoomQna(roomId, questionId, content);
 
 /**
  * 내 질문 삭제 (달린 답변 / 답글도 같이 지워짐)
