@@ -168,6 +168,11 @@ export const cancelSubmission = (assessmentId: number) =>
 export const getQuestions = (roomId: number) =>
   USE_MOCK ? mock.getQuestions(roomId) : fetchRoomQna(roomId);
 
+// 비밀댓글(익명 질문) 토글을 보여줄지
+// - 더미 데이터: 항상 / 실제 서버: 백엔드가 isAnonymous를 지원한 뒤 .env에 VITE_QNA_ANONYMOUS=true
+//   (지원 전에 켜면 실명으로 등록된 뒤에야 알 수 있어서, 그 사이 친구들에게 이름이 보일 수 있음)
+export const ANONYMOUS_QUESTION_ENABLED = USE_MOCK || import.meta.env.VITE_QNA_ANONYMOUS === "true";
+
 /**
  * 질문 등록 (학생)
  * 서버: POST /api/classrooms/{classroomId}/qna  { content, isAnonymous? }

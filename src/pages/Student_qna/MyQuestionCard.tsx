@@ -47,8 +47,8 @@ function MyQuestionCard({ roomId, question, onBack, onUpdated, onDeleted }: Prop
     setError("");
     try {
       const res = await updateQuestion(roomId, question.questionId, content);
-      // 서버 응답에 글이 없으면 내용만 바꿈
-      onUpdated(res.data ?? { ...question, content });
+      // 내용만 바꿈 - 응답으로 통째로 바꾸면 응답에 replies / mine이 없을 때 답변이 사라지거나 카드가 닫힘
+      onUpdated({ ...question, content: res.data?.content ?? content });
       setEditing(false);
     } catch (e) {
       setError(getErrorMessage(e, "질문을 수정하지 못했어요"));

@@ -59,6 +59,10 @@ const questionAuthor = (q: DbQuestion, room: DbRoom, userId: number) => {
   return q.authorId === userId ? "익명 (나)" : "익명";
 };
 
+// 답글 작성자: 익명 질문에 작성자 본인이 단 답글은 질문과 똑같이 가림
+const answerAuthor = (authorId: number, q: DbQuestion, room: DbRoom, userId: number) =>
+  q.anonymous && authorId === q.authorId ? questionAuthor(q, room, userId) : authorName(authorId);
+
 const toQuestion = (q: DbQuestion, room: DbRoom, userId: number): Question => ({
   questionId: q.questionId,
   content: q.content,
@@ -70,7 +74,7 @@ const toQuestion = (q: DbQuestion, room: DbRoom, userId: number): Question => ({
   answers: q.answers.map((a) => ({
     answerId: a.answerId,
     content: a.content,
-    authorName: authorName(a.authorId),
+    authorName: answerAuthor(a.authorId, q, room, userId),
     fromTeacher: isTeacherUser(a.authorId),
     createdAt: a.createdAt,
   })),
@@ -282,7 +286,7 @@ export const createAnswer = (questionId: number, content: string) => {
   return ok<Answer>({
     answerId: answer.answerId,
     content,
-    authorName: authorName(answer.authorId),
+    authorName: answerAuthor(answer.authorId, question, access.room, access.user.userId),
     fromTeacher: isTeacherUser(answer.authorId),
     createdAt: answer.createdAt,
   });

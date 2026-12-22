@@ -60,7 +60,13 @@ function QnA({
       const res = await answer(questionId, content);
       onChange((prev) =>
         prev.map((q) =>
-          q.questionId === questionId ? { ...q, answers: [...q.answers, res.data] } : q
+          q.questionId === questionId
+            ? {
+                ...q,
+                // 내 익명 질문에 단 답글은 새로고침 전에도 "익명 (나)"로 (목록을 다시 받을 때와 같게)
+                answers: [...q.answers, q.anonymous && q.mine ? { ...res.data, authorName: "익명 (나)" } : res.data],
+              }
+            : q
         )
       );
       setReplyText("");

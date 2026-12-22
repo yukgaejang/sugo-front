@@ -195,6 +195,13 @@ const questionAuthor = (q: ServerQna) => {
   return `${q.writerName} (비밀댓글)`;
 };
 
+// 익명 질문에 작성자 본인이 단 답글도 질문과 똑같이 가림 (답글 이름으로 누군지 짐작되지 않게)
+// - 서버가 답글 이름까지 가려 주면 그대로 "익명"이 옴 / writerId가 같은지로 본인 답글을 찾음
+const replyAuthor = (reply: ServerQna, question: ServerQna) => {
+  const byAuthor = question.anonymous === true && !isTeacherWriter(reply) && reply.writerId === question.writerId;
+  return byAuthor ? questionAuthor({ ...reply, anonymous: true }) : qnaAuthor(reply);
+};
+
 const toQuestion = (q: ServerQna): Question => ({
   questionId: q.id,
   content: q.content,
@@ -203,7 +210,7 @@ const toQuestion = (q: ServerQna): Question => ({
   secret: q.secret ?? false,
   mine: q.mine === true,
   anonymous: q.anonymous === true,
-  answers: [...(q.replies ?? [])].sort(byCreatedAt).map(toAnswer),
+  answers: [...(q.replies ?? [])].sort(byCreatedAt).map((r) => ({ ...toAnswer(r), authorName: replyAuthor(r, q) })),
 });
 
 export const fetchRoomQna = async (roomId: number): Promise<ApiResponse<Question[]>> => {

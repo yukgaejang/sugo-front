@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { askAi, checkAiQuota, findSimilarQuestions, markAiDayUsedUp, recordAiUse } from "../../api/ai";
 import { ApiError } from "../../api/client";
-import { createQuestion, type Assessment, type Question } from "../../api/room";
+import { ANONYMOUS_QUESTION_ENABLED, createQuestion, type Assessment, type Question } from "../../api/room";
 import { getUser } from "../../utils/auth";
 import { getErrorMessage } from "../../utils/error";
 import AiPanel, { SparkleIcon, type AiState } from "./AiPanel";
@@ -63,6 +63,7 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion, assessments, init
   useLayoutEffect(() => {
     const el = inputRef.current;
     if (!el) return;
+    if (hidden) return; // 숨겨진 동안은 높이가 0으로 재져서 건너뜀 → 다시 보일 때(hidden이 바뀔 때) 맞춤
     const fit = () => {
       el.style.height = "auto"; // 먼저 줄여야 글을 지웠을 때도 작아짐
       el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`; // + 위아래 테두리
@@ -70,7 +71,7 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion, assessments, init
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
-  }, [text]);
+  }, [text, hidden]);
 
   const ask = async (question: string) => {
     const user = getUser();
@@ -173,7 +174,7 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion, assessments, init
     setPosting(true);
     setPostMessage(null);
     try {
-      const res = await createQuestion(roomId, content, anonymous);
+      const res = await createQuestion(roomId, content, ANONYMOUS_QUESTION_ENABLED && anonymous);
       onAsked(res.data);
       setText("");
       clearSimilar();
@@ -221,20 +222,25 @@ function AskCard({ roomId, questions, onAsked, onShowQuestion, assessments, init
         />
         {/* 입력칸 오른쪽 아래: 비밀댓글 토글 + "완료" */}
         <div className="qna-ask-tools">
-          <label className="secret-toggle" title="켜면 친구들에게는 익명, 선생님에게는 이름이 보여요">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={anonymous}
-              onChange={(e) => setAnonymous(e.target.checked)}
-              aria-describedby="secret-toggle-desc"
-            />
-            <span className="secret-switch" aria-hidden="true" />
-            비밀댓글
-          </label>
-          <span id="secret-toggle-desc" className="sr-only">
-            켜면 친구들에게는 익명, 선생님에게는 이름이 보여요
-          </span>
+          {/* 실제 서버는 백엔드가 비밀댓글을 지원한 뒤에만 보임 (ANONYMOUS_QUESTION_ENABLED) */}
+          {ANONYMOUS_QUESTION_ENABLED && (
+            <>
+              <label className="secret-toggle" title="켜면 친구들에게는 익명, 선생님에게는 이름이 보여요">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={anonymous}
+                  onChange={(e) => setAnonymous(e.target.checked)}
+                  aria-describedby="secret-toggle-desc"
+                />
+                <span className="secret-switch" aria-hidden="true" />
+                비밀댓글
+              </label>
+              <span id="secret-toggle-desc" className="sr-only">
+                켜면 친구들에게는 익명, 선생님에게는 이름이 보여요
+              </span>
+            </>
+          )}
           <button
             type="button"
             className="similar-check"
