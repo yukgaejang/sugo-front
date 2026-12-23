@@ -32,12 +32,16 @@ const loginErrorOf = (e: unknown): LoginError => {
 
   const { status, code, message } = e;
 
-  // 없는 계정 / 비밀번호 틀림은 나누지 않고 한 문구로 보여 줌
-  // (지금 서버는 둘 다 400 "이메일 또는 비밀번호가 잘못되었습니다."로 줌. 나중에 404 / 401로 나눠 줘도 같은 문구)
+  // 가입하지 않은 이메일: 이메일 칸 아래에 회원가입 안내
+  // (서버: 400 "존재하지 않는 계정입니다." / 나중에 404 USER_NOT_FOUND로 바뀌어도 같은 문구)
+  if (status === 404 || code === "USER_NOT_FOUND" || /존재하지 않|가입되지 않/.test(message)) {
+    return { field: "email", message: "존재하지 않는 계정입니다. 회원가입 해주세요" };
+  }
+
+  // 비밀번호 틀림 (이메일이 틀린 것과 나누지 않고 한 문구)
   if (
     status === 401 ||
-    status === 404 ||
-    /이메일 또는 비밀번호|존재하지 않|가입되지 않|비밀번호가 (일치하지 않|틀렸|잘못)/.test(message)
+    /이메일 또는 비밀번호|비밀번호가 (일치하지 않|틀렸|잘못)/.test(message)
   ) {
     return { field: "password", message: "이메일 또는 비밀번호가 일치하지 않습니다" };
   }
@@ -122,7 +126,7 @@ function Login() {
       saveAuth({ ...result.data, email: result.data.email || email });
       navigate(homePathFor(result.data.role), { replace: true });
     } catch (err) {
-      // 입력값 검증에서 이메일이 틀렸으면 이메일 칸, 그 밖에는 비밀번호 칸 아래에 문구
+      // 없는 계정 / 이메일 형식 오류는 이메일 칸, 그 밖에는 비밀번호 칸 아래에 문구
       const { field, message } = loginErrorOf(err);
       if (field === "email") {
         setEmailError(true);
