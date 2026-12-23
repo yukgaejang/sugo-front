@@ -16,7 +16,7 @@ import {
 } from "../../api/student";
 import { useApi } from "../../hooks/useApi";
 import { isPastDue, toKey, todayKey } from "../../utils/date";
-import { isDefaultColor, loadRoomColors, saveRoomColors } from "../../utils/roomColor";
+import { useRoomColors } from "../../hooks/useRoomColors";
 import "./studentMain.css";
 import "./studentHome.css";
 
@@ -29,21 +29,7 @@ function StudentMain() {
   const [selectedDate, setSelectedDate] = useState(todayKey);
 
   // 방마다 학생이 고른 색 (방 카드에서 고름 → 달력 막대에도 같은 색, 이 브라우저에 저장)
-  const [roomColors, setRoomColors] = useState(loadRoomColors);
-  // - 기본 노란색을 고르면 그 방 값을 지워서 기본 상태로 되돌림 (되돌리기 버튼 대신)
-  const changeRoomColor = (roomId: number, color: string) => {
-    setRoomColors((prev) => {
-      const next = { ...prev };
-      if (isDefaultColor(color)) delete next[roomId];
-      else next[roomId] = color;
-      return next;
-    });
-  };
-  // 저장은 바뀐 뒤 조금 있다가 한 번만 (색 고르는 창에서 끌면 onChange가 계속 불림)
-  useEffect(() => {
-    const timer = setTimeout(() => saveRoomColors(roomColors), 300);
-    return () => clearTimeout(timer);
-  }, [roomColors]);
+  const [roomColors, changeRoomColor] = useRoomColors();
 
   // 참여한 방들의 수행평가 마감 (할 일로 추가하지 않아도 달력에 보임)
   // - 화면은 할 일 / 방 목록만으로 먼저 띄우고, 마감은 따로 받아서 달력에 나중에 붙임

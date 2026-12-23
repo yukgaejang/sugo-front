@@ -9,6 +9,7 @@ import TodoList from "../Student_main/TodoList";
 import { getTeacherAssessments, getTeacherRooms, type TeacherRoom } from "../../api/teacher";
 import { createTeacherTodo, deleteTeacherTodo, getTeacherTodos, updateTeacherTodo } from "../../api/teacherTodo";
 import { useApi } from "../../hooks/useApi";
+import { useRoomColors } from "../../hooks/useRoomColors";
 import { toKey, todayKey } from "../../utils/date";
 import "../Student_main/studentMain.css"; // 할 일 목록 기본 모양 (학생 메인과 같은 컴포넌트)
 import "./teacherMain.css";
@@ -24,6 +25,8 @@ function TeacherMain() {
     return { rooms: roomRes.data, assessments: assessmentRes.data, todos };
   }, []);
   const [selectedDate, setSelectedDate] = useState(todayKey);
+  // 방마다 고른 색 (내 클래스 목록에서 고름 → 달력 마감 막대에도 같은 색, 학생 메인과 같은 방식)
+  const [roomColors, changeRoomColor] = useRoomColors();
 
   if (!data) {
     return (
@@ -76,6 +79,9 @@ function TeacherMain() {
               id: a.assessmentId,
               date: toKey(new Date(a.dueAt)),
               title: `${a.className} ${a.subject} ${a.title} 마감`,
+              bar: true, // 점 대신 막대 (기본 노란색)
+              color: roomColors[a.roomId], // 고른 색이 있으면 그 색
+              href: `/teacher/room/${a.roomId}`,
             })),
             ...todos.map((t) => ({ id: t.todoId, date: t.dueDate, title: t.content, done: t.done })),
           ]}
@@ -111,7 +117,13 @@ function TeacherMain() {
               },
             ]}
           />
-          <ClassList rooms={rooms} onAdded={addRoom} />
+          <ClassList
+            rooms={rooms}
+            assessments={assessments}
+            colors={roomColors}
+            onColorChange={changeRoomColor}
+            onAdded={addRoom}
+          />
         </div>
       </main>
     </div>

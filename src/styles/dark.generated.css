@@ -1773,6 +1773,32 @@ html[data-theme="dark"] .teacher-main .todo-due {
 html[data-theme="dark"] .teacher-main .todo-card.pager-content .empty-state p {
   color: #7B7B85;
 }
+html[data-theme="dark"] .teacher-class-card .room-rows .room-item {
+  border-color: #36363A;
+}
+html[data-theme="dark"] .teacher-class-card .room-rows .room-due {
+  color: #B0B0B6;
+}
+html[data-theme="dark"] .teacher-class-card .room-rows .class-open-count {
+  background-color: #332E1B;
+  color: #BBBBC0;
+}
+html[data-theme="dark"] .teacher-class-card .room-rows .class-open-count.none {
+  background-color: #1C1C1E;
+  color: #B6B6BC;
+}
+html[data-theme="dark"] .teacher-class-card .room-color {
+  background-color: #D8B523;
+}
+html[data-theme="dark"] .teacher-class-card .room-color:has(input:focus-visible) {
+  outline-color: #D8B523;
+}
+html[data-theme="dark"] .teacher-main .day-bar-dot {
+  background-color: #D5AD52;
+}
+html[data-theme="dark"] .teacher-main .day.selected .day-bar-dot {
+  background-color: #1C1C1E;
+}
 
 /* pages/Teacher_room/teacherPage.css */
 html[data-theme="dark"] .teacher-page .room-title h1 {
