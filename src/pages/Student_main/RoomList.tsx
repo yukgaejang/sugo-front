@@ -5,10 +5,13 @@ import { formatShort, toKey } from "../../utils/date";
 import JoinRoomModal from "../../components/common/JoinRoomModal";
 import { DEFAULT_ROOM_COLOR, type RoomColors } from "../../utils/roomColor";
 
-// 과목 이름이 길면 글씨를 줄여서 카드 안에 맞춤 ("사회" → 크게, "가전기기시스템SW개발" → 작게)
-const subjectSize = (subject: string) => {
-  const length = [...subject].length;
-  return length > 10 ? "longer" : length > 6 ? "long" : "";
+// 마감이 빠른 방이 위로 (다음 과제가 없는 방은 맨 아래, 그 안에서는 과목 이름순)
+const byNextDue = (a: MyRoom, b: MyRoom) => {
+  const ad = a.nextAssessment?.dueAt;
+  const bd = b.nextAssessment?.dueAt;
+  if (ad && bd) return new Date(ad).getTime() - new Date(bd).getTime();
+  if (ad || bd) return ad ? -1 : 1;
+  return a.subject.localeCompare(b.subject, "ko");
 };
 
 type Props = {
@@ -44,8 +47,8 @@ function RoomList({ rooms, colors, onColorChange, onJoined }: Props) {
           <p>아직 등록된 방이 없어요</p>
         </div>
       ) : (
-        <ul className="room-grid">
-          {rooms.map((room) => {
+        <ul className="room-grid room-rows">
+          {[...rooms].sort(byNextDue).map((room) => {
             const next = room.nextAssessment;
             const color = colors[room.roomId];
 
@@ -56,7 +59,8 @@ function RoomList({ rooms, colors, onColorChange, onJoined }: Props) {
                   className="room-item"
                   onClick={() => navigate(`/student/room/${room.roomId}`)}
                 >
-                  <span className={`room-subject ${subjectSize(room.subject)}`} title={room.subject}>
+                  {/* 한 줄: 과목 | 마감일 | 제출 상태 */}
+                  <span className="room-subject" title={room.subject}>
                     {room.subject}
                   </span>
 
@@ -72,7 +76,7 @@ function RoomList({ rooms, colors, onColorChange, onJoined }: Props) {
                       </span>
                     </>
                   ) : (
-                    <span className="room-due">아직 등록된 과제가 없어요</span>
+                    <span className="room-due room-due-empty">과제 없음</span>
                   )}
                 </button>
 

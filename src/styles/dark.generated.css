@@ -1056,6 +1056,21 @@ html[data-theme="dark"] .student-home .room-due {
 html[data-theme="dark"] .student-home .empty-state p {
   color: #7B7B85;
 }
+html[data-theme="dark"] .student-home .room-rows .room-item {
+  border-color: #36363A;
+}
+html[data-theme="dark"] .student-home .room-rows .room-due {
+  color: #B0B0B6;
+}
+html[data-theme="dark"] .student-home .room-rows .room-due-empty {
+  color: #A9A9B0;
+}
+html[data-theme="dark"] .student-home .room-rows .room-status.not-submitted {
+  background-color: #18181A;
+}
+html[data-theme="dark"] .student-home .room-rows .room-status.submitted {
+  background-color: #1C1C1E;
+}
 
 /* pages/Student_main/studentMain.css */
 html[data-theme="dark"] .todo-form input {
