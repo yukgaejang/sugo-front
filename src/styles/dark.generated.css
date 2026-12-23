@@ -1060,10 +1060,10 @@ html[data-theme="dark"] .student-home .room-rows .room-item {
   border-color: #36363A;
 }
 html[data-theme="dark"] .student-home .room-rows .room-due {
-  color: #92929A;
+  color: #B0B0B6;
 }
 html[data-theme="dark"] .student-home .room-rows .room-due-empty {
-  color: #7B7B85;
+  color: #A9A9B0;
 }
 html[data-theme="dark"] .student-home .room-rows .room-status.not-submitted {
   background-color: #18181A;
