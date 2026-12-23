@@ -288,7 +288,7 @@
     padding: calc(29 * var(--px)) calc(32 * var(--px)) calc(30 * var(--px)) calc(33 * var(--px));
 }
 
-/* "전체보기 ›" (학생 방의 "질문하러 가기"와 같은 자리 / 크기) */
+/* "전체보기 ›" (학생 방의 "전체보기"와 같은 자리 / 크기) */
 .teacher-room .qna-more {
     top: calc(36 * var(--px));
     right: calc(32 * var(--px));

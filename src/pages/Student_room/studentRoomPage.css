@@ -318,7 +318,7 @@
     padding: calc(29 * var(--px)) calc(32 * var(--px)) calc(30 * var(--px)) calc(33 * var(--px));
 }
 
-/* 제목과 "질문하러 가기"는 카드 위쪽과 목록 사이 가운데쯤에 (둘을 같이 옮겨야 줄이 맞음) */
+/* 제목과 "전체보기"는 카드 위쪽과 목록 사이 가운데쯤에 (둘을 같이 옮겨야 줄이 맞음) */
 .student-room .qna-more {
     top: calc(36 * var(--px));
     right: calc(32 * var(--px));
