@@ -335,7 +335,8 @@
 ========================= */
 
 .signup-box.step-account {
-    height: 720px;
+    /* 기본 720 / 오류 문구가 여러 줄 뜨면 그만큼 늘어남 (버튼이 카드 밖으로 안 나가게) */
+    min-height: 720px;
 
     padding-bottom: 48px;
 }

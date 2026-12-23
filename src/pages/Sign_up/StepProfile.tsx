@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import type { Role, SignupForm } from "./types";
 import { signup } from "../../api/auth";
 import { getErrorMessage } from "../../utils/error";
+import { SPACE_ERROR, hasSpace } from "../../utils/auth";
+import { useBlurCheck } from "../../hooks/useBlurCheck";
 
 type Props = {
   form: SignupForm;
@@ -23,8 +25,15 @@ function StepProfile({ form, setForm }: Props) {
   const isStudent = form.role === "STUDENT";
   const isTeacher = form.role === "TEACHER";
 
+  // 공백 검사: 버튼은 바로 막고, 문구는 다 쓰고 다음 칸으로 넘어갔을 때 표시
+  const blur = useBlurCheck<"name" | "teacherCode">();
+  const nameSpace = hasSpace(form.name);
+  const codeSpace = isTeacher && hasSpace(teacherCode);
+
   const canSubmit =
     form.name.trim() !== "" &&
+    !nameSpace &&
+    !codeSpace &&
     form.role !== "" &&
     (!isStudent || studentId.trim() !== "") &&
     (!isTeacher || teacherCode.trim() !== "");
@@ -75,8 +84,13 @@ function StepProfile({ form, setForm }: Props) {
           placeholder="이름을 입력하세요"
           autoComplete="off"
           value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          onChange={(e) => {
+            setForm({ ...form, name: e.target.value });
+            blur.hide("name");
+          }}
+          onBlur={() => blur.show("name")}
         />
+        {blur.isShown("name") && nameSpace && <p className="error-message">{SPACE_ERROR}</p>}
       </div>
 
       {/* 역할 선택 */}
@@ -126,8 +140,13 @@ function StepProfile({ form, setForm }: Props) {
             placeholder="코드를 입력하세요"
             autoComplete="off"
             value={teacherCode}
-            onChange={(e) => setTeacherCode(e.target.value)}
+            onChange={(e) => {
+              setTeacherCode(e.target.value);
+              blur.hide("teacherCode");
+            }}
+            onBlur={() => blur.show("teacherCode")}
           />
+          {blur.isShown("teacherCode") && codeSpace && <p className="error-message">{SPACE_ERROR}</p>}
         </div>
       )}
 
