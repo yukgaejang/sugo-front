@@ -14,12 +14,12 @@ type Props = {
   roomId: number;
   questions: Question[];
   onChange: (update: (prev: Question[]) => Question[]) => void;
-  // student: ↵ = 그 질문에 답글, 아래 입력창 = 새 질문 (AI / 비슷한 질문 / 비밀댓글은 "질문하러 가기 ›"의 Q&A 페이지에서)
+  // student: ↵ = 그 질문에 답글, 아래 입력창 = 새 질문 (AI / 비슷한 질문 / 비밀댓글은 "전체보기 ›"의 Q&A 페이지에서)
   // teacher: ↵ = 답변할 질문 선택, 아래 입력창 = 선택한 질문에 답변
   mode?: "student" | "teacher";
   // 답글 / 답변 등록 함수 (선생님 방은 teacher.ts의 answerRoomQuestion을 넘김, 안 넘기면 room.ts의 createAnswer)
   answer?: (questionId: number, content: string) => Promise<ApiResponse<Answer>>;
-  // 오른쪽 위 버튼: 학생 "질문하러 가기 ›" / 선생님 "전체보기 ›" → Q&A 페이지 (안 넘기면 안 보임)
+  // 오른쪽 위 버튼: "전체보기 ›" → Q&A 페이지 (안 넘기면 안 보임)
   moreTo?: string;
 };
 
@@ -116,7 +116,7 @@ function QnA({
       <h2 className="card-title qna-title">Q&amp;A</h2>
       {moreTo && (
         <Link to={moreTo} state={{ fromRoom: true }} className="qna-more">
-          {isTeacher ? "전체보기 ›" : "질문하러 가기 ›"}
+          전체보기 ›
         </Link>
       )}
 
