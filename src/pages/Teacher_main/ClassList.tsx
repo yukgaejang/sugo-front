@@ -88,7 +88,7 @@ function ClassList({ rooms, assessments, colors, onColorChange, onAdded }: Props
                     {room.className}
                   </span>
                   <span className="room-due">학생 {room.studentCount ?? "-"}명</span>
-                  <span className={`class-open-count${room.openCount ? "" : " none"}`}>
+                  <span className={`class-open-count${room.openCount === 0 ? " none" : ""}`}>
                     {room.openCount === 0 ? "진행 없음" : `진행중 ${room.openCount ?? "-"}개`}
                   </span>
                 </button>

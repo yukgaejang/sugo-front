@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isDefaultColor, loadRoomColors, saveRoomColors } from "../utils/roomColor";
 
 // 방마다 고른 색 (방 목록의 색 동그라미에서 고름 → 달력 막대에도 같은 색, 이 브라우저에 저장)
@@ -17,10 +17,23 @@ export function useRoomColors() {
   };
 
   // 저장은 바뀐 뒤 조금 있다가 한 번만 (색 고르는 창에서 끌면 onChange가 계속 불림)
+  // - 0.3초가 지나기 전에 화면을 나가도(방으로 이동 등) 아래에서 마지막 색을 바로 저장
+  const unsaved = useRef<typeof colors | null>(null);
   useEffect(() => {
-    const timer = setTimeout(() => saveRoomColors(colors), 300);
+    unsaved.current = colors;
+    const timer = setTimeout(() => {
+      saveRoomColors(colors);
+      unsaved.current = null;
+    }, 300);
     return () => clearTimeout(timer);
   }, [colors]);
+  // 화면을 나갈 때 아직 저장 안 한 색이 있으면 바로 저장
+  useEffect(
+    () => () => {
+      if (unsaved.current) saveRoomColors(unsaved.current);
+    },
+    []
+  );
 
   return [colors, changeColor] as const;
 }
