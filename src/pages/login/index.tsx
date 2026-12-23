@@ -5,9 +5,16 @@ import openEye from "../../assets/open_eye.png";
 import closeEye from "../../assets/close_eye.png";
 import { login } from "../../api/auth";
 import { ApiError } from "../../api/client";
-import { getUser, homePathFor, isDevGuest, normalizeRole, saveAuth } from "../../utils/auth";
+import {
+  SPACE_ERROR,
+  getUser,
+  hasSpace,
+  homePathFor,
+  isDevGuest,
+  normalizeRole,
+  saveAuth,
+} from "../../utils/auth";
 import "./login.css";
-import { SPACE_ERROR, hasSpace } from "../../utils/auth";
 import { useBlurCheck } from "../../hooks/useBlurCheck";
 
 const NETWORK_ERROR = "서버에 연결할 수 없습니다. 인터넷 연결을 확인해주세요";
