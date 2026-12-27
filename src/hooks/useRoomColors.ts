@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { isDefaultColor, type RoomColors } from "../utils/roomColor";
 
+// 색 코드 칸에 3자리(#FFF)를 넣어도 6자리(#FFFFFF)로 맞춤 (서버는 #RRGGBB만 받음)
+const toSixDigits = (color: string) =>
+  /^#[0-9a-f]{3}$/i.test(color) ? "#" + [...color.slice(1)].map((c) => c + c).join("") : color;
+
 type RoomWithColor = { roomId: number; color: string | null };
 type Save = (roomId: number, color: string | null) => Promise<unknown>;
 
@@ -30,6 +34,8 @@ export function useRoomColors(rooms: RoomWithColor[] | undefined, save: Save) {
       () => saved.current.set(roomId, color),
       () =>
         setEdits((prev) => {
+          // 그 사이에 다른 색을 새로 골랐으면(다음 저장이 기다리는 중이거나 화면 색이 다름) 그대로 둠
+          if (pending.current.has(roomId) || prev[roomId] !== color) return prev;
           const next = { ...prev };
           if (saved.current.has(roomId)) next[roomId] = saved.current.get(roomId)!;
           else delete next[roomId]; // 처음 받은 색으로
@@ -40,7 +46,8 @@ export function useRoomColors(rooms: RoomWithColor[] | undefined, save: Save) {
 
   // 기본 노랑을 고르면 null로 보내서 기본 상태로 되돌림 (되돌리기 버튼 대신)
   const changeColor = (roomId: number, color: string) => {
-    const value = isDefaultColor(color) ? null : color.toUpperCase();
+    const six = toSixDigits(color).toUpperCase();
+    const value = isDefaultColor(six) ? null : six;
     setEdits((prev) => ({ ...prev, [roomId]: value }));
     clearTimeout(pending.current.get(roomId)?.timer);
     const timer = window.setTimeout(() => send(roomId, value), 400);
