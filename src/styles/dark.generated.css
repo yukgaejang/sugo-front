@@ -903,6 +903,13 @@ html[data-theme="dark"] .discord-note {
 html[data-theme="dark"] .discord-note a {
   color: var(--color-discord);
 }
+html[data-theme="dark"] .discord-toast {
+  background-color: #CACACE;
+  color: var(--text-white);
+}
+html[data-theme="dark"] .discord-toast.error {
+  background-color: var(--color-danger);
+}
 
 /* pages/Reset_password/reset.css */
 html[data-theme="dark"] .reset-box .login-button {

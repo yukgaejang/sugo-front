@@ -642,3 +642,37 @@
     white-space: nowrap; /* 좁은 화면에서 "서버 참가하기"가 중간에 끊기지 않게 */
     color: var(--color-discord);
 }
+
+/* 안내 (몇 초 뒤 사라짐): 화면 아래 가운데 */
+.discord-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 32px;
+    z-index: 1000;
+
+    max-width: calc(100% - 40px);
+    padding: 12px 18px;
+
+    border-radius: 10px;
+    background-color: #2B2B2B; /* 다크모드 색은 dark.css에서 따로 */
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text-white);
+    text-align: center;
+
+    transform: translateX(-50%);
+    animation: discord-toast-in 0.2s ease-out;
+}
+
+.discord-toast.error {
+    background-color: var(--color-danger);
+}
+
+@keyframes discord-toast-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 8px);
+    }
+}
