@@ -481,12 +481,14 @@
     width: 28px;
     height: 28px;
 
-    color: var(--text-darker); /* 바탕 없이 검정 얼굴만 (다크모드에서는 밝게) */
+    border-radius: 8px;
+    background-color: var(--color-discord); /* 디스코드 보라 바탕 + 흰 얼굴 */
+    color: var(--text-white);
 }
 
 .discord-logo svg {
-    width: 26px;
-    height: 26px;
+    width: 18px;
+    height: 18px;
 }
 
 .discord-badge {
