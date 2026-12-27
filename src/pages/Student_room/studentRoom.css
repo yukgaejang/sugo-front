@@ -65,18 +65,18 @@
 
 .badge-submitted {
     background-color: #E3F2E1;
-    color: #3C9A3C;
+    color: var(--text-success);
 }
 
 .assessment-title {
     font-size: 24px;
     font-weight: 700;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .assessment-due {
     font-size: 13px;
-    color: #A39E8E;
+    color: var(--text-muted);
 }
 
 .assessment-desc {
@@ -111,7 +111,7 @@
 
     font-size: 14px;
     font-weight: 700;
-    color: #C9A85C;
+    color: var(--text-gold);
 
     cursor: pointer;
 }
@@ -152,13 +152,13 @@
     border-radius: 50%;
     background: none;
 
-    color: #C8B384;
+    color: var(--text-gold-light);
 
     cursor: pointer;
 }
 
 .pager-arrow:hover:not(:disabled) {
-    background-color: #FAF2CF;
+    background-color: var(--bg-yellow-chip);
 }
 
 .pager-arrow:disabled {
@@ -191,7 +191,7 @@
 }
 
 .pager-dot.active {
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 }
 
 
@@ -226,7 +226,7 @@
 }
 
 .detail-desc {
-    color: #474343;
+    color: var(--text-main);
 }
 
 .submit-card.submit-side {
@@ -275,11 +275,11 @@
 
     border-radius: 999px;
 
-    background-color: #FBF0C6;
+    background-color: var(--bg-yellow-pale);
 
     font-size: 11px;
     font-weight: 600;
-    color: #A08A3C;
+    color: var(--text-olive);
 }
 
 .submit-card form {
@@ -293,7 +293,7 @@
     height: 34px;
     padding: 0 10px;
 
-    border: var(--line-1-5) solid #E5E0CC;
+    border: var(--line-1-5) solid var(--border-beige);
     border-radius: 6px;
 
     outline: none;
@@ -303,11 +303,11 @@
 }
 
 .submit-link::placeholder {
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 .submit-link:focus {
-    border-color: #FFCE01;
+    border-color: var(--color-primary);
 }
 
 .file-input {
@@ -336,7 +336,7 @@
 
 /* 호버: 테두리는 그대로, 배경이 진해짐 (막혔거나 파일 목록일 땐 그대로) */
 .file-box:not(.disabled):not(.has-files):hover {
-    background-color: #FFF6D1;
+    background-color: var(--bg-yellow-light);
 }
 
 .file-box.disabled {
@@ -354,7 +354,7 @@
     padding: 10px;
 
     border-style: solid;
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 
     cursor: default;
 }
@@ -370,7 +370,7 @@
 .file-add {
     font-size: 13px;
     font-weight: 700;
-    color: #C8A84C;
+    color: var(--text-gold-alt);
 
     cursor: pointer;
 }
@@ -381,7 +381,7 @@
 
 .file-limit {
     font-size: 12px;
-    color: #A39E8E;
+    color: var(--text-muted);
 }
 
 /* 30MB가 넘어서 뺀 파일 안내 */
@@ -441,7 +441,7 @@ button.file-action {
     height: 40px;
 
     border-radius: 8px;
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 
     font-size: 11px;
     font-weight: 800;
@@ -464,7 +464,7 @@ button.file-action {
     font-weight: 700;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .file-meta {
@@ -473,7 +473,7 @@ button.file-action {
     font-size: 12px;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: #A39E8E;
+    color: var(--text-muted);
 }
 
 .file-action {
@@ -481,7 +481,7 @@ button.file-action {
 
     font-size: 13px;
     font-weight: 700;
-    color: #C8A84C;
+    color: var(--text-gold-alt);
     text-decoration: none;
 }
 
@@ -510,7 +510,7 @@ button.file-action {
 
 .file-row-remove:hover {
     background-color: #EAE3D2;
-    color: #474343;
+    color: var(--text-main);
 }
 
 /* 제출 확인 팝업: 파일 이름 한 줄씩 */
@@ -529,21 +529,21 @@ button.file-action {
     border: none;
     border-radius: 6px;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     font-size: 12px;
     font-weight: 600;
-    color: #FFFFFF;
+    color: var(--text-white);
 
     cursor: pointer;
 }
 
 .submit-button:hover {
-    background-color: #F5BD00;
+    background-color: var(--color-primary-hover);
 }
 
 .submit-button:disabled {
-    background-color: #E9E3D3;
+    background-color: var(--bg-beige);
     cursor: default;
 }
 
@@ -564,7 +564,7 @@ button.file-action {
 .file-count {
     font-size: 12px;
     font-weight: 700;
-    color: #A39E8E;
+    color: var(--text-muted);
 }
 
 .preview-message {
@@ -572,7 +572,7 @@ button.file-action {
 
     font-size: 13px;
     text-align: center;
-    color: #A39E8E;
+    color: var(--text-muted);
 }
 
 .preview-retry {
@@ -584,7 +584,7 @@ button.file-action {
 
     font: inherit;
     font-weight: 700;
-    color: #C8A84C;
+    color: var(--text-gold-alt);
 
     cursor: pointer;
 }
@@ -619,18 +619,18 @@ button.file-action {
 .score-title {
     font-size: 13px;
     font-weight: 600;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .score-value {
     font-size: 18px;
     font-weight: 700;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .score-pending {
     font-size: 12px;
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 
@@ -649,7 +649,7 @@ button.file-action {
     text-align: center;
 
     font-size: 12px;
-    color: #C9A85C;
+    color: var(--text-gold);
 }
 
 .submit-done-icon {
@@ -663,7 +663,7 @@ button.file-action {
 
     border-radius: 50%;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 }
 
 .submit-modal-text {
@@ -672,7 +672,7 @@ button.file-action {
     text-align: center;
 
     font-size: 14px;
-    color: #555555;
+    color: var(--text-gray);
 }
 
 

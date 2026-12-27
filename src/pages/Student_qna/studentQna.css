@@ -30,7 +30,7 @@
 
     font-size: max(calc(20 * var(--px)), 17px);
     font-weight: 600;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .qna-ask-card .qna-card-title {
@@ -65,21 +65,21 @@
 
     font-family: inherit;
     font-size: max(calc(13 * var(--px)), 12px);
-    color: #6B6553;
+    color: var(--text-sub-dark);
 
     cursor: pointer;
 }
 
 .qna-tabs button:hover:not(.active) {
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .qna-tabs button.active {
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
     box-shadow: 0 1px 3px rgba(71, 67, 67, 0.12);
 
     font-weight: 600;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .qna-list-empty {
@@ -87,7 +87,7 @@
 
     font-size: max(calc(14 * var(--px)), 13px);
     text-align: center;
-    color: #B3A991;
+    color: var(--text-beige);
 }
 
 .qna-questions {
@@ -137,7 +137,7 @@
 
     font-size: max(calc(16 * var(--px)), 14px);
     font-weight: 500;
-    color: #222222;
+    color: var(--text-darker);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -191,7 +191,7 @@
 
 .qna-no-answer {
     font-size: max(calc(13 * var(--px)), 12px);
-    color: #B3A991;
+    color: var(--text-beige);
 }
 
 .qna-answer {
@@ -207,7 +207,7 @@
 
 .qna-answer-meta {
     font-size: max(calc(11 * var(--px)), 10px);
-    color: #8C887F;
+    color: var(--text-sub-gray);
 }
 
 .qna-answer-content {
@@ -215,7 +215,7 @@
 
     font-size: max(calc(14 * var(--px)), 13px);
     line-height: 1.6;
-    color: #333333;
+    color: var(--text-dark);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
@@ -243,23 +243,23 @@
     overflow-y: auto;
     padding: calc(22 * var(--px)) calc(22 * var(--px)) max(calc(54 * var(--px)), 46px);
 
-    border: var(--line-1-5) solid #EEEADC;
+    border: var(--line-1-5) solid var(--border-light);
     border-radius: calc(14 * var(--px));
 
     font-family: inherit;
     font-size: max(calc(15 * var(--px)), 14px);
     line-height: 1.6;
-    color: #333333;
+    color: var(--text-dark);
 
     resize: none;
 }
 
 .qna-ask-input::placeholder {
-    color: #B5AE9A;
+    color: var(--text-beige-light);
 }
 
 .qna-ask-input:focus {
-    border-color: #E8D27A;
+    border-color: var(--color-primary-soft);
     outline: none;
 }
 
@@ -286,7 +286,7 @@
     font-family: inherit;
     font-size: max(calc(12 * var(--px)), 12px);
     font-weight: 600;
-    color: #FFFFFF;
+    color: var(--text-white);
 
     cursor: pointer;
 }
@@ -315,7 +315,7 @@
 }
 
 .similar-wait {
-    color: #B5AE9A;
+    color: var(--text-beige-light);
 }
 
 .similar-wait::before {
@@ -345,9 +345,9 @@
     width: 100%;
     padding: calc(18 * var(--px)) calc(20 * var(--px));
 
-    border: var(--line-1-5) solid #EEEADC;
+    border: var(--line-1-5) solid var(--border-light);
     border-radius: calc(12 * var(--px));
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 
     font-family: inherit;
     text-align: left;
@@ -356,7 +356,7 @@
 }
 
 .similar-item:hover {
-    background-color: #FFFAE6;
+    background-color: var(--bg-yellow-soft);
 }
 
 .similar-text {
@@ -373,7 +373,7 @@
 
     font-size: max(calc(14 * var(--px)), 13px);
     font-weight: 600;
-    color: #333333;
+    color: var(--text-dark);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -382,7 +382,7 @@
     overflow: hidden;
 
     font-size: max(calc(12 * var(--px)), 11px);
-    color: #8C887F;
+    color: var(--text-sub-gray);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -420,7 +420,7 @@
     margin-top: calc(16 * var(--px));
 
     font-size: max(calc(13 * var(--px)), 12px);
-    color: #8C8778;
+    color: var(--text-sub);
 }
 
 .ai-scope select {
@@ -429,20 +429,20 @@
     height: max(calc(34 * var(--px)), 32px);
     padding: 0 calc(10 * var(--px));
 
-    border: var(--line-1-5) solid #EEEADC;
+    border: var(--line-1-5) solid var(--border-light);
     border-radius: calc(8 * var(--px));
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 
     font-family: inherit;
     font-size: max(calc(14 * var(--px)), 13px);
-    color: #474343;
+    color: var(--text-main);
 
     text-overflow: ellipsis;
     cursor: pointer;
 }
 
 .ai-scope select:focus {
-    border-color: #FFCE01;
+    border-color: var(--color-primary);
     outline: none;
 }
 
@@ -455,7 +455,7 @@
     margin-top: calc(20 * var(--px));
     padding-top: calc(22 * var(--px));
 
-    border-top: 1px solid #EEEADC;
+    border-top: 1px solid var(--border-light);
 }
 
 .ai-ask-button,
@@ -479,24 +479,24 @@
 .ai-ask-button {
     min-width: calc(140 * var(--px));
 
-    border: var(--line-1-5) solid #EEEADC;
-    background-color: #FFFFFF;
+    border: var(--line-1-5) solid var(--border-light);
+    background-color: var(--bg-card);
 
-    color: #474343;
+    color: var(--text-main);
 }
 
 .ai-ask-button:hover:not(:disabled) {
-    background-color: #FFF6D1;
+    background-color: var(--bg-yellow-light);
 }
 
 .qna-ask-submit {
     min-width: calc(96 * var(--px));
 
     border: none;
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     font-weight: 600;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .qna-ask-submit:hover:not(:disabled) {
@@ -513,7 +513,7 @@
 .ai-ask-button[aria-busy="true"] {
     opacity: 1;
 
-    color: #8C887F;
+    color: var(--text-sub-gray);
 }
 
 .ai-button-spinner {
@@ -552,7 +552,7 @@
 
     font-size: max(calc(16 * var(--px)), 14px);
     font-weight: 600;
-    color: #6B6553;
+    color: var(--text-sub-dark);
 }
 
 .ai-close {
@@ -563,13 +563,13 @@
 
     font-family: inherit;
     font-size: max(calc(14 * var(--px)), 13px);
-    color: #B5AE9A;
+    color: var(--text-beige-light);
 
     cursor: pointer;
 }
 
 .ai-close:hover {
-    color: #6B6553;
+    color: var(--text-sub-dark);
 }
 
 .ai-question {
@@ -577,7 +577,7 @@
     overflow: hidden;
 
     font-size: max(calc(14 * var(--px)), 13px);
-    color: #A39E8E;
+    color: var(--text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -587,14 +587,14 @@
 
     font-size: max(calc(17 * var(--px)), 15px);
     line-height: 1.75;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .ai-notice {
     margin-top: calc(14 * var(--px));
 
     font-size: max(calc(13 * var(--px)), 12px);
-    color: #A39E8E;
+    color: var(--text-muted);
 }
 
 .ai-error-title {
@@ -610,7 +610,7 @@
 
     font-size: max(calc(15 * var(--px)), 14px);
     line-height: 1.6;
-    color: #6B6553;
+    color: var(--text-sub-dark);
 }
 
 .ai-retry {
@@ -621,7 +621,7 @@
 
     font: inherit;
     font-weight: 600;
-    color: #474343;
+    color: var(--text-main);
     text-decoration: underline;
 
     cursor: pointer;
@@ -638,7 +638,7 @@
 
     font-size: max(calc(16 * var(--px)), 14px);
     font-weight: 500;
-    color: #474343;
+    color: var(--text-main);
 }
 
 /* ● ● ● 차례로 튀는 점 */
@@ -681,7 +681,7 @@
     height: 100%;
 
     border-radius: inherit;
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     transform-origin: left;
     transition: transform 0.25s linear;
@@ -718,7 +718,7 @@
     margin-top: calc(16 * var(--px));
 
     font-size: max(calc(13 * var(--px)), 12px);
-    color: #B5AE9A;
+    color: var(--text-beige-light);
 }
 
 @keyframes ai-bounce {
@@ -803,7 +803,7 @@
 
     font-size: max(calc(12 * var(--px)), 12px);
     font-weight: 600;
-    color: #8C8778;
+    color: var(--text-sub);
 
     cursor: pointer;
     user-select: none;
@@ -840,7 +840,7 @@
     height: 14px;
 
     border-radius: 50%;
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 
     transition: transform 0.15s;
@@ -855,11 +855,11 @@
 }
 
 .secret-toggle:has(input:checked) {
-    color: #8A6D00;
+    color: var(--text-yellow-dark);
 }
 
 .secret-toggle input:focus-visible + .secret-switch {
-    outline: 2px solid #E8D27A;
+    outline: 2px solid var(--color-primary-soft);
     outline-offset: 2px;
 }
 
@@ -869,7 +869,7 @@
     margin-top: calc(8 * var(--px));
 
     font-size: max(calc(12 * var(--px)), 12px);
-    color: #8A6D00;
+    color: var(--text-yellow-dark);
 }
 
 
@@ -899,7 +899,7 @@
     font-family: inherit;
     font-size: max(calc(14 * var(--px)), 12px);
     font-weight: 600;
-    color: #8A6D00;
+    color: var(--text-yellow-dark);
 
     cursor: pointer;
 }
@@ -918,11 +918,11 @@
     margin-top: calc(22 * var(--px));
 
     font-size: max(calc(13 * var(--px)), 12px);
-    color: #A39E8E;
+    color: var(--text-muted);
 }
 
 .my-question-secret {
-    color: #8A6D00;
+    color: var(--text-yellow-dark);
 }
 
 .my-question-content {
@@ -934,7 +934,7 @@
 
     font-size: max(calc(18 * var(--px)), 16px);
     line-height: 1.6;
-    color: #333333;
+    color: var(--text-dark);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
@@ -961,19 +961,19 @@
 
     border: var(--line-1-5) solid #E5E0D2;
     border-radius: calc(10 * var(--px));
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 
     font-family: inherit;
     font-size: max(calc(14 * var(--px)), 13px);
     font-weight: 600;
-    color: #6B6553;
+    color: var(--text-sub-dark);
 
     cursor: pointer;
 }
 
 /* 호버: 테두리는 그대로, 배경이 진해짐 (다른 버튼과 같게) */
 .my-question-button:hover:not(:disabled) {
-    background-color: #FFFAE6;
+    background-color: var(--bg-yellow-soft);
 }
 
 /* 클릭 뒤 남는 브라우저 기본 검은 테두리 대신, 키보드로 올 때만 노란 테두리 */
@@ -982,24 +982,24 @@
 }
 
 .my-question-button:focus-visible {
-    outline: 2px solid #E8D27A;
+    outline: 2px solid var(--color-primary-soft);
     outline-offset: 2px;
 }
 
 .my-question-button.primary {
-    border-color: #FFCE01;
-    background-color: #FFCE01;
-    color: #FFFFFF;
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--text-white);
 }
 
 .my-question-button.danger {
     border-color: #F3C9C9;
-    color: #D23A3A;
+    color: var(--color-danger);
 }
 
 .my-question-button.primary:hover:not(:disabled) {
-    border-color: #F5BD00;
-    background-color: #F5BD00;
+    border-color: var(--color-primary-hover);
+    background-color: var(--color-primary-hover);
 }
 
 .my-question-button.danger:hover:not(:disabled) {
@@ -1031,7 +1031,7 @@
 
     font-size: max(calc(15 * var(--px)), 14px);
     font-weight: 600;
-    color: #474343;
+    color: var(--text-main);
 }
 
 /* 답글 쓰기: 답변 칸 아래에 고정 (입력칸 / 버튼 모양은 방 Q&A의 .student-room .qna-form) */
@@ -1043,7 +1043,7 @@
 
 /* 답변 "수정" / 고치는 칸 */
 .qna-delete.qna-edit:hover {
-    color: #474343;
+    color: var(--text-main);
 }
 
 .qna-answer-input {
@@ -1051,5 +1051,5 @@
     margin-top: calc(10 * var(--px));
     padding-bottom: calc(22 * var(--px));
 
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 }
