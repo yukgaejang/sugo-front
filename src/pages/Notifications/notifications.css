@@ -694,11 +694,7 @@
     width: 14px;
     height: 14px;
 
-    color: var(--color-discord);
-}
-
-.noti-chip.active .noti-chip-discord {
-    color: var(--text-white);
+    color: currentColor; /* 칩 글씨와 같은 색 (검정, 선택하면 흰색) */
 }
 
 /* 알림 카드 안(디스코드 칩)에 들어갈 때는 바깥 테두리 없이 목록 자리를 채움 */
