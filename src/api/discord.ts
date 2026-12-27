@@ -36,3 +36,13 @@ export const getDiscordStatus = async (): Promise<ApiResponse<DiscordStatus>> =>
   if (isMock()) return ok({ ...mock });
   return request<ApiResponse<DiscordStatus>>("GET", "/api/discord/status");
 };
+
+// 연결 시작: 받은 주소로 이동 (더미는 디스코드에 다녀온 것처럼 ?discord=linked로 돌아옴)
+export const getDiscordAuthorizeUrl = async (): Promise<ApiResponse<{ url: string }>> => {
+  if (isMock()) {
+    mock.linked = true;
+    mock.enabled = true;
+    return ok({ url: `${window.location.pathname}?discord=linked` });
+  }
+  return request<ApiResponse<{ url: string }>>("GET", "/api/discord/authorize-url");
+};
