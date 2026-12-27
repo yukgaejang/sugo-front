@@ -40,7 +40,7 @@
 
     font-size: 18px;
     font-weight: 600;
-    color: #6B6553;
+    color: var(--text-sub-dark);
 }
 
 .form-field input[type="text"] {
@@ -49,7 +49,7 @@
     padding: 0;
 
     border: none;
-    border-bottom: var(--line-2) solid #DBD5C2;
+    border-bottom: var(--line-2) solid var(--border-dark);
 
     outline: none;
 
@@ -57,19 +57,19 @@
 
     font-family: inherit;
     font-size: 15px;
-    color: #000000;
+    color: var(--text-black);
 }
 
 .form-field input::placeholder {
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 .form-field input.empty {
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 .form-field input:focus {
-    border-bottom-color: #FFCE01;
+    border-bottom-color: var(--color-primary);
 }
 
 /* 위 여백을 음수로 당기면 legend 영역에 겹쳐 윗부분이 잘려서 0으로 둠 */
@@ -77,7 +77,7 @@
     margin: 0 0 10px;
 
     font-size: 11px;
-    color: #A39E8E;
+    color: var(--text-muted);
 }
 
 .target-rooms {
@@ -88,11 +88,11 @@
 
 .target-room {
     font-size: 13px;
-    color: #C9A85C;
+    color: var(--text-gold);
 }
 
 .target-room .checked {
-    color: #000000;
+    color: var(--text-black);
 }
 
 .form-content {
@@ -105,7 +105,7 @@
     min-height: 360px;
     padding: 22px 24px;
 
-    border: var(--line-1-5) solid #EEEADC;
+    border: var(--line-1-5) solid var(--border-light);
     border-radius: 16px;
 
     outline: none;
@@ -114,16 +114,16 @@
     font-family: inherit;
     font-size: 15px;
     line-height: 1.5;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .form-content textarea::placeholder {
     font-size: 13px;
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 .form-content textarea:focus {
-    border-color: #FFCE01;
+    border-color: var(--color-primary);
 }
 
 /* 내용: 라벨 + 마크다운 사용법 버튼 한 줄 */
@@ -145,17 +145,17 @@
     border: none;
     border-radius: 16px;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     font-size: 16px;
     font-weight: 600;
-    color: #FFFFFF;
+    color: var(--text-white);
 
     cursor: pointer;
 }
 
 .form-submit:hover {
-    background-color: #F5BD00;
+    background-color: var(--color-primary-hover);
 }
 
 .form-submit:disabled {
@@ -225,20 +225,20 @@
 .assessment-form-page .form-field input[type="text"] {
     height: calc(34 * var(--px));
 
-    border-bottom: var(--line-2) solid #DBD5C2;
+    border-bottom: var(--line-2) solid var(--border-dark);
 
     font-size: max(calc(17 * var(--px)), 15px);
     font-weight: 500;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .assessment-form-page .form-field input::placeholder,
 .assessment-form-page .form-field input.empty {
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 .assessment-form-page .form-field input:focus {
-    border-bottom-color: #FFCE01;
+    border-bottom-color: var(--color-primary);
 }
 
 /* =========================
@@ -261,7 +261,7 @@
     padding: calc(4 * var(--px)) 0;
 
     border: none;
-    border-bottom: var(--line-2) solid #DBD5C2;
+    border-bottom: var(--line-2) solid var(--border-dark);
     background: none;
 
     font-family: inherit;
@@ -269,7 +269,7 @@
     font-weight: 500;
     line-height: 1.3;
     text-align: left;
-    color: #474343;
+    color: var(--text-main);
 
     cursor: pointer;
 }
@@ -279,13 +279,13 @@
 }
 
 .due-trigger.empty {
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 .due-trigger svg {
     flex: none;
 
-    color: #C8B384;
+    color: var(--text-gold-light);
 }
 
 .due-trigger:hover svg,
@@ -295,7 +295,7 @@
 
 .due-trigger.open,
 .due-trigger:focus-visible {
-    border-bottom-color: #FFCE01;
+    border-bottom-color: var(--color-primary);
     outline: none;
 }
 
@@ -312,9 +312,9 @@
 
     padding: calc(22 * var(--px));
 
-    border: var(--line-2) solid #F0E9DB;
+    border: var(--line-2) solid var(--border-main);
     border-radius: calc(20 * var(--px));
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
     box-shadow: 0 12px 32px rgba(71, 67, 67, 0.12);
 }
 
@@ -335,7 +335,7 @@
     margin-bottom: calc(14 * var(--px));
 
     font-size: max(calc(18 * var(--px)), 15px);
-    color: #474343;
+    color: var(--text-main);
 }
 
 .due-nav {
@@ -349,11 +349,11 @@
 
     border: none;
     border-radius: 7px;
-    background-color: #FAF2CF;
+    background-color: var(--bg-yellow-chip);
 
     font-size: 18px;
     font-weight: 700;
-    color: #C8A84C;
+    color: var(--text-gold-alt);
 
     cursor: pointer;
 }
@@ -384,7 +384,7 @@
 
     font-size: 12px;
     font-weight: 700;
-    color: #9A8F78;
+    color: var(--text-sub-warm);
 }
 
 .due-weekdays > :first-child,
@@ -407,24 +407,24 @@
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
-    color: #474343;
+    color: var(--text-main);
 
     cursor: pointer;
 }
 
 .due-day:hover:not(:disabled) {
-    background-color: #FFF6D1;
+    background-color: var(--bg-yellow-light);
 }
 
 .due-day.today {
-    border-color: #FFCE01;
+    border-color: var(--color-primary);
 }
 
 .due-day.selected,
 .due-day.selected:hover {
-    border-color: #FFCE01;
-    background-color: #FFCE01;
-    color: #474343;
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--text-main);
 }
 
 .due-day:disabled {
@@ -450,13 +450,13 @@
     font-family: inherit;
     font-size: 13px;
     font-weight: 700;
-    color: #C8A84C;
+    color: var(--text-gold-alt);
 
     cursor: pointer;
 }
 
 .due-link:hover {
-    background-color: #FAF2CF;
+    background-color: var(--bg-yellow-chip);
 }
 
 /* 시간: 오전/오후 · 시 · 분 세 줄, 고른 것은 노란 칸 */
@@ -466,7 +466,7 @@
 
     padding-left: calc(20 * var(--px));
 
-    border-left: var(--line-2) dashed #F0E9DB;
+    border-left: var(--line-2) dashed var(--border-main);
 }
 
 .due-time-label {
@@ -474,7 +474,7 @@
 
     font-size: 13px;
     font-weight: 700;
-    color: #9A8F78;
+    color: var(--text-sub-warm);
 }
 
 .time-cols {
@@ -508,13 +508,13 @@
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
-    color: #6B6553;
+    color: var(--text-sub-dark);
 
     cursor: pointer;
 }
 
 .time-col button:hover:not(:disabled) {
-    background-color: #FFF6D1;
+    background-color: var(--bg-yellow-light);
 }
 
 /* 오늘을 골랐을 때 이미 지난 시각 */
@@ -525,8 +525,8 @@
 }
 
 .time-col button.selected {
-    background-color: #FFCE01;
-    color: #474343;
+    background-color: var(--color-primary);
+    color: var(--text-main);
 }
 
 .due-done {
@@ -535,22 +535,22 @@
 
     border: none;
     border-radius: 7px;
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     font-family: inherit;
     font-size: 14px;
     font-weight: 700;
-    color: #FFFFFF;
+    color: var(--text-white);
 
     cursor: pointer;
 }
 
 .due-done:hover:not(:disabled) {
-    background-color: #F5BD00;
+    background-color: var(--color-primary-hover);
 }
 
 .due-done:disabled {
-    background-color: #E9E3D3;
+    background-color: var(--bg-beige);
 
     cursor: default;
 }
@@ -571,7 +571,7 @@
     .due-time {
         padding: 14px 0 0;
 
-        border-top: var(--line-2) dashed #F0E9DB;
+        border-top: var(--line-2) dashed var(--border-main);
         border-left: none;
     }
 
@@ -601,18 +601,18 @@
 
     font-size: calc(16 * var(--px));
     font-weight: 600;
-    color: #C8B384;
+    color: var(--text-gold-light);
 }
 
 .assessment-form-page .target-room .checked {
-    color: #474343;
+    color: var(--text-main);
 }
 
 .assessment-form-page .target-room .checkbox {
     width: calc(28 * var(--px));
     height: calc(28 * var(--px));
 
-    border: var(--line-2) solid #F0E9DB;
+    border: var(--line-2) solid var(--border-main);
     border-radius: calc(8 * var(--px));
 }
 
@@ -625,7 +625,7 @@
     margin: 0 0 calc(10 * var(--px));
 
     font-size: max(calc(13 * var(--px)), 10px);
-    color: #B3A991;
+    color: var(--text-beige);
 }
 
 /* 내용 (570 × 472) */
@@ -640,14 +640,14 @@
     min-height: 0;
     padding: calc(24 * var(--px)) calc(28 * var(--px));
 
-    border: var(--line-2) solid #F0E9DB;
+    border: var(--line-2) solid var(--border-main);
     border-radius: calc(20 * var(--px));
 
     resize: none;
 
     font-size: calc(18 * var(--px));
     line-height: 1.6;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .assessment-form-page .content-head .form-label {
@@ -656,11 +656,11 @@
 
 .assessment-form-page .form-content textarea::placeholder {
     font-size: calc(18 * var(--px));
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 .assessment-form-page .form-content textarea:focus {
-    border-color: #FFCE01;
+    border-color: var(--color-primary);
 }
 
 /* 미리보기: 쓰는 대로 학생 화면 모양으로 (입력칸 아래)
@@ -673,7 +673,7 @@
     margin-top: calc(14 * var(--px));
     overflow: hidden;
 
-    border: var(--line-2) dashed #F0E9DB;
+    border: var(--line-2) dashed var(--border-main);
     border-radius: calc(20 * var(--px));
 
     background-color: #FFFDF6;
@@ -713,11 +713,11 @@
 
     text-align: right;
     font-size: max(calc(13 * var(--px)), 10px);
-    color: #B3A991;
+    color: var(--text-beige);
 }
 
 .assessment-form-page .content-count.full {
-    color: #D23A3A;
+    color: var(--color-danger);
 }
 
 /* 등록하기 (570 × 64) */
@@ -895,7 +895,7 @@
 
 .md-help-button:hover .md-help-label,
 .md-help-button[aria-expanded="true"] .md-help-label {
-    color: #6B6553;
+    color: var(--text-sub-dark);
 }
 
 /* 팝업: 버튼 아래, 오른쪽 끝을 내용 입력칸에 맞춤 */
@@ -929,7 +929,7 @@
 .md-help-title {
     font-size: max(calc(17 * var(--px, 1px)), 14px);
     font-weight: 700;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .md-help-desc {
@@ -981,7 +981,7 @@
     margin-bottom: calc(4 * var(--px, 1px));
 
     font-size: max(calc(11 * var(--px, 1px)), 10px);
-    color: #8C887F;
+    color: var(--text-sub-gray);
 }
 
 .md-help-row {
@@ -1011,7 +1011,7 @@
 
 .md-help-row dd {
     font-size: max(calc(14 * var(--px, 1px)), 12px);
-    color: #000000;
+    color: var(--text-black);
 }
 
 .md-help-row strong {
@@ -1065,7 +1065,7 @@
 
     font-family: ui-monospace, Consolas, monospace;
     font-size: max(calc(13 * var(--px, 1px)), 11px);
-    color: #474343;
+    color: var(--text-main);
 }
 
 .md-help-quote {
@@ -1079,7 +1079,7 @@
 
 /* 사용법 팝업: 새로 넣은 항목들의 "이렇게 보여요" */
 .md-help-del {
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 .md-help-check::before {
@@ -1108,7 +1108,7 @@
 
 .md-help-note {
     font-size: 0.86em;
-    color: #8C8778;
+    color: var(--text-sub);
 }
 
 .md-help-mark {

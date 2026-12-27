@@ -15,7 +15,7 @@
 
 .teacher-room .invite-inline {
     font-size: calc(18 * var(--px));
-    color: #C8B384;
+    color: var(--text-gold-light);
 }
 
 /* 디자인: 버튼 아랫변이 부제목 아랫변보다 41 아래 (카드 바로 위) */
@@ -67,7 +67,7 @@
     font-size: calc(30 * var(--px));
     font-weight: 700;
     line-height: 1.19;
-    color: #474343;
+    color: var(--text-main);
 }
 
 /* 전체 / 진행중 / 종료 탭 */
@@ -110,7 +110,7 @@
 
     padding: calc(16 * var(--px)) calc(27 * var(--px)) calc(23 * var(--px)) calc(25 * var(--px));
 
-    border: var(--line-2) solid #F0E9DB;
+    border: var(--line-2) solid var(--border-main);
     border-radius: calc(20 * var(--px));
 
     box-shadow: 0 calc(3 * var(--px)) calc(4 * var(--px)) rgba(71, 67, 67, 0.04);
@@ -134,11 +134,11 @@
 
 .teacher-room .status-badge.open {
     background-color: #FFF4C6;
-    color: #FFCE01;
+    color: var(--color-primary);
 }
 
 .teacher-room .status-badge.open::before {
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 }
 
 .teacher-room .status-badge.closed {
@@ -163,12 +163,12 @@
     font-size: calc(26 * var(--px));
     font-weight: 700;
     line-height: 1.19;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .teacher-room .manage-heading span {
     font-size: calc(14 * var(--px));
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 /* 제출 | 제출률 */
@@ -187,7 +187,7 @@
 .teacher-room .manage-stats > div + div {
     padding-left: calc(38 * var(--px));
 
-    border-left: var(--line-2) solid #DBD5C2;
+    border-left: var(--line-2) solid var(--border-dark);
 }
 
 .teacher-room .manage-stats dt {
@@ -195,13 +195,13 @@
 
     font-size: calc(15 * var(--px));
     font-weight: 500;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .teacher-room .manage-stats dd {
     font-size: calc(20 * var(--px));
     font-weight: 500;
-    color: #474343;
+    color: var(--text-main);
 }
 
 /* 수정하기 / 채점하기 / 삭제 (세 개가 한 줄에 들어가게 디자인 108·22보다 줄임) */
@@ -218,12 +218,12 @@
     border-radius: calc(14 * var(--px));
 
     font-size: calc(16 * var(--px));
-    color: #474343;
+    color: var(--text-main);
 }
 
 .teacher-room .outline-button {
-    border: var(--line-2) solid #F0E9DB;
-    background-color: #FFFEF9;
+    border: var(--line-2) solid var(--border-main);
+    background-color: var(--bg-page);
 
     font-weight: 500;
 }
@@ -241,18 +241,18 @@
     border: var(--line-2) solid #F3D6D3;
     border-radius: calc(14 * var(--px));
 
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 
     font-family: inherit;
     font-size: calc(16 * var(--px));
     font-weight: 500;
-    color: #D23A3A;
+    color: var(--color-danger);
 
     cursor: pointer;
 }
 
 .teacher-room .outline-button:hover {
-    background-color: #FFFAE6;
+    background-color: var(--bg-yellow-soft);
 }
 
 .teacher-room .delete-outline-button:hover {
@@ -275,7 +275,7 @@
 .teacher-room .manage-empty p {
     font-size: calc(20 * var(--px));
     font-weight: 500;
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 
@@ -303,7 +303,7 @@
 
     font-size: calc(24 * var(--px));
     font-weight: 700;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .teacher-room .qna-list {
@@ -313,7 +313,7 @@
 .teacher-room .qna-thread {
     padding: calc(13 * var(--px)) 0 calc(11 * var(--px));
 
-    border-bottom: 1px solid #DBD5C2;
+    border-bottom: 1px solid var(--border-dark);
 }
 
 .teacher-room .qna-thread.answering {
@@ -333,7 +333,7 @@
 .teacher-room .qna-content {
     font-size: calc(16 * var(--px));
     font-weight: 500;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .teacher-room .qna-meta {
@@ -341,7 +341,7 @@
 
     font-size: max(calc(12 * var(--px)), 10px);
     font-weight: 500;
-    color: #C8B384;
+    color: var(--text-gold-light);
 }
 
 /* ↵ 답변 버튼 (28) */
@@ -374,11 +374,11 @@
     height: calc(44 * var(--px));
     padding: 0 calc(11 * var(--px));
 
-    border: var(--line-2) solid #F0E9DB;
+    border: var(--line-2) solid var(--border-main);
     border-radius: calc(10 * var(--px));
 
     font-size: calc(15 * var(--px));
-    color: #474343;
+    color: var(--text-main);
 }
 
 .teacher-room .qna-form button {
@@ -514,12 +514,12 @@
 .teacher-room .student-list-title {
     font-size: calc(24 * var(--px));
     font-weight: 700;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .teacher-room .student-list-count {
     font-size: max(calc(14 * var(--px)), 12px);
-    color: #A39B85;
+    color: var(--text-muted-warm);
 }
 
 /* 어떤 수행평가의 제출 상태를 볼지 + 제출 수 */
@@ -538,20 +538,20 @@
     height: max(calc(36 * var(--px)), 32px);
     padding: 0 calc(10 * var(--px));
 
-    border: 1px solid #E5E0CC;
+    border: 1px solid var(--border-beige);
     border-radius: calc(10 * var(--px));
 
     background-color: #FFFDF6;
 
     font-family: var(--font-sans);
     font-size: max(calc(14 * var(--px)), 12px);
-    color: #474343;
+    color: var(--text-main);
 
     cursor: pointer;
 }
 
 .teacher-room .student-list-select:focus-visible {
-    outline: 2px solid #FFCE01;
+    outline: 2px solid var(--color-primary);
     outline-offset: 1px;
 }
 
@@ -594,7 +594,7 @@
 
     font-size: max(calc(15 * var(--px)), 13px);
     font-weight: 500;
-    color: #474343;
+    color: var(--text-main);
 
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -604,7 +604,7 @@
     overflow: hidden;
 
     font-size: max(calc(12 * var(--px)), 11px);
-    color: #A39B85;
+    color: var(--text-muted-warm);
 
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -624,7 +624,7 @@
 
 .teacher-room .student-status.submitted {
     background-color: #EAF6EA;
-    color: #3C9A3C;
+    color: var(--text-success);
 }
 
 .teacher-room .student-status.draft {
@@ -634,13 +634,13 @@
 
 .teacher-room .student-status.none {
     background-color: #FDECEC;
-    color: #D23A3A;
+    color: var(--color-danger);
 }
 
 /* 제출 정보 없음 "-" (미제출과 구분, 회색) */
 .teacher-room .student-status.unknown {
     background-color: #F1EFE8;
-    color: #A39B85;
+    color: var(--text-muted-warm);
 }
 
 /* 불러오는 중 / 없음 / 못 불러옴 */
@@ -653,27 +653,27 @@
     padding: calc(24 * var(--px)) 0;
 
     font-size: max(calc(14 * var(--px)), 12px);
-    color: #A39B85;
+    color: var(--text-muted-warm);
     text-align: center;
 }
 
 .teacher-room .student-list-retry {
     padding: calc(6 * var(--px)) calc(14 * var(--px));
 
-    border: 1px solid #E5E0CC;
+    border: 1px solid var(--border-beige);
     border-radius: 999px;
 
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 
     font-family: var(--font-sans);
     font-size: max(calc(13 * var(--px)), 12px);
-    color: #6B6553;
+    color: var(--text-sub-dark);
 
     cursor: pointer;
 }
 
 .teacher-room .student-list-retry:hover {
-    background-color: #FFFAE6;
+    background-color: var(--bg-yellow-soft);
 }
 
 /* 한 화면 맞춤에서도 오른쪽 칸(Q&A + 학생 목록)은 화면 높이에 맞추지 않고 내용만큼 길게

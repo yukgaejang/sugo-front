@@ -32,13 +32,13 @@
 
 .grading-stat p {
     font-size: 10px;
-    color: #8C8778;
+    color: var(--text-sub);
 }
 
 .grading-stat strong {
     font-size: 26px;
     font-weight: 700;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 /* 모두 채점하면 초록색 */
@@ -48,7 +48,7 @@
 
 .grading-stat span {
     font-size: 10px;
-    color: #A39E8E;
+    color: var(--text-muted);
 }
 
 
@@ -83,7 +83,7 @@
 
     font-size: 13px;
     font-weight: 400;
-    color: #8C8778;
+    color: var(--text-sub);
 }
 
 .grading-table td {
@@ -91,7 +91,7 @@
 
     border-bottom: var(--line-1-5) solid #DDD8C6;
 
-    color: #222222;
+    color: var(--text-darker);
 }
 
 .grading-table th:nth-child(1) { width: 22%; }
@@ -147,7 +147,7 @@
 
 .file-text,
 .date-cell {
-    color: #A39E8E;
+    color: var(--text-muted);
 }
 
 .score-button {
@@ -158,13 +158,13 @@
     background: none;
 
     font-size: 14px;
-    color: #222222;
+    color: var(--text-darker);
 
     cursor: pointer;
 }
 
 .score-button:hover {
-    background-color: #FFFAE6;
+    background-color: var(--bg-yellow-soft);
 }
 
 .grade-button {
@@ -173,11 +173,11 @@
     border: none;
     border-radius: 6px;
 
-    background-color: #FBF0C6;
+    background-color: var(--bg-yellow-pale);
 
     font-size: 11px;
     font-weight: 600;
-    color: #A08A3C;
+    color: var(--text-olive);
 
     cursor: pointer;
 }
@@ -201,7 +201,7 @@
     gap: 8px;
 
     font-size: 18px;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .score-input-wrap .score-input:placeholder-shown {
@@ -279,6 +279,6 @@
         top: 0;
         z-index: 1;
 
-        background-color: #FFFFFF;
+        background-color: var(--bg-card);
     }
 }

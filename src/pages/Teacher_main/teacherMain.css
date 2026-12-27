@@ -51,14 +51,14 @@
 }
 
 .teacher-main .card {
-    border: var(--line-2) solid #F0E9DB;
+    border: var(--line-2) solid var(--border-main);
     border-radius: calc(30 * var(--px));
 }
 
 .teacher-main .card-title {
     font-size: calc(26 * var(--px));
     font-weight: 700;
-    color: #474343;
+    color: var(--text-main);
 }
 
 
@@ -87,14 +87,14 @@
     border-radius: calc(10 * var(--px));
 
     font-size: calc(20 * var(--px));
-    color: #8A7F6A;
+    color: var(--text-sub-brown);
 }
 
 .teacher-main .month-label {
     min-width: 0;
 
     font-size: calc(24 * var(--px));
-    color: #474343;
+    color: var(--text-main);
 }
 
 .teacher-main .calendar-grid {
@@ -106,7 +106,7 @@
 
     font-size: calc(16 * var(--px));
     font-weight: 700;
-    color: #9A8F78;
+    color: var(--text-sub-warm);
 }
 
 .teacher-main .day {
@@ -116,19 +116,19 @@
 
     font-size: calc(20 * var(--px));
     font-weight: 700;
-    color: #2B2620;
+    color: var(--text-brown-dark);
 }
 
 /* 오늘: 조금 크고 진하게 */
 .teacher-main .day.today {
     font-size: calc(22 * var(--px));
-    color: #000000;
+    color: var(--text-black);
 }
 
 /* 선택한 날: 노란 칸 + 글자는 어두운 색 그대로 */
 .teacher-main .day.selected,
 .teacher-main .day.selected:hover {
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
     color: #3A3226;
 }
 
@@ -138,11 +138,11 @@
     width: calc(10 * var(--px));
     height: calc(10 * var(--px));
 
-    background-color: #EFB93E;
+    background-color: var(--color-primary-deep);
 }
 
 .teacher-main .day.selected .day-dot {
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 }
 
 .teacher-main .calendar-detail {
@@ -156,13 +156,13 @@
     margin-bottom: calc(20 * var(--px));
 
     font-size: calc(18 * var(--px));
-    color: #9A8F78;
+    color: var(--text-sub-warm);
 }
 
 .teacher-main .detail-list li,
 .teacher-main .detail-empty {
     font-size: calc(18 * var(--px));
-    color: #B3A991;
+    color: var(--text-beige);
 }
 
 /* 일정이 많아도 달력이 길어지지 않게 3줄 정도까지만 보이고 스크롤 */
@@ -225,7 +225,7 @@
 
     font-size: max(calc(15 * var(--px)), 10px);
     font-weight: 500;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .grading-list {
@@ -240,13 +240,13 @@
 
     padding: calc(22 * var(--px)) 0 calc(17 * var(--px));
 
-    border-bottom: 1px solid #DBD5C2;
+    border-bottom: 1px solid var(--border-dark);
 }
 
 .grading-class {
     font-size: calc(18 * var(--px));
     font-weight: 600;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .grading-count {
@@ -254,7 +254,7 @@
 
     font-size: max(calc(12 * var(--px)), 10px);
     font-weight: 500;
-    color: #C8B384;
+    color: var(--text-gold-light);
 }
 
 /* 채점할 게 없을 때: 아이콘 + 문구를 제목 아래 가운데에 */
@@ -273,7 +273,7 @@
 .grading-queue-empty p {
     font-size: calc(20 * var(--px));
     font-weight: 500;
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 /* 작은 노란 버튼 (채점하기 등) */
@@ -286,17 +286,17 @@
     border: none;
     border-radius: calc(10 * var(--px, 1px));
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     font-size: max(calc(13 * var(--px, 1px)), 10px);
     font-weight: 700;
-    color: #FFFFFF;
+    color: var(--text-white);
 
     cursor: pointer;
 }
 
 .small-yellow-button:hover {
-    background-color: #F5BD00;
+    background-color: var(--color-primary-hover);
 }
 
 
@@ -324,11 +324,11 @@
 
     border-radius: calc(20 * var(--px));
 
-    background-color: #FAF2CF;
+    background-color: var(--bg-yellow-chip);
 
     font-size: max(calc(15 * var(--px)), 12px); /* 디자인 12 → 작아 보여서 키움 */
     font-weight: 600;
-    color: #D59C56;
+    color: var(--text-orange);
 }
 
 .teacher-class-card .room-join:hover {
@@ -348,12 +348,12 @@
     height: calc(140 * var(--px));
     padding: 0 calc(32 * var(--px));
 
-    border: var(--line-2) solid #F0E9DB;
+    border: var(--line-2) solid var(--border-main);
     border-radius: calc(10 * var(--px));
 }
 
 .teacher-class-card .room-item:hover {
-    background-color: #FFFAE6;
+    background-color: var(--bg-yellow-soft);
 }
 
 .teacher-class-card .room-subject {
@@ -361,13 +361,13 @@
 
     font-size: calc(28 * var(--px));
     font-weight: 700;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .teacher-class-card .room-due {
     font-size: max(calc(15 * var(--px)), 12px); /* 학생 n명 (디자인 12 → 키움) */
     font-weight: 500;
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 /* 방이 없을 때: 문 아이콘 + 문구 (채점 대기 빈 화면과 같은 방식) */
@@ -386,7 +386,7 @@
 .class-list-empty p {
     font-size: calc(20 * var(--px));
     font-weight: 500;
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 .class-open-count {
@@ -394,7 +394,7 @@
 
     font-size: max(calc(15 * var(--px, 1px)), 12px); /* 진행중 n개 (디자인 12 → 키움) */
     font-weight: 600;
-    color: #D59C56;
+    color: var(--text-orange);
 }
 
 
@@ -447,27 +447,27 @@
 
     height: 40px;
 
-    border: var(--line-1-5) solid #E5E0CC;
+    border: var(--line-1-5) solid var(--border-beige);
     border-radius: 10px;
 
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 
     font-size: 14px;
-    color: #8C8778;
+    color: var(--text-sub);
 
     cursor: pointer;
 }
 
 .grade-option:hover {
-    background-color: #FFFAE6;
+    background-color: var(--bg-yellow-soft);
 }
 
 .grade-option.selected {
-    border-color: #FFCE01;
-    background-color: #FFCE01;
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
 
     font-weight: 600;
-    color: #FFFFFF;
+    color: var(--text-white);
 }
 
 .modal-underline-input {
@@ -479,7 +479,7 @@
     padding: 0;
 
     border: none;
-    border-bottom: var(--line-2) solid #DBD5C2;
+    border-bottom: var(--line-2) solid var(--border-dark);
 
     outline: none;
 
@@ -487,15 +487,15 @@
 
     font-family: inherit;
     font-size: 15px;
-    color: #000000;
+    color: var(--text-black);
 }
 
 .modal-underline-input::placeholder {
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 .modal-underline-input:focus {
-    border-bottom-color: #FFCE01;
+    border-bottom-color: var(--color-primary);
 }
 
 
@@ -613,17 +613,17 @@
     height: max(calc(30 * var(--px)), 24px);
     padding: 0;
 
-    border: 1px solid #F0E9DB;
+    border: 1px solid var(--border-main);
     border-radius: 50%;
 
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
     color: #8A7F5F;
 
     cursor: pointer;
 }
 
 .pager-arrow:hover {
-    border-color: #FFCE01;
+    border-color: var(--color-primary);
 }
 
 .pager-arrow svg {
@@ -662,7 +662,7 @@
 .pager-dot.active {
     width: max(calc(22 * var(--px)), 16px);
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 }
 
 .pager-viewport {
@@ -723,14 +723,14 @@
     height: calc(48 * var(--px));
     padding: 0 calc(14 * var(--px));
 
-    border: var(--line-2) solid #F0E9DB;
+    border: var(--line-2) solid var(--border-main);
     border-radius: calc(10 * var(--px));
 
     font-size: max(calc(15 * var(--px)), 12px);
 }
 
 .teacher-main .todo-form input:focus {
-    border-color: #FFCE01;
+    border-color: var(--color-primary);
 }
 
 .teacher-main .todo-add {
@@ -757,7 +757,7 @@
     width: calc(34 * var(--px));
     height: calc(34 * var(--px));
 
-    border: var(--line-2) solid #F0E9DB;
+    border: var(--line-2) solid var(--border-main);
     border-radius: calc(8 * var(--px));
 }
 
@@ -767,13 +767,13 @@
 
 .teacher-main .todo-title {
     font-size: calc(16 * var(--px));
-    color: #474343;
+    color: var(--text-main);
 }
 
 .teacher-main .todo-due {
     font-size: max(calc(12 * var(--px)), 10px);
     font-weight: 500;
-    color: #C8B384;
+    color: var(--text-gold-light);
 }
 
 @media (max-width: 600px) {
@@ -831,7 +831,7 @@
 .teacher-main .todo-card.pager-content .empty-state p {
     font-size: max(calc(16 * var(--px)), 13px);
     font-weight: 500;
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 /* 할 일을 못 불러왔을 때: 페이지 전체용 여백(위아래 80px) 대신 카드 안 남는 공간 가운데에 (리뷰 반영) */
@@ -869,7 +869,7 @@
     min-height: max(calc(60 * var(--px)), 48px);
     padding: calc(12 * var(--px)) calc(12 * var(--px)) calc(12 * var(--px)) calc(46 * var(--px));
 
-    border: 1px solid #F0E9DB; /* 반마다 테두리 */
+    border: 1px solid var(--border-main); /* 반마다 테두리 */
     border-radius: calc(10 * var(--px));
 }
 
@@ -901,7 +901,7 @@
     padding: calc(3 * var(--px)) calc(10 * var(--px));
 
     border-radius: 999px;
-    background-color: #FAF2CF;
+    background-color: var(--bg-yellow-chip);
 
     font-size: max(calc(13 * var(--px)), 12px);
     color: #93611F; /* 노란 칩 위에서도 읽히게 (대비 4.7:1) */
@@ -924,7 +924,7 @@
     height: calc(18 * var(--px));
 
     border-radius: 50%;
-    background-color: #FFCE01; /* 안 고른 반: 시그니처 노란색 */
+    background-color: var(--color-primary); /* 안 고른 반: 시그니처 노란색 */
     box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3px #E5DDCB;
     cursor: pointer;
     transform: translateY(-50%);
@@ -936,7 +936,7 @@
 }
 
 .teacher-class-card .room-color:has(input:focus-visible) {
-    outline: 2px solid #FFCE01;
+    outline: 2px solid var(--color-primary);
     outline-offset: 3px;
 }
 
@@ -966,11 +966,11 @@
     width: calc(10 * var(--px));
     height: calc(10 * var(--px));
 
-    background-color: #EFB93E;
+    background-color: var(--color-primary-deep);
 }
 
 .teacher-main .day.selected .day-bar-dot {
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 }
 
 .teacher-main .day-bar {
