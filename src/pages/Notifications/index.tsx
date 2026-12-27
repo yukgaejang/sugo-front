@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
 import { useApi } from "../../hooks/useApi";
@@ -19,6 +19,7 @@ import { categoryOf, dayLabel, formatTime, linkOf, splitMessage } from "./notifi
 import "./notifications.css";
 
 type Filter = "전체" | "안 읽음";
+type Tab = Filter | "디스코드"; // 칩: 알림 목록 거르기 2개 + 디스코드 알림 설정
 
 // 알림 페이지 (학생 /student/notifications, 선생님 /teacher/notifications)
 // - 위 칩으로 전체 / 안 읽음 거르기 (안 읽음은 서버의 unreadOnly로 받음), 날짜(오늘 / 어제 / M월 D일)별로 묶어서 최신순
@@ -29,6 +30,9 @@ function Notifications() {
   const role = getUser()?.role ?? null;
   const homePath = homePathFor(role);
   const [filter, setFilter] = useState<Filter>("전체");
+  // "디스코드" 칩: 목록 대신 디스코드 알림 설정 (디스코드에서 ?discord=결과로 돌아왔으면 처음부터 이 칩)
+  const { search } = useLocation();
+  const [showDiscord, setShowDiscord] = useState(() => new URLSearchParams(search).has("discord"));
   // 칩을 바꾸면 reload()로 다시 받음 (이전 목록은 받는 동안 그대로 두고, data.filter로 어느 칩 목록인지 구분)
   const { data, error, reload, setData } = useApi(async () => {
     const [list, unreadCount] = await Promise.all([getNotifications(undefined, filter === "안 읽음"), getUnreadCount()]);
@@ -50,15 +54,21 @@ function Notifications() {
   const switching = data.filter !== filter; // 다른 칩 목록을 받는 중
 
   // 칩: 전체 / 안 읽음 (전체 개수는 다 불러왔을 때만 앎)
-  const chips: { key: Filter; count: number | null }[] = [
+  const chips: { key: Tab; count: number | null }[] = [
     { key: "전체", count: data.filter === "전체" && !hasMore ? items.length : null },
     { key: "안 읽음", count: unread },
+    { key: "디스코드", count: null },
   ];
 
   const shown = items;
 
-  const pickFilter = (next: Filter) => {
-    if (next === filter) return;
+  const pickFilter = (next: Tab) => {
+    if (next === "디스코드") {
+      setShowDiscord(true);
+      return;
+    }
+    setShowDiscord(false);
+    if (next === filter) return; // 디스코드 칩에서 원래 목록으로 돌아올 때는 다시 받지 않음
     setFilter(next);
     reload();
   };
@@ -153,8 +163,6 @@ function Notifications() {
           </button>
         </div>
 
-        <DiscordSettings />
-
         {actionError && (
           <p className="noti-error" role="alert">
             {actionError}
@@ -168,10 +176,18 @@ function Notifications() {
                 key={c.key}
                 type="button"
                 role="tab"
-                aria-selected={filter === c.key}
-                className={`noti-chip${filter === c.key ? " active" : ""}`}
+                aria-selected={(showDiscord ? "디스코드" : filter) === c.key}
+                className={`noti-chip${(showDiscord ? "디스코드" : filter) === c.key ? " active" : ""}${c.key === "디스코드" ? " discord" : ""}`}
                 onClick={() => pickFilter(c.key)}
               >
+                {c.key === "디스코드" && (
+                  <svg className="noti-chip-discord" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="currentColor"
+                      d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.7 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.3-.7-8-3-11.4ZM8.6 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.8 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"
+                    />
+                  </svg>
+                )}
                 {c.key}
                 {c.count !== null && (
                   <span className={`noti-chip-count${c.key === "안 읽음" && c.count > 0 ? " unread" : ""}`}>{c.count}</span>
@@ -181,7 +197,9 @@ function Notifications() {
           </div>
 
           <div className="noti-list">
-            {switching ? (
+            {showDiscord ? (
+              <DiscordSettings />
+            ) : switching ? (
               <p className="noti-empty" role="status">
                 불러오는 중...
               </p>
@@ -234,7 +252,7 @@ function Notifications() {
                 </div>
               ))
             )}
-            {hasMore && !switching && (
+            {hasMore && !switching && !showDiscord && (
               <button type="button" className="noti-more" onClick={loadMore} disabled={loadingMore}>
                 {loadingMore ? "불러오는 중..." : "이전 알림 더 보기"}
               </button>
