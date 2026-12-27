@@ -847,7 +847,7 @@ html[data-theme="dark"] .discord-head h2 {
   color: var(--text-dark);
 }
 html[data-theme="dark"] .discord-logo {
-  background-color: var(--color-discord);
+  background-color: #D2D2D6;
   color: var(--text-white);
 }
 html[data-theme="dark"] .discord-badge {

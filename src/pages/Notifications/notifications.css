@@ -482,7 +482,7 @@
     height: 28px;
 
     border-radius: 8px;
-    background-color: var(--color-discord);
+    background-color: #222222; /* 검정 바탕 + 흰 얼굴 (다크모드는 dark.css에서 반대로) */
     color: var(--text-white);
 }
 
