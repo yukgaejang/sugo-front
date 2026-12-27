@@ -60,6 +60,13 @@ function RoomColorPicker({ color, onChange, label }: Props) {
     setPos(place(!board));
   };
 
+  // 열면 고른 색(없으면 첫 색)으로 포커스 → 키보드로 바로 고를 수 있음 (창이 body 끝에 붙어 있어서)
+  useEffect(() => {
+    if (!open) return;
+    const panel = panelRef.current;
+    (panel?.querySelector<HTMLElement>(".color-swatch.selected") ?? panel?.querySelector<HTMLElement>(".color-swatch"))?.focus();
+  }, [open]);
+
   // 창 밖을 누르거나 Esc면 닫기, 스크롤 / 화면 크기가 바뀌면 동그라미를 따라감
   useEffect(() => {
     if (!open) return;
