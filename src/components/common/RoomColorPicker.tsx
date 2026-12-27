@@ -40,16 +40,16 @@ function RoomColorPicker({ color, onChange, label }: Props) {
 
   // 동그라미 바로 아래에 띄움 (화면 끝에 닿으면 안쪽 / 위로)
   // - 카드가 내용을 잘라내도(overflow) 가려지지 않게 body에 붙이고 화면 기준 위치로 둠
-  const toggle = () => {
-    if (open) return close();
+  const place = (): CSSProperties => {
     const r = buttonRef.current!.getBoundingClientRect();
     const left = Math.max(GAP, Math.min(r.left, window.innerWidth - PANEL_WIDTH - GAP));
     const below = r.bottom + GAP;
     const top = below + PANEL_HEIGHT > window.innerHeight ? Math.max(GAP, r.top - PANEL_HEIGHT - GAP) : below;
-    setPos({ left, top });
+    return { left, top };
   };
+  const toggle = () => (open ? close() : setPos(place()));
 
-  // 창 밖을 누르거나 Esc / 스크롤 / 화면 크기 바뀌면 닫기
+  // 창 밖을 누르거나 Esc면 닫기, 스크롤 / 화면 크기가 바뀌면 동그라미를 따라감
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
@@ -61,7 +61,7 @@ function RoomColorPicker({ color, onChange, label }: Props) {
       setPos(null);
       buttonRef.current?.focus();
     };
-    const onMove = () => setPos(null);
+    const onMove = () => setPos(place());
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onMove, true);
