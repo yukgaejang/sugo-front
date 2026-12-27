@@ -2066,6 +2066,50 @@ html[data-theme="dark"] .bottom-menu a {
   color: #C8C8CC;
 }
 
+/* styles/colors.css */
+html[data-theme="dark"] {
+  --color-primary: #D8B523;
+  --color-primary-hover: #CEA722;
+  --color-primary-deep: #D5AD52;
+  --color-primary-soft: #D7C684;
+  --color-danger: #BB4B4B;
+  --bg-page: #111113;
+  --bg-card: #1C1C1E;
+  --bg-yellow-soft: #211E14;
+  --bg-yellow-light: #2F2A19;
+  --bg-yellow-pale: #37321E;
+  --bg-yellow-chip: #332E1B;
+  --bg-beige: #363123;
+  --border-main: #36363A;
+  --border-light: #36363B;
+  --border-beige: #3B3B40;
+  --border-dark: #3F3F44;
+  --text-black: #F4F4F5;
+  --text-darker: #DEDEE1;
+  --text-dark: #D4D4D7;
+  --text-main: #C8C8CC;
+  --text-gray: #BEBEC3;
+  --text-brown-dark: #DCDCDF;
+  --text-sub-dark: #B7B7BD;
+  --text-sub-brown: #A6A6AD;
+  --text-sub: #A1A1A8;
+  --text-sub-gray: #9E9EA6;
+  --text-sub-warm: #9C9CA4;
+  --text-muted-warm: #95959D;
+  --text-muted: #92929A;
+  --text-beige: #8C8C95;
+  --text-beige-light: #888892;
+  --text-faint: #7B7B85;
+  --text-gold-light: #898992;
+  --text-gold-alt: #B59D5A;
+  --text-gold: #B89F67;
+  --text-olive: #8F8049;
+  --text-yellow-dark: #C8C8CC;
+  --text-orange: #C29763;
+  --text-success: #AFAFB6;
+  --text-white: #FFFFFF;
+}
+
 /* styles/common.css */
 html[data-theme="dark"] .student-page {
   background-color: #111113;
