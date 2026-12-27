@@ -625,3 +625,20 @@
 .discord-switch.on .discord-switch-knob {
     transform: translateX(20px);
 }
+
+.discord-note {
+    margin: 12px 0 0;
+    padding-top: 10px;
+
+    border-top: 1px solid var(--border-light);
+
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.discord-note a {
+    font-weight: 700;
+    white-space: nowrap; /* 좁은 화면에서 "서버 참가하기"가 중간에 끊기지 않게 */
+    color: var(--color-discord);
+}

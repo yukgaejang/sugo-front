@@ -896,6 +896,13 @@ html[data-theme="dark"] .discord-switch:focus-visible {
 html[data-theme="dark"] .discord-switch-knob {
   background-color: var(--bg-card);
 }
+html[data-theme="dark"] .discord-note {
+  border-top-color: var(--border-light);
+  color: var(--text-muted);
+}
+html[data-theme="dark"] .discord-note a {
+  color: var(--color-discord);
+}
 
 /* pages/Reset_password/reset.css */
 html[data-theme="dark"] .reset-box .login-button {
