@@ -928,7 +928,7 @@ html[data-theme="dark"] .discord-button:hover:not(:disabled) {
 html[data-theme="dark"] .discord-button.primary {
   border-color: var(--color-primary);
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .discord-button.primary:hover:not(:disabled) {
   border-color: var(--color-primary-hover);
