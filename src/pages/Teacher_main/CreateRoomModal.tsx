@@ -3,7 +3,6 @@ import { createRoom, type TeacherRoom } from "../../api/teacher";
 import { classLabel } from "../../utils/roomName";
 import { useModal } from "../../hooks/useModal";
 import { getErrorMessage } from "../../utils/error";
-import { ApiError } from "../../api/client";
 import arrowLeftIcon from "../../assets/arrow-left.svg";
 import copyDoneIcon from "../../assets/copy-done.svg";
 import "../../components/common/roomModal.css";
@@ -14,7 +13,7 @@ const CLASSES = [1, 2, 3, 4];
 // 반은 여러 개 고를 수 있음: 하나면 그 반 방, 두 개 이상이면 같이 듣는 과목 → 방 하나 ("2학년 1·2반 역사")
 // (반마다 따로 만들고 싶으면 한 반씩 만들면 됨)
 
-// 같은 반·과목 방이 이미 있으면 (내 목록에서 미리 확인 + 서버가 409로 거절해도 같은 문구)
+// 같은 반·과목 방이 이미 있으면 (내 목록에서 미리 확인, 서버 중복 확인은 백엔드 작업 후에 연결)
 const DUPLICATE_MESSAGE = "이미 같은 반·과목의 방이 있어요";
 
 type Props = {
@@ -53,9 +52,7 @@ function CreateRoomModal({ existingTitles, onCreated, onClose }: Props) {
       setCreated(res.data);
       onCreated(res.data);
     } catch (err) {
-      // 409: 다른 탭에서 방금 만들었거나 목록에 없던 같은 방 (서버 문구가 없으면 같은 안내)
-      if (err instanceof ApiError && err.status === 409) setError(err.message && !err.message.startsWith("요청 실패") ? err.message : DUPLICATE_MESSAGE);
-      else setError(getErrorMessage(err, "방을 만들지 못했습니다"));
+      setError(getErrorMessage(err, "방을 만들지 못했습니다"));
     } finally {
       setLoading(false);
     }
