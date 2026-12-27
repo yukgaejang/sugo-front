@@ -281,6 +281,43 @@ html[data-theme="dark"] .qna-delete:hover {
   color: var(--color-danger);
 }
 
+/* components/common/roomColorPicker.css */
+html[data-theme="dark"] .room-color:focus-visible {
+  outline-color: var(--color-primary);
+}
+html[data-theme="dark"] .color-picker {
+  border-color: var(--border-main);
+  background-color: var(--bg-card);
+}
+html[data-theme="dark"] .color-picker-title {
+  color: var(--text-dark);
+}
+html[data-theme="dark"] .color-swatch.default {
+  background-color: var(--color-primary);
+}
+html[data-theme="dark"] .color-swatch:focus-visible {
+  outline-color: var(--text-dark);
+}
+html[data-theme="dark"] .color-swatch.selected::after {
+  background-color: var(--text-white);
+}
+html[data-theme="dark"] .color-picker-custom {
+  border-color: var(--border-main);
+  color: var(--text-main);
+}
+html[data-theme="dark"] .color-picker-custom:hover {
+  background-color: var(--bg-yellow-soft);
+}
+html[data-theme="dark"] .color-picker-custom.selected {
+  border-color: var(--text-dark);
+}
+html[data-theme="dark"] .color-picker-custom:has(input:focus-visible) {
+  outline-color: var(--color-primary);
+}
+html[data-theme="dark"] .color-picker-custom-dot {
+  background: conic-gradient(#CE625C, #DB9A56, #D8B523, #5DA880, #5CB4CA, #5E8FDD, #9287E4, #DB89A8, #CE625C);
+}
+
 /* components/common/roomModal.css */
 html[data-theme="dark"] .modal-overlay.room-modal-overlay {
   background-color: rgba(207, 207, 211, 0.4);
@@ -1044,9 +1081,6 @@ html[data-theme="dark"] .student-home .room-item:hover {
 html[data-theme="dark"] .student-home .room-color {
   background-color: var(--color-primary);
 }
-html[data-theme="dark"] .student-home .room-color:has(input:focus-visible) {
-  outline-color: var(--color-primary);
-}
 html[data-theme="dark"] .student-home .room-subject {
   color: var(--text-main);
 }
@@ -1789,9 +1823,6 @@ html[data-theme="dark"] .teacher-class-card .room-rows .class-open-count.none {
 }
 html[data-theme="dark"] .teacher-class-card .room-color {
   background-color: var(--color-primary);
-}
-html[data-theme="dark"] .teacher-class-card .room-color:has(input:focus-visible) {
-  outline-color: var(--color-primary);
 }
 html[data-theme="dark"] .teacher-main .day-bar-dot {
   background-color: var(--color-primary-deep);
