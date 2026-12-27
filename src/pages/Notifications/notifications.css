@@ -441,3 +441,68 @@
         opacity: 1;
     }
 }
+
+
+/* =========================
+   디스코드 알림 카드 (DiscordSettings): 알림 목록 위
+========================= */
+
+.discord-card {
+    margin: 0 0 16px;
+    padding: 16px 18px;
+
+    border: 1px solid var(--border-main);
+    border-radius: 16px;
+
+    background-color: var(--bg-card);
+}
+
+.discord-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 10px;
+}
+
+.discord-head h2 {
+    margin: 0;
+
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.discord-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+
+    border-radius: 8px;
+    background-color: var(--color-discord);
+    color: var(--text-white);
+}
+
+.discord-logo svg {
+    width: 18px;
+    height: 18px;
+}
+
+.discord-badge {
+    padding: 2px 8px;
+
+    border-radius: 999px;
+    background-color: var(--bg-beige);
+
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sub-dark);
+}
+
+.discord-badge.linked {
+    background-color: var(--bg-yellow-chip);
+    color: var(--text-yellow-dark);
+}

@@ -839,6 +839,25 @@ html[data-theme="dark"] .noti-more {
 html[data-theme="dark"] .noti-more:disabled {
   color: #878790;
 }
+html[data-theme="dark"] .discord-card {
+  border-color: var(--border-main);
+  background-color: var(--bg-card);
+}
+html[data-theme="dark"] .discord-head h2 {
+  color: var(--text-dark);
+}
+html[data-theme="dark"] .discord-logo {
+  background-color: var(--color-discord);
+  color: var(--text-white);
+}
+html[data-theme="dark"] .discord-badge {
+  background-color: var(--bg-beige);
+  color: var(--text-sub-dark);
+}
+html[data-theme="dark"] .discord-badge.linked {
+  background-color: var(--bg-yellow-chip);
+  color: var(--text-yellow-dark);
+}
 
 /* pages/Reset_password/reset.css */
 html[data-theme="dark"] .reset-box .login-button {
