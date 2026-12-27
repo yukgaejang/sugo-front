@@ -85,6 +85,23 @@ const mapColor = (token, kind, disabled) => {
   return chroma >= 0.08 ? hex(toRgb([h, Math.min(0.3, chroma * 2.5), nl]), a) : hex(toRgb([...NEUTRAL, nl]), a);
 };
 
+// 노란 배경(노란 버튼, 고른 날짜 등) 위 글씨: 어두운 화면에서는 흰 / 밝은 글씨 대신 검정 (노랑 + 흰 글씨는 눈이 아픔)
+// ※ 노란 배경과 글씨 색(color)이 "같은 규칙"에 있어야 바뀜
+//   (.chip.active { background: 노랑 }처럼 배경만 따로 쓰고 글씨는 다른 규칙에 두면 걸리지 않음 → 같은 규칙에 color도 같이 쓸 것)
+const ON_YELLOW = "#111113";
+// colors.css의 변수 값 (var(--color-primary)가 노란색인지 알려고)
+const TOKENS = Object.fromEntries(
+  [...readFileSync(join(SRC, "styles", "colors.css"), "utf8").matchAll(/(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{3,8})/g)].map((m) => [m[1], m[2]]),
+);
+// 진한 노랑인지: 노랑 색상(38~58도) + 채도 높음 + 너무 밝거나 어둡지 않음 (연노랑 배경은 다크모드에서 어두워지니 빼고)
+const isYellow = (token) => {
+  const t = isColorVar(token) ? TOKENS[token.slice(4, -1)] : token;
+  if (!t) return false;
+  const [r, g, b, a] = parse(t);
+  const [h, s, l] = toHsl([r, g, b]);
+  return a === 1 && h >= 38 && h <= 58 && s >= 0.45 && l >= 0.35 && l <= 0.75;
+};
+
 // ---------- CSS 읽기 (중괄호만 따라가는 단순한 방식, @media 같은 감싸는 규칙은 그대로 유지) ----------
 
 const files = [];
@@ -149,6 +166,8 @@ const convert = (css) => {
       const end = css.indexOf("}", i), body = css.slice(i, end);
       i = end + 1;
       const decls = [];
+      const bgMatch = body.match(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/);
+      const yellowBg = !!bgMatch && !/gradient|url\(/.test(bgMatch[1]) && (bgMatch[1].match(COLOR_TOKEN) || []).some(isYellow);
       for (const d of body.split(";")) {
         const m = d.match(/^\s*([\w-]+)\s*:\s*([\s\S]+?)\s*$/);
         if (!m) continue;
@@ -161,6 +180,10 @@ const convert = (css) => {
           : prop === "color" || prop === "caret-color" ? "text" : /^(border|outline)/.test(prop) ? "border" : "bg";
         const mapped = (v) => v.replace(COLOR_TOKEN, (t) => (isColorVar(t) ? t : mapColor(t, kind, /disabled/.test(head))));
         const colors = value.match(COLOR_TOKEN);
+        if (prop === "color" && yellowBg && !/disabled/.test(head)) {
+          decls.push(`color: ${ON_YELLOW}`);
+          continue;
+        }
         // border / outline / text-decoration 줄임 속성은 색만 바꿈 (굵기 / 모양은 원래 규칙을 따르게)
         if (/^(border(-(top|right|bottom|left))?|outline|text-decoration)$/.test(prop) && colors.length === 1) {
           decls.push(`${prop}-color: ${mapped(colors[0])}`);

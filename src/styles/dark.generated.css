@@ -29,7 +29,7 @@ html[data-theme="dark"] .day.today {
 html[data-theme="dark"] .day.selected,
 html[data-theme="dark"] .day.selected:hover {
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .day-dot {
   background-color: var(--color-primary);
@@ -257,7 +257,7 @@ html[data-theme="dark"] .qna-form input:focus {
 }
 html[data-theme="dark"] .qna-form button {
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .qna-form button:hover {
   background-color: var(--color-primary-hover);
@@ -373,7 +373,7 @@ html[data-theme="dark"] .create-modal .grade-option {
 html[data-theme="dark"] .create-modal .grade-option.selected {
   border-color: var(--color-primary);
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .create-modal .modal-underline-input {
   border-bottom-color: #4E4E55;
@@ -492,7 +492,7 @@ html[data-theme="dark"] .form-content textarea:focus {
 }
 html[data-theme="dark"] .form-submit {
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .form-submit:hover {
   background-color: var(--color-primary-hover);
@@ -575,7 +575,7 @@ html[data-theme="dark"] .due-day.selected,
 html[data-theme="dark"] .due-day.selected:hover {
   border-color: var(--color-primary);
   background-color: var(--color-primary);
-  color: var(--text-main);
+  color: #111113;
 }
 html[data-theme="dark"] .due-day:disabled {
   color: #707079;
@@ -603,11 +603,11 @@ html[data-theme="dark"] .time-col button:disabled {
 }
 html[data-theme="dark"] .time-col button.selected {
   background-color: var(--color-primary);
-  color: var(--text-main);
+  color: #111113;
 }
 html[data-theme="dark"] .due-done {
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .due-done:hover:not(:disabled) {
   background-color: var(--color-primary-hover);
@@ -928,7 +928,7 @@ html[data-theme="dark"] .discord-button:hover:not(:disabled) {
 html[data-theme="dark"] .discord-button.primary {
   border-color: var(--color-primary);
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .discord-button.primary:hover:not(:disabled) {
   border-color: var(--color-primary-hover);
@@ -967,7 +967,7 @@ html[data-theme="dark"] .discord-toast.error {
 /* pages/Reset_password/reset.css */
 html[data-theme="dark"] .reset-box .login-button {
   background-color: var(--color-primary);
-  color: white;
+  color: #111113;
 }
 html[data-theme="dark"] .reset-box .login-button:hover {
   background-color: var(--color-primary-hover);
@@ -980,7 +980,7 @@ html[data-theme="dark"] .reset-box .login-button:disabled:hover {
 /* pages/Sign_up/signup.css */
 html[data-theme="dark"] .side-button {
   background-color: var(--color-primary);
-  color: white;
+  color: #111113;
 }
 html[data-theme="dark"] .side-button:hover {
   background-color: var(--color-primary-hover);
@@ -1027,11 +1027,11 @@ html[data-theme="dark"] .role-button {
 }
 html[data-theme="dark"] .role-button.selected {
   background-color: var(--color-primary);
-  color: white;
+  color: #111113;
 }
 html[data-theme="dark"] .signup-box.step-account .login-button {
   background-color: var(--color-primary);
-  color: white;
+  color: #111113;
 }
 html[data-theme="dark"] .signup-box.step-account .login-button:hover {
   background-color: var(--color-primary-hover);
@@ -1064,7 +1064,7 @@ html[data-theme="dark"] .policy-heading {
 }
 html[data-theme="dark"] .policy-num {
   background-color: var(--color-primary);
-  color: var(--text-darker);
+  color: #111113;
 }
 html[data-theme="dark"] .policy-list li {
   color: #C9C9CD;
@@ -1081,7 +1081,7 @@ html[data-theme="dark"] .policy-footer {
 }
 html[data-theme="dark"] .policy-confirm {
   background-color: var(--color-primary);
-  color: var(--text-darker);
+  color: #111113;
 }
 html[data-theme="dark"] .policy-confirm:hover {
   background-color: var(--color-primary-hover);
@@ -1113,7 +1113,7 @@ html[data-theme="dark"] .student-home .day.today {
 html[data-theme="dark"] .student-home .day.selected,
 html[data-theme="dark"] .student-home .day.selected:hover {
   background-color: var(--color-primary);
-  color: #D5D5D9;
+  color: #111113;
 }
 html[data-theme="dark"] .student-home .day-dot {
   background-color: var(--color-primary-deep);
@@ -1205,7 +1205,7 @@ html[data-theme="dark"] .todo-form input:focus {
 }
 html[data-theme="dark"] .todo-add {
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .todo-add:hover {
   background-color: var(--color-primary-hover);
@@ -1300,7 +1300,7 @@ html[data-theme="dark"] .qna-ask-input:focus {
 }
 html[data-theme="dark"] .similar-check {
   background-color: #DCC25E;
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .similar-check:hover:not(:disabled) {
   background-color: #D0B447;
@@ -1357,7 +1357,7 @@ html[data-theme="dark"] .ai-ask-button:hover:not(:disabled) {
 }
 html[data-theme="dark"] .qna-ask-submit {
   background-color: var(--color-primary);
-  color: var(--text-main);
+  color: #111113;
 }
 html[data-theme="dark"] .qna-ask-submit:hover:not(:disabled) {
   background-color: #CEAC22;
@@ -1468,7 +1468,7 @@ html[data-theme="dark"] .my-question-button:focus-visible {
 html[data-theme="dark"] .my-question-button.primary {
   border-color: var(--color-primary);
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .my-question-button.danger {
   border-color: #39393D;
@@ -1597,7 +1597,7 @@ html[data-theme="dark"] .file-row-remove:hover {
 }
 html[data-theme="dark"] .submit-button {
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .submit-button:hover {
   background-color: var(--color-primary-hover);
@@ -1771,7 +1771,7 @@ html[data-theme="dark"] .teacher-main .day.today {
 html[data-theme="dark"] .teacher-main .day.selected,
 html[data-theme="dark"] .teacher-main .day.selected:hover {
   background-color: var(--color-primary);
-  color: #D5D5D9;
+  color: #111113;
 }
 html[data-theme="dark"] .teacher-main .day-dot {
   background-color: var(--color-primary-deep);
@@ -1806,7 +1806,7 @@ html[data-theme="dark"] .grading-queue-empty p {
 }
 html[data-theme="dark"] .small-yellow-button {
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .small-yellow-button:hover {
   background-color: var(--color-primary-hover);
@@ -1847,7 +1847,7 @@ html[data-theme="dark"] .grade-option:hover {
 html[data-theme="dark"] .grade-option.selected {
   border-color: var(--color-primary);
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .modal-underline-input {
   border-bottom-color: var(--border-dark);
@@ -1938,14 +1938,14 @@ html[data-theme="dark"] .copied-text {
 }
 html[data-theme="dark"] .register-button {
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .register-button:hover {
   background-color: var(--color-primary-hover);
 }
 html[data-theme="dark"] .yellow-button {
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .yellow-button:hover {
   background-color: var(--color-primary-hover);
@@ -1970,7 +1970,7 @@ html[data-theme="dark"] .filter-chip {
 }
 html[data-theme="dark"] .filter-chip.selected {
   background-color: var(--color-primary);
-  color: var(--text-dark);
+  color: #111113;
 }
 html[data-theme="dark"] .manage-item {
   border-color: var(--border-light);
@@ -2018,7 +2018,7 @@ html[data-theme="dark"] .teacher-room .filter-chip {
 }
 html[data-theme="dark"] .teacher-room .filter-chip.selected {
   background-color: #E5CC61;
-  color: #7E4F38;
+  color: #111113;
 }
 html[data-theme="dark"] .teacher-room .manage-item {
   border-color: var(--border-main);
@@ -2172,7 +2172,7 @@ html[data-theme="dark"] .error-message {
 }
 html[data-theme="dark"] .login-button {
   background-color: var(--color-primary);
-  color: white;
+  color: #111113;
 }
 html[data-theme="dark"] .login-button:hover {
   background-color: var(--color-primary-hover);
@@ -2320,7 +2320,7 @@ html[data-theme="dark"] .code-message.error {
 }
 html[data-theme="dark"] .join-button {
   background-color: var(--color-primary);
-  color: var(--text-white);
+  color: #111113;
 }
 html[data-theme="dark"] .join-button:hover {
   background-color: var(--color-primary-hover);
