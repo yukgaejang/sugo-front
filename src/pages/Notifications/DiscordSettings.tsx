@@ -27,7 +27,9 @@ const TOAST_MS = 4000;
 const discordError = (e: unknown, fallback: string) => {
   if (e instanceof ApiError) {
     if (e.status === 400) return "먼저 디스코드를 연결해 주세요";
-    if (e.status === 424) return e.message || "디스코드로 알림을 보내지 못했어요";
+    // 서버 설정 없음 / DM 실패 (연결 시작 / 테스트 알림 둘 다 424를 줌) → 서버 문구, 없으면 각자 기본 문구
+    // (서버 문구가 비면 client.ts가 "요청 실패 (424)"를 넣어서 그것도 기본 문구로)
+    if (e.status === 424) return e.message && !e.message.startsWith("요청 실패") ? e.message : fallback;
     if (e.status === 429) return "테스트 알림은 1분에 3번까지 보낼 수 있어요. 잠시 후 다시 시도해 주세요";
   }
   return getErrorMessage(e, fallback);
