@@ -676,13 +676,13 @@
     background-color: var(--bg-yellow-soft);
 }
 
-/* 한 화면 맞춤에서도 오른쪽 칸(Q&A + 학생 목록)은 화면 높이에 맞추지 않고 내용만큼 길게
-   → 학생 목록이 아래로 길게 보이고, 넘치면 페이지를 내려서 봄 (왼쪽 수행평가 관리 카드는 그대로 화면에 맞춤) */
+/* 한 화면 맞춤: 오른쪽 칸(Q&A + 학생 목록)도 왼쪽 수행평가 관리 카드와 같은 높이에서 끝남
+   - Q&A 카드는 내용만큼 (질문이 많으면 Q&A 안에서 스크롤)
+   - 학생 목록 카드가 남는 높이를 채우고, 학생이 많으면 카드 안에서 스크롤 */
 @media (min-width: 961px) and (min-height: 560px) {
+    /* 수행평가 관리 카드의 최대 높이(740)와 같게 → 넓은 화면에서도 두 칸 아래 끝이 맞음 */
     .teacher-room.fit-screen .room-column + .room-column {
-        align-self: start;
-
-        padding-bottom: calc(var(--page-bottom) * var(--px)); /* 내려봤을 때 아래 여백 */
+        max-height: calc(740 * var(--px));
     }
 
     .teacher-room.fit-screen .room-column + .room-column .qna-card {
@@ -694,6 +694,17 @@
     }
 
     .teacher-room.fit-screen .student-list-card {
-        flex: none;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0;
+
+        min-height: calc(220 * var(--px));
+    }
+
+    .teacher-room.fit-screen .student-list {
+        flex: 1 1 auto;
+
+        min-height: 0;
+        max-height: none;
     }
 }
