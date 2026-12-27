@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { HexColorInput, HexColorPicker } from "react-colorful";
 import { DEFAULT_ROOM_COLOR, isDefaultColor } from "../../utils/roomColor";
 import "./roomColorPicker.css";
 
 // 방 색 동그라미 + 누르면 뜨는 색 고르기 창 (학생 메인 / 선생님 메인 방 목록)
-// - 브라우저 기본 색 창은 꾸밀 수 없어서 직접 만듦: 우리 색 몇 개 + 직접 고르기
+// - 브라우저 기본 색 창은 꾸밀 수 없어서 직접 만듦: 우리 색 몇 개 + 직접 고르기(색 판, react-colorful)
 // - 기본(노랑)을 고르면 그 방 색을 지워서 기본 상태로 (useRoomColors)
 
 // 고를 수 있는 색 (기본 노랑이 맨 앞, 달력 막대에 써도 글씨가 잘 보이는 색)
@@ -23,6 +24,7 @@ const PALETTE = [
 
 const PANEL_WIDTH = 220;
 const PANEL_HEIGHT = 176;
+const BOARD_HEIGHT = 196; // 직접 고르기 색 판을 펼치면 늘어나는 높이
 const GAP = 8;
 
 type Props = {
@@ -35,33 +37,42 @@ function RoomColorPicker({ color, onChange, label }: Props) {
   const [pos, setPos] = useState<CSSProperties | null>(null); // 열려 있으면 창 위치
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const [board, setBoard] = useState(false); // 직접 고르기 색 판을 펼쳤는지
   const open = pos !== null;
-  const close = () => setPos(null);
+  const close = () => {
+    setPos(null);
+    setBoard(false);
+  };
 
   // 동그라미 바로 아래에 띄움 (화면 끝에 닿으면 안쪽 / 위로)
   // - 카드가 내용을 잘라내도(overflow) 가려지지 않게 body에 붙이고 화면 기준 위치로 둠
-  const place = (): CSSProperties => {
+  const place = (withBoard: boolean): CSSProperties => {
     const r = buttonRef.current!.getBoundingClientRect();
+    const height = PANEL_HEIGHT + (withBoard ? BOARD_HEIGHT : 0);
     const left = Math.max(GAP, Math.min(r.left, window.innerWidth - PANEL_WIDTH - GAP));
     const below = r.bottom + GAP;
-    const top = below + PANEL_HEIGHT > window.innerHeight ? Math.max(GAP, r.top - PANEL_HEIGHT - GAP) : below;
+    const top = below + height > window.innerHeight ? Math.max(GAP, r.top - height - GAP) : below;
     return { left, top };
   };
-  const toggle = () => (open ? close() : setPos(place()));
+  const toggle = () => (open ? close() : setPos(place(false)));
+  const toggleBoard = () => {
+    setBoard(!board);
+    setPos(place(!board));
+  };
 
   // 창 밖을 누르거나 Esc면 닫기, 스크롤 / 화면 크기가 바뀌면 동그라미를 따라감
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
-      if (!panelRef.current?.contains(t) && !buttonRef.current?.contains(t)) setPos(null);
+      if (!panelRef.current?.contains(t) && !buttonRef.current?.contains(t)) close();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      setPos(null);
+      close();
       buttonRef.current?.focus();
     };
-    const onMove = () => setPos(place());
+    const onMove = () => setPos(place(board));
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onMove, true);
@@ -72,7 +83,7 @@ function RoomColorPicker({ color, onChange, label }: Props) {
       window.removeEventListener("scroll", onMove, true);
       window.removeEventListener("resize", onMove);
     };
-  }, [open]);
+  }, [open, board]);
 
   const current = (color ?? DEFAULT_ROOM_COLOR).toUpperCase();
   const isCustom = !PALETTE.some((p) => p.value === current);
@@ -120,12 +131,32 @@ function RoomColorPicker({ color, onChange, label }: Props) {
               })}
             </div>
 
-            {/* 목록에 없는 색은 브라우저 색 창으로 (고르는 동안 바로 바뀜) */}
-            <label className={`color-picker-custom${isCustom ? " selected" : ""}`}>
+            {/* 목록에 없는 색: 누르면 아래에 색 판이 펼쳐짐 (끄는 동안 바로 바뀜) */}
+            <button
+              type="button"
+              className={`color-picker-custom${isCustom ? " selected" : ""}${board ? " open" : ""}`}
+              aria-expanded={board}
+              onClick={toggleBoard}
+            >
               <span className="color-picker-custom-dot" style={isCustom ? { background: current } : undefined} />
               직접 고르기
-              <input type="color" value={current.toLowerCase()} onChange={(e) => onChange(e.target.value)} />
-            </label>
+              <span className="color-picker-custom-arrow" aria-hidden="true" />
+            </button>
+
+            {board && (
+              <div className="color-picker-board">
+                <HexColorPicker color={current} onChange={(c) => onChange(c.toUpperCase())} />
+                <div className="color-picker-hex">
+                  <span className="color-picker-hex-dot" style={{ background: current }} />
+                  <HexColorInput
+                    color={current}
+                    onChange={(c) => onChange(c.toUpperCase())}
+                    prefixed
+                    aria-label="색 코드"
+                  />
+                </div>
+              </div>
+            )}
           </div>,
           document.body
         )}

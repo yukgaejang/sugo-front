@@ -89,17 +89,19 @@
 }
 
 .color-picker-custom {
-    position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
 
+    width: 100%;
     margin-top: 12px;
     padding: 8px 10px;
 
     border: 1px solid var(--border-main);
     border-radius: 10px;
+    background: none;
 
+    font-family: inherit;
     color: var(--text-main);
     font-size: 13px;
     font-weight: 600;
@@ -114,7 +116,7 @@
     border-color: var(--text-dark);
 }
 
-.color-picker-custom:has(input:focus-visible) {
+.color-picker-custom:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
 }
@@ -128,16 +130,111 @@
     background: conic-gradient(#E5534B, #F59E42, #FFCE01, #4CAF7A, #4CC3E0, #4C8DF6, #8B7CF6, #EC7FA9, #E5534B);
 }
 
-/* 실제 색 입력칸은 줄 위에 투명하게 겹쳐 둠 */
-.color-picker-custom input {
-    position: absolute;
-    inset: 0;
+/* 오른쪽 꺾쇠 (펼치면 위로) */
+.color-picker-custom-arrow {
+    width: 7px;
+    height: 7px;
+    margin: -3px 2px 0 auto;
 
+    border-right: 2px solid var(--text-sub);
+    border-bottom: 2px solid var(--text-sub);
+    transform: rotate(45deg);
+    transition: transform 0.15s;
+}
+
+.color-picker-custom.open .color-picker-custom-arrow {
+    margin-top: 3px;
+    transform: rotate(-135deg);
+}
+
+/* =========================
+   직접 고르기 색 판 (react-colorful 꾸밈)
+========================= */
+
+.color-picker-board {
+    margin-top: 12px;
+}
+
+.color-picker-board .react-colorful {
     width: 100%;
-    height: 100%;
+    height: 140px;
+}
+
+/* 밝기 / 진하기 판 */
+.color-picker-board .react-colorful__saturation {
+    border-radius: 10px;
+    border-bottom: none;
+}
+
+/* 색상 막대: 판과 띄우고 둥글게 */
+.color-picker-board .react-colorful__hue {
+    flex: none;
+
+    height: 12px;
+    margin-top: 12px;
+
+    border-radius: 6px;
+}
+
+.color-picker-board .react-colorful__last-control {
+    border-radius: 6px;
+}
+
+/* 끄는 동그라미 */
+.color-picker-board .react-colorful__pointer {
+    width: 18px;
+    height: 18px;
+
+    border: 3px solid var(--text-white);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.color-picker-board .react-colorful__hue-pointer {
+    width: 16px;
+    height: 16px;
+}
+
+/* 색 코드 칸 (#RRGGBB) */
+.color-picker-hex {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 12px;
+    padding: 0 10px;
+
+    border: 1px solid var(--border-main);
+    border-radius: 10px;
+}
+
+.color-picker-hex:focus-within {
+    border-color: var(--color-primary);
+}
+
+.color-picker-hex-dot {
+    flex: none;
+
+    width: 18px;
+    height: 18px;
+
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.color-picker-hex input {
+    flex: 1 1 auto;
+
+    min-width: 0;
+    height: 34px;
     padding: 0;
 
-    border: 0;
-    opacity: 0;
-    cursor: pointer;
+    border: none;
+    outline: none;
+    background: none;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+    text-transform: uppercase;
 }
