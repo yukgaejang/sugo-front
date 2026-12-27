@@ -884,6 +884,18 @@ html[data-theme="dark"] .discord-button.primary:hover:not(:disabled) {
 html[data-theme="dark"] .discord-button.danger {
   color: var(--color-danger);
 }
+html[data-theme="dark"] .discord-switch {
+  background-color: var(--border-dark);
+}
+html[data-theme="dark"] .discord-switch.on {
+  background-color: var(--color-primary);
+}
+html[data-theme="dark"] .discord-switch:focus-visible {
+  outline-color: var(--color-primary);
+}
+html[data-theme="dark"] .discord-switch-knob {
+  background-color: var(--bg-card);
+}
 
 /* pages/Reset_password/reset.css */
 html[data-theme="dark"] .reset-box .login-button {
