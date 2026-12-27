@@ -14,6 +14,7 @@ import {
 import { getUser, homePathFor } from "../../utils/auth";
 import { getErrorMessage } from "../../utils/error";
 import CategoryIcon from "./CategoryIcon";
+import DiscordSettings from "./DiscordSettings";
 import { categoryOf, dayLabel, formatTime, linkOf, splitMessage } from "./notificationView";
 import "./notifications.css";
 
@@ -151,6 +152,8 @@ function Notifications() {
             모두 읽음
           </button>
         </div>
+
+        <DiscordSettings />
 
         {actionError && (
           <p className="noti-error" role="alert">
