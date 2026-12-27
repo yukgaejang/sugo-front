@@ -59,3 +59,12 @@ export const sendDiscordTest = async (): Promise<ApiResponse<null>> => {
   if (isMock()) return ok(null);
   return request<ApiResponse<null>>("POST", "/api/discord/test");
 };
+
+export const unlinkDiscord = async (): Promise<ApiResponse<null>> => {
+  if (isMock()) {
+    mock.linked = false;
+    mock.enabled = false;
+    return ok(null);
+  }
+  return request<ApiResponse<null>>("DELETE", "/api/discord/link");
+};
