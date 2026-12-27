@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Login from "./pages/login";
 import Signup from "./pages/Sign_up";
 import ResetPassword from "./pages/Reset_password";
@@ -15,9 +15,17 @@ import RequireRole from "./components/common/RequireRole";
 import { getUser, homePathFor } from "./utils/auth";
 
 // "/" 로 들어오면 로그인 상태에 맞는 첫 화면으로
+// - 디스코드 연결을 마치면 서버가 "/?discord=결과"로 돌려보냄 → 알림 페이지(디스코드 알림 카드)로 넘겨서 결과 안내
 function Home() {
   const user = getUser();
-  return <Navigate to={user ? homePathFor(user.role) : "/login"} replace />;
+  const { search } = useLocation();
+  if (!user) return <Navigate to="/login" replace />;
+  const discord = new URLSearchParams(search).get("discord");
+  const home = homePathFor(user.role);
+  if (discord !== null && home !== "/login") {
+    return <Navigate to={`${home}/notifications?discord=${encodeURIComponent(discord)}`} replace />;
+  }
+  return <Navigate to={home} replace />;
 }
 
 function App() {

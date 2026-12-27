@@ -839,6 +839,77 @@ html[data-theme="dark"] .noti-more {
 html[data-theme="dark"] .noti-more:disabled {
   color: #878790;
 }
+html[data-theme="dark"] .discord-card {
+  border-color: var(--border-main);
+  background-color: var(--bg-card);
+}
+html[data-theme="dark"] .discord-head h2 {
+  color: var(--text-dark);
+}
+html[data-theme="dark"] .discord-logo {
+  background-color: var(--color-discord);
+  color: var(--text-white);
+}
+html[data-theme="dark"] .discord-badge {
+  background-color: var(--bg-beige);
+  color: var(--text-sub-dark);
+}
+html[data-theme="dark"] .discord-badge.linked {
+  background-color: var(--bg-yellow-chip);
+  color: var(--text-yellow-dark);
+}
+html[data-theme="dark"] .discord-desc {
+  color: var(--text-sub-dark);
+}
+html[data-theme="dark"] .discord-desc-error {
+  color: var(--color-danger);
+}
+html[data-theme="dark"] .discord-button {
+  border-color: var(--border-dark);
+  background-color: var(--bg-card);
+  color: var(--text-main);
+}
+html[data-theme="dark"] .discord-button:hover:not(:disabled) {
+  background-color: var(--bg-yellow-soft);
+}
+html[data-theme="dark"] .discord-button.primary {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--text-white);
+}
+html[data-theme="dark"] .discord-button.primary:hover:not(:disabled) {
+  border-color: var(--color-primary-hover);
+  background-color: var(--color-primary-hover);
+}
+html[data-theme="dark"] .discord-button.danger {
+  color: var(--color-danger);
+}
+html[data-theme="dark"] .discord-switch {
+  background-color: var(--border-dark);
+}
+html[data-theme="dark"] .discord-switch.on {
+  background-color: var(--color-primary);
+}
+html[data-theme="dark"] .discord-switch:focus-visible {
+  outline-color: var(--color-primary);
+}
+html[data-theme="dark"] .discord-switch-knob {
+  background-color: var(--bg-card);
+}
+html[data-theme="dark"] .discord-note {
+  border-top-color: var(--border-light);
+  color: var(--text-muted);
+}
+html[data-theme="dark"] .discord-note a {
+  color: var(--color-discord);
+}
+html[data-theme="dark"] .discord-toast {
+  background-color: #CACACE;
+  color: var(--text-white);
+}
+html[data-theme="dark"] .discord-toast.error {
+  background-color: var(--color-danger);
+}
 
 /* pages/Reset_password/reset.css */
 html[data-theme="dark"] .reset-box .login-button {
@@ -2073,6 +2144,7 @@ html[data-theme="dark"] {
   --color-primary-deep: #D5AD52;
   --color-primary-soft: #D7C684;
   --color-danger: #BB4B4B;
+  --color-discord: #6872DB;
   --bg-page: #111113;
   --bg-card: #1C1C1E;
   --bg-yellow-soft: #211E14;
