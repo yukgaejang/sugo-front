@@ -54,3 +54,8 @@ export const updateDiscordSettings = async (enabled: boolean): Promise<ApiRespon
   }
   return request<ApiResponse<DiscordStatus>>("PATCH", "/api/discord/settings", { enabled });
 };
+
+export const sendDiscordTest = async (): Promise<ApiResponse<null>> => {
+  if (isMock()) return ok(null);
+  return request<ApiResponse<null>>("POST", "/api/discord/test");
+};
