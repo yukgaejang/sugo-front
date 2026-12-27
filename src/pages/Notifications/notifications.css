@@ -676,3 +676,15 @@
         transform: translate(-50%, 8px);
     }
 }
+
+@media (max-width: 600px) {
+    .discord-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .discord-row:has(.discord-switch) {
+        flex-direction: row;
+        align-items: center;
+    }
+}
