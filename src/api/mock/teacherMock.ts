@@ -1,5 +1,6 @@
 import type { ClassInfo } from "../student";
 import { loadRoomColors } from "../../utils/roomColor";
+import { classLabel } from "../../utils/roomName";
 import type {
   AssessmentBody,
   CreateRoomBody,
@@ -117,19 +118,18 @@ export const createRoom = (body: CreateRoomBody) => {
   const user = teacher();
   if (typeof user === "string") return fail(user);
 
-  const exists = db.rooms.some(
-    (r) =>
-      isMine(r, user) &&
-      r.grade === body.grade &&
-      r.classNum === body.classNum &&
-      r.subject === body.subject
-  );
+  const label = classLabel(body.grade, body.classNums);
+  const exists = db.rooms.some((r) => isMine(r, user) && className(r) === label && r.subject === body.subject);
   if (exists) return fail("이미 같은 반·과목의 방이 있습니다");
 
   // 새 방: 만든 선생님이 담당, 학생은 초대 코드로 참여
+  const classNums = [...body.classNums].sort((a, b) => a - b);
   const room: DbRoom = {
     roomId: nextId(),
-    ...body,
+    grade: body.grade,
+    classNum: classNums[0],
+    ...(classNums.length > 1 && { classNums }),
+    subject: body.subject,
     inviteCode: makeInviteCode(),
     teacherIds: [user.userId],
     studentIds: [],

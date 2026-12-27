@@ -1,5 +1,6 @@
 import { MOCK_INVITE_CODE_LENGTH } from "../client";
 import { getUser, type Role } from "../../utils/auth";
+import { classLabel } from "../../utils/roomName";
 
 // 서버 연동 전 화면 작업용 더미 "DB"
 // 실제 서버처럼 학생 / 선생님이 같은 데이터를 공유함
@@ -20,6 +21,7 @@ export type DbRoom = {
   roomId: number;
   grade: number;
   classNum: number;
+  classNums?: number[]; // 두 반 이상 같이 듣는 과목이면 (없으면 classNum 한 반)
   subject: string;
   inviteCode: string; // 학생 / 공동 담당 교사 모두 이 코드로 참여
   teacherIds: number[];
@@ -152,7 +154,7 @@ loadDb();
    공통 도우미
 ========================= */
 
-export const className = (room: DbRoom) => `${room.grade}학년 ${room.classNum}반`;
+export const className = (room: DbRoom) => classLabel(room.grade, room.classNums ?? [room.classNum]);
 export const roomTitle = (room: DbRoom) => `${className(room)} ${room.subject}`;
 export const findRoom = (roomId: number) => db.rooms.find((r) => r.roomId === roomId);
 export const findAssessment = (assessmentId: number) =>
