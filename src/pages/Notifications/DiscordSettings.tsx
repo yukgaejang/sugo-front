@@ -35,7 +35,8 @@ const discordError = (e: unknown, fallback: string) => {
 
 // 알림 페이지 위의 "디스코드 알림" 카드
 // - 연결 전: [디스코드 알림 받기] 버튼 하나 → 디스코드 허용 화면 → 허용하면 연결 + 수고 서버 자동 참가 → ?discord=결과로 돌아옴
-// - 서버 참가 링크는 자동 참가가 실패했을 때만 (status.inGuild === false 또는 테스트 DM이 424로 실패)
+// - 연결됨 표시: inGuild true → "연결됨 · 서버에 참여 중이에요", false → "연결됨" + 서버 참가 안내, null(확인 못 함) → "연결됨"만
+// - 서버 참가 링크는 inGuild가 false일 때 (또는 테스트 DM이 424로 실패했을 때)
 // - 연결 후: 알림 DM 켜기 / 끄기, [테스트 알림 보내기], [연결 해제] (확인 팝업)
 function DiscordSettings() {
   const titleId = useId();
@@ -115,7 +116,7 @@ function DiscordSettings() {
 
   const unlink = async () => {
     await unlinkDiscord(); // 실패하면 팝업이 문구를 보여 주고 그대로 둠
-    setStatus((prev) => (prev ? { ...prev, linked: false, enabled: false } : prev));
+    setStatus((prev) => (prev ? { ...prev, linked: false, enabled: false, inGuild: null } : prev));
     setDmFailed(false);
     showToast({ text: "디스코드 연결을 해제했어요", tone: "ok" });
   };
@@ -200,7 +201,9 @@ function DiscordSettings() {
         </span>
         <h2 id={titleId}>디스코드 알림</h2>
         {status && !status.configured && <span className="discord-badge">준비 중</span>}
-        {status?.linked && <span className="discord-badge linked">연결됨</span>}
+        {status?.linked && (
+          <span className="discord-badge linked">{status.inGuild ? "연결됨 · 서버에 참여 중이에요" : "연결됨"}</span>
+        )}
       </div>
 
       {renderBody()}
@@ -209,7 +212,7 @@ function DiscordSettings() {
           연결할 때 자동으로 참가되므로, 자동 참가가 실패했을 때만 보조로 안내 (실패해도 연결은 성공으로 처리됨) */}
       {status?.linked && status.inviteUrl && (status.inGuild === false || dmFailed) && (
         <p className="discord-note">
-          서버에 들어가야 DM을 받을 수 있어요.{" "}
+          서버에 들어와야 알림을 받을 수 있어요.{" "}
           <a href={status.inviteUrl} target="_blank" rel="noopener noreferrer">
             서버 참가하기
           </a>
