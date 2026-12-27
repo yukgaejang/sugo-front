@@ -140,3 +140,9 @@ html[data-theme="dark"] .discord-toast {
   background-color: #3A3A3F;
   color: #F4F4F5;
 }
+
+/* 디스코드 로고 상자: 어두운 화면에서는 밝은 바탕 + 어두운 얼굴 (검정 상자가 배경에 묻히지 않게) */
+html[data-theme="dark"] .discord-logo {
+  background-color: #E4E4E7;
+  color: #1C1C1E;
+}
