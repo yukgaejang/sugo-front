@@ -120,7 +120,7 @@ export const createRoom = (body: CreateRoomBody) => {
 
   const label = classLabel(body.grade, body.classNums);
   const exists = db.rooms.some((r) => isMine(r, user) && className(r) === label && r.subject === body.subject);
-  if (exists) return fail("이미 같은 반·과목의 방이 있습니다");
+  if (exists) return fail("이미 같은 반·과목의 방이 있어요"); // 실제 서버는 409로 같은 문구
 
   // 새 방: 만든 선생님이 담당, 학생은 초대 코드로 참여
   const classNums = [...body.classNums].sort((a, b) => a - b);
