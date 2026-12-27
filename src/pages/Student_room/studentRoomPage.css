@@ -26,14 +26,14 @@
     font-size: calc(var(--page-title) * var(--px)); /* 제목 크기 (index.css) */
     font-weight: 700;
     line-height: 1.19;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .student-room .room-title p {
     margin-top: calc(15 * var(--px));
 
     font-size: calc(18 * var(--px));
-    color: #B3A991;
+    color: var(--text-beige);
 }
 
 
@@ -58,14 +58,14 @@
 }
 
 .student-room .card {
-    border: var(--line-2) solid #F0E9DB;
+    border: var(--line-2) solid var(--border-main);
     border-radius: calc(30 * var(--px));
 }
 
 .student-room .card-title {
     font-size: calc(24 * var(--px)); /* 선생님 방 Q&A 제목과 같게 */
     font-weight: 700;
-    color: #474343;
+    color: var(--text-main);
 }
 
 
@@ -105,12 +105,12 @@
 .student-room .assessment-title {
     font-size: calc(26 * var(--px)); /* 선생님 방 수행평가 제목과 같게 */
     line-height: 1.19;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .student-room .assessment-due {
     font-size: calc(14 * var(--px));
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 .student-room .assessment-desc {
@@ -126,7 +126,7 @@
 
 .student-room .more-button {
     font-size: calc(15 * var(--px));
-    color: #C8B384;
+    color: var(--text-gold-light);
 }
 
 .student-room .assessment-empty {
@@ -215,10 +215,10 @@
 .student-room .submit-target {
     padding: calc(4 * var(--px)) calc(13 * var(--px));
 
-    background-color: #FAF2CF;
+    background-color: var(--bg-yellow-chip);
 
     font-size: max(calc(12 * var(--px)), 10px);
-    color: #D59C56;
+    color: var(--text-orange);
 }
 
 .student-room .submit-card form {
@@ -229,15 +229,15 @@
     height: calc(44 * var(--px));
     padding: 0 calc(11 * var(--px));
 
-    border: var(--line-2) solid #F0E9DB;
+    border: var(--line-2) solid var(--border-main);
     border-radius: calc(10 * var(--px));
 
     font-size: calc(15 * var(--px));
-    color: #474343;
+    color: var(--text-main);
 }
 
 .student-room .submit-link:focus {
-    border-color: #FFCE01;
+    border-color: var(--color-primary);
 }
 
 .student-room .file-box {
@@ -273,7 +273,7 @@
     padding: calc(10 * var(--px));
 
     border-style: solid;
-    border-color: #F0E9DB;
+    border-color: var(--border-main);
 }
 
 .student-room .file-row {
@@ -341,7 +341,7 @@
 .student-room .qna-thread {
     padding: calc(13 * var(--px)) 0 calc(11 * var(--px));
 
-    border-bottom: 1px solid #DBD5C2;
+    border-bottom: 1px solid var(--border-dark);
 }
 
 .student-room .qna-item {
@@ -355,7 +355,7 @@
 .student-room .qna-content {
     font-size: calc(16 * var(--px));
     font-weight: 500;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .student-room .qna-meta {
@@ -363,7 +363,7 @@
 
     font-size: max(calc(12 * var(--px)), 10px);
     font-weight: 500;
-    color: #C8B384;
+    color: var(--text-gold-light);
 }
 
 .student-room .qna-reply {
@@ -390,15 +390,15 @@
     height: calc(44 * var(--px));
     padding: 0 calc(11 * var(--px));
 
-    border: var(--line-2) solid #F0E9DB;
+    border: var(--line-2) solid var(--border-main);
     border-radius: calc(10 * var(--px));
 
     font-size: calc(15 * var(--px));
-    color: #474343;
+    color: var(--text-main);
 }
 
 .student-room .qna-form input:focus {
-    border-color: #FFCE01;
+    border-color: var(--color-primary);
 }
 
 .student-room .qna-form button {
@@ -448,7 +448,7 @@
 
     font-size: max(calc(17 * var(--px)), 15px);
     font-weight: 500;
-    color: #474343;
+    color: var(--text-main);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -463,13 +463,13 @@
     font-size: max(calc(28 * var(--px)), 22px);
     font-weight: 700;
     line-height: 1;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .student-room .score-value small {
     font-size: max(calc(15 * var(--px)), 13px);
     font-weight: 600;
-    color: #8C8778;
+    color: var(--text-sub);
 }
 
 /* 미제출 / 채점 전: 작은 알약 모양 */
@@ -508,7 +508,7 @@
 .student-room .empty-state p {
     font-size: calc(20 * var(--px));
     font-weight: 500;
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 /* Q&A 빈 화면은 선생님 방과 같게 (같은 QnA 카드라 아이콘 80px / 글씨 14px / 간격 22px, 공용 .empty-state 값) */
@@ -560,9 +560,9 @@
 .student-room .submit-button.cancel-submit {
     border: var(--line-2) solid #F3D6D3;
 
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 
-    color: #D23A3A;
+    color: var(--color-danger);
 }
 
 .student-room .submit-button.cancel-submit:hover {
@@ -571,7 +571,7 @@
 
 /* 제출 취소 확인 팝업의 "제출 취소하기" */
 .modal .cancel-submit-confirm {
-    background-color: #D23A3A;
+    background-color: var(--color-danger);
 }
 
 .modal .cancel-submit-confirm:hover {

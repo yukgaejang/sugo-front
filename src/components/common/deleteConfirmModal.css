@@ -33,7 +33,7 @@
 /* 무엇을 지우는지 (할 일 내용 / 방 이름 등): 안내보다 조금 진하게 */
 .delete-confirm-target {
     font-weight: 600;
-    color: #6B6553;
+    color: var(--text-sub-dark);
 }
 
 .delete-confirm-modal .inline-error {
@@ -64,12 +64,12 @@
 
 .delete-confirm-cancel {
     border: 1px solid #D9D5CB;
-    background-color: #FFFFFF;
-    color: #8C8778;
+    background-color: var(--bg-card);
+    color: var(--text-sub);
 }
 
 .delete-confirm-cancel:hover:not(:disabled) {
-    background-color: #FFFAE6;
+    background-color: var(--bg-yellow-soft);
 }
 
 /* 처음 포커스가 "취소"에 있어도 칠하지 않음 (키보드로 올 때만 테두리) */
@@ -79,7 +79,7 @@
 
 .delete-confirm-cancel:focus-visible,
 .delete-confirm-confirm:focus-visible {
-    outline: 2px solid #E8D27A;
+    outline: 2px solid var(--color-primary-soft);
     outline-offset: 2px;
 }
 
@@ -88,7 +88,7 @@
 
     border: none;
     background-color: #B5403A;
-    color: #FFFFFF;
+    color: var(--text-white);
 }
 
 .delete-confirm-confirm:hover:not(:disabled) {

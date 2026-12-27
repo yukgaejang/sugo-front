@@ -26,7 +26,7 @@
 
     font-size: 13px;
     font-weight: 600;
-    color: #8A6D00;
+    color: var(--text-yellow-dark);
     text-decoration: none;
 }
 
@@ -67,19 +67,19 @@
 .qna-content {
     font-size: 13px;
     font-weight: 600;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .qna-meta {
     margin-top: 2px;
 
     font-size: 10px;
-    color: #C9A85C;
+    color: var(--text-gold);
 }
 
 /* 비밀글 표시 (작성자와 선생님에게만 보이는 질문) */
 .qna-secret {
-    color: #8C8778;
+    color: var(--text-sub);
 }
 
 .qna-reply {
@@ -112,7 +112,7 @@
     height: 32px;
     padding: 0 10px;
 
-    border: var(--line-1-5) solid #EEEADC;
+    border: var(--line-1-5) solid var(--border-light);
     border-radius: 6px;
 
     outline: none;
@@ -122,11 +122,11 @@
 }
 
 .qna-form input::placeholder {
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 .qna-form input:focus {
-    border-color: #FFCE01;
+    border-color: var(--color-primary);
 }
 
 .qna-form button {
@@ -138,17 +138,17 @@
     border: none;
     border-radius: 8px;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     font-size: 11px;
     font-weight: 600;
-    color: #FFFFFF;
+    color: var(--text-white);
 
     cursor: pointer;
 }
 
 .qna-form button:hover {
-    background-color: #F5BD00;
+    background-color: var(--color-primary-hover);
 }
 
 
@@ -162,7 +162,7 @@
 
     border-radius: 8px;
 
-    background-color: #FFFAE6;
+    background-color: var(--bg-yellow-soft);
 }
 
 .qna-target {
@@ -174,7 +174,7 @@
     overflow: hidden;
 
     font-size: 11px;
-    color: #8C8778;
+    color: var(--text-sub);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -188,7 +188,7 @@
 }
 
 .qna-form button:disabled {
-    background-color: #E9E3D3;
+    background-color: var(--bg-beige);
     cursor: default;
 }
 
@@ -200,12 +200,12 @@
     background: none;
 
     font: inherit;
-    color: #B5AE9A;
+    color: var(--text-beige-light);
     text-decoration: underline;
 
     cursor: pointer;
 }
 
 .qna-delete:hover {
-    color: #D23A3A;
+    color: var(--color-danger);
 }

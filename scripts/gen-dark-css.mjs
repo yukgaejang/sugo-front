@@ -3,6 +3,8 @@
 //   src/styles/dark.generated.css에 씀 (이 파일은 직접 고치지 않고, CSS를 바꾼 뒤 이 명령을 다시 실행)
 // - 배경은 어둡게, 테두리는 연한 회색, 글씨는 밝게, 노랑 / 빨강 같은 포인트 색은 채도만 낮춤
 // - 직접 맞추고 싶은 곳은 src/styles/dark.css에 따로 씀 (이 파일보다 뒤에 불러옴)
+// - 색 변수(src/styles/colors.css의 --color-* / --bg-* / --border-* / --text-*)는 다크 값을 여기서 같이 만듦
+//   (변수 이름 앞부분으로 글씨 / 테두리 / 배경을 정함 → 같은 색이라도 쓰임에 따라 다크 색이 다름)
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +18,10 @@ const DARK = 'html[data-theme="dark"]';
 
 // 색이 들어갈 수 있는 속성 (그림자는 어두운 화면에서도 그대로 둠)
 const COLOR_PROPS = /^(color|background(-color)?|border(-(top|right|bottom|left))?(-color)?|outline(-color)?|fill|stroke|caret-color|text-decoration(-color)?|accent-color)$/;
-const COLOR_TOKEN = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\b(white|black)\b/g;
+// 색 변수(var(--text-main) 등)도 색으로 봄: 다크 규칙을 원래처럼 만들어서 :hover 등의 우선순위가 그대로 유지되게
+// (변수 값은 colors.css의 다크 값으로 바뀌므로 그대로 둠)
+const COLOR_TOKEN = /var\(--(?:color|bg|border|text)-[\w-]+\)|#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\b(white|black)\b/g;
+const isColorVar = (token) => token.startsWith("var(");
 
 // ---------- 색 계산 ----------
 
@@ -146,11 +151,15 @@ const convert = (css) => {
       const decls = [];
       for (const d of body.split(";")) {
         const m = d.match(/^\s*([\w-]+)\s*:\s*([\s\S]+?)\s*$/);
-        if (!m || !COLOR_PROPS.test(m[1])) continue;
+        if (!m) continue;
         const [, prop, value] = m;
+        const isVar = /^--(color|bg|border|text)-/.test(prop); // colors.css의 색 변수 정의 (--scrollbar-thumb 같은 다른 변수는 그대로)
+        if (!isVar && !COLOR_PROPS.test(prop)) continue;
         if (!value.match(COLOR_TOKEN)) continue;
-        const kind = prop === "color" || prop === "caret-color" ? "text" : /^(border|outline)/.test(prop) ? "border" : "bg";
-        const mapped = (v) => v.replace(COLOR_TOKEN, (t) => mapColor(t, kind, /disabled/.test(head)));
+        const kind = isVar
+          ? (prop.startsWith("--text-") ? "text" : prop.startsWith("--border-") ? "border" : "bg")
+          : prop === "color" || prop === "caret-color" ? "text" : /^(border|outline)/.test(prop) ? "border" : "bg";
+        const mapped = (v) => v.replace(COLOR_TOKEN, (t) => (isColorVar(t) ? t : mapColor(t, kind, /disabled/.test(head))));
         const colors = value.match(COLOR_TOKEN);
         // border / outline / text-decoration 줄임 속성은 색만 바꿈 (굵기 / 모양은 원래 규칙을 따르게)
         if (/^(border(-(top|right|bottom|left))?|outline|text-decoration)$/.test(prop) && colors.length === 1) {

@@ -27,14 +27,14 @@
     font-size: calc(var(--page-title) * var(--px)); /* 제목 크기 (index.css) */
     font-weight: 700;
     line-height: 1.19;
-    color: #474343;
+    color: var(--text-main);
 }
 
 .teacher-page .room-title p {
     margin-top: calc(15 * var(--px));
 
     font-size: calc(18 * var(--px));
-    color: #B3A991;
+    color: var(--text-beige);
 }
 
 
@@ -43,7 +43,7 @@
 ========================= */
 
 .teacher-page .card {
-    border: var(--line-2) solid #F0E9DB;
+    border: var(--line-2) solid var(--border-main);
     border-radius: calc(30 * var(--px));
 }
 

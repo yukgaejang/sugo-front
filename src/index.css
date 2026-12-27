@@ -27,7 +27,7 @@
 }
 
 body {
-  background-color: #FFFEF9;
+  background-color: var(--bg-page);
   font-family: var(--font-sans);
 }
 

@@ -18,10 +18,10 @@
 .student-page {
     min-height: 100vh;
 
-    background-color: #FFFEF9;
+    background-color: var(--bg-page);
 
     font-family: var(--font-sans);
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .student-page button {
@@ -57,10 +57,10 @@
 .card {
     padding: 28px;
 
-    border: var(--line-1-5) solid #EEEADC;
+    border: var(--line-1-5) solid var(--border-light);
     border-radius: 24px;
 
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 }
 
 .student-side .card {
@@ -71,7 +71,7 @@
 .card-title {
     font-size: 18px;
     font-weight: 700;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 
@@ -89,14 +89,14 @@
 .room-title h1 {
     font-size: 36px;
     font-weight: 700;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .room-title p {
     margin-top: 14px;
 
     font-size: 13px;
-    color: #A39E8E;
+    color: var(--text-muted);
 }
 
 .room-layout {
@@ -144,11 +144,11 @@
     border: none;
     border-radius: 999px;
 
-    background-color: #FBF0C6;
+    background-color: var(--bg-yellow-pale);
 
     font-size: 11px;
     font-weight: 600;
-    color: #A08A3C;
+    color: var(--text-olive);
 
     cursor: pointer;
 }
@@ -174,10 +174,10 @@
     height: 100px;
     padding: 20px 24px;
 
-    border: var(--line-1-5) solid #EEEADC;
+    border: var(--line-1-5) solid var(--border-light);
     border-radius: 6px;
 
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 
     text-align: left;
 
@@ -185,7 +185,7 @@
 }
 
 .room-item:hover {
-    background-color: #FFFAE6;
+    background-color: var(--bg-yellow-soft);
 }
 
 .room-subject {
@@ -193,12 +193,12 @@
 
     font-size: 20px;
     font-weight: 700;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .room-due {
     font-size: 11px;
-    color: #A39E8E;
+    color: var(--text-muted);
 }
 
 .room-status {
@@ -209,11 +209,11 @@
 }
 
 .room-status.not-submitted {
-    color: #D23A3A;
+    color: var(--color-danger);
 }
 
 .room-status.submitted {
-    color: #3C9A3C;
+    color: var(--text-success);
 }
 
 
@@ -235,7 +235,7 @@
 
 .empty-state p {
     font-size: 14px;
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 
@@ -270,10 +270,10 @@
     width: 24px;
     height: 24px;
 
-    border: var(--line-1-5) solid #E5E0CC;
+    border: var(--line-1-5) solid var(--border-beige);
     border-radius: 6px;
 
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 }
 
 .checkbox svg {
@@ -281,8 +281,8 @@
 }
 
 .todo-check input:checked + .checkbox {
-    border-color: #FFCE01;
-    background-color: #FFCE01;
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
 }
 
 .todo-check input:checked + .checkbox svg {
@@ -290,7 +290,7 @@
 }
 
 .todo-check input:focus-visible + .checkbox {
-    outline: var(--line-2) solid #FFCE01;
+    outline: var(--line-2) solid var(--color-primary);
     outline-offset: 2px;
 }
 
@@ -327,7 +327,7 @@
 
     border-radius: 16px;
 
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 }
 
 .modal-back {
@@ -352,7 +352,7 @@
 
     font-size: 26px;
     font-weight: 700;
-    color: #222222;
+    color: var(--text-darker);
 }
 
 .modal-label {
@@ -362,7 +362,7 @@
 
     font-size: 15px;
     font-weight: 700;
-    color: #000000;
+    color: var(--text-black);
 }
 
 :where(.modal) .code-input {
@@ -384,7 +384,7 @@
 
     font-family: inherit;
     font-size: 24px;
-    color: #000000;
+    color: var(--text-black);
 }
 
 /* 비어 있을 땐 placeholder를 왼쪽에 작게 */
@@ -395,11 +395,11 @@
 }
 
 :where(.modal) .code-input::placeholder {
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 :where(.modal) .code-input:focus {
-    border-bottom-color: #FFCE01;
+    border-bottom-color: var(--color-primary);
 }
 
 .code-message {
@@ -409,15 +409,15 @@
     text-align: center;
 
     font-size: 11px;
-    color: #A39E8E; /* "확인 중..." */
+    color: var(--text-muted); /* "확인 중..." */
 }
 
 .code-message.success {
-    color: #3C9A3C;
+    color: var(--text-success);
 }
 
 .code-message.error {
-    color: #D23A3A;
+    color: var(--color-danger);
 }
 
 .join-button {
@@ -427,21 +427,21 @@
     border: none;
     border-radius: 16px;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     font-size: 16px;
     font-weight: 600;
-    color: #FFFFFF;
+    color: var(--text-white);
 
     cursor: pointer;
 }
 
 .join-button:hover {
-    background-color: #F5BD00;
+    background-color: var(--color-primary-hover);
 }
 
 .join-button:disabled {
-    background-color: #E9E3D3;
+    background-color: var(--bg-beige);
     cursor: default;
 }
 
@@ -451,7 +451,7 @@
     text-align: center;
 
     font-size: 11px;
-    color: #C9A85C;
+    color: var(--text-gold);
 }
 
 
@@ -478,13 +478,13 @@
 
 .submit-summary dt {
     font-weight: 700;
-    color: #8C8778;
+    color: var(--text-sub);
 }
 
 .submit-summary dd {
     min-width: 0;
 
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .submit-summary dd.ellipsis {
@@ -501,7 +501,7 @@
     text-align: center;
 
     font-size: 12px;
-    color: #D23A3A;
+    color: var(--color-danger);
 }
 
 
@@ -515,20 +515,20 @@
 
     height: 60px;
 
-    border: var(--line-1-5) solid #E5E0CC;
+    border: var(--line-1-5) solid var(--border-beige);
     border-radius: 16px;
 
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
 
     font-size: 16px;
     font-weight: 600;
-    color: #8C8778;
+    color: var(--text-sub);
 
     cursor: pointer;
 }
 
 .cancel-button:hover {
-    background-color: #FFFAE6;
+    background-color: var(--bg-yellow-soft);
 }
 
 /* 되돌릴 수 없는 일(삭제) 버튼 - 방 / 수행평가 / 할 일 삭제 팝업 */
@@ -540,11 +540,11 @@
     border: none;
     border-radius: 16px;
 
-    background-color: #D23A3A;
+    background-color: var(--color-danger);
 
     font-size: 16px;
     font-weight: 600;
-    color: #FFFFFF;
+    color: var(--text-white);
 
     cursor: pointer;
 }
@@ -568,7 +568,7 @@
     margin-bottom: 10px;
 
     font-size: 12px;
-    color: #D23A3A;
+    color: var(--color-danger);
 }
 
 

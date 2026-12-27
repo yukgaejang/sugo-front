@@ -22,7 +22,7 @@
     height: 34px;
     padding: 0 10px;
 
-    border: var(--line-1-5) solid #E5E0CC;
+    border: var(--line-1-5) solid var(--border-beige);
     border-radius: 8px;
 
     outline: none;
@@ -32,11 +32,11 @@
 }
 
 .todo-form input::placeholder {
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 .todo-form input:focus {
-    border-color: #FFCE01;
+    border-color: var(--color-primary);
 }
 
 .todo-add {
@@ -48,18 +48,18 @@
     border: none;
     border-radius: 8px;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     font-size: 20px;
     font-weight: 500;
     line-height: 1;
-    color: #FFFFFF;
+    color: var(--text-white);
 
     cursor: pointer;
 }
 
 .todo-add:hover {
-    background-color: #F5BD00;
+    background-color: var(--color-primary-hover);
 }
 
 .todo-list {
@@ -85,12 +85,12 @@
 .todo-title {
     font-size: 13px;
     font-weight: 600;
-    color: #333333;
+    color: var(--text-dark);
 }
 
 .todo-due {
     font-size: 11px;
-    color: #A39E8E;
+    color: var(--text-muted);
 }
 
 /* 완료한 할 일은 줄 긋기 */
@@ -117,7 +117,7 @@
 }
 
 .todo-add:disabled {
-    background-color: #E9E3D3;
+    background-color: var(--bg-beige);
     cursor: default;
 }
 
