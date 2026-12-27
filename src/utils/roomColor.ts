@@ -1,5 +1,6 @@
-// 학생이 방마다 고른 색 (달력의 수행평가 막대 + 방 카드의 색 동그라미)
-// - 이 브라우저에만 저장 (서버에는 안 보냄), 로그인한 사람마다 따로
+// 방마다 고른 색 (달력의 수행평가 막대 + 방 카드의 색 동그라미, 학생 / 선생님 공용)
+// - 실제 서버: PUT /api/classrooms/{id}/color로 저장, 방 목록의 color로 받음 (serverCommon.ts)
+// - 더미 모드: 아래 함수로 이 브라우저에 저장, 로그인한 사람마다 따로
 // - 안 고른 방은 시그니처 노란색(#FFCE01, 다크 모드 색은 calendar.css → dark.generated.css)
 
 import { getUser } from "./auth";
@@ -26,6 +27,14 @@ export const loadRoomColors = (): RoomColors => {
   } catch {
     return {};
   }
+};
+
+// 더미 모드에서 방 색 하나 저장 (null이면 기본 색으로)
+export const saveRoomColor = async (roomId: number, color: string | null) => {
+  const colors = loadRoomColors();
+  if (color) colors[roomId] = color;
+  else delete colors[roomId];
+  saveRoomColors(colors);
 };
 
 export const saveRoomColors = (colors: RoomColors) => {

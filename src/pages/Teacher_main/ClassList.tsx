@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   INVITE_CODE_LENGTH,
@@ -11,7 +11,8 @@ import JoinRoomModal from "../../components/common/JoinRoomModal";
 import CreateRoomModal from "./CreateRoomModal";
 import classEmptyIcon from "../../assets/class-empty.svg";
 import { isPastDue } from "../../utils/date";
-import { DEFAULT_ROOM_COLOR, type RoomColors } from "../../utils/roomColor";
+import RoomColorPicker from "../../components/common/RoomColorPicker";
+import type { RoomColors } from "../../utils/roomColor";
 
 // 방마다 가장 빠른 (아직 안 지난) 마감 시각
 const nextDueByRoom = (assessments: TeacherAssessment[]) => {
@@ -36,7 +37,6 @@ type Props = {
 function ClassList({ rooms, assessments, colors, onColorChange, onAdded }: Props) {
   const navigate = useNavigate();
   const [popup, setPopup] = useState<"join" | "create" | null>(null);
-  const paletteId = useId(); // 색 고르는 창의 추천 색 목록 (아래 datalist)
 
   // 마감이 빠른 반이 위로 (진행 중인 수행평가가 없는 반은 맨 아래, 그 안에서는 반 이름순) - 학생 방 목록과 같은 방식
   const nextDue = nextDueByRoom(assessments);
@@ -95,29 +95,16 @@ function ClassList({ rooms, assessments, colors, onColorChange, onAdded }: Props
 
                 {/* 왼쪽 색 동그라미: 누르면 색 고르는 창 → 고른 색이 달력의 이 반 마감 막대 색이 됨
                     (줄 버튼 밖에 둬서 눌러도 방으로 이동하지 않음) */}
-                <label
-                  className="room-color"
-                  style={color ? { backgroundColor: color } : undefined}
-                  title="달력 색 고르기"
-                >
-                  <input
-                    type="color"
-                    value={color ?? DEFAULT_ROOM_COLOR}
-                    list={paletteId}
-                    onChange={(e) => onColorChange(room.roomId, e.target.value)}
-                    aria-label={`${room.className} 달력 색 고르기`}
-                  />
-                </label>
+                <RoomColorPicker
+                  color={color}
+                  onChange={(c) => onColorChange(room.roomId, c)}
+                  label={`${room.className} 달력 색 고르기`}
+                />
               </li>
             );
           })}
         </ul>
       )}
-
-      {/* 색 고르는 창의 추천 색: 기본 노란색 (지원하는 브라우저에서 한 번에 골라 기본 상태로 되돌림) */}
-      <datalist id={paletteId}>
-        <option value={DEFAULT_ROOM_COLOR} />
-      </datalist>
 
       {popup === "join" && (
         <JoinRoomModal

@@ -1,0 +1,240 @@
+/* =========================
+   방 색 고르기 창 (RoomColorPicker)
+   - 동그라미(.room-color) 모양 / 위치는 각 페이지 CSS에 있음
+========================= */
+
+.room-color {
+    padding: 0;
+    border: none;
+}
+
+.room-color:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.color-picker {
+    position: fixed;
+    z-index: 1000;
+
+    box-sizing: border-box;
+    width: 220px;
+    padding: 14px;
+
+    border: 1px solid var(--border-main);
+    border-radius: 14px;
+    background-color: var(--bg-card);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+    font-family: inherit;
+}
+
+.color-picker-title {
+    margin: 0 0 10px;
+
+    color: var(--text-dark);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.color-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.color-swatch {
+    position: relative;
+
+    width: 28px;
+    height: 28px;
+    padding: 0;
+
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+
+/* 기본 노랑은 CSS 변수로 (다크모드에서 달력 막대와 같은 노랑) */
+.color-swatch.default {
+    background-color: var(--color-primary);
+}
+
+.color-swatch:hover {
+    transform: scale(1.12);
+}
+
+.color-swatch:focus-visible {
+    outline: 2px solid var(--text-dark);
+    outline-offset: 2px;
+}
+
+/* 고른 색: 바깥 테두리 + 가운데 흰 점 */
+.color-swatch.selected {
+    box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--text-dark);
+}
+
+.color-swatch.selected::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+    background-color: var(--text-white);
+}
+
+.color-picker-custom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    width: 100%;
+    margin-top: 12px;
+    padding: 8px 10px;
+
+    border: 1px solid var(--border-main);
+    border-radius: 10px;
+    background: none;
+
+    font-family: inherit;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.color-picker-custom:hover {
+    background-color: var(--bg-yellow-soft);
+}
+
+.color-picker-custom.selected {
+    border-color: var(--text-dark);
+}
+
+.color-picker-custom:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* 무지개 동그라미 (직접 고른 색이 있으면 그 색) */
+.color-picker-custom-dot {
+    width: 18px;
+    height: 18px;
+
+    border-radius: 50%;
+    background: conic-gradient(#E5534B, #F59E42, #FFCE01, #4CAF7A, #4CC3E0, #4C8DF6, #8B7CF6, #EC7FA9, #E5534B);
+}
+
+/* 오른쪽 꺾쇠 (펼치면 위로) */
+.color-picker-custom-arrow {
+    width: 7px;
+    height: 7px;
+    margin: -3px 2px 0 auto;
+
+    border-right: 2px solid var(--text-sub);
+    border-bottom: 2px solid var(--text-sub);
+    transform: rotate(45deg);
+    transition: transform 0.15s;
+}
+
+.color-picker-custom.open .color-picker-custom-arrow {
+    margin-top: 3px;
+    transform: rotate(-135deg);
+}
+
+/* =========================
+   직접 고르기 색 판 (react-colorful 꾸밈)
+========================= */
+
+.color-picker-board {
+    margin-top: 12px;
+}
+
+.color-picker-board .react-colorful {
+    width: 100%;
+    height: 140px;
+}
+
+/* 밝기 / 진하기 판 */
+.color-picker-board .react-colorful__saturation {
+    border-radius: 10px;
+    border-bottom: none;
+}
+
+/* 색상 막대: 판과 띄우고 둥글게 */
+.color-picker-board .react-colorful__hue {
+    flex: none;
+
+    height: 12px;
+    margin-top: 12px;
+
+    border-radius: 6px;
+}
+
+.color-picker-board .react-colorful__last-control {
+    border-radius: 6px;
+}
+
+/* 끄는 동그라미 */
+.color-picker-board .react-colorful__pointer {
+    width: 18px;
+    height: 18px;
+
+    border: 3px solid var(--text-white);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.color-picker-board .react-colorful__hue-pointer {
+    width: 16px;
+    height: 16px;
+}
+
+/* 색 코드 칸 (#RRGGBB) */
+.color-picker-hex {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 12px;
+    padding: 0 10px;
+
+    border: 1px solid var(--border-main);
+    border-radius: 10px;
+}
+
+.color-picker-hex:focus-within {
+    border-color: var(--color-primary);
+}
+
+.color-picker-hex-dot {
+    flex: none;
+
+    width: 18px;
+    height: 18px;
+
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.color-picker-hex input {
+    flex: 1 1 auto;
+
+    min-width: 0;
+    height: 34px;
+    padding: 0;
+
+    border: none;
+    outline: none;
+    background: none;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+    text-transform: uppercase;
+}

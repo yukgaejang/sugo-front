@@ -134,3 +134,9 @@ html[data-theme="dark"] .teacher-room .student-status.none {
   background-color: #2E1C1C;
   color: #E06B6B;
 }
+
+/* 디스코드 알림 안내: 어두운 화면에서도 진한 바탕 + 밝은 글씨 (자동 변환은 배경을 밝게 바꿔서 흰 글씨가 안 보임) */
+html[data-theme="dark"] .discord-toast {
+  background-color: #3A3A3F;
+  color: #F4F4F5;
+}

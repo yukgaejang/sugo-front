@@ -10,6 +10,7 @@ import {
   getMyRooms,
   getSchedules,
   getTodos,
+  updateRoomColor,
   updateTodo,
   type MyRoom,
   type Schedule,
@@ -28,8 +29,8 @@ function StudentMain() {
   }, []);
   const [selectedDate, setSelectedDate] = useState(todayKey);
 
-  // 방마다 학생이 고른 색 (방 카드에서 고름 → 달력 막대에도 같은 색, 이 브라우저에 저장)
-  const [roomColors, changeRoomColor] = useRoomColors();
+  // 방마다 학생이 고른 색 (방 카드에서 고름 → 달력 막대에도 같은 색, 서버에 저장)
+  const [roomColors, changeRoomColor] = useRoomColors(data?.rooms, updateRoomColor);
 
   // 참여한 방들의 수행평가 마감 (할 일로 추가하지 않아도 달력에 보임)
   // - 화면은 할 일 / 방 목록만으로 먼저 띄우고, 마감은 따로 받아서 달력에 나중에 붙임

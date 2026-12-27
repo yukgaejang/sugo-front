@@ -281,6 +281,59 @@ html[data-theme="dark"] .qna-delete:hover {
   color: var(--color-danger);
 }
 
+/* components/common/roomColorPicker.css */
+html[data-theme="dark"] .room-color:focus-visible {
+  outline-color: var(--color-primary);
+}
+html[data-theme="dark"] .color-picker {
+  border-color: var(--border-main);
+  background-color: var(--bg-card);
+}
+html[data-theme="dark"] .color-picker-title {
+  color: var(--text-dark);
+}
+html[data-theme="dark"] .color-swatch.default {
+  background-color: var(--color-primary);
+}
+html[data-theme="dark"] .color-swatch:focus-visible {
+  outline-color: var(--text-dark);
+}
+html[data-theme="dark"] .color-swatch.selected::after {
+  background-color: var(--text-white);
+}
+html[data-theme="dark"] .color-picker-custom {
+  border-color: var(--border-main);
+  color: var(--text-main);
+}
+html[data-theme="dark"] .color-picker-custom:hover {
+  background-color: var(--bg-yellow-soft);
+}
+html[data-theme="dark"] .color-picker-custom.selected {
+  border-color: var(--text-dark);
+}
+html[data-theme="dark"] .color-picker-custom:focus-visible {
+  outline-color: var(--color-primary);
+}
+html[data-theme="dark"] .color-picker-custom-dot {
+  background: conic-gradient(#CE625C, #DB9A56, #D8B523, #5DA880, #5CB4CA, #5E8FDD, #9287E4, #DB89A8, #CE625C);
+}
+html[data-theme="dark"] .color-picker-custom-arrow {
+  border-right-color: var(--text-sub);
+  border-bottom-color: var(--text-sub);
+}
+html[data-theme="dark"] .color-picker-board .react-colorful__pointer {
+  border-color: var(--text-white);
+}
+html[data-theme="dark"] .color-picker-hex {
+  border-color: var(--border-main);
+}
+html[data-theme="dark"] .color-picker-hex:focus-within {
+  border-color: var(--color-primary);
+}
+html[data-theme="dark"] .color-picker-hex input {
+  color: var(--text-main);
+}
+
 /* components/common/roomModal.css */
 html[data-theme="dark"] .modal-overlay.room-modal-overlay {
   background-color: rgba(207, 207, 211, 0.4);
@@ -839,6 +892,77 @@ html[data-theme="dark"] .noti-more {
 html[data-theme="dark"] .noti-more:disabled {
   color: #878790;
 }
+html[data-theme="dark"] .discord-card {
+  border-color: var(--border-main);
+  background-color: var(--bg-card);
+}
+html[data-theme="dark"] .discord-head h2 {
+  color: var(--text-dark);
+}
+html[data-theme="dark"] .discord-logo {
+  background-color: var(--color-discord);
+  color: var(--text-white);
+}
+html[data-theme="dark"] .discord-badge {
+  background-color: var(--bg-beige);
+  color: var(--text-sub-dark);
+}
+html[data-theme="dark"] .discord-badge.linked {
+  background-color: var(--bg-yellow-chip);
+  color: var(--text-yellow-dark);
+}
+html[data-theme="dark"] .discord-desc {
+  color: var(--text-sub-dark);
+}
+html[data-theme="dark"] .discord-desc-error {
+  color: var(--color-danger);
+}
+html[data-theme="dark"] .discord-button {
+  border-color: var(--border-dark);
+  background-color: var(--bg-card);
+  color: var(--text-main);
+}
+html[data-theme="dark"] .discord-button:hover:not(:disabled) {
+  background-color: var(--bg-yellow-soft);
+}
+html[data-theme="dark"] .discord-button.primary {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--text-white);
+}
+html[data-theme="dark"] .discord-button.primary:hover:not(:disabled) {
+  border-color: var(--color-primary-hover);
+  background-color: var(--color-primary-hover);
+}
+html[data-theme="dark"] .discord-button.danger {
+  color: var(--color-danger);
+}
+html[data-theme="dark"] .discord-switch {
+  background-color: var(--border-dark);
+}
+html[data-theme="dark"] .discord-switch.on {
+  background-color: var(--color-primary);
+}
+html[data-theme="dark"] .discord-switch:focus-visible {
+  outline-color: var(--color-primary);
+}
+html[data-theme="dark"] .discord-switch-knob {
+  background-color: var(--bg-card);
+}
+html[data-theme="dark"] .discord-note {
+  border-top-color: var(--border-light);
+  color: var(--text-muted);
+}
+html[data-theme="dark"] .discord-note a {
+  color: var(--color-discord);
+}
+html[data-theme="dark"] .discord-toast {
+  background-color: #CACACE;
+  color: var(--text-white);
+}
+html[data-theme="dark"] .discord-toast.error {
+  background-color: var(--color-danger);
+}
 
 /* pages/Reset_password/reset.css */
 html[data-theme="dark"] .reset-box .login-button {
@@ -1043,9 +1167,6 @@ html[data-theme="dark"] .student-home .room-item:hover {
 }
 html[data-theme="dark"] .student-home .room-color {
   background-color: var(--color-primary);
-}
-html[data-theme="dark"] .student-home .room-color:has(input:focus-visible) {
-  outline-color: var(--color-primary);
 }
 html[data-theme="dark"] .student-home .room-subject {
   color: var(--text-main);
@@ -1790,9 +1911,6 @@ html[data-theme="dark"] .teacher-class-card .room-rows .class-open-count.none {
 html[data-theme="dark"] .teacher-class-card .room-color {
   background-color: var(--color-primary);
 }
-html[data-theme="dark"] .teacher-class-card .room-color:has(input:focus-visible) {
-  outline-color: var(--color-primary);
-}
 html[data-theme="dark"] .teacher-main .day-bar-dot {
   background-color: var(--color-primary-deep);
 }
@@ -2073,6 +2191,7 @@ html[data-theme="dark"] {
   --color-primary-deep: #D5AD52;
   --color-primary-soft: #D7C684;
   --color-danger: #BB4B4B;
+  --color-discord: #6872DB;
   --bg-page: #111113;
   --bg-card: #1C1C1E;
   --bg-yellow-soft: #211E14;

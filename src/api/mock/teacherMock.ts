@@ -1,4 +1,5 @@
 import type { ClassInfo } from "../student";
+import { loadRoomColors } from "../../utils/roomColor";
 import type {
   AssessmentBody,
   CreateRoomBody,
@@ -38,6 +39,7 @@ const toTeacherRoom = (room: DbRoom): TeacherRoom => ({
   studentCount: room.studentIds.length,
   openCount: db.assessments.filter((a) => a.roomId === room.roomId && isOpen(a.dueAt)).length,
   inviteCode: room.inviteCode,
+  color: loadRoomColors()[room.roomId] ?? null, // 더미는 이 브라우저에 저장
 });
 
 const toTeacherAssessment = (a: DbAssessment): TeacherAssessment => {

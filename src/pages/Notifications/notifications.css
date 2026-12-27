@@ -441,3 +441,267 @@
         opacity: 1;
     }
 }
+
+
+/* =========================
+   디스코드 알림 카드 (DiscordSettings): 알림 목록 위
+========================= */
+
+.discord-card {
+    margin: 0 0 16px;
+    padding: 16px 18px;
+
+    border: 1px solid var(--border-main);
+    border-radius: 16px;
+
+    background-color: var(--bg-card);
+}
+
+.discord-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 10px;
+}
+
+.discord-head h2 {
+    margin: 0;
+
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.discord-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+
+    border-radius: 8px;
+    background-color: var(--color-discord); /* 디스코드 보라 바탕 + 흰 얼굴 */
+    color: var(--text-white);
+}
+
+.discord-logo svg {
+    width: 18px;
+    height: 18px;
+}
+
+.discord-badge {
+    padding: 2px 8px;
+
+    border-radius: 999px;
+    background-color: var(--bg-beige);
+
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sub-dark);
+}
+
+.discord-badge.linked {
+    background-color: var(--bg-yellow-chip);
+    color: var(--text-yellow-dark);
+}
+
+.discord-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.discord-desc {
+    margin: 0;
+
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-sub-dark);
+}
+
+.discord-desc-error {
+    color: var(--color-danger);
+}
+
+.discord-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-top: 12px;
+}
+
+.discord-button {
+    flex-shrink: 0;
+
+    height: 34px;
+    padding: 0 14px;
+
+    border: 1px solid var(--border-dark);
+    border-radius: 8px;
+    background-color: var(--bg-card);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+
+    cursor: pointer;
+}
+
+.discord-button:hover:not(:disabled) {
+    background-color: var(--bg-yellow-soft);
+}
+
+.discord-button.primary {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--text-white);
+}
+
+.discord-button.primary:hover:not(:disabled) {
+    border-color: var(--color-primary-hover);
+    background-color: var(--color-primary-hover);
+}
+
+.discord-button.danger {
+    color: var(--color-danger);
+}
+
+.discord-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* 알림 DM 켜기 / 끄기 */
+.discord-switch {
+    position: relative;
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 24px;
+    padding: 0;
+
+    border: none;
+    border-radius: 999px;
+    background-color: var(--border-dark);
+
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.discord-switch.on {
+    background-color: var(--color-primary);
+}
+
+.discord-switch:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.discord-switch:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.discord-switch-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+
+    width: 18px;
+    height: 18px;
+
+    border-radius: 50%;
+    background-color: var(--bg-card);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+
+    transition: transform 0.15s;
+}
+
+.discord-switch.on .discord-switch-knob {
+    transform: translateX(20px);
+}
+
+.discord-note {
+    margin: 12px 0 0;
+    padding-top: 10px;
+
+    border-top: 1px solid var(--border-light);
+
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.discord-note a {
+    font-weight: 700;
+    white-space: nowrap; /* 좁은 화면에서 "서버 참가하기"가 중간에 끊기지 않게 */
+    color: var(--color-discord);
+}
+
+/* 안내 (몇 초 뒤 사라짐): 화면 아래 가운데 */
+.discord-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 32px;
+    z-index: 1000;
+
+    max-width: calc(100% - 40px);
+    padding: 12px 18px;
+
+    border-radius: 10px;
+    background-color: #2B2B2B; /* 다크모드 색은 dark.css에서 따로 */
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text-white);
+    text-align: center;
+
+    transform: translateX(-50%);
+    animation: discord-toast-in 0.2s ease-out;
+}
+
+.discord-toast.error {
+    background-color: var(--color-danger);
+}
+
+@keyframes discord-toast-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 8px);
+    }
+}
+
+@media (max-width: 600px) {
+    .discord-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .discord-row:has(.discord-switch) {
+        flex-direction: row;
+        align-items: center;
+    }
+}
+
+/* 디스코드 칩: 칩 안 작은 디스코드 로고 */
+.noti-chip-discord {
+    width: 14px;
+    height: 14px;
+
+    color: currentColor; /* 칩 글씨와 같은 색 (검정, 선택하면 흰색) */
+}
+
+/* 알림 카드 안(디스코드 칩)에 들어갈 때는 바깥 테두리 없이 목록 자리를 채움 */
+.noti-list .discord-card {
+    margin: 0;
+    padding: 22px 24px;
+
+    border: none;
+    border-radius: 0;
+}
