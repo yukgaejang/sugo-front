@@ -7,66 +7,66 @@ html[data-theme="dark"] {
 
 /* components/common/calendar.css */
 html[data-theme="dark"] .month-button {
-  border-color: #3B3B40;
-  background-color: #1C1C1E;
-  color: #A1A1A8;
+  border-color: var(--border-beige);
+  background-color: var(--bg-card);
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .month-button:hover {
-  background-color: #211E14;
+  background-color: var(--bg-yellow-soft);
 }
 html[data-theme="dark"] .calendar-grid.weekdays {
-  color: #A1A1A8;
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .day {
-  color: #DEDEE1;
+  color: var(--text-darker);
 }
 html[data-theme="dark"] .day:hover {
-  background-color: #211E14;
+  background-color: var(--bg-yellow-soft);
 }
 html[data-theme="dark"] .day.today {
   color: #BD951F;
 }
 html[data-theme="dark"] .day.selected,
 html[data-theme="dark"] .day.selected:hover {
-  background-color: #D8B523;
-  color: #FFFFFF;
+  background-color: var(--color-primary);
+  color: var(--text-white);
 }
 html[data-theme="dark"] .day-dot {
-  background-color: #D8B523;
+  background-color: var(--color-primary);
 }
 html[data-theme="dark"] .day.selected .day-dot {
-  background-color: #1C1C1E;
+  background-color: var(--bg-card);
 }
 html[data-theme="dark"] .day-bar {
-  background-color: #D8B523;
+  background-color: var(--color-primary);
 }
 html[data-theme="dark"] .day-bar-dot {
-  background-color: #D8B523;
+  background-color: var(--color-primary);
 }
 html[data-theme="dark"] .day.selected .day-bar-dot {
-  background-color: #1C1C1E;
+  background-color: var(--bg-card);
 }
 html[data-theme="dark"] .day.selected .day-bar:not(.custom) {
-  background-color: #1C1C1E;
+  background-color: var(--bg-card);
 }
 html[data-theme="dark"] .calendar-detail {
   border-top-color: #36363B;
 }
 html[data-theme="dark"] .detail-date {
-  color: #A1A1A8;
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .detail-list li,
 html[data-theme="dark"] .detail-empty {
-  color: #92929A;
+  color: var(--text-muted);
 }
 html[data-theme="dark"] .calendar-detail .detail-list li.detail-schedule {
-  color: #C8C8CC;
+  color: var(--text-main);
 }
 html[data-theme="dark"] .detail-tone {
-  background-color: #D8B523;
+  background-color: var(--color-primary);
 }
 html[data-theme="dark"] .detail-schedule-status {
-  color: #92929A;
+  color: var(--text-muted);
 }
 
 /* components/common/deleteConfirmModal.css */
@@ -77,23 +77,23 @@ html[data-theme="dark"] .delete-confirm-desc {
   color: #8E8E96;
 }
 html[data-theme="dark"] .delete-confirm-target {
-  color: #B7B7BD;
+  color: var(--text-sub-dark);
 }
 html[data-theme="dark"] .delete-confirm-cancel {
   border-color: #3D3D42;
-  background-color: #1C1C1E;
-  color: #A1A1A8;
+  background-color: var(--bg-card);
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .delete-confirm-cancel:hover:not(:disabled) {
-  background-color: #211E14;
+  background-color: var(--bg-yellow-soft);
 }
 html[data-theme="dark"] .delete-confirm-cancel:focus-visible,
 html[data-theme="dark"] .delete-confirm-confirm:focus-visible {
-  outline-color: #D7C684;
+  outline-color: var(--color-primary-soft);
 }
 html[data-theme="dark"] .delete-confirm-confirm {
   background-color: #A14E4A;
-  color: #FFFFFF;
+  color: var(--text-white);
 }
 html[data-theme="dark"] .delete-confirm-confirm:hover:not(:disabled) {
   background-color: #8C423E;
@@ -106,59 +106,59 @@ html[data-theme="dark"] .markdown h3,
 html[data-theme="dark"] .markdown h4,
 html[data-theme="dark"] .markdown h5,
 html[data-theme="dark"] .markdown h6 {
-  color: #C8C8CC;
+  color: var(--text-main);
 }
 html[data-theme="dark"] .markdown strong {
-  color: #C8C8CC;
+  color: var(--text-main);
 }
 html[data-theme="dark"] .markdown li > input[type="checkbox"] {
-  accent-color: #D8B523;
+  accent-color: var(--color-primary);
 }
 html[data-theme="dark"] .markdown a {
   color: #A4821B;
 }
 html[data-theme="dark"] .markdown blockquote {
-  border-left-color: #36363A;
-  color: #A1A1A8;
+  border-left-color: var(--border-main);
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .markdown code {
   background-color: #1E1E21;
-  color: #C8C8CC;
+  color: var(--text-main);
 }
 html[data-theme="dark"] .markdown pre {
   background-color: #1E1E21;
 }
 html[data-theme="dark"] .markdown th,
 html[data-theme="dark"] .markdown td {
-  border-color: #36363A;
+  border-color: var(--border-main);
 }
 html[data-theme="dark"] .markdown th {
   background-color: #171719;
-  color: #C8C8CC;
+  color: var(--text-main);
 }
 html[data-theme="dark"] .markdown hr {
-  border-top-color: #36363A;
+  border-top-color: var(--border-main);
 }
 html[data-theme="dark"] .markdown del {
-  color: #7B7B85;
+  color: var(--text-faint);
 }
 html[data-theme="dark"] .markdown mark {
   background-color: #4F482A;
 }
 html[data-theme="dark"] .markdown kbd {
-  border-color: #3B3B40;
-  background-color: #1C1C1E;
-  color: #C8C8CC;
+  border-color: var(--border-beige);
+  background-color: var(--bg-card);
+  color: var(--text-main);
 }
 html[data-theme="dark"] .markdown details {
-  border-color: #36363A;
+  border-color: var(--border-main);
 }
 html[data-theme="dark"] .markdown summary {
-  color: #C8C8CC;
+  color: var(--text-main);
 }
 html[data-theme="dark"] .markdown .footnotes {
-  border-top-color: #36363A;
-  color: #A1A1A8;
+  border-top-color: var(--border-main);
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .markdown .hljs-comment,
 html[data-theme="dark"] .markdown .hljs-quote {
@@ -206,30 +206,30 @@ html[data-theme="dark"] .markdown .hljs-addition {
 
 /* components/common/pageStatus.css */
 html[data-theme="dark"] .page-status {
-  color: #92929A;
+  color: var(--text-muted);
 }
 html[data-theme="dark"] .page-spinner {
   border-color: #343438;
-  border-top-color: #D8B523;
+  border-top-color: var(--color-primary);
 }
 html[data-theme="dark"] .page-status-error {
-  color: #BB4B4B;
+  color: var(--color-danger);
 }
 html[data-theme="dark"] .page-status-actions button,
 html[data-theme="dark"] .page-status-actions a {
-  border-color: #3B3B40;
-  background-color: #1C1C1E;
-  color: #BEBEC3;
+  border-color: var(--border-beige);
+  background-color: var(--bg-card);
+  color: var(--text-gray);
 }
 html[data-theme="dark"] .page-status-actions button:hover,
 html[data-theme="dark"] .page-status-actions a:hover {
-  background-color: #211E14;
+  background-color: var(--bg-yellow-soft);
 }
 
 /* components/common/qna.css */
 html[data-theme="dark"] .qna-more {
   background-color: #34301C;
-  color: #C8C8CC;
+  color: var(--text-yellow-dark);
 }
 html[data-theme="dark"] .qna-more:hover {
   background-color: #58502F;
@@ -238,47 +238,47 @@ html[data-theme="dark"] .qna-thread {
   border-bottom-color: #39393E;
 }
 html[data-theme="dark"] .qna-content {
-  color: #D4D4D7;
+  color: var(--text-dark);
 }
 html[data-theme="dark"] .qna-meta {
-  color: #B89F67;
+  color: var(--text-gold);
 }
 html[data-theme="dark"] .qna-secret {
-  color: #A1A1A8;
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .qna-form input {
-  border-color: #36363B;
+  border-color: var(--border-light);
 }
 html[data-theme="dark"] .qna-form input::placeholder {
-  color: #7B7B85;
+  color: var(--text-faint);
 }
 html[data-theme="dark"] .qna-form input:focus {
-  border-color: #D8B523;
+  border-color: var(--color-primary);
 }
 html[data-theme="dark"] .qna-form button {
-  background-color: #D8B523;
-  color: #FFFFFF;
+  background-color: var(--color-primary);
+  color: var(--text-white);
 }
 html[data-theme="dark"] .qna-form button:hover {
-  background-color: #CEA722;
+  background-color: var(--color-primary-hover);
 }
 html[data-theme="dark"] .qna-thread.answering {
-  background-color: #211E14;
+  background-color: var(--bg-yellow-soft);
 }
 html[data-theme="dark"] .qna-target {
-  color: #A1A1A8;
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .qna-form input:disabled {
   background-color: #131315;
 }
 html[data-theme="dark"] .qna-form button:disabled {
-  background-color: #363123;
+  background-color: var(--bg-beige);
 }
 html[data-theme="dark"] .qna-delete {
-  color: #888892;
+  color: var(--text-beige-light);
 }
 html[data-theme="dark"] .qna-delete:hover {
-  color: #BB4B4B;
+  color: var(--color-danger);
 }
 
 /* components/common/roomModal.css */
@@ -286,20 +286,20 @@ html[data-theme="dark"] .modal-overlay.room-modal-overlay {
   background-color: rgba(207, 207, 211, 0.4);
 }
 html[data-theme="dark"] .room-modal .modal-title {
-  color: #DCDCDF;
+  color: var(--text-brown-dark);
 }
 html[data-theme="dark"] .room-modal .modal-label {
-  color: #DCDCDF;
+  color: var(--text-brown-dark);
 }
 html[data-theme="dark"] .room-modal .code-input {
   border-bottom-color: #4E4E55;
-  color: #DCDCDF;
+  color: var(--text-brown-dark);
 }
 html[data-theme="dark"] .room-modal .code-input::placeholder {
-  color: #7B7B85;
+  color: var(--text-faint);
 }
 html[data-theme="dark"] .room-modal .code-input:focus {
-  border-bottom-color: #D8B523;
+  border-bottom-color: var(--color-primary);
 }
 html[data-theme="dark"] .room-modal .code-message.success {
   color: #A7A7AE;
@@ -311,30 +311,30 @@ html[data-theme="dark"] .room-modal .join-button:disabled {
   background-color: #1E1E21;
 }
 html[data-theme="dark"] .room-modal .modal-hint {
-  color: #898992;
+  color: var(--text-gold-light);
 }
 html[data-theme="dark"] .create-modal .grade-option {
-  border-color: #36363A;
-  color: #A6A6AD;
+  border-color: var(--border-main);
+  color: var(--text-sub-brown);
 }
 html[data-theme="dark"] .create-modal .grade-option.selected {
-  border-color: #D8B523;
-  background-color: #D8B523;
-  color: #FFFFFF;
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--text-white);
 }
 html[data-theme="dark"] .create-modal .modal-underline-input {
   border-bottom-color: #4E4E55;
-  color: #DCDCDF;
+  color: var(--text-brown-dark);
 }
 html[data-theme="dark"] .create-modal .modal-underline-input::placeholder {
-  color: #7B7B85;
+  color: var(--text-faint);
 }
 html[data-theme="dark"] .create-modal .modal-underline-input:focus {
-  border-bottom-color: #D8B523;
+  border-bottom-color: var(--color-primary);
 }
 html[data-theme="dark"] .created-class-name {
   border-bottom-color: #4E4E55;
-  color: #DCDCDF;
+  color: var(--text-brown-dark);
 }
 html[data-theme="dark"] .created-share-hint {
   color: #707079;
@@ -344,12 +344,12 @@ html[data-theme="dark"] .created-code-box {
   color: #D2983C;
 }
 html[data-theme="dark"] .copy-code-button {
-  border-color: #36363A;
-  background-color: #1C1C1E;
-  color: #A6A6AD;
+  border-color: var(--border-main);
+  background-color: var(--bg-card);
+  color: var(--text-sub-brown);
 }
 html[data-theme="dark"] .copy-code-button:hover {
-  background-color: #211E14;
+  background-color: var(--bg-yellow-soft);
 }
 html[data-theme="dark"] .create-modal .created-error {
   color: #B83F3F;
@@ -357,31 +357,31 @@ html[data-theme="dark"] .create-modal .created-error {
 
 /* components/layout/header.css */
 html[data-theme="dark"] .app-header {
-  border-bottom-color: #36363B;
-  background-color: #111113;
+  border-bottom-color: var(--border-light);
+  background-color: var(--bg-page);
 }
 html[data-theme="dark"] .header-link {
-  color: #BEBEC3;
+  color: var(--text-gray);
 }
 html[data-theme="dark"] button.header-link:hover,
 html[data-theme="dark"] a.header-link:hover {
-  color: #F4F4F5;
+  color: var(--text-black);
 }
 html[data-theme="dark"] .header-divider {
   background-color: #66666E;
 }
 html[data-theme="dark"] .theme-toggle {
-  border-color: #3B3B40;
-  background-color: #1C1C1E;
+  border-color: var(--border-beige);
+  background-color: var(--bg-card);
 }
 html[data-theme="dark"] .theme-toggle:hover {
-  background-color: #211E14;
+  background-color: var(--bg-yellow-soft);
 }
 html[data-theme="dark"] .theme-toggle svg {
   color: #ACACB3;
 }
 html[data-theme="dark"] button.header-link.danger:hover {
-  color: #BB4B4B;
+  color: var(--color-danger);
 }
 html[data-theme="dark"] .app-header a.noti-bell {
   color: #82828C;
@@ -393,12 +393,12 @@ html[data-theme="dark"] .app-header a.noti-bell.active {
 html[data-theme="dark"] .noti-bell-badge {
   border-color: #2D2D31;
   background-color: #C4615E;
-  color: #FFFFFF;
+  color: var(--text-white);
 }
 
 /* index.css */
 html[data-theme="dark"] body {
-  background-color: #111113;
+  background-color: var(--bg-page);
 }
 
 /* pages/Assessment_form/assessmentForm.css */
@@ -2112,129 +2112,129 @@ html[data-theme="dark"] {
 
 /* styles/common.css */
 html[data-theme="dark"] .student-page {
-  background-color: #111113;
-  color: #D4D4D7;
+  background-color: var(--bg-page);
+  color: var(--text-dark);
 }
 html[data-theme="dark"] .card {
-  border-color: #36363B;
-  background-color: #1C1C1E;
+  border-color: var(--border-light);
+  background-color: var(--bg-card);
 }
 html[data-theme="dark"] .card-title {
-  color: #D4D4D7;
+  color: var(--text-dark);
 }
 html[data-theme="dark"] .room-title h1 {
-  color: #D4D4D7;
+  color: var(--text-dark);
 }
 html[data-theme="dark"] .room-title p {
-  color: #92929A;
+  color: var(--text-muted);
 }
 html[data-theme="dark"] .room-join {
-  background-color: #37321E;
-  color: #8F8049;
+  background-color: var(--bg-yellow-pale);
+  color: var(--text-olive);
 }
 html[data-theme="dark"] .room-join:hover {
   background-color: #4C4529;
 }
 html[data-theme="dark"] .room-item {
-  border-color: #36363B;
-  background-color: #1C1C1E;
+  border-color: var(--border-light);
+  background-color: var(--bg-card);
 }
 html[data-theme="dark"] .room-item:hover {
-  background-color: #211E14;
+  background-color: var(--bg-yellow-soft);
 }
 html[data-theme="dark"] .room-subject {
-  color: #D4D4D7;
+  color: var(--text-dark);
 }
 html[data-theme="dark"] .room-due {
-  color: #92929A;
+  color: var(--text-muted);
 }
 html[data-theme="dark"] .room-status.not-submitted {
-  color: #BB4B4B;
+  color: var(--color-danger);
 }
 html[data-theme="dark"] .room-status.submitted {
-  color: #AFAFB6;
+  color: var(--text-success);
 }
 html[data-theme="dark"] .empty-state p {
-  color: #7B7B85;
+  color: var(--text-faint);
 }
 html[data-theme="dark"] .checkbox {
-  border-color: #3B3B40;
-  background-color: #1C1C1E;
+  border-color: var(--border-beige);
+  background-color: var(--bg-card);
 }
 html[data-theme="dark"] .todo-check input:checked + .checkbox {
-  border-color: #D8B523;
-  background-color: #D8B523;
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
 }
 html[data-theme="dark"] .todo-check input:focus-visible + .checkbox {
-  outline-color: #D8B523;
+  outline-color: var(--color-primary);
 }
 html[data-theme="dark"] .modal-overlay {
   background-color: rgba(0, 0, 0, 0.35);
 }
 html[data-theme="dark"] .modal {
-  background-color: #1C1C1E;
+  background-color: var(--bg-card);
 }
 html[data-theme="dark"] .modal-title {
-  color: #DEDEE1;
+  color: var(--text-darker);
 }
 html[data-theme="dark"] .modal-label {
-  color: #F4F4F5;
+  color: var(--text-black);
 }
 html[data-theme="dark"] :where(.modal) .code-input {
   border-bottom-color: #4D4D53;
-  color: #F4F4F5;
+  color: var(--text-black);
 }
 html[data-theme="dark"] :where(.modal) .code-input::placeholder {
-  color: #7B7B85;
+  color: var(--text-faint);
 }
 html[data-theme="dark"] :where(.modal) .code-input:focus {
-  border-bottom-color: #D8B523;
+  border-bottom-color: var(--color-primary);
 }
 html[data-theme="dark"] .code-message {
-  color: #92929A;
+  color: var(--text-muted);
 }
 html[data-theme="dark"] .code-message.success {
-  color: #AFAFB6;
+  color: var(--text-success);
 }
 html[data-theme="dark"] .code-message.error {
-  color: #BB4B4B;
+  color: var(--color-danger);
 }
 html[data-theme="dark"] .join-button {
-  background-color: #D8B523;
-  color: #FFFFFF;
+  background-color: var(--color-primary);
+  color: var(--text-white);
 }
 html[data-theme="dark"] .join-button:hover {
-  background-color: #CEA722;
+  background-color: var(--color-primary-hover);
 }
 html[data-theme="dark"] .join-button:disabled {
-  background-color: #363123;
+  background-color: var(--bg-beige);
 }
 html[data-theme="dark"] .modal-hint {
-  color: #B89F67;
+  color: var(--text-gold);
 }
 html[data-theme="dark"] .submit-summary {
   background-color: #151516;
 }
 html[data-theme="dark"] .submit-summary dt {
-  color: #A1A1A8;
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .submit-summary dd {
-  color: #D4D4D7;
+  color: var(--text-dark);
 }
 html[data-theme="dark"] .submit-modal-error {
-  color: #BB4B4B;
+  color: var(--color-danger);
 }
 html[data-theme="dark"] .cancel-button {
-  border-color: #3B3B40;
-  background-color: #1C1C1E;
-  color: #A1A1A8;
+  border-color: var(--border-beige);
+  background-color: var(--bg-card);
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .cancel-button:hover {
-  background-color: #211E14;
+  background-color: var(--bg-yellow-soft);
 }
 html[data-theme="dark"] .danger-button {
-  background-color: #BB4B4B;
-  color: #FFFFFF;
+  background-color: var(--color-danger);
+  color: var(--text-white);
 }
 html[data-theme="dark"] .danger-button:hover {
   background-color: #A24141;
@@ -2243,5 +2243,5 @@ html[data-theme="dark"] .danger-button:disabled {
   background-color: #582F2F;
 }
 html[data-theme="dark"] .inline-error {
-  color: #BB4B4B;
+  color: var(--color-danger);
 }

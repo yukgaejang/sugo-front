@@ -10,9 +10,9 @@
     height: var(--header-h);
     padding: 0 44px;
 
-    border-bottom: 1px solid #EEEADC;
+    border-bottom: 1px solid var(--border-light);
 
-    background-color: #FFFEF9;
+    background-color: var(--bg-page);
 }
 
 .app-header a {
@@ -40,7 +40,7 @@
 
     font-family: var(--font-sans);
     font-size: 13px;
-    color: #555555;
+    color: var(--text-gray);
     text-decoration: none;
 
     cursor: pointer;
@@ -48,7 +48,7 @@
 
 button.header-link:hover,
 a.header-link:hover {
-    color: #000000;
+    color: var(--text-black);
 }
 
 span.header-link {
@@ -78,17 +78,17 @@ span.header-link {
     height: 44px;
     padding: 0;
 
-    border: 1px solid #E5E0CC;
+    border: 1px solid var(--border-beige);
     border-radius: 50%;
 
-    background-color: #FFFFFF;
+    background-color: var(--bg-card);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 
     cursor: pointer;
 }
 
 .theme-toggle:hover {
-    background-color: #FFFAE6;
+    background-color: var(--bg-yellow-soft);
 }
 
 .theme-toggle svg {
@@ -120,7 +120,7 @@ span.header-link {
 
 /* 방 삭제처럼 되돌릴 수 없는 메뉴는 마우스를 올리면 빨간색 */
 button.header-link.danger:hover {
-    color: #D23A3A;
+    color: var(--color-danger);
 }
 
 
@@ -171,6 +171,6 @@ button.header-link.danger:hover {
     font-size: 10px;
     font-weight: 700;
     line-height: 13px;
-    color: #FFFFFF;
+    color: var(--text-white);
     text-align: center;
 }
