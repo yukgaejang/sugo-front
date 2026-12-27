@@ -11,6 +11,7 @@ type Props = {
   onConfirm: () => Promise<unknown> | void;
   errorMessage?: string; // 실패 문구 (서버 메시지가 없을 때)
   confirmLabel?: string; // 확인 버튼 글씨 (기본 "삭제하기", 예: 디스코드 "연결 해제")
+  loadingLabel?: string; // 요청 중 글씨 (기본 "삭제 중...")
   onClose: () => void; // "취소" / ESC / 바깥 클릭
 };
 
@@ -21,6 +22,7 @@ function DeleteConfirmModal({
   onConfirm,
   errorMessage = "삭제하지 못했어요",
   confirmLabel = "삭제하기",
+  loadingLabel = "삭제 중...",
   onClose,
 }: Props) {
   const [loading, setLoading] = useState(false);
@@ -72,7 +74,7 @@ function DeleteConfirmModal({
             취소
           </button>
           <button type="button" className="delete-confirm-confirm" onClick={handleConfirm} disabled={loading}>
-            {loading ? "삭제 중..." : confirmLabel}
+            {loading ? loadingLabel : confirmLabel}
           </button>
         </div>
       </div>
