@@ -506,3 +506,72 @@
     background-color: var(--bg-yellow-chip);
     color: var(--text-yellow-dark);
 }
+
+.discord-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.discord-desc {
+    margin: 0;
+
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-sub-dark);
+}
+
+.discord-desc-error {
+    color: var(--color-danger);
+}
+
+.discord-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-top: 12px;
+}
+
+.discord-button {
+    flex-shrink: 0;
+
+    height: 34px;
+    padding: 0 14px;
+
+    border: 1px solid var(--border-dark);
+    border-radius: 8px;
+    background-color: var(--bg-card);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+
+    cursor: pointer;
+}
+
+.discord-button:hover:not(:disabled) {
+    background-color: var(--bg-yellow-soft);
+}
+
+.discord-button.primary {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--text-white);
+}
+
+.discord-button.primary:hover:not(:disabled) {
+    border-color: var(--color-primary-hover);
+    background-color: var(--color-primary-hover);
+}
+
+.discord-button.danger {
+    color: var(--color-danger);
+}
+
+.discord-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
