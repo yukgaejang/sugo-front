@@ -46,3 +46,11 @@ export const getDiscordAuthorizeUrl = async (): Promise<ApiResponse<{ url: strin
   }
   return request<ApiResponse<{ url: string }>>("GET", "/api/discord/authorize-url");
 };
+
+export const updateDiscordSettings = async (enabled: boolean): Promise<ApiResponse<DiscordStatus>> => {
+  if (isMock()) {
+    mock.enabled = enabled;
+    return ok({ ...mock });
+  }
+  return request<ApiResponse<DiscordStatus>>("PATCH", "/api/discord/settings", { enabled });
+};
