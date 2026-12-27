@@ -86,6 +86,8 @@ const mapColor = (token, kind, disabled) => {
 };
 
 // 노란 배경(노란 버튼, 고른 날짜 등) 위 글씨: 어두운 화면에서는 흰 / 밝은 글씨 대신 검정 (노랑 + 흰 글씨는 눈이 아픔)
+// ※ 노란 배경과 글씨 색(color)이 "같은 규칙"에 있어야 바뀜
+//   (.chip.active { background: 노랑 }처럼 배경만 따로 쓰고 글씨는 다른 규칙에 두면 걸리지 않음 → 같은 규칙에 color도 같이 쓸 것)
 const ON_YELLOW = "#111113";
 // colors.css의 변수 값 (var(--color-primary)가 노란색인지 알려고)
 const TOKENS = Object.fromEntries(
