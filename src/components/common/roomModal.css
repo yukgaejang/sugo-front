@@ -148,6 +148,28 @@
     font-weight: 600;
 }
 
+/* "반" 옆 작은 안내 */
+.create-modal .modal-label-hint {
+    margin-left: calc(6 * var(--u));
+
+    font-size: max(calc(13 * var(--u)), 11px);
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+/* 두 반 이상 골랐을 때 만들어질 방 이름 미리보기 */
+.create-modal .create-preview {
+    margin: calc(-12 * var(--u)) 0 calc(8 * var(--u));
+
+    font-size: max(calc(14 * var(--u)), 12px);
+    color: var(--text-sub-brown);
+}
+
+.create-modal .create-preview strong {
+    font-weight: 700;
+    color: var(--text-brown-dark);
+}
+
 /* 입력 단계: 학년 / 반 선택 */
 .create-modal .grade-options {
     gap: calc(10 * var(--u));
