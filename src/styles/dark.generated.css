@@ -366,6 +366,15 @@ html[data-theme="dark"] .room-modal .join-button:disabled {
 html[data-theme="dark"] .room-modal .modal-hint {
   color: var(--text-gold-light);
 }
+html[data-theme="dark"] .create-modal .modal-label-hint {
+  color: var(--text-muted);
+}
+html[data-theme="dark"] .create-modal .create-preview {
+  color: var(--text-sub-brown);
+}
+html[data-theme="dark"] .create-modal .create-preview strong {
+  color: var(--text-brown-dark);
+}
 html[data-theme="dark"] .create-modal .grade-option {
   border-color: var(--border-main);
   color: var(--text-sub-brown);
