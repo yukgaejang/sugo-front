@@ -1,0 +1,38 @@
+import { request, TEACHER_USE_MOCK, USE_MOCK, type ApiResponse } from "./client";
+import { getUser } from "../utils/auth";
+
+/* =========================================================
+   디스코드 알림 (학생 / 선생님 공통, 알림 페이지의 "디스코드 알림" 카드)
+   ---------------------------------------------------------
+   디스코드를 연결하면 앱 알림이 디스코드 개인 DM으로도 옴 (연결할 때 수고 디스코드 서버에도 자동 참가)
+   - GET    /api/discord/status         { configured, linked, enabled, inviteUrl, inGuild? }
+   - GET    /api/discord/authorize-url  { url } → 브라우저를 이 주소로 이동 (서버 설정이 없으면 424)
+   - PATCH  /api/discord/settings       { enabled } → 응답은 status와 같음 (연결 전이면 400)
+   - POST   /api/discord/test           테스트 DM, 204 (연결 전 400 / DM 실패 424 / 1분에 3번 넘으면 429)
+   - DELETE /api/discord/link           연결 해제, 204
+   - 연결이 끝나면 서버가 프론트 루트(/)로 ?discord=linked | already-linked | error 를 붙여 돌려보냄
+     → App의 Home이 알림 페이지로 넘겨 주고, 알림 페이지가 안내를 띄운 뒤 주소에서 지움
+   ========================================================= */
+
+export type DiscordStatus = {
+  configured: boolean; // 서버에 디스코드 설정이 있는지 (false면 아직 연결할 수 없음)
+  linked: boolean; // 내 계정에 디스코드가 연결됐는지
+  enabled: boolean; // 알림 DM 켜짐
+  inviteUrl: string | null; // 수고 디스코드 서버 초대 링크 (봇은 같은 서버에 있는 사람에게만 DM을 보낼 수 있음)
+  // 수고 디스코드 서버에 들어와 있는지 (연결할 때 자동 참가가 실패하면 false)
+  // - 아직 서버가 안 줌 → 없으면 모름으로 보고 참가 링크를 숨김 (테스트 DM이 424로 실패하면 그때 보여 줌)
+  inGuild?: boolean;
+};
+
+// 더미 / 실제 서버는 로그인한 역할의 스위치를 따름 (알림과 같음)
+const isMock = () => (getUser()?.role === "TEACHER" ? TEACHER_USE_MOCK : USE_MOCK);
+
+const ok = <T>(data: T): ApiResponse<T> => ({ success: true, code: "200", message: "", data });
+
+// ---------- 더미 (서버 없이 화면 확인) ----------
+const mock: DiscordStatus = { configured: true, linked: false, enabled: false, inviteUrl: "https://discord.gg/example" };
+
+export const getDiscordStatus = async (): Promise<ApiResponse<DiscordStatus>> => {
+  if (isMock()) return ok({ ...mock });
+  return request<ApiResponse<DiscordStatus>>("GET", "/api/discord/status");
+};
