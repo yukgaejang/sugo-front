@@ -910,6 +910,12 @@ html[data-theme="dark"] .discord-toast {
 html[data-theme="dark"] .discord-toast.error {
   background-color: var(--color-danger);
 }
+html[data-theme="dark"] .noti-chip-discord {
+  color: var(--color-discord);
+}
+html[data-theme="dark"] .noti-chip.active .noti-chip-discord {
+  color: var(--text-white);
+}
 
 /* pages/Reset_password/reset.css */
 html[data-theme="dark"] .reset-box .login-button {

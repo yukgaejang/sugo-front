@@ -688,3 +688,15 @@
         align-items: center;
     }
 }
+
+/* 디스코드 칩: 칩 안 작은 디스코드 로고 */
+.noti-chip-discord {
+    width: 14px;
+    height: 14px;
+
+    color: var(--color-discord);
+}
+
+.noti-chip.active .noti-chip-discord {
+    color: var(--text-white);
+}
