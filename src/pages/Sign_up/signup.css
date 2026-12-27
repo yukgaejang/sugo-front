@@ -102,7 +102,7 @@
     border: none;
     border-radius: 5px;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     color: white;
 
@@ -114,7 +114,7 @@
 }
 
 .side-button:hover {
-    background-color: #f5bd00;
+    background-color: var(--color-primary-hover);
 }
 
 .side-button:disabled,
@@ -146,12 +146,12 @@
     font-family: var(--font-sans);
     font-size: 16px;
 
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 /* 인증을 마친 뒤 (2단계에서 돌아와도 유지) */
 .timer.verified {
-    color: #FFCE01;
+    color: var(--color-primary);
 }
 
 .resend-button {
@@ -169,7 +169,7 @@
     font-size: 12px;
     font-weight: 400;
 
-    color: #333;
+    color: var(--text-dark);
 
     text-decoration: underline;
 
@@ -244,7 +244,7 @@
 }
 
 .agree-check input:focus-visible + .agree-box {
-    outline: var(--line-2) solid #FFCE01;
+    outline: var(--line-2) solid var(--color-primary);
 }
 
 .agree-link {
@@ -258,7 +258,7 @@
     font-weight: 600;
     line-height: 20px;
 
-    color: #222222;
+    color: var(--text-darker);
 
     text-decoration: underline;
 
@@ -268,7 +268,7 @@
 .agree-suffix {
     font-weight: 400;
 
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 
@@ -317,13 +317,13 @@
     font-size: 16px;
     font-weight: 600;
 
-    color: #222222;
+    color: var(--text-darker);
 
     cursor: pointer;
 }
 
 .role-button.selected {
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     color: white;
 }
@@ -364,7 +364,7 @@
 
     border: none;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     color: white;
 
@@ -374,7 +374,7 @@
 }
 
 .signup-box.step-account .login-button:hover {
-    background-color: #f5bd00;
+    background-color: var(--color-primary-hover);
 }
 
 /* 비활성 */
@@ -427,7 +427,7 @@
 
     font-family: var(--font-sans);
 
-    color: #222;
+    color: var(--text-darker);
 
     animation: policy-pop 0.18s ease-out;
 }
@@ -448,7 +448,7 @@
     font-weight: 700;
     text-align: center;
 
-    color: #222222;
+    color: var(--text-darker);
 }
 
 .policy-close {
@@ -470,7 +470,7 @@
 
     background: transparent;
 
-    color: #555;
+    color: var(--text-gray);
 
     cursor: pointer;
 }
@@ -502,7 +502,7 @@
     font-size: 15px;
     font-weight: 700;
 
-    color: #222222;
+    color: var(--text-darker);
 }
 
 .policy-num {
@@ -516,12 +516,12 @@
 
     border-radius: 50%;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     font-size: 12px;
     font-weight: 700;
 
-    color: #222222;
+    color: var(--text-darker);
 }
 
 .policy-list {
@@ -556,7 +556,7 @@
 
     border-radius: 50%;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 }
 
 .policy-note {
@@ -587,19 +587,19 @@
     border: none;
     border-radius: 12px;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     font-family: var(--font-sans);
     font-size: 15px;
     font-weight: 700;
 
-    color: #222222;
+    color: var(--text-darker);
 
     cursor: pointer;
 }
 
 .policy-confirm:hover {
-    background-color: #f5bd00;
+    background-color: var(--color-primary-hover);
 }
 
 @keyframes policy-fade {
