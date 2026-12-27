@@ -311,11 +311,27 @@ html[data-theme="dark"] .color-picker-custom:hover {
 html[data-theme="dark"] .color-picker-custom.selected {
   border-color: var(--text-dark);
 }
-html[data-theme="dark"] .color-picker-custom:has(input:focus-visible) {
+html[data-theme="dark"] .color-picker-custom:focus-visible {
   outline-color: var(--color-primary);
 }
 html[data-theme="dark"] .color-picker-custom-dot {
   background: conic-gradient(#CE625C, #DB9A56, #D8B523, #5DA880, #5CB4CA, #5E8FDD, #9287E4, #DB89A8, #CE625C);
+}
+html[data-theme="dark"] .color-picker-custom-arrow {
+  border-right-color: var(--text-sub);
+  border-bottom-color: var(--text-sub);
+}
+html[data-theme="dark"] .color-picker-board .react-colorful__pointer {
+  border-color: var(--text-white);
+}
+html[data-theme="dark"] .color-picker-hex {
+  border-color: var(--border-main);
+}
+html[data-theme="dark"] .color-picker-hex:focus-within {
+  border-color: var(--color-primary);
+}
+html[data-theme="dark"] .color-picker-hex input {
+  color: var(--text-main);
 }
 
 /* components/common/roomModal.css */
