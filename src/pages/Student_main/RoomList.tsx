@@ -1,9 +1,10 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { findClassByCode, INVITE_CODE_LENGTH, joinRoom, type MyRoom } from "../../api/student";
 import { formatShort, toKey } from "../../utils/date";
 import JoinRoomModal from "../../components/common/JoinRoomModal";
-import { DEFAULT_ROOM_COLOR, type RoomColors } from "../../utils/roomColor";
+import RoomColorPicker from "../../components/common/RoomColorPicker";
+import type { RoomColors } from "../../utils/roomColor";
 
 // 마감이 빠른 방이 위로 (다음 과제가 없는 방은 맨 아래, 그 안에서는 과목 이름순)
 const byNextDue = (a: MyRoom, b: MyRoom) => {
@@ -24,7 +25,6 @@ type Props = {
 function RoomList({ rooms, colors, onColorChange, onJoined }: Props) {
   const navigate = useNavigate();
   const [showJoin, setShowJoin] = useState(false);
-  const paletteId = useId(); // 색 고르는 창의 추천 색 목록 (아래 datalist)
 
   return (
     <section className="card room-card">
@@ -82,29 +82,16 @@ function RoomList({ rooms, colors, onColorChange, onJoined }: Props) {
 
                 {/* 오른쪽 위 색 동그라미: 누르면 색 고르는 창 → 고른 색이 달력의 이 방 마감 막대 색이 됨
                     (카드 버튼 밖에 둬서 눌러도 방으로 이동하지 않음) */}
-                <label
-                  className="room-color"
-                  style={color ? { backgroundColor: color } : undefined}
-                  title="달력 색 고르기"
-                >
-                  <input
-                    type="color"
-                    value={color ?? DEFAULT_ROOM_COLOR}
-                    list={paletteId}
-                    onChange={(e) => onColorChange(room.roomId, e.target.value)}
-                    aria-label={`${room.subject} 달력 색 고르기`}
-                  />
-                </label>
+                <RoomColorPicker
+                  color={color}
+                  onChange={(c) => onColorChange(room.roomId, c)}
+                  label={`${room.subject} 달력 색 고르기`}
+                />
               </li>
             );
           })}
         </ul>
       )}
-
-      {/* 색 고르는 창의 추천 색: 기본 노란색 (지원하는 브라우저에서 한 번에 골라 기본 상태로 되돌림) */}
-      <datalist id={paletteId}>
-        <option value={DEFAULT_ROOM_COLOR} />
-      </datalist>
 
       {showJoin && (
         <JoinRoomModal

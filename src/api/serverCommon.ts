@@ -24,6 +24,7 @@ export type ServerClassroom = {
   createdAt: string;
   studentCount?: number;
   ongoingAssessmentCount?: number;
+  color?: string | null; // 내가 고른 방 색 (#RRGGBB, 안 골랐으면 null → 기본 노랑)
 };
 
 export type ServerClassroomOverview = {
@@ -140,6 +141,15 @@ export const findClassByCode = async (code: string): Promise<ApiResponse<ClassIn
   );
   return mapData(res, (p) => ({ roomId: p.id, name: p.name, subject: splitClassroomName(p.name).subject }));
 };
+
+/* =========================
+   내 방 색 바꾸기 (학생 / 선생님 공용, 사람마다 따로 저장)
+   PUT /api/classrooms/{classroomId}/color  { color: "#RRGGBB" | null }  null이면 기본 색으로
+   - 고른 색은 GET /api/classrooms/my 의 color로 받음
+========================= */
+
+export const putClassroomColor = (roomId: number, color: string | null) =>
+  request<ApiResponse<ServerClassroom>>("PUT", `/api/classrooms/${roomId}/color`, { color });
 
 /* =========================
    방 Q&A (학생 / 선생님 공용)

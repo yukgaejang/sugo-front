@@ -6,7 +6,7 @@ import GradingQueue from "./GradingQueue";
 import ClassList from "./ClassList";
 import SidePager from "./SidePager";
 import TodoList from "../Student_main/TodoList";
-import { getTeacherAssessments, getTeacherRooms, type TeacherRoom } from "../../api/teacher";
+import { getTeacherAssessments, getTeacherRooms, updateTeacherRoomColor, type TeacherRoom } from "../../api/teacher";
 import { createTeacherTodo, deleteTeacherTodo, getTeacherTodos, updateTeacherTodo } from "../../api/teacherTodo";
 import { useApi } from "../../hooks/useApi";
 import { useRoomColors } from "../../hooks/useRoomColors";
@@ -26,7 +26,7 @@ function TeacherMain() {
   }, []);
   const [selectedDate, setSelectedDate] = useState(todayKey);
   // 방마다 고른 색 (내 클래스 목록에서 고름 → 달력 마감 막대에도 같은 색, 학생 메인과 같은 방식)
-  const [roomColors, changeRoomColor] = useRoomColors();
+  const [roomColors, changeRoomColor] = useRoomColors(data?.rooms, updateTeacherRoomColor);
 
   if (!data) {
     return (

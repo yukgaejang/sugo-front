@@ -365,25 +365,6 @@
     transform: scale(1.15);
 }
 
-.student-home .room-color:has(input:focus-visible) {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 3px;
-}
-
-/* 실제 색 입력칸은 동그라미 위에 투명하게 겹쳐 둠 (고르는 창이 동그라미 옆에 뜸) */
-.student-home .room-color input {
-    position: absolute;
-    inset: 0;
-
-    width: 100%;
-    height: 100%;
-    padding: 0;
-
-    border: 0;
-    opacity: 0;
-    cursor: pointer;
-}
-
 .student-home .room-subject {
     margin-bottom: calc(9 * var(--px));
 

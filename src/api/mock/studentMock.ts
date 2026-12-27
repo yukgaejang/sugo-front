@@ -1,4 +1,5 @@
 import type { ClassInfo, MyRoom, Schedule, Todo, TodoBody } from "../student";
+import { loadRoomColors } from "../../utils/roomColor";
 import {
   db,
   fail,
@@ -78,6 +79,7 @@ const toMyRoom = (room: DbRoom, studentId: number): MyRoom => {
           ),
         }
       : null,
+    color: loadRoomColors()[room.roomId] ?? null, // 더미는 이 브라우저에 저장
   };
 };
 
