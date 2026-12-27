@@ -2,7 +2,8 @@ import { MOCK_INVITE_CODE_LENGTH, SERVER_INVITE_CODE_LENGTH, TEACHER_USE_MOCK } 
 import * as mock from "./mock/teacherMock";
 import * as server from "./teacherServer";
 import * as roomMock from "./mock/roomMock";
-import { deleteRoomQna, fetchRoomQna, postRoomReply, putRoomQna } from "./serverCommon";
+import { deleteRoomQna, fetchRoomQna, postRoomReply, putClassroomColor, putRoomQna } from "./serverCommon";
+import { saveRoomColor } from "../utils/roomColor";
 
 // 선생님 화면용 API (내 클래스 / 방 만들기·참여 / 수행평가 관리 / 채점)
 // Q&A는 학생 화면과 같은 API (실제 서버는 serverCommon.ts, 더미는 mock/roomMock.ts)
@@ -24,6 +25,7 @@ export type TeacherRoom = {
   studentCount: number | null; // 서버가 아직 안 줌 → null이면 화면에 "-"
   openCount: number | null; // 진행중 수행평가 수
   inviteCode: string; // 학생 / 공동 담당 교사 초대 코드
+  color: string | null; // 내가 고른 방 색 (#RRGGBB, null이면 기본 노랑)
 };
 
 // 방 만들기 요청
@@ -91,6 +93,13 @@ export const INVITE_CODE_LENGTH = TEACHER_USE_MOCK ? MOCK_INVITE_CODE_LENGTH : S
  */
 export const getTeacherRooms = () =>
   TEACHER_USE_MOCK ? mock.getTeacherRooms() : server.getTeacherRooms();
+
+/**
+ * 내 방 색 바꾸기 (나한테만 보임, 반 목록 색 동그라미 + 달력 막대, 학생과 같은 API)
+ * 서버: PUT /api/classrooms/{classroomId}/color  { color: "#RRGGBB" | null }  null이면 기본 노랑으로
+ */
+export const updateTeacherRoomColor = (roomId: number, color: string | null): Promise<unknown> =>
+  TEACHER_USE_MOCK ? saveRoomColor(roomId, color) : putClassroomColor(roomId, color);
 
 /**
  * 방 정보 (선생님 토큰이면 초대 코드 / 학생 수 포함 — room.ts의 getRoom과 같은 주소)

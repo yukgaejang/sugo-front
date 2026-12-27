@@ -139,6 +139,7 @@ const toMyRoom = (c: ServerClassroom, ongoing: ServerAssessment[], subs: Submiss
           submitted: isMineSubmitted(subs, next.id),
         }
       : null,
+    color: c.color ?? null,
   };
 };
 

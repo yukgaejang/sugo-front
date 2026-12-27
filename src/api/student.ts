@@ -1,7 +1,8 @@
 import { MOCK_INVITE_CODE_LENGTH, SERVER_INVITE_CODE_LENGTH, USE_MOCK } from "./client";
 import * as mock from "./mock/studentMock";
 import * as server from "./studentServer";
-import { findClassByCode as serverFindClassByCode } from "./serverCommon";
+import { findClassByCode as serverFindClassByCode, putClassroomColor } from "./serverCommon";
+import { saveRoomColor } from "../utils/roomColor";
 
 // 학생 메인 화면용 API (할 일 / 내 방 목록 / 방 참여)
 // USE_MOCK이면 mock/studentMock.ts의 더미 응답,
@@ -37,6 +38,7 @@ export type MyRoom = {
     dueAt: string; // ISO
     submitted: boolean; // 내가 제출했는지
   } | null;
+  color: string | null; // 내가 고른 방 색 (#RRGGBB, null이면 기본 노랑)
 };
 
 // 메인 달력에 보이는 수행평가 마감 일정 (내가 참여한 방 전체)
@@ -105,6 +107,13 @@ export const INVITE_CODE_LENGTH = USE_MOCK ? MOCK_INVITE_CODE_LENGTH : SERVER_IN
  * Response: ApiResponse<MyRoom[]>
  */
 export const getMyRooms = () => (USE_MOCK ? mock.getMyRooms() : server.getMyRooms());
+
+/**
+ * 내 방 색 바꾸기 (나한테만 보임, 방 카드 색 동그라미 + 달력 막대)
+ * 서버: PUT /api/classrooms/{classroomId}/color  { color: "#RRGGBB" | null }  null이면 기본 노랑으로
+ */
+export const updateRoomColor = (roomId: number, color: string | null): Promise<unknown> =>
+  USE_MOCK ? saveRoomColor(roomId, color) : putClassroomColor(roomId, color);
 
 /**
  * 내가 참여한 방들의 수행평가 마감 일정 (메인 달력에 막대로 표시, 할 일로 따로 추가하지 않아도 보임)

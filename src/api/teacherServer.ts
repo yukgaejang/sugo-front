@@ -64,6 +64,7 @@ const toTeacherRoom = (c: ServerClassroom): TeacherRoom => ({
   studentCount: c.studentCount ?? null,
   openCount: c.ongoingAssessmentCount ?? null,
   inviteCode: c.inviteCode,
+  color: c.color ?? null,
 });
 
 type Counts = Pick<TeacherAssessment, "totalCount" | "submittedCount" | "gradedCount">;
