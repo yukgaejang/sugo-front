@@ -16,6 +16,7 @@ import {
   splitClassroomName,
   toIso,
   toServerDate,
+  toSubmissionType,
   type ServerAssessment,
   type ServerClassroom,
   type ServerClassroomOverview,
@@ -82,6 +83,7 @@ const toTeacherAssessment = (a: ServerAssessment, counts: Counts = NO_COUNTS): T
   title: a.title,
   description: a.content ?? "",
   dueAt: toIso(a.dueDate),
+  submissionType: toSubmissionType(a.submissionType),
   ...counts,
 });
 
@@ -93,6 +95,7 @@ const gradingToAssessment = (g: ServerGradingSummary): TeacherAssessment => ({
   title: g.title,
   description: "", // 채점 현황 응답에는 내용이 없음 (메인 화면에서는 안 씀)
   dueAt: toIso(g.dueDate),
+  submissionType: "BOTH", // 채점 현황 응답에는 없음 (메인 화면에서는 안 씀)
   ...toCounts(g),
 });
 
@@ -187,6 +190,7 @@ const toServerAssessmentBody = (body: AssessmentBody) => ({
   title: body.title,
   content: body.description,
   dueDate: toServerDate(body.dueAt),
+  submissionType: body.submissionType,
 });
 
 export const createAssessment = async (

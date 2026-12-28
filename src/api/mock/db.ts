@@ -1,6 +1,7 @@
 import { MOCK_INVITE_CODE_LENGTH } from "../client";
 import { getUser, type Role } from "../../utils/auth";
 import { classLabel } from "../../utils/roomName";
+import type { SubmissionType } from "../room";
 
 // 서버 연동 전 화면 작업용 더미 "DB"
 // 실제 서버처럼 학생 / 선생님이 같은 데이터를 공유함
@@ -34,6 +35,7 @@ export type DbAssessment = {
   title: string;
   description: string;
   dueAt: string; // ISO
+  submissionType?: SubmissionType; // 예전 저장본에는 없음 → 둘 다
 };
 
 export type DbSubmission = {
