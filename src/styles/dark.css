@@ -147,13 +147,10 @@ html[data-theme="dark"] .grading-toast {
   color: #F4F4F5;
 }
 
-/* 학생 기각 안내: 자동 변환은 카드와 거의 같은 색이라 붉은 기가 도는 어두운 바탕으로 */
-html[data-theme="dark"] .reject-notice {
-  background-color: #2A1C19;
-}
-html[data-theme="dark"] .reject-notice-title {
-  color: #E07A66;
-}
-html[data-theme="dark"] .reject-notice-until {
-  color: #C49488;
+/* 기각 색 변수: 자동 변환은 안내 상자가 카드와 거의 같은 색이고 빨강 글씨가 어두워서
+   붉은 기가 도는 어두운 바탕 + 조금 밝은 빨강 글씨로 (기각 버튼 / 배지 / 학생 안내 같이) */
+html[data-theme="dark"] {
+  --bg-reject-soft: #2A1C19;
+  --text-reject: #E07A66;
+  --text-reject-muted: #C49488;
 }
