@@ -123,8 +123,7 @@ export const createRoom = (body: CreateRoomBody) => {
   const room: DbRoom = {
     roomId: nextId(),
     grade: body.grade,
-    classNum: classNums[0],
-    ...(classNums.length > 1 && { classNums }),
+    classNums,
     subject: body.subject,
     inviteCode: makeInviteCode(),
     teacherIds: [user.userId],

@@ -20,8 +20,7 @@ export type DbUser = { userId: number; name: string; role: Role };
 export type DbRoom = {
   roomId: number;
   grade: number;
-  classNum: number;
-  classNums?: number[]; // 두 반 이상 같이 듣는 과목이면 (없으면 classNum 한 반)
+  classNums: number[]; // 반 번호 (작은 반부터, 두 반 이상이면 합반)
   subject: string;
   inviteCode: string; // 학생 / 공동 담당 교사 모두 이 코드로 참여
   teacherIds: number[];
@@ -100,7 +99,7 @@ export const db = {
 ========================= */
 
 const STORAGE_KEY = "sugo-mock-db";
-const STORAGE_VERSION = 2; // db 모양 / 초기 데이터를 바꾸면 올려서 예전 저장본을 무시
+const STORAGE_VERSION = 3; // db 모양 / 초기 데이터를 바꾸면 올려서 예전 저장본을 무시
 
 const loadDb = () => {
   try {
@@ -154,7 +153,7 @@ loadDb();
    공통 도우미
 ========================= */
 
-export const className = (room: DbRoom) => classLabel(room.grade, room.classNums ?? [room.classNum]);
+export const className = (room: DbRoom) => classLabel(room.grade, room.classNums);
 export const roomTitle = (room: DbRoom) => `${className(room)} ${room.subject}`;
 export const findRoom = (roomId: number) => db.rooms.find((r) => r.roomId === roomId);
 export const findAssessment = (assessmentId: number) =>
