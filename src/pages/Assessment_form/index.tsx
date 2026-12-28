@@ -73,7 +73,10 @@ function AssessmentFormPage() {
 }
 
 // 제출 방식: 학생이 링크로 낼지, 파일로 낼지, 둘 다 되는지
-// - 아직 백엔드에 저장할 곳이 없어서 화면에서만 고름 (등록 / 수정 요청에는 안 들어감, 백엔드 작업 후 연결)
+// - 아직 백엔드에 저장할 곳이 없어서 버튼을 꺼 두고 "준비 중" 안내 (지금은 학생이 둘 다 낼 수 있음)
+// - 백엔드 submissionType이 들어오면 SUBMIT_TYPE_READY를 켜고 등록 / 수정 요청과 학생 제출 화면에 연결
+const SUBMIT_TYPE_READY = false;
+const SUBMIT_TYPE_PENDING_HINT = "준비 중이에요. 지금은 링크·파일 모두 받아요";
 type SubmitType = "LINK" | "FILE" | "BOTH";
 const SUBMIT_TYPES: { value: SubmitType; label: string; hint: string }[] = [
   { value: "LINK", label: "링크", hint: "Google Docs, Notion 등 링크로만 받아요" },
@@ -203,14 +206,16 @@ function AssessmentFormBody({ room, original }: BodyProps) {
                   aria-checked={submitType === t.value}
                   className={`submit-type ${submitType === t.value ? "selected" : ""}`}
                   onClick={() => setSubmitType(t.value)}
+                  disabled={!SUBMIT_TYPE_READY}
                 >
                   {t.label}
                 </button>
               ))}
             </div>
-            <p className="submit-type-hint">{SUBMIT_TYPES.find((t) => t.value === submitType)?.hint}</p>
+            <p className="submit-type-hint">
+              {SUBMIT_TYPE_READY ? SUBMIT_TYPES.find((t) => t.value === submitType)?.hint : SUBMIT_TYPE_PENDING_HINT}
+            </p>
           </div>
-
         </div>
 
         {/* 오른쪽: 내용 + 등록 버튼 */}
