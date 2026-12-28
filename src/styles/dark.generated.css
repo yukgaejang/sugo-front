@@ -621,6 +621,20 @@ html[data-theme="dark"] .assessment-form-page .form-content textarea::placeholde
 html[data-theme="dark"] .assessment-form-page .form-content textarea:focus {
   border-color: var(--color-primary);
 }
+html[data-theme="dark"] .assessment-form-page .submit-type {
+  background-color: #1E1E21;
+  color: var(--text-main);
+}
+html[data-theme="dark"] .assessment-form-page .submit-type:hover:not(.selected) {
+  background-color: #332E21;
+}
+html[data-theme="dark"] .assessment-form-page .submit-type.selected {
+  background-color: #BFBFC4;
+  color: var(--text-white);
+}
+html[data-theme="dark"] .assessment-form-page .submit-type-hint {
+  color: #A0A0A7;
+}
 html[data-theme="dark"] .assessment-form-page .content-preview {
   border-color: var(--border-main);
   background-color: #131314;

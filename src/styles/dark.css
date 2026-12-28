@@ -140,3 +140,16 @@ html[data-theme="dark"] .discord-toast {
   background-color: #3A3A3F;
   color: #F4F4F5;
 }
+
+/* 수행평가 제출 방식: 고른 버튼은 알림 칩처럼 노랑 + 검정 글씨 (자동 변환은 밝은 회색에 흰 글씨가 됨)
+   안 고른 버튼은 카드보다 조금 밝게 (자동 변환은 카드 배경과 거의 같아서 안 보임) */
+html[data-theme="dark"] .assessment-form-page .submit-type {
+  background-color: #2C2C31;
+}
+html[data-theme="dark"] .assessment-form-page .submit-type:hover:not(.selected) {
+  background-color: #38383E;
+}
+html[data-theme="dark"] .assessment-form-page .submit-type.selected {
+  background-color: #D8B523;
+  color: #111113;
+}
