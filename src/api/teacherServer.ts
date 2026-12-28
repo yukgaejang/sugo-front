@@ -1,6 +1,6 @@
 import { request, type ApiResponse } from "./client";
 import { classLabel } from "../utils/roomName";
-import { DEFAULT_SUBMISSION_TYPES } from "./room";
+import { DEFAULT_SUBMISSION_TYPES, type SubmissionMethod } from "./room";
 import type {
   AssessmentBody,
   CreateRoomBody,
@@ -192,7 +192,16 @@ const toServerAssessmentBody = (body: AssessmentBody) => ({
   content: body.description,
   dueDate: toServerDate(body.dueAt),
   submissionTypes: body.submissionTypes,
+  // 예전 서버(#94, 한 개만 받음)용: 순서가 어긋나 프론트가 먼저 배포돼도 고른 값이 "둘 다"로 덮이지 않게 같이 보냄
+  // (새 서버는 이 값을 무시함, 백엔드 #96 배포가 끝나면 지워도 됨)
+  submissionType: toLegacySubmissionType(body.submissionTypes),
 });
+
+// 링크·파일 중 하나만 골랐으면 그 값, 아니면 둘 다 (수기는 예전 서버에 없음)
+const toLegacySubmissionType = (types: SubmissionMethod[]) => {
+  const linkOrFile = types.filter((t) => t !== "PAPER");
+  return linkOrFile.length === 1 ? linkOrFile[0] : "BOTH";
+};
 
 export const createAssessment = async (
   roomIds: number[],
