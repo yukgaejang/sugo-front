@@ -68,6 +68,12 @@
     color: var(--text-success);
 }
 
+/* 선생님이 기각해서 다시 내야 함 (마감이 지났어도 시한까지) */
+.badge-rejected {
+    background-color: #FBE9E5;
+    color: #C0533F;
+}
+
 .assessment-title {
     font-size: 24px;
     font-weight: 700;
@@ -268,6 +274,42 @@
     gap: 10px;
 
     margin-bottom: 14px;
+}
+
+/* 기각 안내: 제출하기 제목 아래, 사유 + 다시 낼 수 있는 시한 */
+.reject-notice {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+
+    border-radius: 12px;
+    background-color: #FDF1EE;
+}
+
+.reject-notice p {
+    margin: 0;
+}
+
+.reject-notice-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #C0533F;
+}
+
+.reject-notice-reason {
+    margin-top: 4px !important;
+
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--text-dark);
+}
+
+.reject-notice-until {
+    margin-top: 6px !important;
+
+    font-size: 12px;
+    color: #A0675B;
 }
 
 .submit-target {

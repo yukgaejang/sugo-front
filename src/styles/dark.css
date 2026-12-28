@@ -146,3 +146,14 @@ html[data-theme="dark"] .grading-toast {
   background-color: #3A3A3F;
   color: #F4F4F5;
 }
+
+/* 학생 기각 안내: 자동 변환은 카드와 거의 같은 색이라 붉은 기가 도는 어두운 바탕으로 */
+html[data-theme="dark"] .reject-notice {
+  background-color: #2A1C19;
+}
+html[data-theme="dark"] .reject-notice-title {
+  color: #E07A66;
+}
+html[data-theme="dark"] .reject-notice-until {
+  color: #C49488;
+}
