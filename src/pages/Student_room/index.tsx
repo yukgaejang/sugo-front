@@ -85,6 +85,7 @@ function StudentRoom() {
     setData((prev) => ({
       ...prev,
       assessments: prev.assessments.map((a) =>
+        // 다시 내면 서버도 기각 사유 / 시한을 지움 → 그 뒤엔 원래 마감까지만 (마감이 지났으면 잠겨서 제출 취소도 안 보임)
         a.assessmentId === assessmentId ? { ...a, submitted: true, rejected: null } : a
       ),
     }));
