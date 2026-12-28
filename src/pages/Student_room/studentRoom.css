@@ -70,8 +70,8 @@
 
 /* 선생님이 기각해서 다시 내야 함 (마감이 지났어도 시한까지) */
 .badge-rejected {
-    background-color: #FBE9E5;
-    color: #C0533F;
+    background-color: var(--bg-reject);
+    color: var(--text-reject);
 }
 
 .assessment-title {
@@ -282,7 +282,7 @@
     padding: 12px 14px;
 
     border-radius: 12px;
-    background-color: #FDF1EE;
+    background-color: var(--bg-reject-soft);
 }
 
 .reject-notice p {
@@ -292,7 +292,7 @@
 .reject-notice-title {
     font-size: 13px;
     font-weight: 700;
-    color: #C0533F;
+    color: var(--text-reject);
 }
 
 .reject-notice-reason {
@@ -309,7 +309,7 @@
     margin-top: 6px !important;
 
     font-size: 12px;
-    color: #A0675B;
+    color: var(--text-reject-muted);
 }
 
 .submit-target {
