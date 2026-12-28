@@ -6,8 +6,7 @@ import {
   GRADED_MESSAGE,
   MAX_SUBMIT_FILE_SIZE,
   MAX_SUBMIT_FILES,
-  allowsFile,
-  allowsLink,
+  DEFAULT_SUBMISSION_TYPES,
   getMySubmission,
   openUntil,
   type Assessment,
@@ -35,6 +34,9 @@ const BOTH_PLACEHOLDER = CAN_SUBMIT_FILE
 const FILE_LABEL = `파일 선택 (여러 개 가능, 최대 ${MAX_SUBMIT_FILES}개)`;
 // 파일만 받는데 이 환경에서 파일 제출이 꺼져 있을 때 (실제 서버에서 파일 저장소가 준비되기 전)
 const NO_FILE_MESSAGE = "파일로만 받는 수행평가인데, 지금은 파일을 낼 수 없어요. 선생님께 알려 주세요.";
+// 수기(종이로 직접 냄): 첨부 없이 "제출했어요"만 누름
+const PAPER_ONLY_TEXT = "선생님께 학습지를 직접 낸 뒤 [제출했어요]를 눌러 주세요.";
+const PAPER_TOO_TEXT = "종이로 냈다면 비워 두고 [수기로 제출했어요]를 눌러 주세요.";
 
 function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: Props) {
   const [link, setLink] = useState("");
@@ -46,10 +48,14 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
   const fileInput = useRef<HTMLInputElement>(null);
   const fileInputId = useId();
 
-  // 제출 방식: 선생님이 고른 대로 링크 칸 / 파일 칸만 보여 줌 (둘 다면 둘 다)
-  const type = target?.submissionType ?? "BOTH";
-  const showLink = allowsLink(type);
-  const showFile = allowsFile(type) && CAN_SUBMIT_FILE;
+  // 제출 방식: 선생님이 고른 대로 링크 칸 / 파일 칸만 보여 줌, 수기를 받으면 첨부 없이도 낼 수 있음
+  const types = target?.submissionTypes ?? DEFAULT_SUBMISSION_TYPES;
+  const takesLink = types.includes("LINK");
+  const takesFile = types.includes("FILE");
+  const showLink = takesLink;
+  const showFile = takesFile && CAN_SUBMIT_FILE;
+  const paper = types.includes("PAPER");
+  const paperOnly = paper && !showLink && !showFile;
 
   // 대상이 없거나, 마감이 지났거나, 채점이 끝난 수행평가면 회색으로 전부 막음
   // (기각된 과제는 마감이 지나도 기각 후 24시간까지 다시 낼 수 있음 → openUntil)
@@ -60,7 +66,9 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
   // 마감 전, 채점 전이면 제출 대신 "제출 취소하기" (다시 내려면 취소 후 제출)
   const submitted = !locked && hasSubmission;
   const fileCount = kept.length + files.length;
-  const canSubmit = !locked && !submitted && ((showLink && link.trim() !== "") || (showFile && fileCount > 0));
+  const hasContent = (showLink && link.trim() !== "") || (showFile && fileCount > 0);
+  const canSubmit = !locked && !submitted && (hasContent || paper);
+  const paperSubmit = paper && !hasContent; // 첨부 없이 내면 수기 제출
 
   // 제출 취소(임시 저장)로 서버에 남은 링크 / 파일을 입력칸에 다시 채움 → 다시 올리지 않고 바로 재제출 가능
   // (실제 서버만 해당, 남은 게 없거나 더미 데이터면 조회가 실패 → 빈 칸 그대로)
@@ -72,22 +80,22 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
       .then(({ data }) => {
         if (!alive) return;
         // 받지 않는 쪽은 채우지 않음 (남은 파일은 제출할 때 서버에서 지워짐)
-        if (allowsLink(type)) setLink((prev) => prev || data.link || "");
-        if (allowsFile(type)) setKept(data.files.filter((f) => f.fileId !== undefined).slice(0, MAX_SUBMIT_FILES));
+        if (takesLink) setLink((prev) => prev || data.link || "");
+        if (takesFile) setKept(data.files.filter((f) => f.fileId !== undefined).slice(0, MAX_SUBMIT_FILES));
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [draftFor, type]);
+  }, [draftFor, takesLink, takesFile]);
 
   const placeholder = closed
     ? CLOSED_MESSAGE
     : target?.graded
       ? GRADED_MESSAGE
-      : type === "LINK"
-        ? LINK_PLACEHOLDER
-        : BOTH_PLACEHOLDER;
+      : showFile
+        ? BOTH_PLACEHOLDER
+        : LINK_PLACEHOLDER;
 
   // 고른 파일을 목록에 더함 (같은 파일은 한 번만, 최대 MAX_SUBMIT_FILES개)
   const addFiles = (picked: FileList | null) => {
@@ -258,7 +266,15 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
               )}
             </>
           )}
-          {!showLink && !showFile && <p className="file-skip">{locked ? placeholder : NO_FILE_MESSAGE}</p>}
+          {paperOnly ? (
+            <div className={`paper-notice ${locked ? "disabled" : ""}`}>
+              <p className="paper-notice-title">종이로 직접 내는 수행평가예요</p>
+              <p className="paper-notice-text">{locked ? placeholder : PAPER_ONLY_TEXT}</p>
+            </div>
+          ) : (
+            paper && !locked && <p className="paper-hint">{PAPER_TOO_TEXT}</p>
+          )}
+          {!showLink && !showFile && !paper && <p className="file-skip">{locked ? placeholder : NO_FILE_MESSAGE}</p>}
           </>
         )}
 
@@ -273,7 +289,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
           </button>
         ) : (
           <button type="submit" className="submit-button" disabled={!canSubmit}>
-            제출하기
+            {paperSubmit && !locked ? (paperOnly ? "제출했어요" : "수기로 제출했어요") : "제출하기"}
           </button>
         )}
       </form>
@@ -292,6 +308,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
           link={showLink ? link.trim() : ""}
           files={showFile ? files : []}
           keptFiles={showFile ? kept : []}
+          paper={paperSubmit}
           onDone={() => {
             onSubmitted(target.assessmentId);
             setLink("");

@@ -25,7 +25,8 @@ function PreviewBody({ submission }: { submission: MySubmission }) {
   const { files, link } = submission;
   const url = link ? safeUrl(link) : null;
 
-  if (files.length === 0 && !link) return <p className="preview-message">제출한 내용이 비어 있어요</p>;
+  // 첨부 없이 낸 건 수기 제출 (서버는 수기를 받는 수행평가만 이렇게 받음)
+  if (files.length === 0 && !link) return <p className="preview-message">수기로 제출했어요 (종이로 직접 냄)</p>;
 
   return (
     <>

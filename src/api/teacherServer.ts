@@ -1,5 +1,6 @@
 import { request, type ApiResponse } from "./client";
 import { classLabel } from "../utils/roomName";
+import { DEFAULT_SUBMISSION_TYPES } from "./room";
 import type {
   AssessmentBody,
   CreateRoomBody,
@@ -16,7 +17,7 @@ import {
   splitClassroomName,
   toIso,
   toServerDate,
-  toSubmissionType,
+  toSubmissionTypes,
   type ServerAssessment,
   type ServerClassroom,
   type ServerClassroomOverview,
@@ -83,7 +84,7 @@ const toTeacherAssessment = (a: ServerAssessment, counts: Counts = NO_COUNTS): T
   title: a.title,
   description: a.content ?? "",
   dueAt: toIso(a.dueDate),
-  submissionType: toSubmissionType(a.submissionType),
+  submissionTypes: toSubmissionTypes(a),
   ...counts,
 });
 
@@ -95,7 +96,7 @@ const gradingToAssessment = (g: ServerGradingSummary): TeacherAssessment => ({
   title: g.title,
   description: "", // 채점 현황 응답에는 내용이 없음 (메인 화면에서는 안 씀)
   dueAt: toIso(g.dueDate),
-  submissionType: "BOTH", // 채점 현황 응답에는 없음 (메인 화면에서는 안 씀)
+  submissionTypes: DEFAULT_SUBMISSION_TYPES, // 채점 현황 응답에는 없음 (메인 화면에서는 안 씀)
   ...toCounts(g),
 });
 
@@ -190,7 +191,7 @@ const toServerAssessmentBody = (body: AssessmentBody) => ({
   title: body.title,
   content: body.description,
   dueDate: toServerDate(body.dueAt),
-  submissionType: body.submissionType,
+  submissionTypes: body.submissionTypes,
 });
 
 export const createAssessment = async (

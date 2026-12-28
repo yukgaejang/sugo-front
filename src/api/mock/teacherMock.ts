@@ -1,5 +1,6 @@
 import type { ClassInfo } from "../student";
 import { loadRoomColors } from "../../utils/roomColor";
+import { normalizeSubmissionTypes } from "../room";
 import type {
   AssessmentBody,
   CreateRoomBody,
@@ -47,7 +48,7 @@ const toTeacherAssessment = (a: DbAssessment): TeacherAssessment => {
   const submissions = db.submissions.filter((s) => s.assessmentId === a.assessmentId);
   return {
     ...a,
-    submissionType: a.submissionType ?? "BOTH",
+    submissionTypes: normalizeSubmissionTypes(a.submissionTypes),
     className: className(room),
     totalCount: room.studentIds.length,
     submittedCount: submissions.length,

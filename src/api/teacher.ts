@@ -4,7 +4,7 @@ import * as server from "./teacherServer";
 import * as roomMock from "./mock/roomMock";
 import { deleteRoomQna, fetchRoomQna, postRoomReply, putClassroomColor, putRoomQna } from "./serverCommon";
 import { saveRoomColor } from "../utils/roomColor";
-import type { SubmissionType } from "./room";
+import type { SubmissionMethod } from "./room";
 
 // 선생님 화면용 API (내 클래스 / 방 만들기·참여 / 수행평가 관리 / 채점)
 // Q&A는 학생 화면과 같은 API (실제 서버는 serverCommon.ts, 더미는 mock/roomMock.ts)
@@ -45,7 +45,7 @@ export type TeacherAssessment = {
   title: string;
   description: string;
   dueAt: string; // ISO
-  submissionType: SubmissionType;
+  submissionTypes: SubmissionMethod[];
   totalCount: number; // 반 학생 수
   submittedCount: number;
   gradedCount: number;
@@ -57,7 +57,7 @@ export type AssessmentBody = {
   title: string;
   description: string;
   dueAt: string; // ISO
-  submissionType: SubmissionType;
+  submissionTypes: SubmissionMethod[]; // 1개 이상
 };
 
 // 학생 제출물 (채점 화면)

@@ -22,10 +22,16 @@ export type RoomDetail = {
   className: string; // "2학년 1반"
 };
 
-// 제출 방식: 링크만 / 파일만 / 둘 다 (선생님이 수행평가마다 정함, 예전 수행평가는 둘 다)
-export type SubmissionType = "LINK" | "FILE" | "BOTH";
-export const allowsLink = (t: SubmissionType) => t !== "FILE";
-export const allowsFile = (t: SubmissionType) => t !== "LINK";
+// 제출 방식: 링크 / 파일 / 수기 중 1개 이상 (선생님이 수행평가마다 고름, 예전 수행평가는 링크 + 파일)
+// - 수기(PAPER): 종이 학습지처럼 직접 내는 것 → 학생은 링크·파일 없이 "제출했어요"만 누름
+export type SubmissionMethod = "LINK" | "FILE" | "PAPER";
+export const SUBMISSION_METHODS: SubmissionMethod[] = ["LINK", "FILE", "PAPER"]; // 화면에 보이는 순서
+export const DEFAULT_SUBMISSION_TYPES: SubmissionMethod[] = ["LINK", "FILE"];
+// 순서를 맞추고 겹친 것 / 모르는 값은 뺌 (비면 기본값)
+export const normalizeSubmissionTypes = (list: readonly string[] | null | undefined): SubmissionMethod[] => {
+  const picked = SUBMISSION_METHODS.filter((m) => list?.includes(m));
+  return picked.length > 0 ? picked : DEFAULT_SUBMISSION_TYPES;
+};
 
 // 방 안의 수행평가 (학생 기준)
 export type Assessment = {
@@ -33,7 +39,7 @@ export type Assessment = {
   title: string;
   description: string;
   dueAt: string; // ISO "2026-07-15T14:59:00.000Z"
-  submissionType: SubmissionType;
+  submissionTypes: SubmissionMethod[];
   submitted: boolean; // 내가 제출했는지
   graded: boolean; // 선생님이 채점했는지 (채점 후엔 다시 제출 불가)
   // 선생님이 기각했고 아직 다시 안 냈으면 사유 + 다시 낼 수 있는 시한 (원래 마감과 기각 후 24시간 중 늦은 쪽)
@@ -95,6 +101,7 @@ export type SubmitBody = {
   link?: string;
   files?: File[]; // 새로 올릴 파일
   keepFileIds?: number[]; // 제출 취소 뒤 서버에 남은 파일 중 그대로 낼 것 (실제 서버만, 나머지 남은 파일은 지움)
+  paper?: boolean; // 수기 제출: 링크·파일 없이 냄 (수기를 받는 수행평가만)
 };
 
 // 제출한 파일 하나

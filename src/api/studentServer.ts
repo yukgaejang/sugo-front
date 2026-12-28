@@ -7,7 +7,7 @@ import {
   mapData,
   splitClassroomName,
   toIso,
-  toSubmissionType,
+  toSubmissionTypes,
   type ServerAssessment,
   type ServerClassroom,
   type ServerClassroomOverview,
@@ -224,7 +224,7 @@ export const getAssessments = async (roomId: number): Promise<ApiResponse<Assess
       title: a.title,
       description: a.content ?? "",
       dueAt: toIso(a.dueDate),
-      submissionType: toSubmissionType(a.submissionType),
+      submissionTypes: toSubmissionTypes(a),
       submitted: isMineSubmitted(subs, a.id),
       graded: isMineGraded(subs, a.id),
       rejected: mineRejected(subs, a.id),
@@ -246,7 +246,7 @@ export const submitAssessment = async (
 ): Promise<ApiResponse<SubmissionResult>> => {
   const files = body.files ?? [];
   const keep = new Set(body.keepFileIds ?? []);
-  if (!body.link && files.length === 0 && keep.size === 0) throw new Error("링크나 파일을 제출하세요");
+  if (!body.paper && !body.link && files.length === 0 && keep.size === 0) throw new Error("링크나 파일을 제출하세요");
   if (files.length + keep.size > MAX_SUBMIT_FILES) throw new Error(`파일은 ${MAX_SUBMIT_FILES}개까지 낼 수 있어요`);
   if (files.some((f) => f.size > MAX_SUBMIT_FILE_SIZE)) throw new Error(FILE_TOO_BIG_MESSAGE);
 
