@@ -7,7 +7,7 @@ import { WEEKDAYS, toKey, todayKey, daysFromToday } from "../../utils/date";
 ========================= */
 
 // 알림마다 위에 작게 붙는 종류 이름 (아이콘도 이걸로 고름)
-export type Category = "새 수행평가" | "수정" | "마감" | "공지" | "질문" | "Q&A 답변" | "제출" | "점수" | "참여";
+export type Category = "새 수행평가" | "수정" | "마감" | "공지" | "질문" | "Q&A 답변" | "제출" | "점수" | "기각" | "참여";
 
 export const categoryOf = (type: NotificationType, role: Role | null): Category => {
   switch (type) {
@@ -32,6 +32,8 @@ export const categoryOf = (type: NotificationType, role: Role | null): Category 
       return "제출";
     case "SUBMISSION_GRADED":
       return "점수";
+    case "SUBMISSION_REJECTED":
+      return "기각";
     case "CLASSROOM_JOINED":
       return "참여";
   }
@@ -66,6 +68,8 @@ export const linkOf = (n: Notification, role: Role | null): { to: string; label:
       return detail ? { to: detail, label: "답변 보기" } : null;
     case "SUBMISSION_GRADED":
       return detail ? { to: detail, label: "점수 보기" } : null;
+    case "SUBMISSION_REJECTED":
+      return detail ? { to: detail, label: "다시 제출하러 가기" } : null;
     case "QNA_REPLY":
       return room ? { to: `/student/room/${room}/qna`, label: "답변 보기" } : null;
     case "NOTICE_CREATED":
@@ -79,6 +83,11 @@ export const linkOf = (n: Notification, role: Role | null): { to: string; label:
 
 // 서버 문구 끝의 "(12월 24일 23:59)" / "(마감 12월 28일 23:59)"는 아래 줄로 내림
 export const splitMessage = (message: string): { title: string; body: string } => {
+  // 기각: "'보고서' 과제가 기각됐어요. (12/29 09:30까지 다시 제출) 사유: 링크가 안 열려요"
+  //   → 제목 "'보고서' 과제가 기각됐어요.", 아래 줄 "사유: 링크가 안 열려요 · 12/29 09:30까지 다시 제출"
+  const rejected = message.match(/^(.*?)\s*\(([^()]*까지 다시 제출)\)\s*(사유:[\s\S]*)$/);
+  if (rejected) return { title: rejected[1], body: `${rejected[3].trim()} · ${rejected[2].trim()}` };
+
   const match = message.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
   if (!match) return { title: message, body: "" };
   const inner = match[2].trim();

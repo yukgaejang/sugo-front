@@ -28,6 +28,8 @@ const CategoryIcon = ({ category }: { category: Category }) => {
       return svg(<><path d="M12 15V4.5M8 8.5l4-4 4 4" /><path d="M5 14.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-4.5" /></>);
     case "점수":
       return svg(<path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 9.7l5.4-.8z" />);
+    case "기각":
+      return svg(<><path d="M9 14L4.5 9.5 9 5" /><path d="M4.5 9.5H15a4.5 4.5 0 0 1 0 9h-3" /></>);
     case "참여":
       return svg(<><circle cx="10" cy="8.5" r="3.5" /><path d="M3.5 19.5a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" /></>);
   }

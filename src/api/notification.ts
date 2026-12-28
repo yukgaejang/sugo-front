@@ -25,6 +25,7 @@ export type NotificationType =
   | "COMMENT_REPLY"
   | "SUBMISSION_SUBMITTED"
   | "SUBMISSION_GRADED"
+  | "SUBMISSION_REJECTED" // 선생님이 과제를 기각함 → 학생 (사유 + 다시 낼 수 있는 시한)
   | "CLASSROOM_JOINED"
   | "TODO_DUE_SOON";
 
