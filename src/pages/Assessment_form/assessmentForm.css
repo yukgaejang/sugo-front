@@ -624,13 +624,19 @@
     cursor: pointer;
 }
 
-.assessment-form-page .submit-type:hover:not(.selected) {
+.assessment-form-page .submit-type:hover:not(.selected):not(:disabled) {
     background-color: var(--bg-chip-hover);
 }
 
 .assessment-form-page .submit-type.selected {
     background-color: var(--bg-chip-selected);
     color: var(--text-white);
+}
+
+/* 파일 제출이 꺼진 환경의 [파일] */
+.assessment-form-page .submit-type:disabled {
+    color: var(--text-faint);
+    cursor: default;
 }
 
 .assessment-form-page .submit-type-hint {

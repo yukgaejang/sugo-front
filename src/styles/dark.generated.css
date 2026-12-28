@@ -634,12 +634,15 @@ html[data-theme="dark"] .assessment-form-page .submit-type {
   background-color: var(--bg-chip);
   color: var(--text-main);
 }
-html[data-theme="dark"] .assessment-form-page .submit-type:hover:not(.selected) {
+html[data-theme="dark"] .assessment-form-page .submit-type:hover:not(.selected):not(:disabled) {
   background-color: var(--bg-chip-hover);
 }
 html[data-theme="dark"] .assessment-form-page .submit-type.selected {
   background-color: var(--bg-chip-selected);
   color: var(--text-white);
+}
+html[data-theme="dark"] .assessment-form-page .submit-type:disabled {
+  color: var(--text-faint);
 }
 html[data-theme="dark"] .assessment-form-page .submit-type-hint {
   color: var(--text-sub);
