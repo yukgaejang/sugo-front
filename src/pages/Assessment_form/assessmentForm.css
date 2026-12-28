@@ -614,7 +614,7 @@
 
     border: none;
     border-radius: 999px;
-    background-color: #F4F0E6;
+    background-color: var(--bg-chip);
 
     font-family: inherit;
     font-size: max(calc(17 * var(--px)), 13px);
@@ -624,20 +624,29 @@
     cursor: pointer;
 }
 
-.assessment-form-page .submit-type:hover:not(.selected) {
-    background-color: #ECE6D6;
+.assessment-form-page .submit-type:hover:not(.selected):not(:disabled) {
+    background-color: var(--bg-chip-hover);
 }
 
 .assessment-form-page .submit-type.selected {
-    background-color: #3D3830;
+    background-color: var(--bg-chip-selected);
     color: var(--text-white);
+}
+
+/* 준비 중이라 꺼 둔 동안: 고른 것("둘 다")만 그대로, 나머지는 흐리게 */
+.assessment-form-page .submit-type:disabled {
+    cursor: default;
+}
+
+.assessment-form-page .submit-type:disabled:not(.selected) {
+    color: var(--text-faint);
 }
 
 .assessment-form-page .submit-type-hint {
     margin: calc(14 * var(--px)) 0 0;
 
     font-size: max(calc(15 * var(--px)), 12px);
-    color: #8C877A;
+    color: var(--text-sub);
 }
 
 /* 미리보기: 쓰는 대로 학생 화면 모양으로 (입력칸 아래)
