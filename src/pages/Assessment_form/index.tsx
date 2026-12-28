@@ -72,6 +72,15 @@ function AssessmentFormPage() {
   );
 }
 
+// 제출 방식: 학생이 링크로 낼지, 파일로 낼지, 둘 다 되는지
+// - 아직 백엔드에 저장할 곳이 없어서 화면에서만 고름 (등록 / 수정 요청에는 안 들어감, 백엔드 작업 후 연결)
+type SubmitType = "LINK" | "FILE" | "BOTH";
+const SUBMIT_TYPES: { value: SubmitType; label: string; hint: string }[] = [
+  { value: "LINK", label: "링크", hint: "Google Docs, Notion 등 링크로만 받아요" },
+  { value: "FILE", label: "파일", hint: "PDF, 한글, 이미지 등 파일로만 받아요" },
+  { value: "BOTH", label: "둘 다", hint: "링크와 파일 모두 받아요" },
+];
+
 type BodyProps = {
   room: TeacherRoom; // 이 화면을 연 방 (여기에 등록, 등록 후 돌아갈 방)
   original: TeacherAssessment | null; // 수정이면 기존 수행평가
@@ -86,6 +95,7 @@ function AssessmentFormBody({ room, original }: BodyProps) {
   const [title, setTitle] = useState(original?.title ?? "");
   const [dueAt, setDueAt] = useState(original ? toDateTimeInput(original.dueAt) : ""); // "YYYY-MM-DDTHH:mm"
   const [description, setDescription] = useState(original?.description ?? "");
+  const [submitType, setSubmitType] = useState<SubmitType>("BOTH"); // 지금처럼 둘 다 받는 걸로 시작
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -178,6 +188,27 @@ function AssessmentFormBody({ room, original }: BodyProps) {
               minDate={isEdit ? undefined : todayKey()}
               placeholder="마감일시를 입력하세요"
             />
+          </div>
+
+          <div className="form-field">
+            <span className="form-label" id="submit-type-label">
+              제출 방식
+            </span>
+            <div className="submit-types" role="radiogroup" aria-labelledby="submit-type-label">
+              {SUBMIT_TYPES.map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={submitType === t.value}
+                  className={`submit-type ${submitType === t.value ? "selected" : ""}`}
+                  onClick={() => setSubmitType(t.value)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <p className="submit-type-hint">{SUBMIT_TYPES.find((t) => t.value === submitType)?.hint}</p>
           </div>
 
         </div>
