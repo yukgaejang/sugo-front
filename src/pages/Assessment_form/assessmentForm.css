@@ -599,6 +599,47 @@
     border-color: var(--color-primary);
 }
 
+/* 제출 방식: 링크 / 파일 / 둘 다 (알약 버튼 3개, 고른 것은 진한 색) + 아래 안내 한 줄 */
+.assessment-form-page .submit-types {
+    display: flex;
+    gap: calc(10 * var(--px));
+}
+
+.assessment-form-page .submit-type {
+    flex: 1 1 0;
+
+    height: calc(48 * var(--px));
+    min-height: 34px;
+    min-width: 0;
+
+    border: none;
+    border-radius: 999px;
+    background-color: #F4F0E6;
+
+    font-family: inherit;
+    font-size: max(calc(17 * var(--px)), 13px);
+    font-weight: 700;
+    color: var(--text-main);
+
+    cursor: pointer;
+}
+
+.assessment-form-page .submit-type:hover:not(.selected) {
+    background-color: #ECE6D6;
+}
+
+.assessment-form-page .submit-type.selected {
+    background-color: #3D3830;
+    color: var(--text-white);
+}
+
+.assessment-form-page .submit-type-hint {
+    margin: calc(14 * var(--px)) 0 0;
+
+    font-size: max(calc(15 * var(--px)), 12px);
+    color: #8C877A;
+}
+
 /* 미리보기: 쓰는 대로 학생 화면 모양으로 (입력칸 아래)
    글자 크기 / 색은 학생 수행평가 상세(.student-room .detail-desc)와 같게 */
 .assessment-form-page .content-preview {
