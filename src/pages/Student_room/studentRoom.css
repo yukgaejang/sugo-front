@@ -426,7 +426,6 @@
     color: var(--text-muted);
 }
 
-/* 30MB가 넘어서 뺀 파일 안내 */
 /* 수기(종이로 직접 냄)만 받는 수행평가: 첨부 칸 대신 안내 (아래 [제출했어요]만 누름) */
 .paper-notice {
     display: flex;
@@ -477,6 +476,7 @@
     flex: 1 1 auto;
 }
 
+/* 30MB가 넘어서 뺀 파일 안내 */
 .file-skip {
     font-size: 12px;
     color: #D9826B;
