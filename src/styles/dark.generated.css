@@ -622,18 +622,21 @@ html[data-theme="dark"] .assessment-form-page .form-content textarea:focus {
   border-color: var(--color-primary);
 }
 html[data-theme="dark"] .assessment-form-page .submit-type {
-  background-color: #1E1E21;
+  background-color: var(--bg-chip);
   color: var(--text-main);
 }
-html[data-theme="dark"] .assessment-form-page .submit-type:hover:not(.selected) {
-  background-color: #332E21;
+html[data-theme="dark"] .assessment-form-page .submit-type:hover:not(.selected):not(:disabled) {
+  background-color: var(--bg-chip-hover);
 }
 html[data-theme="dark"] .assessment-form-page .submit-type.selected {
-  background-color: #BFBFC4;
+  background-color: var(--bg-chip-selected);
   color: var(--text-white);
 }
+html[data-theme="dark"] .assessment-form-page .submit-type:disabled:not(.selected) {
+  color: var(--text-faint);
+}
 html[data-theme="dark"] .assessment-form-page .submit-type-hint {
-  color: #A0A0A7;
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .assessment-form-page .content-preview {
   border-color: var(--border-main);
@@ -2192,6 +2195,9 @@ html[data-theme="dark"] {
   --bg-yellow-pale: #37321E;
   --bg-yellow-chip: #332E1B;
   --bg-beige: #363123;
+  --bg-chip: #1E1E21;
+  --bg-chip-hover: #332E21;
+  --bg-chip-selected: #BFBFC4;
   --border-main: #36363A;
   --border-light: #36363B;
   --border-beige: #3B3B40;
