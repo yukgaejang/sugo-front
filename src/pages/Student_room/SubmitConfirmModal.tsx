@@ -9,11 +9,12 @@ type Props = {
   link: string;
   files: File[];
   keptFiles: SubmittedFile[]; // 제출 취소 뒤 서버에 남아 있던 파일 중 그대로 낼 것
+  paper?: boolean; // 수기 제출 (링크·파일 없이 "제출했어요")
   onDone: () => void; // 제출 성공
   onClose: () => void;
 };
 
-function SubmitConfirmModal({ target, link, files, keptFiles, onDone, onClose }: Props) {
+function SubmitConfirmModal({ target, link, files, keptFiles, paper = false, onDone, onClose }: Props) {
   const fileNames = [...keptFiles.map((f) => f.name), ...files.map((f) => f.name)];
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
@@ -36,6 +37,7 @@ function SubmitConfirmModal({ target, link, files, keptFiles, onDone, onClose }:
           link: link || undefined,
           files,
           keepFileIds: keptFiles.flatMap((f) => (f.fileId === undefined ? [] : [f.fileId])),
+          paper,
         },
         (done, total) => setProgress({ done, total })
       );
@@ -90,6 +92,12 @@ function SubmitConfirmModal({ target, link, files, keptFiles, onDone, onClose }:
               <dt>마감</dt>
               <dd>{formatDateTime(target.dueAt)}</dd>
 
+              {paper && (
+                <>
+                  <dt>제출 방식</dt>
+                  <dd>수기 (종이로 직접 냄)</dd>
+                </>
+              )}
               {link && (
                 <>
                   <dt>링크</dt>
@@ -120,7 +128,7 @@ function SubmitConfirmModal({ target, link, files, keptFiles, onDone, onClose }:
                 취소
               </button>
               <button type="button" className="join-button" onClick={handleConfirm} disabled={loading}>
-                {loading ? loadingText : "제출하기"}
+                {loading ? loadingText : paper ? "제출했어요" : "제출하기"}
               </button>
             </div>
           </>

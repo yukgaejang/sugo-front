@@ -140,6 +140,20 @@
     text-overflow: ellipsis;
 }
 
+/* 수기 제출 (첨부 없이 "제출했어요"만 누름) - 작은 알약 */
+.submission-item.paper-badge {
+    display: inline-block;
+
+    padding: 3px 10px;
+
+    border-radius: 999px;
+    background-color: var(--bg-chip);
+
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
 .submission-cell a,
 .submit-summary a {
     color: #3D7BE0;

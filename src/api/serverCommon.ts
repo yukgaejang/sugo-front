@@ -1,5 +1,5 @@
 import { request, type ApiResponse } from "./client";
-import type { Answer, Question, SubmissionType } from "./room";
+import { normalizeSubmissionTypes, type Answer, type Question, type SubmissionMethod } from "./room";
 import type { ClassInfo } from "./student";
 import { toDateTimeInput } from "../utils/date";
 
@@ -52,13 +52,16 @@ export type ServerAssessment = {
   content: string | null;
   dueDate: string; // LocalDateTime "2026-11-27T23:59:00" (시간대 없음 = 한국 시간)
   targetClassNames: string[];
-  submissionType?: SubmissionType | null; // 배포 전 서버 / 예전 수행평가는 없음 → 둘 다
+  submissionTypes?: SubmissionMethod[] | null; // 없으면 (예전 서버) submissionType으로, 그것도 없으면 링크 + 파일
+  submissionType?: "LINK" | "FILE" | "BOTH" | null; // 예전 서버 (한 개만 고르던 때)
   createdAt: string;
 };
 
-// 서버 제출 방식 → 없으면 둘 다
-export const toSubmissionType = (t: SubmissionType | null | undefined): SubmissionType =>
-  t === "LINK" || t === "FILE" ? t : "BOTH";
+// 서버 제출 방식 → 화면 순서대로 (예전 서버의 한 개짜리 값도 읽음)
+export const toSubmissionTypes = (a: Pick<ServerAssessment, "submissionTypes" | "submissionType">) =>
+  normalizeSubmissionTypes(
+    a.submissionTypes?.length ? a.submissionTypes : a.submissionType === "LINK" || a.submissionType === "FILE" ? [a.submissionType] : null
+  );
 
 export type ServerSubmission = {
   id: number;

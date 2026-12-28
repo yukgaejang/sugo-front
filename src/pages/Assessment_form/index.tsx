@@ -10,7 +10,7 @@ import {
   type TeacherAssessment,
   type TeacherRoom,
 } from "../../api/teacher";
-import { CAN_SUBMIT_FILE, type SubmissionType } from "../../api/room";
+import { CAN_SUBMIT_FILE, DEFAULT_SUBMISSION_TYPES, SUBMISSION_METHODS, type SubmissionMethod } from "../../api/room";
 import { useApi } from "../../hooks/useApi";
 import { fromDateTimeInput, toDateTimeInput, todayKey } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
@@ -73,20 +73,23 @@ function AssessmentFormPage() {
   );
 }
 
-// 제출 방식: 학생이 링크로 낼지, 파일로 낼지, 둘 다 되는지 (학생 제출 화면도 이에 맞춰 칸을 보여 줌)
-const SUBMIT_TYPES: { value: SubmissionType; label: string; hint: string }[] = [
-  { value: "LINK", label: "링크", hint: "Google Docs, Notion 등 링크로만 받아요" },
-  { value: "FILE", label: "파일", hint: "PDF, 한글, 이미지 등 파일로만 받아요" },
-  { value: "BOTH", label: "둘 다", hint: "링크와 파일 모두 받아요" },
-];
+// 제출 방식: 링크 / 파일 / 수기 중 여러 개 (학생 제출 화면도 이에 맞춰 칸을 보여 줌, 학생은 그중 하나로 냄)
+const METHOD_LABEL: Record<SubmissionMethod, string> = { LINK: "링크", FILE: "파일", PAPER: "수기" };
+const ONLY_HINT: Record<SubmissionMethod, string> = {
+  LINK: "Google Docs, Notion 등 링크로만 받아요",
+  FILE: "PDF, 한글, 이미지 등 파일로만 받아요",
+  PAPER: "종이로 받아요. 학생은 [제출했어요]만 눌러요",
+};
 // 파일 제출이 꺼진 환경(실제 서버에서 파일 저장소 준비 전, client.ts의 FILE_UPLOAD)에서는 학생이 파일을 낼 수 없음
-// → [파일]은 막고, 예전에 파일로 저장된 수행평가면 바꿔 달라고 안내
-const NO_FILE_HINT = {
-  FILE: "지금은 파일 제출이 꺼져 있어서 학생이 낼 수 없어요. 링크나 둘 다로 바꿔 주세요",
-  BOTH: "지금은 파일 제출이 꺼져 있어서 링크로만 받아요",
-} as const;
-const submitTypeHint = (t: SubmissionType) =>
-  !CAN_SUBMIT_FILE && t !== "LINK" ? NO_FILE_HINT[t] : SUBMIT_TYPES.find((x) => x.value === t)?.hint;
+// → 안 고른 [파일]은 막고, 예전에 파일로 저장된 수행평가면 실제로 받을 수 있는 방식으로 안내
+const submitTypeHint = (types: SubmissionMethod[]) => {
+  const usable = CAN_SUBMIT_FILE ? types : types.filter((t) => t !== "FILE");
+  if (usable.length === 0) return "지금은 파일 제출이 꺼져 있어서 학생이 낼 수 없어요. 다른 방식도 골라 주세요";
+  const names = usable.map((t) => METHOD_LABEL[t]).join("·");
+  if (usable.length < types.length) return `지금은 파일 제출이 꺼져 있어서 ${names}${usable.length > 1 ? " 중 하나" : ""}로만 받아요`;
+  return usable.length === 1 ? ONLY_HINT[usable[0]] : `${names} 중 하나로 받아요`;
+};
+const sameTypes = (a: SubmissionMethod[], b: SubmissionMethod[]) => a.join() === b.join(); // 둘 다 화면 순서
 
 type BodyProps = {
   room: TeacherRoom; // 이 화면을 연 방 (여기에 등록, 등록 후 돌아갈 방)
@@ -102,9 +105,14 @@ function AssessmentFormBody({ room, original }: BodyProps) {
   const [title, setTitle] = useState(original?.title ?? "");
   const [dueAt, setDueAt] = useState(original ? toDateTimeInput(original.dueAt) : ""); // "YYYY-MM-DDTHH:mm"
   const [description, setDescription] = useState(original?.description ?? "");
-  const [submitType, setSubmitType] = useState<SubmissionType>(original?.submissionType ?? "BOTH");
+  const [submitTypes, setSubmitTypes] = useState<SubmissionMethod[]>(original?.submissionTypes ?? DEFAULT_SUBMISSION_TYPES);
   const typeChangedAfterSubmit =
-    original !== null && original.submittedCount > 0 && submitType !== original.submissionType;
+    original !== null && original.submittedCount > 0 && !sameTypes(submitTypes, original.submissionTypes);
+  // 누르면 켜고 끔 (하나는 꼭 남김), 순서는 화면 순서대로
+  const toggleType = (m: SubmissionMethod) =>
+    setSubmitTypes((prev) =>
+      prev.includes(m) ? (prev.length > 1 ? prev.filter((t) => t !== m) : prev) : SUBMISSION_METHODS.filter((t) => t === m || prev.includes(t))
+    );
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -140,7 +148,7 @@ function AssessmentFormBody({ room, original }: BodyProps) {
       title: title.trim(),
       description: description.trim(),
       dueAt: dueIso,
-      submissionType: submitType,
+      submissionTypes: submitTypes,
     };
 
     setSaving(true);
@@ -202,25 +210,27 @@ function AssessmentFormBody({ room, original }: BodyProps) {
 
           <div className="form-field">
             <span className="form-label" id="submit-type-label">
-              제출 방식
+              제출 방식 <span className="submit-type-multi">여러 개 고를 수 있어요</span>
             </span>
-            <div className="submit-types" role="radiogroup" aria-labelledby="submit-type-label">
-              {SUBMIT_TYPES.map((t) => (
-                <button
-                  key={t.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={submitType === t.value}
-                  className={`submit-type ${submitType === t.value ? "selected" : ""}`}
-                  onClick={() => setSubmitType(t.value)}
-                  disabled={t.value === "FILE" && !CAN_SUBMIT_FILE && submitType !== "FILE"}
-                >
-                  {t.label}
-                </button>
-              ))}
+            <div className="submit-types" role="group" aria-labelledby="submit-type-label">
+              {SUBMISSION_METHODS.map((m) => {
+                const on = submitTypes.includes(m);
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={on}
+                    className={`submit-type ${on ? "selected" : ""}`}
+                    onClick={() => toggleType(m)}
+                    disabled={m === "FILE" && !CAN_SUBMIT_FILE && !on}
+                  >
+                    {METHOD_LABEL[m]}
+                  </button>
+                );
+              })}
             </div>
             <p className="submit-type-hint">
-              {submitTypeHint(submitType)}
+              {submitTypeHint(submitTypes)}
               {/* 이미 낸 제출물은 바뀐 방식과 상관없이 그대로 남음 (다시 낼 때부터 바뀐 방식으로) */}
               {typeChangedAfterSubmit && ` · 이미 낸 ${original.submittedCount}명의 제출물은 그대로예요`}
             </p>
