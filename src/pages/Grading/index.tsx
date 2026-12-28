@@ -15,11 +15,13 @@ function Grading() {
   const assessmentId = Number(useParams().assessmentId);
   const [gradingId, setGradingId] = useState<number | null>(null); // 채점 팝업을 연 제출물
   const [rejectingId, setRejectingId] = useState<number | null>(null); // 기각 팝업을 연 제출물
-  const [toast, setToast] = useState(""); // "OOO 과제를 기각했어요" (잠깐 보였다 사라짐)
+  // "OOO 과제를 기각했어요" (잠깐 보였다 사라짐)
+  // - id: 같은 문구가 연달아 떠도 매번 3초를 새로 셈
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(""), 3000);
+    const timer = setTimeout(() => setToast(null), 3000);
     return () => clearTimeout(timer);
   }, [toast]);
 
@@ -65,7 +67,7 @@ function Grading() {
     const name = submissions.find((s) => s.submissionId === submissionId)?.studentName ?? "";
     setData((prev) => ({ ...prev, submissions: prev.submissions.filter((s) => s.submissionId !== submissionId) }));
     setRejectingId(null);
-    setToast(`${name} 과제를 기각했어요. 학생에게 사유를 보냈어요`);
+    setToast({ id: Date.now(), text: `${name} 과제를 기각했어요. 학생에게 사유를 보냈어요` });
   };
 
   return (
@@ -161,8 +163,8 @@ function Grading() {
       )}
 
       {toast && (
-        <p className="grading-toast" role="status">
-          {toast}
+        <p key={toast.id} className="grading-toast" role="status">
+          {toast.text}
         </p>
       )}
 
