@@ -17,6 +17,8 @@
   --color-primary-deep: #EFB93E; /* 진한 노랑 (달력 점 등) */
   --color-primary-soft: #E8D27A; /* 연한 노랑 테두리 */
   --color-danger: #D23A3A; /* 빨강 (오류, 삭제) */
+  --color-reject: #D9604A; /* 기각 빨강 (기각하기 버튼) */
+  --color-reject-hover: #C4513C; /* 기각하기 버튼 hover */
   --color-discord: #5865F2; /* 디스코드 보라 (디스코드 알림 카드) */
 
   /* 배경 */
@@ -27,6 +29,9 @@
   --bg-yellow-pale: #FBF0C6; /* 연노랑 배경 (칩) */
   --bg-yellow-chip: #FAF2CF; /* 연노랑 칩 (진행중 등) */
   --bg-beige: #E9E3D3; /* 베이지 배경 */
+  --bg-reject: #FBE9E5; /* 기각 연한 빨강 (기각하기 작은 버튼, 기각됨 배지) */
+  --bg-reject-hover: #F6D6CF; /* 기각 연한 빨강 hover */
+  --bg-reject-soft: #FDF1EE; /* 기각 안내 상자 (학생 제출하기 칸) */
   --bg-chip: #F4F0E6; /* 알약 버튼 (안 고른 것) */
   --bg-chip-hover: #ECE6D6; /* 알약 버튼 hover */
   --bg-chip-selected: #3D3830; /* 알약 버튼 (고른 것, 진한 갈색) */
@@ -61,5 +66,7 @@
   --text-yellow-dark: #8A6D00; /* 진한 노랑 글씨 (노란 배경 위) */
   --text-orange: #D59C56; /* 주황 글씨 */
   --text-success: #3C9A3C; /* 초록 글씨 (완료) */
+  --text-reject: #C0533F; /* 기각 빨강 글씨 */
+  --text-reject-muted: #A0675B; /* 기각 안내의 흐린 글씨 (다시 낼 수 있는 시한) */
   --text-white: #FFFFFF; /* 흰 글씨 (노란 버튼 위) */
 }

@@ -238,6 +238,11 @@ export const gradeSubmission = async (submissionId: number, score: number): Prom
   return mapData(res, toSubmission);
 };
 
+export const rejectSubmission = async (submissionId: number, reason: string): Promise<ApiResponse<null>> => {
+  const res = await request<ApiResponse<ServerSubmission>>("POST", `/api/submissions/${submissionId}/reject`, { reason });
+  return { ...res, data: null };
+};
+
 /* =========================
    방 학생 목록
 ========================= */

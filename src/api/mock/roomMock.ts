@@ -117,6 +117,7 @@ export const getAssessments = (roomId: number) => {
           dueAt: a.dueAt,
           submitted: mine !== undefined,
           graded: mine !== undefined && mine.score !== null,
+          rejected: null, // 더미는 기각하면 제출물을 지워서 사유가 남지 않음
         };
       })
   );

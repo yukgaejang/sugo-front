@@ -30,7 +30,13 @@ export type Assessment = {
   dueAt: string; // ISO "2026-07-15T14:59:00.000Z"
   submitted: boolean; // 내가 제출했는지
   graded: boolean; // 선생님이 채점했는지 (채점 후엔 다시 제출 불가)
+  // 선생님이 기각했고 아직 다시 안 냈으면 사유 + 다시 낼 수 있는 시한 (원래 마감과 기각 후 24시간 중 늦은 쪽)
+  rejected: { reason: string; until: string } | null;
 };
+
+// 제출할 수 있는 마지막 시각: 기각돼서 시한이 늘었으면 그 시한, 아니면 원래 마감
+export const openUntil = (a: Pick<Assessment, "dueAt" | "rejected">) =>
+  a.rejected && new Date(a.rejected.until) > new Date(a.dueAt) ? a.rejected.until : a.dueAt;
 
 // Q&A 답글
 export type Answer = {

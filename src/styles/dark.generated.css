@@ -779,8 +779,47 @@ html[data-theme="dark"] .grade-button {
 html[data-theme="dark"] .grade-button:hover {
   background-color: #4C4529;
 }
+html[data-theme="dark"] .reject-button {
+  background-color: var(--bg-reject);
+  color: var(--text-reject);
+}
+html[data-theme="dark"] .reject-button:hover {
+  background-color: var(--bg-reject-hover);
+}
 html[data-theme="dark"] .score-input-wrap {
   color: var(--text-dark);
+}
+html[data-theme="dark"] .reject-reason {
+  border-color: var(--border-main);
+  background-color: var(--bg-card);
+  color: var(--text-main);
+}
+html[data-theme="dark"] .reject-reason::placeholder {
+  color: var(--text-faint);
+}
+html[data-theme="dark"] .reject-reason:focus {
+  border-color: var(--color-primary);
+}
+html[data-theme="dark"] .reject-count {
+  color: var(--text-beige);
+}
+html[data-theme="dark"] .reject-note {
+  color: var(--text-sub-warm);
+}
+html[data-theme="dark"] .grade-actions .reject-submit {
+  background-color: var(--color-reject);
+  color: var(--text-white);
+}
+html[data-theme="dark"] .grade-actions .reject-submit:hover:not(:disabled) {
+  background-color: var(--color-reject-hover);
+}
+html[data-theme="dark"] .grade-actions .reject-submit:disabled {
+  background-color: var(--bg-beige);
+  color: var(--text-white);
+}
+html[data-theme="dark"] .grading-toast {
+  background-color: #BABABF;
+  color: #595961;
 }
 @media (min-width: 961px) and (min-height: 560px) {
   html[data-theme="dark"] .grading-page.fit-screen .grading-table th {
@@ -1512,6 +1551,10 @@ html[data-theme="dark"] .badge-submitted {
   background-color: #212124;
   color: var(--text-success);
 }
+html[data-theme="dark"] .badge-rejected {
+  background-color: var(--bg-reject);
+  color: var(--text-reject);
+}
 html[data-theme="dark"] .assessment-title {
   color: var(--text-dark);
 }
@@ -1544,6 +1587,18 @@ html[data-theme="dark"] .pager-dot.active {
 }
 html[data-theme="dark"] .detail-desc {
   color: var(--text-main);
+}
+html[data-theme="dark"] .reject-notice {
+  background-color: var(--bg-reject-soft);
+}
+html[data-theme="dark"] .reject-notice-title {
+  color: var(--text-reject);
+}
+html[data-theme="dark"] .reject-notice-reason {
+  color: var(--text-dark);
+}
+html[data-theme="dark"] .reject-notice-until {
+  color: var(--text-reject-muted);
 }
 html[data-theme="dark"] .submit-target {
   background-color: var(--bg-yellow-pale);
@@ -2196,6 +2251,8 @@ html[data-theme="dark"] {
   --color-primary-deep: #D5AD52;
   --color-primary-soft: #D7C684;
   --color-danger: #BB4B4B;
+  --color-reject: #C36A5A;
+  --color-reject-hover: #AE5C4D;
   --color-discord: #6872DB;
   --bg-page: #111113;
   --bg-card: #1C1C1E;
@@ -2204,6 +2261,9 @@ html[data-theme="dark"] {
   --bg-yellow-pale: #37321E;
   --bg-yellow-chip: #332E1B;
   --bg-beige: #363123;
+  --bg-reject: #231916;
+  --bg-reject-hover: #35211C;
+  --bg-reject-soft: #171719;
   --bg-chip: #1E1E21;
   --bg-chip-hover: #332E21;
   --bg-chip-selected: #BFBFC4;
@@ -2234,6 +2294,8 @@ html[data-theme="dark"] {
   --text-yellow-dark: #C8C8CC;
   --text-orange: #C29763;
   --text-success: #AFAFB6;
+  --text-reject: #AA5E4F;
+  --text-reject-muted: #A3A3AB;
   --text-white: #FFFFFF;
 }
 

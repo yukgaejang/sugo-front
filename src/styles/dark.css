@@ -141,6 +141,20 @@ html[data-theme="dark"] .discord-toast {
   color: #F4F4F5;
 }
 
+/* 채점 페이지 기각 안내: 디스코드 안내처럼 진한 바탕 + 밝은 글씨 (자동 변환은 밝은 회색이 됨) */
+html[data-theme="dark"] .grading-toast {
+  background-color: #3A3A3F;
+  color: #F4F4F5;
+}
+
+/* 기각 색 변수: 자동 변환은 안내 상자가 카드와 거의 같은 색이고 빨강 글씨가 어두워서
+   붉은 기가 도는 어두운 바탕 + 조금 밝은 빨강 글씨로 (기각 버튼 / 배지 / 학생 안내 같이) */
+html[data-theme="dark"] {
+  --bg-reject-soft: #2A1C19;
+  --text-reject: #E07A66;
+  --text-reject-muted: #C49488;
+}
+
 /* 수행평가 제출 방식 알약 버튼 색 변수 (자동 변환은 안 고른 버튼이 카드와 거의 같고, 고른 버튼이 밝은 회색에 흰 글씨가 됨)
    - 안 고른 것: 카드보다 조금 밝게 / 고른 것: 알림 칩처럼 노랑 + 검정 글씨 */
 html[data-theme="dark"] {

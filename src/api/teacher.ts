@@ -214,6 +214,16 @@ export const gradeSubmission = (submissionId: number, score: number) =>
   TEACHER_USE_MOCK ? mock.gradeSubmission(submissionId, score) : server.gradeSubmission(submissionId, score);
 
 /**
+ * 과제 기각 (제출했고 채점 전인 과제만, 사유 1~500자)
+ * 서버: POST /api/submissions/{submissionId}/reject  { reason }
+ * - 학생 과제는 임시 저장으로 돌아가고 학생에게 사유가 알림(디스코드 포함)으로 감
+ * - 마감이 지났어도 기각 후 24시간 안에는 다시 낼 수 있음
+ * Response: ApiResponse<null> (기각된 과제는 제출 목록에서 빠짐)
+ */
+export const rejectSubmission = (submissionId: number, reason: string) =>
+  TEACHER_USE_MOCK ? mock.rejectSubmission(submissionId, reason) : server.rejectSubmission(submissionId, reason);
+
+/**
  * 방에 들어온 학생 목록 (이름순) + 진행 중인 수행평가별 제출 상태
  * 서버: GET /api/classrooms/{classroomId}/students (그 방 담당 선생님만)
  * Response: ApiResponse<RoomStudent[]>

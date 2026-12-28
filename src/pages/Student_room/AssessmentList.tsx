@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Assessment } from "../../api/room";
+import { openUntil, type Assessment } from "../../api/room";
 import { isPastDue } from "../../utils/date";
 import Markdown from "../../components/common/LazyMarkdown";
 import AssessmentHead from "./AssessmentHead";
@@ -149,7 +149,7 @@ function AssessmentList({ assessments, selectedId, onSelect, onOpenDetail }: Pro
     assessments.findIndex((a) => a.assessmentId === selectedId)
   );
   const a = assessments[index];
-  const closed = isPastDue(a.dueAt);
+  const closed = isPastDue(openUntil(a)); // 기각돼서 시한이 늘었으면 그때까지 진행중
 
   return (
     <div className="assessment-wrap">

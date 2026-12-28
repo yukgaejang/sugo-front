@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import Header from "../../components/layout/Header";
 import PageStatus from "../../components/common/PageStatus";
 import GradeModal from "./GradeModal";
+import RejectModal from "./RejectModal";
 import { getAssessment, getSubmissions, type Submission } from "../../api/teacher";
 import { useApi } from "../../hooks/useApi";
 import { formatDateTime, formatFullDateTime } from "../../utils/date";
@@ -13,6 +14,16 @@ import SubmissionItems from "./SubmissionItems";
 function Grading() {
   const assessmentId = Number(useParams().assessmentId);
   const [gradingId, setGradingId] = useState<number | null>(null); // 채점 팝업을 연 제출물
+  const [rejectingId, setRejectingId] = useState<number | null>(null); // 기각 팝업을 연 제출물
+  // "OOO 과제를 기각했어요" (잠깐 보였다 사라짐)
+  // - id: 같은 문구가 연달아 떠도 매번 3초를 새로 셈
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   // 수행평가 정보 / 제출물 목록
   const { data, error, reload, setData } = useApi(async () => {
@@ -36,6 +47,7 @@ function Grading() {
   const gradedCount = submissions.filter((s) => s.score !== null).length;
   const allGraded = submissions.length > 0 && gradedCount === submissions.length;
   const grading = submissions.find((s) => s.submissionId === gradingId) ?? null;
+  const rejecting = submissions.find((s) => s.submissionId === rejectingId) ?? null;
 
   // 다음으로 채점할 제출물 (현재 다음 순서부터 찾고, 없으면 처음부터)
   const nextUngraded = (afterId: number, list: Submission[]) => {
@@ -48,6 +60,14 @@ function Grading() {
     const updated = submissions.map((s) => (s.submissionId === saved.submissionId ? saved : s));
     setData((prev) => ({ ...prev, submissions: updated }));
     setGradingId(goNext ? (nextUngraded(saved.submissionId, updated)?.submissionId ?? null) : null);
+  };
+
+  // 기각하면 학생 과제가 임시 저장으로 돌아가서 제출 목록에서 빠짐
+  const handleRejected = (submissionId: number) => {
+    const name = submissions.find((s) => s.submissionId === submissionId)?.studentName ?? "";
+    setData((prev) => ({ ...prev, submissions: prev.submissions.filter((s) => s.submissionId !== submissionId) }));
+    setRejectingId(null);
+    setToast({ id: Date.now(), text: `${name} 과제를 기각했어요. 학생에게 사유를 보냈어요` });
   };
 
   return (
@@ -94,6 +114,17 @@ function Grading() {
                       </td>
                       <td className="date-cell">{formatFullDateTime(s.submittedAt)}</td>
                       <td className="score-col">
+                        {/* 채점 전이면 기각도 할 수 있음 (채점한 과제는 서버가 기각을 막음) */}
+                        {s.score === null && (
+                          <button
+                            type="button"
+                            className="reject-button"
+                            onClick={() => setRejectingId(s.submissionId)}
+                            aria-label={`${s.studentName} 과제 기각`}
+                          >
+                            기각하기
+                          </button>
+                        )}
                         <button
                           type="button"
                           className={s.score === null ? "grade-button" : "score-button"}
@@ -121,6 +152,21 @@ function Grading() {
           )}
         </section>
       </main>
+
+      {rejecting && (
+        <RejectModal
+          key={rejecting.submissionId}
+          submission={rejecting}
+          onRejected={handleRejected}
+          onClose={() => setRejectingId(null)}
+        />
+      )}
+
+      {toast && (
+        <p key={toast.id} className="grading-toast" role="status">
+          {toast.text}
+        </p>
+      )}
 
       {grading && (
         <GradeModal

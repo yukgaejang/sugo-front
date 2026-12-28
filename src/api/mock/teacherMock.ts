@@ -268,6 +268,23 @@ export const gradeSubmission = (submissionId: number, score: number) => {
   return ok(toSubmission(submission));
 };
 
+// 기각: 더미 데이터에는 임시 저장이 없어서 제출물을 지움 (학생은 다시 제출하면 됨)
+export const rejectSubmission = (submissionId: number, reason: string) => {
+  const user = teacher();
+  if (typeof user === "string") return fail(user);
+  const text = reason.trim();
+  if (!text) return fail("기각 사유는 필수입니다.");
+  if (text.length > 500) return fail("기각 사유는 500자 이하여야 합니다.");
+
+  const submission = db.submissions.find((s) => s.submissionId === submissionId);
+  const a = submission && findAssessment(submission.assessmentId);
+  if (!submission || !a || !isMine(findRoom(a.roomId), user)) return fail("존재하지 않는 제출물입니다");
+  if (submission.score !== null) return fail("채점이 끝난 과제는 기각할 수 없습니다.");
+
+  db.submissions = db.submissions.filter((s) => s !== submission);
+  return ok(null);
+};
+
 /* =========================
    방 학생 목록 (실제 서버와 같게: 이름순, 진행 중인 수행평가를 마감 빠른 순으로)
    더미 데이터에는 임시 저장이 없어서 제출했으면 SUBMITTED, 아니면 null
