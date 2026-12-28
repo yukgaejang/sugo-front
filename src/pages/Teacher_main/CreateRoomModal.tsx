@@ -13,16 +13,12 @@ const CLASSES = [1, 2, 3, 4];
 // 반은 여러 개 고를 수 있음: 하나면 그 반 방, 두 개 이상이면 같이 듣는 과목 → 방 하나 ("2학년 1·2반 역사")
 // (반마다 따로 만들고 싶으면 한 반씩 만들면 됨)
 
-// 같은 반·과목 방이 이미 있으면 (내 목록에서 미리 확인, 서버 중복 확인은 백엔드 작업 후에 연결)
-const DUPLICATE_MESSAGE = "이미 같은 반·과목의 방이 있어요";
-
 type Props = {
-  existingTitles: string[]; // 내 방 이름들 ("2학년 1반 역사") → 같은 이름이면 만들기 전에 막음
   onCreated: (room: TeacherRoom) => void; // 만들어지면 바로 목록에 추가
   onClose: () => void;
 };
 
-function CreateRoomModal({ existingTitles, onCreated, onClose }: Props) {
+function CreateRoomModal({ onCreated, onClose }: Props) {
   const [grade, setGrade] = useState<number | null>(null);
   const [classNums, setClassNums] = useState<number[]>([]); // 고른 반 (작은 반부터)
   const [subject, setSubject] = useState("");
@@ -33,10 +29,7 @@ function CreateRoomModal({ existingTitles, onCreated, onClose }: Props) {
 
   const { handleOverlayClick } = useModal(onClose, !loading);
 
-  // 만들어질 방 이름 (반 / 과목을 다 골랐을 때만)
-  const roomName = grade !== null && classNums.length > 0 && subject.trim() !== "" ? `${classLabel(grade, classNums)} ${subject.trim()}` : null;
-  const duplicate = roomName !== null && existingTitles.includes(roomName);
-  const canSubmit = roomName !== null && !duplicate;
+  const canSubmit = grade !== null && classNums.length > 0 && subject.trim() !== "";
 
   const toggleClass = (c: number) =>
     setClassNums((prev) => (prev.includes(c) ? prev.filter((n) => n !== c) : [...prev, c].sort((a, b) => a - b)));
@@ -180,7 +173,7 @@ function CreateRoomModal({ existingTitles, onCreated, onClose }: Props) {
                 </p>
               )}
 
-              <p className="code-message error">{duplicate ? DUPLICATE_MESSAGE : error}</p>
+              <p className="code-message error">{error}</p>
 
               <button type="submit" className="join-button" disabled={!canSubmit || loading}>
                 {loading ? "만드는 중..." : "만들기"}

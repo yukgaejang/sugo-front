@@ -121,9 +121,7 @@ function ClassList({ rooms, assessments, colors, onColorChange, onAdded }: Props
         />
       )}
 
-      {popup === "create" && (
-        <CreateRoomModal existingTitles={rooms.map((r) => r.title)} onCreated={onAdded} onClose={close} />
-      )}
+      {popup === "create" && <CreateRoomModal onCreated={onAdded} onClose={close} />}
     </section>
   );
 }
