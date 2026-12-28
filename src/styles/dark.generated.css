@@ -774,8 +774,47 @@ html[data-theme="dark"] .grade-button {
 html[data-theme="dark"] .grade-button:hover {
   background-color: #4C4529;
 }
+html[data-theme="dark"] .reject-button {
+  background-color: #231916;
+  color: #AA5E4F;
+}
+html[data-theme="dark"] .reject-button:hover {
+  background-color: #35211C;
+}
 html[data-theme="dark"] .score-input-wrap {
   color: var(--text-dark);
+}
+html[data-theme="dark"] .reject-reason {
+  border-color: var(--border-main);
+  background-color: var(--bg-card);
+  color: var(--text-main);
+}
+html[data-theme="dark"] .reject-reason::placeholder {
+  color: var(--text-faint);
+}
+html[data-theme="dark"] .reject-reason:focus {
+  border-color: var(--color-primary);
+}
+html[data-theme="dark"] .reject-count {
+  color: var(--text-beige);
+}
+html[data-theme="dark"] .reject-note {
+  color: var(--text-sub-warm);
+}
+html[data-theme="dark"] .grade-actions .reject-submit {
+  background-color: #C36A5A;
+  color: var(--text-white);
+}
+html[data-theme="dark"] .grade-actions .reject-submit:hover:not(:disabled) {
+  background-color: #AE5C4D;
+}
+html[data-theme="dark"] .grade-actions .reject-submit:disabled {
+  background-color: var(--bg-beige);
+  color: var(--text-white);
+}
+html[data-theme="dark"] .grading-toast {
+  background-color: #BABABF;
+  color: #595961;
 }
 @media (min-width: 961px) and (min-height: 560px) {
   html[data-theme="dark"] .grading-page.fit-screen .grading-table th {

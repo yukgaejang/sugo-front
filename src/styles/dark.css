@@ -140,3 +140,9 @@ html[data-theme="dark"] .discord-toast {
   background-color: #3A3A3F;
   color: #F4F4F5;
 }
+
+/* 채점 페이지 기각 안내: 디스코드 안내처럼 진한 바탕 + 밝은 글씨 (자동 변환은 밝은 회색이 됨) */
+html[data-theme="dark"] .grading-toast {
+  background-color: #3A3A3F;
+  color: #F4F4F5;
+}
