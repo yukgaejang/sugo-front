@@ -644,6 +644,9 @@ html[data-theme="dark"] .assessment-form-page .submit-type.selected {
 html[data-theme="dark"] .assessment-form-page .submit-type:disabled {
   color: var(--text-faint);
 }
+html[data-theme="dark"] .assessment-form-page .submit-type-multi {
+  color: var(--text-sub);
+}
 html[data-theme="dark"] .assessment-form-page .submit-type-hint {
   color: var(--text-sub);
 }
@@ -757,6 +760,10 @@ html[data-theme="dark"] .grading-table td {
 }
 html[data-theme="dark"] .submission-item .link-button {
   color: #4F7DC8;
+}
+html[data-theme="dark"] .submission-item.paper-badge {
+  background-color: var(--bg-chip);
+  color: var(--text-main);
 }
 html[data-theme="dark"] .submission-cell a,
 html[data-theme="dark"] .submit-summary a {
@@ -1629,6 +1636,22 @@ html[data-theme="dark"] .file-add {
 }
 html[data-theme="dark"] .file-limit {
   color: var(--text-muted);
+}
+html[data-theme="dark"] .paper-notice {
+  border-color: var(--border-beige);
+  background-color: var(--bg-yellow-pale);
+}
+html[data-theme="dark"] .paper-notice-title {
+  color: var(--text-main);
+}
+html[data-theme="dark"] .paper-notice-text {
+  color: var(--text-sub);
+}
+html[data-theme="dark"] .paper-notice.disabled .paper-notice-title {
+  color: var(--text-faint);
+}
+html[data-theme="dark"] .paper-hint {
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .file-skip {
   color: #C88776;
