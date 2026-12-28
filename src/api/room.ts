@@ -22,12 +22,18 @@ export type RoomDetail = {
   className: string; // "2학년 1반"
 };
 
+// 제출 방식: 링크만 / 파일만 / 둘 다 (선생님이 수행평가마다 정함, 예전 수행평가는 둘 다)
+export type SubmissionType = "LINK" | "FILE" | "BOTH";
+export const allowsLink = (t: SubmissionType) => t !== "FILE";
+export const allowsFile = (t: SubmissionType) => t !== "LINK";
+
 // 방 안의 수행평가 (학생 기준)
 export type Assessment = {
   assessmentId: number;
   title: string;
   description: string;
   dueAt: string; // ISO "2026-07-15T14:59:00.000Z"
+  submissionType: SubmissionType;
   submitted: boolean; // 내가 제출했는지
   graded: boolean; // 선생님이 채점했는지 (채점 후엔 다시 제출 불가)
   // 선생님이 기각했고 아직 다시 안 냈으면 사유 + 다시 낼 수 있는 시한 (원래 마감과 기각 후 24시간 중 늦은 쪽)

@@ -633,13 +633,10 @@
     color: var(--text-white);
 }
 
-/* 준비 중이라 꺼 둔 동안: 고른 것("둘 다")만 그대로, 나머지는 흐리게 */
+/* 파일 제출이 꺼진 환경의 [파일] */
 .assessment-form-page .submit-type:disabled {
-    cursor: default;
-}
-
-.assessment-form-page .submit-type:disabled:not(.selected) {
     color: var(--text-faint);
+    cursor: default;
 }
 
 .assessment-form-page .submit-type-hint {

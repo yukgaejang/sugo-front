@@ -6,6 +6,8 @@ import {
   GRADED_MESSAGE,
   MAX_SUBMIT_FILE_SIZE,
   MAX_SUBMIT_FILES,
+  allowsFile,
+  allowsLink,
   getMySubmission,
   openUntil,
   type Assessment,
@@ -26,9 +28,13 @@ type Props = {
   variant?: "default" | "side";
 };
 
-const DEFAULT_PLACEHOLDER = CAN_SUBMIT_FILE
+const LINK_PLACEHOLDER = "Google Docs, Drive, Notion, GitHub 등의 링크를 제출하세요.";
+const BOTH_PLACEHOLDER = CAN_SUBMIT_FILE
   ? "Google Docs, Drive, Notion, GitHub 등의 링크 또는 파일을 제출하세요."
-  : "Google Docs, Drive, Notion, GitHub 등의 링크를 제출하세요.";
+  : LINK_PLACEHOLDER;
+const FILE_LABEL = `파일 선택 (여러 개 가능, 최대 ${MAX_SUBMIT_FILES}개)`;
+// 파일만 받는데 이 환경에서 파일 제출이 꺼져 있을 때 (실제 서버에서 파일 저장소가 준비되기 전)
+const NO_FILE_MESSAGE = "파일로만 받는 수행평가인데, 지금은 파일을 낼 수 없어요. 선생님께 알려 주세요.";
 
 function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: Props) {
   const [link, setLink] = useState("");
@@ -40,6 +46,11 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
   const fileInput = useRef<HTMLInputElement>(null);
   const fileInputId = useId();
 
+  // 제출 방식: 선생님이 고른 대로 링크 칸 / 파일 칸만 보여 줌 (둘 다면 둘 다)
+  const type = target?.submissionType ?? "BOTH";
+  const showLink = allowsLink(type);
+  const showFile = allowsFile(type) && CAN_SUBMIT_FILE;
+
   // 대상이 없거나, 마감이 지났거나, 채점이 끝난 수행평가면 회색으로 전부 막음
   // (기각된 과제는 마감이 지나도 기각 후 24시간까지 다시 낼 수 있음 → openUntil)
   const closed = target !== null && isPastDue(openUntil(target));
@@ -49,7 +60,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
   // 마감 전, 채점 전이면 제출 대신 "제출 취소하기" (다시 내려면 취소 후 제출)
   const submitted = !locked && hasSubmission;
   const fileCount = kept.length + files.length;
-  const canSubmit = !locked && !submitted && (link.trim() !== "" || fileCount > 0);
+  const canSubmit = !locked && !submitted && ((showLink && link.trim() !== "") || (showFile && fileCount > 0));
 
   // 제출 취소(임시 저장)로 서버에 남은 링크 / 파일을 입력칸에 다시 채움 → 다시 올리지 않고 바로 재제출 가능
   // (실제 서버만 해당, 남은 게 없거나 더미 데이터면 조회가 실패 → 빈 칸 그대로)
@@ -60,16 +71,23 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
     getMySubmission(draftFor)
       .then(({ data }) => {
         if (!alive) return;
-        setLink((prev) => prev || data.link || "");
-        setKept(data.files.filter((f) => f.fileId !== undefined).slice(0, MAX_SUBMIT_FILES));
+        // 받지 않는 쪽은 채우지 않음 (남은 파일은 제출할 때 서버에서 지워짐)
+        if (allowsLink(type)) setLink((prev) => prev || data.link || "");
+        if (allowsFile(type)) setKept(data.files.filter((f) => f.fileId !== undefined).slice(0, MAX_SUBMIT_FILES));
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [draftFor]);
+  }, [draftFor, type]);
 
-  const placeholder = closed ? CLOSED_MESSAGE : target?.graded ? GRADED_MESSAGE : DEFAULT_PLACEHOLDER;
+  const placeholder = closed
+    ? CLOSED_MESSAGE
+    : target?.graded
+      ? GRADED_MESSAGE
+      : type === "LINK"
+        ? LINK_PLACEHOLDER
+        : BOTH_PLACEHOLDER;
 
   // 고른 파일을 목록에 더함 (같은 파일은 한 번만, 최대 MAX_SUBMIT_FILES개)
   const addFiles = (picked: FileList | null) => {
@@ -135,7 +153,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
           <SubmissionPreview key={target.assessmentId} assessmentId={target.assessmentId} />
         ) : (
           <>
-          {variant === "side" ? (
+          {!showLink ? null : variant === "side" ? (
             // 좁은 칸이라 안내 문구가 두 줄로 보이게 textarea (줄바꿈은 막음)
             <textarea
               className="submit-link"
@@ -164,7 +182,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
           )}
 
           {/* 파일 선택 (기본 input은 숨기고 영역 전체를 클릭하게) - 파일 저장소가 준비 안 된 실제 서버에서는 숨김 */}
-          {CAN_SUBMIT_FILE && (
+          {showFile && (
             <>
               <input
                 ref={fileInput}
@@ -229,7 +247,8 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
                       strokeLinejoin="round"
                     />
                   </svg>
-                  파일 선택 (여러 개 가능, 최대 {MAX_SUBMIT_FILES}개)
+                  {/* 파일만 받으면 링크 칸이 없어서, 막혔을 때 이유를 여기에 */}
+                  {!showLink && locked ? placeholder : FILE_LABEL}
                 </label>
               )}
               {tooBig.length > 0 && (
@@ -239,6 +258,7 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
               )}
             </>
           )}
+          {!showLink && !showFile && <p className="file-skip">{locked ? placeholder : NO_FILE_MESSAGE}</p>}
           </>
         )}
 
@@ -269,9 +289,9 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
       {showConfirm && target && (
         <SubmitConfirmModal
           target={target}
-          link={link.trim()}
-          files={files}
-          keptFiles={kept}
+          link={showLink ? link.trim() : ""}
+          files={showFile ? files : []}
+          keptFiles={showFile ? kept : []}
           onDone={() => {
             onSubmitted(target.assessmentId);
             setLink("");

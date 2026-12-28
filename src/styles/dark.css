@@ -162,7 +162,7 @@ html[data-theme="dark"] {
   --bg-chip-hover: #38383E;
   --bg-chip-selected: #D8B523;
 }
-/* 고른 버튼은 준비 중이라 꺼져 있어도 노랑 위 검정 글씨 (위 "비활성 버튼 흐리게" !important보다 우선) */
+/* 고른 버튼은 노랑 위 검정 글씨 */
 html[data-theme="dark"] .assessment-form-page .submit-type.selected {
-  color: #111113 !important;
+  color: #111113;
 }

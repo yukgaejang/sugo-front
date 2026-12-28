@@ -1,5 +1,5 @@
 import { request, type ApiResponse } from "./client";
-import type { Answer, Question } from "./room";
+import type { Answer, Question, SubmissionType } from "./room";
 import type { ClassInfo } from "./student";
 import { toDateTimeInput } from "../utils/date";
 
@@ -52,8 +52,13 @@ export type ServerAssessment = {
   content: string | null;
   dueDate: string; // LocalDateTime "2026-11-27T23:59:00" (시간대 없음 = 한국 시간)
   targetClassNames: string[];
+  submissionType?: SubmissionType | null; // 배포 전 서버 / 예전 수행평가는 없음 → 둘 다
   createdAt: string;
 };
+
+// 서버 제출 방식 → 없으면 둘 다
+export const toSubmissionType = (t: SubmissionType | null | undefined): SubmissionType =>
+  t === "LINK" || t === "FILE" ? t : "BOTH";
 
 export type ServerSubmission = {
   id: number;

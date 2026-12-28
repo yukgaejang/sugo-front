@@ -641,7 +641,7 @@ html[data-theme="dark"] .assessment-form-page .submit-type.selected {
   background-color: var(--bg-chip-selected);
   color: var(--text-white);
 }
-html[data-theme="dark"] .assessment-form-page .submit-type:disabled:not(.selected) {
+html[data-theme="dark"] .assessment-form-page .submit-type:disabled {
   color: var(--text-faint);
 }
 html[data-theme="dark"] .assessment-form-page .submit-type-hint {

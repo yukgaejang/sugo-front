@@ -10,6 +10,7 @@ import {
   type TeacherAssessment,
   type TeacherRoom,
 } from "../../api/teacher";
+import { CAN_SUBMIT_FILE, type SubmissionType } from "../../api/room";
 import { useApi } from "../../hooks/useApi";
 import { fromDateTimeInput, toDateTimeInput, todayKey } from "../../utils/date";
 import { getErrorMessage } from "../../utils/error";
@@ -72,17 +73,20 @@ function AssessmentFormPage() {
   );
 }
 
-// 제출 방식: 학생이 링크로 낼지, 파일로 낼지, 둘 다 되는지
-// - 아직 백엔드에 저장할 곳이 없어서 버튼을 꺼 두고 "준비 중" 안내 (지금은 학생이 둘 다 낼 수 있음)
-// - 백엔드 submissionType이 들어오면 SUBMIT_TYPE_READY를 켜고 등록 / 수정 요청과 학생 제출 화면에 연결
-const SUBMIT_TYPE_READY = false;
-const SUBMIT_TYPE_PENDING_HINT = "준비 중이에요. 지금은 링크·파일 모두 받아요";
-type SubmitType = "LINK" | "FILE" | "BOTH";
-const SUBMIT_TYPES: { value: SubmitType; label: string; hint: string }[] = [
+// 제출 방식: 학생이 링크로 낼지, 파일로 낼지, 둘 다 되는지 (학생 제출 화면도 이에 맞춰 칸을 보여 줌)
+const SUBMIT_TYPES: { value: SubmissionType; label: string; hint: string }[] = [
   { value: "LINK", label: "링크", hint: "Google Docs, Notion 등 링크로만 받아요" },
   { value: "FILE", label: "파일", hint: "PDF, 한글, 이미지 등 파일로만 받아요" },
   { value: "BOTH", label: "둘 다", hint: "링크와 파일 모두 받아요" },
 ];
+// 파일 제출이 꺼진 환경(실제 서버에서 파일 저장소 준비 전, client.ts의 FILE_UPLOAD)에서는 학생이 파일을 낼 수 없음
+// → [파일]은 막고, 예전에 파일로 저장된 수행평가면 바꿔 달라고 안내
+const NO_FILE_HINT = {
+  FILE: "지금은 파일 제출이 꺼져 있어서 학생이 낼 수 없어요. 링크나 둘 다로 바꿔 주세요",
+  BOTH: "지금은 파일 제출이 꺼져 있어서 링크로만 받아요",
+} as const;
+const submitTypeHint = (t: SubmissionType) =>
+  !CAN_SUBMIT_FILE && t !== "LINK" ? NO_FILE_HINT[t] : SUBMIT_TYPES.find((x) => x.value === t)?.hint;
 
 type BodyProps = {
   room: TeacherRoom; // 이 화면을 연 방 (여기에 등록, 등록 후 돌아갈 방)
@@ -98,7 +102,9 @@ function AssessmentFormBody({ room, original }: BodyProps) {
   const [title, setTitle] = useState(original?.title ?? "");
   const [dueAt, setDueAt] = useState(original ? toDateTimeInput(original.dueAt) : ""); // "YYYY-MM-DDTHH:mm"
   const [description, setDescription] = useState(original?.description ?? "");
-  const [submitType, setSubmitType] = useState<SubmitType>("BOTH"); // 지금처럼 둘 다 받는 걸로 시작
+  const [submitType, setSubmitType] = useState<SubmissionType>(original?.submissionType ?? "BOTH");
+  const typeChangedAfterSubmit =
+    original !== null && original.submittedCount > 0 && submitType !== original.submissionType;
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -134,6 +140,7 @@ function AssessmentFormBody({ room, original }: BodyProps) {
       title: title.trim(),
       description: description.trim(),
       dueAt: dueIso,
+      submissionType: submitType,
     };
 
     setSaving(true);
@@ -206,14 +213,16 @@ function AssessmentFormBody({ room, original }: BodyProps) {
                   aria-checked={submitType === t.value}
                   className={`submit-type ${submitType === t.value ? "selected" : ""}`}
                   onClick={() => setSubmitType(t.value)}
-                  disabled={!SUBMIT_TYPE_READY}
+                  disabled={t.value === "FILE" && !CAN_SUBMIT_FILE && submitType !== "FILE"}
                 >
                   {t.label}
                 </button>
               ))}
             </div>
             <p className="submit-type-hint">
-              {SUBMIT_TYPE_READY ? SUBMIT_TYPES.find((t) => t.value === submitType)?.hint : SUBMIT_TYPE_PENDING_HINT}
+              {submitTypeHint(submitType)}
+              {/* 이미 낸 제출물은 바뀐 방식과 상관없이 그대로 남음 (다시 낼 때부터 바뀐 방식으로) */}
+              {typeChangedAfterSubmit && ` · 이미 낸 ${original.submittedCount}명의 제출물은 그대로예요`}
             </p>
           </div>
         </div>

@@ -47,6 +47,7 @@ const toTeacherAssessment = (a: DbAssessment): TeacherAssessment => {
   const submissions = db.submissions.filter((s) => s.assessmentId === a.assessmentId);
   return {
     ...a,
+    submissionType: a.submissionType ?? "BOTH",
     className: className(room),
     totalCount: room.studentIds.length,
     submittedCount: submissions.length,
