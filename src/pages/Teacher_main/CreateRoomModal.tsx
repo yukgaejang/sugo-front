@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createRoom, type TeacherRoom } from "../../api/teacher";
+import { classLabel } from "../../utils/roomName";
 import { useModal } from "../../hooks/useModal";
 import { getErrorMessage } from "../../utils/error";
 import arrowLeftIcon from "../../assets/arrow-left.svg";
@@ -9,6 +10,9 @@ import "../../components/common/roomModal.css";
 const GRADES = [1, 2, 3];
 const CLASSES = [1, 2, 3, 4];
 
+// 반은 여러 개 고를 수 있음: 하나면 그 반 방, 두 개 이상이면 같이 듣는 과목 → 방 하나 ("2학년 1·2반 역사")
+// (반마다 따로 만들고 싶으면 한 반씩 만들면 됨)
+
 type Props = {
   onCreated: (room: TeacherRoom) => void; // 만들어지면 바로 목록에 추가
   onClose: () => void;
@@ -16,7 +20,7 @@ type Props = {
 
 function CreateRoomModal({ onCreated, onClose }: Props) {
   const [grade, setGrade] = useState<number | null>(null);
-  const [classNum, setClassNum] = useState<number | null>(null);
+  const [classNums, setClassNums] = useState<number[]>([]); // 고른 반 (작은 반부터)
   const [subject, setSubject] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -25,16 +29,19 @@ function CreateRoomModal({ onCreated, onClose }: Props) {
 
   const { handleOverlayClick } = useModal(onClose, !loading);
 
-  const canSubmit = grade !== null && classNum !== null && subject.trim() !== "";
+  const canSubmit = grade !== null && classNums.length > 0 && subject.trim() !== "";
+
+  const toggleClass = (c: number) =>
+    setClassNums((prev) => (prev.includes(c) ? prev.filter((n) => n !== c) : [...prev, c].sort((a, b) => a - b)));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit || grade === null || classNum === null || loading) return;
+    if (!canSubmit || grade === null || loading) return;
 
     setLoading(true);
     setError("");
     try {
-      const res = await createRoom({ grade, classNum, subject: subject.trim() });
+      const res = await createRoom({ grade, classNums, subject: subject.trim() });
       setCreated(res.data);
       onCreated(res.data);
     } catch (err) {
@@ -130,16 +137,18 @@ function CreateRoomModal({ onCreated, onClose }: Props) {
                 ))}
               </div>
 
-              <p className="modal-label">반</p>
-              <div className="grade-options" role="radiogroup" aria-label="반">
+              <p className="modal-label">
+                반 <span className="modal-label-hint">두 반이 같이 듣는 과목이면 여러 개 골라 주세요</span>
+              </p>
+              <div className="grade-options" role="group" aria-label="반 (여러 개 고를 수 있음)">
                 {CLASSES.map((c) => (
                   <button
                     key={c}
                     type="button"
-                    role="radio"
-                    aria-checked={classNum === c}
-                    className={`grade-option ${classNum === c ? "selected" : ""}`}
-                    onClick={() => setClassNum(c)}
+                    role="checkbox"
+                    aria-checked={classNums.includes(c)}
+                    className={`grade-option ${classNums.includes(c) ? "selected" : ""}`}
+                    onClick={() => toggleClass(c)}
                   >
                     {c}반
                   </button>
@@ -156,6 +165,13 @@ function CreateRoomModal({ onCreated, onClose }: Props) {
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
               />
+
+              {/* 만들어질 이름 미리보기 (두 반 이상일 때만, 한 방으로 만들어진다는 걸 알 수 있게) */}
+              {grade !== null && classNums.length > 1 && (
+                <p className="create-preview">
+                  <strong>{classLabel(grade, classNums)} {subject.trim() || "과목"}</strong> 방 하나로 만들어져요
+                </p>
+              )}
 
               <p className="code-message error">{error}</p>
 

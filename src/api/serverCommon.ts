@@ -121,8 +121,10 @@ export const toIso = (serverDate: string | null) =>
 export const toServerDate = (iso: string) => `${toDateTimeInput(iso)}:00`;
 
 // "2학년 1반 수학" → { className: "2학년 1반", subject: "수학" } (형식이 다르면 이름 그대로)
+// - 두 반이 같이 듣는 과목 "2학년 1·2반 수학"도 { className: "2학년 1·2반", subject: "수학" }
+// - 우리 화면은 "·"로만 만들지만(classLabel), 다른 곳에서 "1,2반"처럼 쉼표로 만든 이름도 같이 읽음
 export const splitClassroomName = (name: string) => {
-  const match = name.match(/^(\d+학년\s*\d+반)\s+(.+)$/);
+  const match = name.match(/^(\d+학년\s*\d+(?:\s*[·,]\s*\d+)*반)\s+(.+)$/);
   return match ? { className: match[1], subject: match[2] } : { className: name, subject: "" };
 };
 
