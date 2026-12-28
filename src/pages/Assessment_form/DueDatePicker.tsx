@@ -5,7 +5,7 @@ import { WEEKDAYS, toKey, todayKey } from "../../utils/date";
    마감일시 선택 (브라우저 기본 날짜 창 대신 우리 색으로 만든 창)
    - 값은 기존과 같은 "YYYY-MM-DDTHH:mm" (datetime-local 값 모양) → 폼 코드는 그대로
    - 왼쪽 달력에서 날짜, 오른쪽에서 오전/오후 · 시 · 분 (날짜만 고르면 시간은 23:59)
-   - 오전 1 ~ 12시, 오후 13 ~ 23시 (24시간제)
+   - 오전 1 ~ 11시, 오후 12 ~ 23시 (24시간제)
    - minDate가 있으면 그 전 날짜는 못 고름 (등록할 때 오늘 이전 막기)
 ========================================================= */
 
@@ -17,10 +17,10 @@ type Props = {
 };
 
 const DEFAULT_TIME = "23:59";
-// 시: 오전은 1 ~ 12시(12시 = 낮 12시), 오후는 13 ~ 23시 → "오후 12시"처럼 헷갈리는 시각이 없음
+// 시 (24시간제): 오전 1 ~ 11시, 오후 12 ~ 23시 (12시 = 낮 12시라 오후) → 12시간제의 "오전 12시"처럼 헷갈리는 시각이 없음
 // (자정 0시는 고를 수 없음, 예전에 0시로 저장된 값만 오전 칸에 따로 보여 줌)
-const AM_HOURS = Array.from({ length: 12 }, (_, i) => i + 1); // 1 ~ 12
-const PM_HOURS = Array.from({ length: 11 }, (_, i) => i + 13); // 13 ~ 23
+const AM_HOURS = Array.from({ length: 11 }, (_, i) => i + 1); // 1 ~ 11
+const PM_HOURS = Array.from({ length: 12 }, (_, i) => i + 12); // 12 ~ 23
 const MINUTES = [...Array.from({ length: 12 }, (_, i) => i * 5), 59]; // 00, 05 ... 55, 59
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -34,16 +34,17 @@ const nowTime = () => {
 // 고를 수 있는 모든 시각 ("01:00" ~ "23:59", 분은 MINUTES, 자정 0시는 없음)
 const ALL_TIMES = [...AM_HOURS, ...PM_HOURS].flatMap((h) => MINUTES.map((m) => `${pad(h)}:${pad(m)}`));
 
-// "23:59" → { pm: true, hour: 23, minute: 59 } (오후 = 13시부터)
+// "23:59" → { pm: true, hour: 23, minute: 59 } (오후 = 12시부터)
 const splitTime = (time: string) => {
   const [h, m] = time.split(":").map(Number);
-  return { pm: h >= 13, hour: h, minute: m };
+  return { pm: h >= 12, hour: h, minute: m };
 };
 const joinTime = (hour: number, minute: number) => `${pad(hour)}:${pad(minute)}`;
-// 오전 ↔ 오후로 바꿀 때 시는 12시간 옮김 (오전 12시 → 오후 13시, 오후에서 오전으로는 1 ~ 11시)
+// 오전 ↔ 오후로 바꿀 때 시는 12시간 옮김 (9시 ↔ 21시, 0시는 12시로, 자정이 없어서 12시 → 11시)
 const switchHalf = (hour: number, toPm: boolean) => {
-  if (toPm) return hour >= 13 ? hour : hour === 12 || hour === 0 ? 13 : hour + 12;
-  return hour >= 13 ? hour - 12 : hour;
+  if (toPm) return hour >= 12 ? hour : hour + 12;
+  if (hour < 12) return hour;
+  return hour === 12 ? 11 : hour - 12;
 };
 
 // 입력칸에 보이는 글: 2026년 12월 15일 (화) 23:59 (앱의 다른 마감 표시처럼 24시간제)
@@ -271,7 +272,7 @@ function DueDatePicker({ value, onChange, minDate, placeholder }: Props) {
                     type="button"
                     className={p === pm ? "selected" : ""}
                     onClick={() => setTime(joinTime(switchHalf(hour, p), minute))}
-                    disabled={isPast(p ? "23:59" : "12:59")}
+                    disabled={isPast(p ? "23:59" : "11:59")}
                   >
                     {p ? "오후" : "오전"}
                   </button>
