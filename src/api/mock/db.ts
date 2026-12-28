@@ -1,5 +1,6 @@
 import { MOCK_INVITE_CODE_LENGTH } from "../client";
 import { getUser, type Role } from "../../utils/auth";
+import { classLabel } from "../../utils/roomName";
 
 // 서버 연동 전 화면 작업용 더미 "DB"
 // 실제 서버처럼 학생 / 선생님이 같은 데이터를 공유함
@@ -19,7 +20,7 @@ export type DbUser = { userId: number; name: string; role: Role };
 export type DbRoom = {
   roomId: number;
   grade: number;
-  classNum: number;
+  classNums: number[]; // 반 번호 (작은 반부터, 두 반 이상이면 합반)
   subject: string;
   inviteCode: string; // 학생 / 공동 담당 교사 모두 이 코드로 참여
   teacherIds: number[];
@@ -98,7 +99,7 @@ export const db = {
 ========================= */
 
 const STORAGE_KEY = "sugo-mock-db";
-const STORAGE_VERSION = 2; // db 모양 / 초기 데이터를 바꾸면 올려서 예전 저장본을 무시
+const STORAGE_VERSION = 3; // db 모양 / 초기 데이터를 바꾸면 올려서 예전 저장본을 무시
 
 const loadDb = () => {
   try {
@@ -152,7 +153,7 @@ loadDb();
    공통 도우미
 ========================= */
 
-export const className = (room: DbRoom) => `${room.grade}학년 ${room.classNum}반`;
+export const className = (room: DbRoom) => classLabel(room.grade, room.classNums);
 export const roomTitle = (room: DbRoom) => `${className(room)} ${room.subject}`;
 export const findRoom = (roomId: number) => db.rooms.find((r) => r.roomId === roomId);
 export const findAssessment = (assessmentId: number) =>

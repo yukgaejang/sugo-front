@@ -31,7 +31,7 @@ export type TeacherRoom = {
 // 방 만들기 요청
 export type CreateRoomBody = {
   grade: number;
-  classNum: number;
+  classNums: number[]; // 반 (두 반 이상이면 같이 듣는 과목 → 방 하나 "2학년 1·2반 역사")
   subject: string;
 };
 

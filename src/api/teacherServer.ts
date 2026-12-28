@@ -1,4 +1,5 @@
 import { request, type ApiResponse } from "./client";
+import { classLabel } from "../utils/roomName";
 import type {
   AssessmentBody,
   CreateRoomBody,
@@ -132,7 +133,7 @@ export const getTeacherRoom = async (roomId: number): Promise<ApiResponse<Teache
 
 // 서버는 방 이름 하나만 받음 → "2학년 1반 수학"으로 합쳐서 보냄
 export const createRoom = async (body: CreateRoomBody): Promise<ApiResponse<TeacherRoom>> => {
-  const name = `${body.grade}학년 ${body.classNum}반 ${body.subject}`;
+  const name = `${classLabel(body.grade, body.classNums)} ${body.subject}`;
   const res = await request<ApiResponse<ServerClassroom>>("POST", "/api/classrooms", { name });
   // 막 만든 방이라 서버가 수를 안 주면 0
   return mapData(res, (c) => ({

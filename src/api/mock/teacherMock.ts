@@ -117,19 +117,14 @@ export const createRoom = (body: CreateRoomBody) => {
   const user = teacher();
   if (typeof user === "string") return fail(user);
 
-  const exists = db.rooms.some(
-    (r) =>
-      isMine(r, user) &&
-      r.grade === body.grade &&
-      r.classNum === body.classNum &&
-      r.subject === body.subject
-  );
-  if (exists) return fail("이미 같은 반·과목의 방이 있습니다");
-
+  // 같은 반·과목 방도 또 만들 수 있음 (실제 서버와 같게)
   // 새 방: 만든 선생님이 담당, 학생은 초대 코드로 참여
+  const classNums = [...body.classNums].sort((a, b) => a - b);
   const room: DbRoom = {
     roomId: nextId(),
-    ...body,
+    grade: body.grade,
+    classNums,
+    subject: body.subject,
     inviteCode: makeInviteCode(),
     teacherIds: [user.userId],
     studentIds: [],
