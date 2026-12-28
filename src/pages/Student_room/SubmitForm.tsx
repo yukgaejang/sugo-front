@@ -7,10 +7,11 @@ import {
   MAX_SUBMIT_FILE_SIZE,
   MAX_SUBMIT_FILES,
   getMySubmission,
+  openUntil,
   type Assessment,
   type SubmittedFile,
 } from "../../api/room";
-import { isPastDue } from "../../utils/date";
+import { formatFullDateTime, isPastDue } from "../../utils/date";
 import CancelSubmitModal from "./CancelSubmitModal";
 import SubmitConfirmModal from "./SubmitConfirmModal";
 import SubmissionPreview from "./SubmissionPreview";
@@ -40,7 +41,8 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
   const fileInputId = useId();
 
   // 대상이 없거나, 마감이 지났거나, 채점이 끝난 수행평가면 회색으로 전부 막음
-  const closed = target !== null && isPastDue(target.dueAt);
+  // (기각된 과제는 마감이 지나도 기각 후 24시간까지 다시 낼 수 있음 → openUntil)
+  const closed = target !== null && isPastDue(openUntil(target));
   const locked = target === null || closed || target.graded;
   // 이미 제출했으면 입력칸 대신 제출한 내용 미리보기
   const hasSubmission = target?.submitted ?? false;
@@ -114,6 +116,19 @@ function SubmitForm({ target, onSubmitted, onCancelled, variant = "default" }: P
           </span>
         )}
       </div>
+
+      {/* 선생님이 기각했으면 사유 + 언제까지 다시 낼 수 있는지 (다시 내면 사라짐) */}
+      {target?.rejected && !hasSubmission && (
+        <div className="reject-notice" role="note">
+          <p className="reject-notice-title">선생님이 과제를 기각했어요</p>
+          <p className="reject-notice-reason">{target.rejected.reason}</p>
+          <p className="reject-notice-until">
+            {closed
+              ? "다시 낼 수 있는 시간이 지났어요"
+              : `${formatFullDateTime(target.rejected.until)}까지 다시 낼 수 있어요`}
+          </p>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} noValidate>
         {hasSubmission && target ? (

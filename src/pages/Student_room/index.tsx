@@ -12,6 +12,8 @@ import {
   getQuestions,
   getRoom,
   getScores,
+  openUntil,
+  type Assessment,
 } from "../../api/room";
 import { useApi } from "../../hooks/useApi";
 import { useNow } from "../../hooks/useNow";
@@ -66,12 +68,13 @@ function StudentRoom() {
   }
 
   const { room, assessments, scores } = data;
-  const isOpen = (dueAt: string) => !isPastDue(dueAt);
-  const openCount = assessments.filter((a) => isOpen(a.dueAt)).length;
+  // 기각돼서 시한이 늘었으면 그 시한까지 진행중
+  const isOpen = (a: Assessment) => !isPastDue(openUntil(a));
+  const openCount = assessments.filter(isOpen).length;
 
   // 보이는 수행평가 = 제출 대상 (처음엔 첫 진행중, 없으면 맨 앞 / 마감된 것은 제출하기 칸이 회색으로 막힘)
   const picked = assessments.find((a) => a.assessmentId === pickedId);
-  const selected = picked ?? assessments.find((a) => isOpen(a.dueAt)) ?? assessments[0] ?? null;
+  const selected = picked ?? assessments.find(isOpen) ?? assessments[0] ?? null;
   // 기본으로 정해진 수행평가를 기억 → 열어둔 채 마감 시각이 지나도 다음 수행평가로 넘어가지 않고
   // "마감"으로 회색 처리된 채 남음 (넘어가면 SubmitForm이 key로 다시 만들어져 쓰던 링크 / 파일이 사라짐)
   // - 훅이 아니라 렌더 중에 맞춤 (위의 if (!data) return 뒤라 useEffect를 못 씀) → 바로 한 번 더 그림
@@ -82,7 +85,7 @@ function StudentRoom() {
     setData((prev) => ({
       ...prev,
       assessments: prev.assessments.map((a) =>
-        a.assessmentId === assessmentId ? { ...a, submitted: true } : a
+        a.assessmentId === assessmentId ? { ...a, submitted: true, rejected: null } : a
       ),
     }));
 
