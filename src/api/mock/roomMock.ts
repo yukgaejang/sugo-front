@@ -4,6 +4,8 @@ import {
   MAX_SUBMIT_FILES,
   MAX_SUBMIT_FILE_SIZE,
   FILE_TOO_BIG_MESSAGE,
+  allowsFile,
+  allowsLink,
   type Answer,
   type Assessment,
   type MySubmission,
@@ -154,6 +156,10 @@ export const submitAssessment = async (assessmentId: number, body: SubmitBody, o
   if (!isOpen(assessment.dueAt)) return fail("마감된 수행평가입니다");
   const files = body.files ?? [];
   if (!body.link && files.length === 0) return fail("링크나 파일을 제출하세요");
+  // 제출 방식 (실제 서버와 같은 문구)
+  const type = assessment.submissionType ?? "BOTH";
+  if (body.link && !allowsLink(type)) return fail("파일만 제출할 수 있는 수행평가입니다.");
+  if (files.length > 0 && !allowsFile(type)) return fail("링크만 제출할 수 있는 수행평가입니다.");
   if (files.length > MAX_SUBMIT_FILES) return fail(`파일은 ${MAX_SUBMIT_FILES}개까지 낼 수 있어요`);
   if (files.some((f) => f.size > MAX_SUBMIT_FILE_SIZE)) return fail(FILE_TOO_BIG_MESSAGE);
   if (mySubmission(assessmentId, user.userId)?.score != null) return fail(GRADED_MESSAGE); // 실패할 요청이면 파일을 읽기 전에
