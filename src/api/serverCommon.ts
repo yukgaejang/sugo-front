@@ -67,6 +67,9 @@ export type ServerSubmission = {
   status: "DRAFT" | "SUBMITTED";
   score: number | null;
   submittedAt: string | null;
+  rejectReason?: string | null; // 기각 사유 (기각되고 아직 다시 안 냈을 때만)
+  rejectedAt?: string | null;
+  resubmitDeadline?: string | null; // 기각된 과제를 다시 낼 수 있는 시한
   createdAt: string;
   updatedAt: string;
 };

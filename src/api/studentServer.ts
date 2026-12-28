@@ -58,6 +58,13 @@ const isMineSubmitted = (subs: SubmissionMap, assessmentId: number) => {
 
 const isMineGraded = (subs: SubmissionMap, assessmentId: number) =>
   isMineSubmitted(subs, assessmentId) && subs.get(assessmentId)?.score != null;
+
+// 선생님이 기각했고 아직 다시 안 냈으면 사유 + 다시 낼 수 있는 시한
+const mineRejected = (subs: SubmissionMap, assessmentId: number) => {
+  const mine = subs.get(assessmentId);
+  if (!mine?.rejectReason || isSubmitted(mine) || !mine.resubmitDeadline) return null;
+  return { reason: mine.rejectReason, until: toIso(mine.resubmitDeadline) };
+};
 const fetchRoomAssessments = (roomId: number) =>
   request<ApiResponse<ServerAssessment[]>>("GET", `/api/assessments/classroom/${roomId}?status=all`);
 
@@ -218,6 +225,7 @@ export const getAssessments = async (roomId: number): Promise<ApiResponse<Assess
       dueAt: toIso(a.dueDate),
       submitted: isMineSubmitted(subs, a.id),
       graded: isMineGraded(subs, a.id),
+      rejected: mineRejected(subs, a.id),
     }))
   );
 };
