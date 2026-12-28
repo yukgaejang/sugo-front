@@ -140,3 +140,15 @@ html[data-theme="dark"] .discord-toast {
   background-color: #3A3A3F;
   color: #F4F4F5;
 }
+
+/* 수행평가 제출 방식 알약 버튼 색 변수 (자동 변환은 안 고른 버튼이 카드와 거의 같고, 고른 버튼이 밝은 회색에 흰 글씨가 됨)
+   - 안 고른 것: 카드보다 조금 밝게 / 고른 것: 알림 칩처럼 노랑 + 검정 글씨 */
+html[data-theme="dark"] {
+  --bg-chip: #2C2C31;
+  --bg-chip-hover: #38383E;
+  --bg-chip-selected: #D8B523;
+}
+/* 고른 버튼은 준비 중이라 꺼져 있어도 노랑 위 검정 글씨 (위 "비활성 버튼 흐리게" !important보다 우선) */
+html[data-theme="dark"] .assessment-form-page .submit-type.selected {
+  color: #111113 !important;
+}

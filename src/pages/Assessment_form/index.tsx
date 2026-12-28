@@ -41,7 +41,8 @@ function AssessmentFormPage() {
   const roomIdParam = Number(params.id);
   const assessmentId = Number(params.assessmentId);
 
-  // 대상 반 목록 (+ 수정이면 기존 내용)
+  // 이 화면을 연 방 (+ 수정이면 기존 내용)
+  // - 대상 반은 따로 고르지 않음: 방을 만들 때 학년 / 반을 정했으니, 등록하면 이 방에만 올라감
   const { data, error, reload } = useApi(async () => {
     const [roomRes, assessmentRes] = await Promise.all([
       getTeacherRooms(),
@@ -51,7 +52,7 @@ function AssessmentFormPage() {
     const roomId = original?.roomId ?? roomIdParam;
     const room = roomRes.data.find((r) => r.roomId === roomId);
     if (!room) throw new Error("담당하지 않는 방입니다");
-    return { rooms: roomRes.data, room, original };
+    return { room, original };
   }, [isEdit, assessmentId, roomIdParam]);
 
   return (
@@ -61,7 +62,6 @@ function AssessmentFormPage() {
         // 불러온 값으로 폼을 처음 채우기 위해 key로 다시 만듦
         <AssessmentFormBody
           key={`${data.room.roomId}-${data.original?.assessmentId ?? "new"}`}
-          rooms={data.rooms}
           room={data.room}
           original={data.original}
         />
@@ -72,22 +72,33 @@ function AssessmentFormPage() {
   );
 }
 
+// 제출 방식: 학생이 링크로 낼지, 파일로 낼지, 둘 다 되는지
+// - 아직 백엔드에 저장할 곳이 없어서 버튼을 꺼 두고 "준비 중" 안내 (지금은 학생이 둘 다 낼 수 있음)
+// - 백엔드 submissionType이 들어오면 SUBMIT_TYPE_READY를 켜고 등록 / 수정 요청과 학생 제출 화면에 연결
+const SUBMIT_TYPE_READY = false;
+const SUBMIT_TYPE_PENDING_HINT = "준비 중이에요. 지금은 링크·파일 모두 받아요";
+type SubmitType = "LINK" | "FILE" | "BOTH";
+const SUBMIT_TYPES: { value: SubmitType; label: string; hint: string }[] = [
+  { value: "LINK", label: "링크", hint: "Google Docs, Notion 등 링크로만 받아요" },
+  { value: "FILE", label: "파일", hint: "PDF, 한글, 이미지 등 파일로만 받아요" },
+  { value: "BOTH", label: "둘 다", hint: "링크와 파일 모두 받아요" },
+];
+
 type BodyProps = {
-  rooms: TeacherRoom[]; // 대상 반 선택지
-  room: TeacherRoom; // 이 화면을 연 방 (등록 후 돌아갈 방)
+  room: TeacherRoom; // 이 화면을 연 방 (여기에 등록, 등록 후 돌아갈 방)
   original: TeacherAssessment | null; // 수정이면 기존 수행평가
 };
 
-function AssessmentFormBody({ rooms, room, original }: BodyProps) {
+function AssessmentFormBody({ room, original }: BodyProps) {
   const navigate = useNavigate();
   const isEdit = original !== null;
 
-  // 폼 입력값 (수정이면 기존 값으로, 등록이면 방의 과목 / 방 하나 선택된 상태로 시작)
+  // 폼 입력값 (수정이면 기존 값으로, 등록이면 방의 과목으로 시작)
   const [subject, setSubject] = useState(original?.subject ?? room.subject);
   const [title, setTitle] = useState(original?.title ?? "");
   const [dueAt, setDueAt] = useState(original ? toDateTimeInput(original.dueAt) : ""); // "YYYY-MM-DDTHH:mm"
-  const [roomIds, setRoomIds] = useState<number[]>([room.roomId]);
   const [description, setDescription] = useState(original?.description ?? "");
+  const [submitType, setSubmitType] = useState<SubmitType>("BOTH"); // 지금처럼 둘 다 받는 걸로 시작
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -95,19 +106,11 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
   // 미리보기는 한 박자 늦게 그려도 되니, 글이 길어도 입력이 버벅이지 않게 미룸
   const previewText = useDeferredValue(description);
 
-  // 수정할 때는 대상 반을 바꿀 수 없으므로 그 반만 보여줌
-  const roomOptions = isEdit ? [room] : rooms;
-
   const canSubmit =
     subject.trim() !== "" &&
     title.trim() !== "" &&
     dueAt !== "" &&
-    roomIds.length > 0 &&
     description.trim() !== "";
-
-  const toggleRoom = (id: number) => {
-    setRoomIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  };
 
   // 방 화면에서 들어왔으면 뒤로가기(히스토리 중복 방지), 주소로 바로 들어왔으면 방 화면으로
   const goBackToRoom = () => {
@@ -137,7 +140,7 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
     setError("");
     try {
       if (original) await updateAssessment(original.assessmentId, body);
-      else await createAssessment(roomIds, body);
+      else await createAssessment([room.roomId], body);
       goBackToRoom();
     } catch (err) {
       setError(getErrorMessage(err, isEdit ? "수정하지 못했습니다" : "등록하지 못했습니다"));
@@ -190,32 +193,29 @@ function AssessmentFormBody({ rooms, room, original }: BodyProps) {
             />
           </div>
 
-          <fieldset className="form-field">
-            <legend className="form-label">대상 반</legend>
-            {isEdit && <p className="form-note">수정할 때는 대상 반을 바꿀 수 없어요</p>}
-
-            <div className="target-rooms">
-              {roomOptions.map((option) => (
-                <label key={option.roomId} className="todo-check target-room">
-                  <input
-                    type="checkbox"
-                    checked={roomIds.includes(option.roomId)}
-                    onChange={() => toggleRoom(option.roomId)}
-                    disabled={isEdit}
-                  />
-                  <span className="checkbox" aria-hidden="true">
-                    <svg width="12" height="10" viewBox="0 0 12 10" fill="none">
-                      <path d="M1.5 5l3 3 6-6" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                  <span className={roomIds.includes(option.roomId) ? "checked" : ""}>
-                    {option.className}
-                    {option.subject !== subject.trim() && ` (${option.subject})`}
-                  </span>
-                </label>
+          <div className="form-field">
+            <span className="form-label" id="submit-type-label">
+              제출 방식
+            </span>
+            <div className="submit-types" role="radiogroup" aria-labelledby="submit-type-label">
+              {SUBMIT_TYPES.map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={submitType === t.value}
+                  className={`submit-type ${submitType === t.value ? "selected" : ""}`}
+                  onClick={() => setSubmitType(t.value)}
+                  disabled={!SUBMIT_TYPE_READY}
+                >
+                  {t.label}
+                </button>
               ))}
             </div>
-          </fieldset>
+            <p className="submit-type-hint">
+              {SUBMIT_TYPE_READY ? SUBMIT_TYPES.find((t) => t.value === submitType)?.hint : SUBMIT_TYPE_PENDING_HINT}
+            </p>
+          </div>
         </div>
 
         {/* 오른쪽: 내용 + 등록 버튼 */}

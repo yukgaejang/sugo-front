@@ -480,15 +480,6 @@ html[data-theme="dark"] .form-field input.empty {
 html[data-theme="dark"] .form-field input:focus {
   border-bottom-color: var(--color-primary);
 }
-html[data-theme="dark"] .form-note {
-  color: var(--text-muted);
-}
-html[data-theme="dark"] .target-room {
-  color: var(--text-gold);
-}
-html[data-theme="dark"] .target-room .checked {
-  color: var(--text-black);
-}
 html[data-theme="dark"] .form-content textarea {
   border-color: var(--border-light);
   color: var(--text-dark);
@@ -629,18 +620,6 @@ html[data-theme="dark"] .due-done:disabled {
     border-top-color: var(--border-main);
   }
 }
-html[data-theme="dark"] .assessment-form-page .target-room {
-  color: var(--text-gold-light);
-}
-html[data-theme="dark"] .assessment-form-page .target-room .checked {
-  color: var(--text-main);
-}
-html[data-theme="dark"] .assessment-form-page .target-room .checkbox {
-  border-color: var(--border-main);
-}
-html[data-theme="dark"] .assessment-form-page .form-note {
-  color: var(--text-beige);
-}
 html[data-theme="dark"] .assessment-form-page .form-content textarea {
   border-color: var(--border-main);
   color: var(--text-main);
@@ -650,6 +629,23 @@ html[data-theme="dark"] .assessment-form-page .form-content textarea::placeholde
 }
 html[data-theme="dark"] .assessment-form-page .form-content textarea:focus {
   border-color: var(--color-primary);
+}
+html[data-theme="dark"] .assessment-form-page .submit-type {
+  background-color: var(--bg-chip);
+  color: var(--text-main);
+}
+html[data-theme="dark"] .assessment-form-page .submit-type:hover:not(.selected):not(:disabled) {
+  background-color: var(--bg-chip-hover);
+}
+html[data-theme="dark"] .assessment-form-page .submit-type.selected {
+  background-color: var(--bg-chip-selected);
+  color: var(--text-white);
+}
+html[data-theme="dark"] .assessment-form-page .submit-type:disabled:not(.selected) {
+  color: var(--text-faint);
+}
+html[data-theme="dark"] .assessment-form-page .submit-type-hint {
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .assessment-form-page .content-preview {
   border-color: var(--border-main);
@@ -2208,6 +2204,9 @@ html[data-theme="dark"] {
   --bg-yellow-pale: #37321E;
   --bg-yellow-chip: #332E1B;
   --bg-beige: #363123;
+  --bg-chip: #1E1E21;
+  --bg-chip-hover: #332E21;
+  --bg-chip-selected: #BFBFC4;
   --border-main: #36363A;
   --border-light: #36363B;
   --border-beige: #3B3B40;

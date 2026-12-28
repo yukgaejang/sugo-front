@@ -72,29 +72,6 @@
     border-bottom-color: var(--color-primary);
 }
 
-/* 위 여백을 음수로 당기면 legend 영역에 겹쳐 윗부분이 잘려서 0으로 둠 */
-.form-note {
-    margin: 0 0 10px;
-
-    font-size: 11px;
-    color: var(--text-muted);
-}
-
-.target-rooms {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.target-room {
-    font-size: 13px;
-    color: var(--text-gold);
-}
-
-.target-room .checked {
-    color: var(--text-black);
-}
-
 .form-content {
     flex: 1;
 }
@@ -587,47 +564,6 @@
     }
 }
 
-/* 대상 반 체크박스 (28, 줄 간격 10) / 라벨 아래 12 */
-.assessment-form-page fieldset .form-label {
-    margin-bottom: calc(12 * var(--px));
-}
-
-.assessment-form-page .target-rooms {
-    gap: calc(10 * var(--px));
-}
-
-.assessment-form-page .target-room {
-    gap: calc(15 * var(--px));
-
-    font-size: calc(16 * var(--px));
-    font-weight: 600;
-    color: var(--text-gold-light);
-}
-
-.assessment-form-page .target-room .checked {
-    color: var(--text-main);
-}
-
-.assessment-form-page .target-room .checkbox {
-    width: calc(28 * var(--px));
-    height: calc(28 * var(--px));
-
-    border: var(--line-2) solid var(--border-main);
-    border-radius: calc(8 * var(--px));
-}
-
-.assessment-form-page .target-room .checkbox svg {
-    width: calc(16 * var(--px));
-    height: auto;
-}
-
-.assessment-form-page .form-note {
-    margin: 0 0 calc(10 * var(--px));
-
-    font-size: max(calc(13 * var(--px)), 10px);
-    color: var(--text-beige);
-}
-
 /* 내용 (570 × 472) */
 .assessment-form-page .form-content {
     flex: none;
@@ -661,6 +597,56 @@
 
 .assessment-form-page .form-content textarea:focus {
     border-color: var(--color-primary);
+}
+
+/* 제출 방식: 링크 / 파일 / 둘 다 (알약 버튼 3개, 고른 것은 진한 색) + 아래 안내 한 줄 */
+.assessment-form-page .submit-types {
+    display: flex;
+    gap: calc(10 * var(--px));
+}
+
+.assessment-form-page .submit-type {
+    flex: 1 1 0;
+
+    height: calc(48 * var(--px));
+    min-height: 34px;
+    min-width: 0;
+
+    border: none;
+    border-radius: 999px;
+    background-color: var(--bg-chip);
+
+    font-family: inherit;
+    font-size: max(calc(17 * var(--px)), 13px);
+    font-weight: 700;
+    color: var(--text-main);
+
+    cursor: pointer;
+}
+
+.assessment-form-page .submit-type:hover:not(.selected):not(:disabled) {
+    background-color: var(--bg-chip-hover);
+}
+
+.assessment-form-page .submit-type.selected {
+    background-color: var(--bg-chip-selected);
+    color: var(--text-white);
+}
+
+/* 준비 중이라 꺼 둔 동안: 고른 것("둘 다")만 그대로, 나머지는 흐리게 */
+.assessment-form-page .submit-type:disabled {
+    cursor: default;
+}
+
+.assessment-form-page .submit-type:disabled:not(.selected) {
+    color: var(--text-faint);
+}
+
+.assessment-form-page .submit-type-hint {
+    margin: calc(14 * var(--px)) 0 0;
+
+    font-size: max(calc(15 * var(--px)), 12px);
+    color: var(--text-sub);
 }
 
 /* 미리보기: 쓰는 대로 학생 화면 모양으로 (입력칸 아래)
@@ -791,28 +777,8 @@
         margin-bottom: min(calc(21 * var(--px)), 2vh);
     }
 
-    /* 대상 반 라벨 아래는 체크박스까지 12 (위 규칙에 덮이지 않게) */
-    .assessment-form-page.fit-screen fieldset .form-label {
-        margin-bottom: calc(12 * var(--px));
-    }
-
-    /* 대상 반: 남는 높이만큼 보이고 반이 많으면 그 안에서 스크롤 */
-    .assessment-form-page.fit-screen fieldset.form-field {
-        flex: 1 1 0;
-
-        min-height: 0;
-        overflow: hidden;
-    }
-
     /* 그래도 안 들어가는 아주 낮은 화면이면 왼쪽 칸 안에서 스크롤 */
     .assessment-form-page.fit-screen .form-left {
-        overflow-y: auto;
-    }
-
-    .assessment-form-page.fit-screen .target-rooms {
-        flex: 1 1 0;
-
-        min-height: 0;
         overflow-y: auto;
     }
 
