@@ -23,9 +23,6 @@ html[data-theme="dark"] .cal-legend-mark.school {
 html[data-theme="dark"] .cal-legend-mark.holiday {
   background-color: var(--bg-holiday);
 }
-html[data-theme="dark"] .cal-legend-mark.deadline {
-  background-color: var(--color-primary);
-}
 html[data-theme="dark"] .cal-legend-mark.todo {
   background-color: var(--bg-chip-hover);
 }
