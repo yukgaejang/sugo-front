@@ -99,10 +99,6 @@
     background-color: var(--bg-holiday);
 }
 
-.cal-legend-mark.deadline {
-    background-color: var(--color-primary);
-}
-
 .cal-legend-mark.todo {
     background-color: var(--bg-chip-hover);
 }

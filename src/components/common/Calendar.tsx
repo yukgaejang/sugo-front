@@ -111,7 +111,6 @@ function Calendar({ events, selected, onSelect, schoolGrades }: Props) {
         <ul className="cal-legend" aria-label="범례">
           <li><span className="cal-legend-mark school" />학사일정</li>
           <li><span className="cal-legend-mark holiday" />공휴일</li>
-          <li><span className="cal-legend-mark deadline" />수행평가 마감 (반 색)</li>
           <li><span className="cal-legend-mark todo" />할 일</li>
         </ul>
       </div>
