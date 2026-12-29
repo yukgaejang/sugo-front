@@ -97,53 +97,6 @@
     color: var(--text-main);
 }
 
-.teacher-main .calendar-grid {
-    gap: calc(16 * var(--px));
-}
-
-.teacher-main .calendar-grid.weekdays {
-    margin-bottom: calc(14 * var(--px));
-
-    font-size: calc(16 * var(--px));
-    font-weight: 700;
-    color: var(--text-sub-warm);
-}
-
-.teacher-main .day {
-    height: calc(92 * var(--px));
-
-    border-radius: calc(14 * var(--px));
-
-    font-size: calc(20 * var(--px));
-    font-weight: 700;
-    color: var(--text-brown-dark);
-}
-
-/* 오늘: 조금 크고 진하게 */
-.teacher-main .day.today {
-    font-size: calc(22 * var(--px));
-    color: var(--text-black);
-}
-
-/* 선택한 날: 노란 칸 + 글자는 어두운 색 그대로 */
-.teacher-main .day.selected,
-.teacher-main .day.selected:hover {
-    background-color: var(--color-primary);
-    color: #3A3226;
-}
-
-.teacher-main .day-dot {
-    bottom: calc(14 * var(--px));
-
-    width: calc(10 * var(--px));
-    height: calc(10 * var(--px));
-
-    background-color: var(--color-primary-deep);
-}
-
-.teacher-main .day.selected .day-dot {
-    background-color: var(--bg-card);
-}
 
 .teacher-main .calendar-detail {
     margin-top: calc(20 * var(--px));
@@ -172,28 +125,13 @@
 }
 
 /* 달력 높이 맞추기 (넓은 화면)
-   달력 카드는 오른쪽 카드 2개 높이에 맞추고, 남는/모자란 높이는 날짜 칸이 나눠 가짐.
-   날짜 칸은 최대 디자인 크기(92)까지만 커짐 */
+   달력 카드는 오른쪽 카드 2개 높이에 맞추고, 남는/모자란 높이는 주(calendar.css .cal-week)마다 나눠 가짐 */
 @media (min-width: 961px) {
     .teacher-main .calendar-card {
         display: flex;
         flex-direction: column;
 
         min-height: 0;
-    }
-
-    .teacher-main .calendar-grid.days {
-        flex: 1 1 0;
-        min-height: 0;
-
-        grid-auto-rows: minmax(0, 1fr);
-    }
-
-    .teacher-main .calendar-grid.days .day {
-        align-self: center;
-
-        height: 100%;
-        max-height: calc(92 * var(--px));
     }
 }
 
@@ -409,17 +347,6 @@
         padding: 24px 18px;
     }
 
-    .teacher-main .day {
-        height: 52px;
-        font-size: 16px;
-    }
-
-    .teacher-main .day-dot {
-        bottom: 6px;
-        width: 7px;
-        height: 7px;
-    }
-
     .teacher-class-card .room-item {
         height: 110px;
         padding: 0 18px;
@@ -497,7 +424,6 @@
 .modal-underline-input:focus {
     border-bottom-color: var(--color-primary);
 }
-
 
 
 /* =========================
@@ -933,50 +859,4 @@
 
 .teacher-class-card .room-color:hover {
     transform: translateY(-50%) scale(1.15);
-}
-
-/* 달력 수행평가 마감 막대 (calendar.css 기본값을 이 화면 크기에 맞춤, 학생 메인과 같음) */
-.teacher-main .day-bars {
-    left: 12%;
-    right: 12%;
-    bottom: calc(14 * var(--px));
-    gap: calc(4 * var(--px));
-}
-
-.teacher-main .day-bar-dot {
-    width: calc(10 * var(--px));
-    height: calc(10 * var(--px));
-
-    background-color: var(--color-primary-deep);
-}
-
-.teacher-main .day.selected .day-bar-dot {
-    background-color: var(--bg-card);
-}
-
-.teacher-main .day-bar {
-    height: max(4px, calc(7 * var(--px)));
-}
-
-.teacher-main .detail-tone {
-    width: calc(18 * var(--px));
-    height: max(4px, calc(7 * var(--px)));
-}
-
-@media (max-width: 600px) {
-    .teacher-main .day-bars {
-        left: 10%;
-        right: 10%;
-        bottom: 6px;
-        gap: 2px;
-    }
-
-    .teacher-main .day-bar-dot {
-        width: 6px;
-        height: 6px;
-    }
-
-    .teacher-main .day-bar {
-        height: 4px;
-    }
 }
