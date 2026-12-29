@@ -67,6 +67,8 @@
   --text-orange: #D59C56; /* 주황 글씨 */
   --text-success: #3C9A3C; /* 초록 글씨 (완료) */
   --text-reject: #C0533F; /* 기각 빨강 글씨 */
+  --text-holiday: #D9534F; /* 달력: 쉬는 날(공휴일, 방학) 날짜 / 학사일정 글씨 */
+  --bg-school-tag: #EFEBE0; /* 달력: 고른 날 목록의 "학사" 표시 */
   --text-reject-muted: #A0675B; /* 기각 안내의 흐린 글씨 (다시 낼 수 있는 시한) */
   --text-white: #FFFFFF; /* 흰 글씨 (노란 버튼 위) */
 }

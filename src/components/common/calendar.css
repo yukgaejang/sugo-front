@@ -173,6 +173,76 @@
 }
 
 
+/* 학사일정 (나이스): 날짜 칸 위쪽에 작은 글씨, 여러 개면 "+1" */
+.day-school {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 6px;
+
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text-muted);
+
+    pointer-events: none;
+}
+
+.day-school-text {
+    min-width: 0;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.day-school-more {
+    flex-shrink: 0;
+}
+
+/* 쉬는 날(공휴일, 방학): 날짜 숫자와 학사일정 글씨를 빨갛게
+   (.calendar-grid를 붙여서 화면별 .student-home .day / .teacher-main .day 글씨색보다 우선) */
+.calendar-grid .day.holiday,
+.calendar-grid .day.holiday .day-school {
+    color: var(--text-holiday);
+}
+
+/* 고른 날(노란 칸) 위에서는 진하게 */
+.day.selected .day-school {
+    color: rgba(58, 50, 38, 0.75);
+}
+
+/* 고른 날 목록의 학사일정: "학사" / "쉬는 날" 표시 + 이름 */
+.calendar-detail .detail-list li.detail-school {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.detail-school-tag {
+    flex-shrink: 0;
+
+    padding: 1px 7px;
+
+    border-radius: 999px;
+    background-color: var(--bg-school-tag);
+
+    font-size: 0.8em;
+    font-weight: 700;
+    color: var(--text-sub);
+}
+
+.detail-school-tag.holiday {
+    color: var(--text-holiday);
+}
+
 .calendar-detail {
     margin-top: 16px;
     padding-top: 18px;
@@ -297,5 +367,27 @@
 
     .day-bar {
         height: 4px;
+    }
+
+    /* 좁은 칸에는 글씨가 안 들어가서 위쪽 작은 점으로 (이름은 날짜를 누르면 아래 목록에) */
+    .day-school {
+        left: 50%;
+        right: auto;
+        top: 5px;
+        transform: translateX(-50%);
+
+        width: 5px;
+        height: 5px;
+
+        border-radius: 50%;
+        background-color: var(--text-muted);
+    }
+
+    .day-school > * {
+        display: none;
+    }
+
+    .day.holiday .day-school {
+        background-color: var(--text-holiday);
     }
 }
