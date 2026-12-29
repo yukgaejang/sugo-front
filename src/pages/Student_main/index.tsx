@@ -104,7 +104,8 @@ function StudentMain() {
               date: toKey(new Date(s.dueAt)),
               // 제목에 과목이 이미 있으면("사회 보고서") 과목을 또 붙이지 않음
               title: `${s.title.startsWith(s.subject) ? "" : `${s.subject} · `}${s.title} 마감`,
-              bar: true, // 점 대신 막대 (기본 노란색)
+              chip: s.title, // 날짜 칸 칩에는 수행평가 이름만 (반은 칩 색으로)
+              bar: true, // 수행평가 마감 칩 (기본 노란색)
               color: roomColors[s.roomId], // 학생이 고른 색이 있으면 그 색
               href: `/student/room/${s.roomId}`,
               status: scheduleStatus(s),

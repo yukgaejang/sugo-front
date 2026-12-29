@@ -1,24 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { WEEKDAYS, toKey, todayKey, formatLong } from "../../utils/date";
 import { getSchoolSchedules, type SchoolSchedule } from "../../api/schoolSchedule";
 import "./calendar.css";
 
-// 달력에 표시할 일정 (학생: 할 일 + 참여한 방의 수행평가 마감 / 선생님: 수행평가 마감)
+// 달력에 표시할 일정 (학생: 할 일 + 참여한 방의 수행평가 마감 / 선생님: 수행평가 마감 + 할 일)
 // 학사일정은 달력이 보고 있는 달 것을 직접 받아서 같이 보여 줌 (schoolGrades로 학년 거르기)
 export type CalendarEvent = {
   id: number;
   date: string; // "YYYY-MM-DD"
-  title: string;
+  title: string; // 아래 목록에 쓰는 긴 이름
+  chip?: string; // 날짜 칸 칩에 쓰는 짧은 이름 (수행평가 이름), 없으면 title
   done?: boolean; // true면 줄 긋기
-  // true면 날짜 아래 점 대신 색 막대 (학생 메인: 참여한 방의 수행평가 마감, 기본은 노란색)
+  // true면 수행평가 마감 (날짜 칸에 반 색 칩), 아니면 할 일 (회색 칩 하나로 묶어서)
   bar?: boolean;
-  color?: string; // 학생이 그 방에 고른 색 ("#RRGGBB") → 있으면 노란색 대신 이 색
+  color?: string; // 그 방에 고른 색 ("#RRGGBB") → 있으면 노란색 대신 이 색
   href?: string; // 있으면 아래 목록에서 눌러서 이동 (수행평가 → 그 방)
   status?: string; // 목록 오른쪽 작은 글씨 ("제출 완료" / "미제출" 등)
 };
 
-const MAX_BARS = 3; // 하루에 마감이 더 많아도 막대는 3개까지 (목록에는 다 보임)
+const MAX_LANES = 2; // 한 주에 학사일정 띠는 2줄까지 (넘치면 "+N"에 더함, 목록에는 다 보임)
+const MAX_DOTS = 3; // 점으로 보일 때(좁은 칸, 휴대폰) 수행평가 점은 3개까지
 
 type Props = {
   events: CalendarEvent[];
@@ -59,30 +61,28 @@ function Calendar({ events, selected, onSelect, schoolGrades }: Props) {
   }, [year, month]);
   const schoolByDate = groupSchool(school?.key === monthKey ? school.list : [], schoolGrades);
 
-  // 1일 앞의 빈칸 + 1일~말일
+  // 1일 앞의 빈칸 + 1일~말일 + 마지막 주 뒤 빈칸 → 7칸씩 주로 나눔
   const firstWeekday = viewMonth.getDay();
   const lastDate = new Date(year, month + 1, 0).getDate();
   const cells: (string | null)[] = [
     ...Array<null>(firstWeekday).fill(null),
     ...Array.from({ length: lastDate }, (_, i) => toKey(new Date(year, month, i + 1))),
   ];
+  while (cells.length % 7 !== 0) cells.push(null);
+  const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
 
-  // 날짜별 표시: 색이 있는 일정(수행평가)은 막대, 나머지(할 일 등)는 점
-  const dotDates = new Set(events.filter((e) => !e.bar).map((e) => e.date));
-  const barsByDate = new Map<string, CalendarEvent[]>();
-  events.forEach((e) => {
-    if (e.bar) barsByDate.set(e.date, [...(barsByDate.get(e.date) ?? []), e]);
-  });
+  // 날짜별 일정: 수행평가 마감(bar)은 칩, 할 일은 날짜마다 회색 칩 하나로
+  const byDate = new Map<string, CalendarEvent[]>();
+  events.forEach((e) => byDate.set(e.date, [...(byDate.get(e.date) ?? []), e]));
+
   // 고른 날 목록: 학사일정 → 수행평가 마감 → 할 일
   const selectedSchool = schoolByDate.get(selected) ?? [];
-  const selectedItems = events
-    .filter((e) => e.date === selected)
-    .sort((a, b) => Number(!a.bar) - Number(!b.bar));
+  const selectedItems = (byDate.get(selected) ?? []).slice().sort((a, b) => Number(!a.bar) - Number(!b.bar));
 
   return (
     <section className="card calendar-card">
 
-      {/* 제목 + 월 이동 */}
+      {/* 제목 + 월 이동 + 범례 */}
       <div className="calendar-header">
         <h2 className="card-title">수행평가 달력</h2>
 
@@ -107,64 +107,35 @@ function Calendar({ events, selected, onSelect, schoolGrades }: Props) {
             ›
           </button>
         </div>
+
+        <ul className="cal-legend" aria-label="범례">
+          <li><span className="cal-legend-mark school" />학사일정</li>
+          <li><span className="cal-legend-mark holiday" />공휴일</li>
+          <li><span className="cal-legend-mark deadline" />수행평가 마감 (반 색)</li>
+          <li><span className="cal-legend-mark todo" />할 일</li>
+        </ul>
       </div>
 
       {/* 요일 */}
-      <div className="calendar-grid weekdays">
-        {WEEKDAYS.map((day) => (
-          <span key={day}>{day}</span>
+      <div className="cal-weekdays" aria-hidden="true">
+        {WEEKDAYS.map((day, i) => (
+          <span key={day} className={i === 0 ? "sun" : undefined}>{day}</span>
         ))}
       </div>
 
-      {/* 날짜 */}
-      <div className="calendar-grid days">
-        {cells.map((key, i) => {
-          if (key === null) return <span key={`empty-${i}`} />;
-          const bars = barsByDate.get(key) ?? [];
-          const hasDot = dotDates.has(key);
-          const dayNum = Number(key.slice(-2));
-          const school = schoolByDate.get(key) ?? [];
-          const holiday = school.some((x) => x.holiday);
-          const label = [
-            bars.length > 0 && `수행평가 마감 ${bars.length}개`,
-            school.length > 0 && `학사일정 ${school.map((x) => x.title).join(", ")}`,
-          ].filter(Boolean);
-          return (
-            <button
-              key={key}
-              type="button"
-              className={[
-                "day",
-                key === selected && "selected",
-                key === today && "today",
-                holiday && "holiday",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              onClick={() => onSelect(key)}
-              aria-label={label.length > 0 ? `${dayNum}일, ${label.join(", ")}` : undefined}
-            >
-              <span className="day-num">{dayNum}</span>
-              {/* 학사일정: 날짜 아래 작은 글씨 (여러 개면 첫 번째 + 개수, 좁은 화면은 점)
-                  일정이 없는 날도 빈 자리를 둬서 같은 줄 숫자 높이를 맞춤 */}
-              <span className={`day-school${school.length > 0 ? "" : " empty"}`} aria-hidden="true">
-                {school.length > 0 && <span className="day-school-text">{school[0].title}</span>}
-                {school.length > 1 && <span className="day-school-more">+{school.length - 1}</span>}
-              </span>
-              {/* 막대가 있으면 할 일 점도 막대 줄 끝에 (숫자와 겹치지 않게 한 줄로) */}
-              {bars.length > 0 ? (
-                <span className="day-bars" aria-hidden="true">
-                  {bars.slice(0, MAX_BARS).map((e) => (
-                    <span key={e.id} className={`day-bar${e.color ? " custom" : ""}`} style={colorStyle(e)} />
-                  ))}
-                  {hasDot && <span className="day-bar-dot" />}
-                </span>
-              ) : (
-                hasDot && <span className="day-dot" />
-              )}
-            </button>
-          );
-        })}
+      {/* 주마다 한 줄: 날짜 칸 + 여러 날 잇는 학사일정 띠 + 수행평가 칩 */}
+      <div className="cal-weeks">
+        {weeks.map((days) => (
+          <Week
+            key={days.find(Boolean) ?? "empty"}
+            days={days}
+            byDate={byDate}
+            schoolByDate={schoolByDate}
+            selected={selected}
+            today={today}
+            onSelect={onSelect}
+          />
+        ))}
       </div>
 
       {/* 선택한 날짜의 일정 */}
@@ -178,7 +149,7 @@ function Calendar({ events, selected, onSelect, schoolGrades }: Props) {
           <ul className="detail-list">
             {selectedSchool.map((x) => (
               <li key={`s-${x.title}`} className="detail-school">
-                <span className={`detail-school-tag${x.holiday ? " holiday" : ""}`}>{x.holiday ? "쉬는 날" : "학사"}</span>
+                <span className={`detail-tag${x.holiday ? " holiday" : ""}`}>{x.holiday ? "쉬는 날" : "학사"}</span>
                 <span className="detail-schedule-title">{x.title}</span>
               </li>
             ))}
@@ -194,8 +165,9 @@ function Calendar({ events, selected, onSelect, schoolGrades }: Props) {
                   )}
                 </li>
               ) : (
-                <li key={`t-${item.id}`} className={item.done ? "done" : ""}>
-                  {item.title}
+                <li key={`t-${item.id}`} className={`detail-todo${item.done ? " done" : ""}`}>
+                  <span className="detail-tag todo">할 일</span>
+                  <span className="detail-schedule-title">{item.title}</span>
                 </li>
               )
             )}
@@ -209,6 +181,234 @@ function Calendar({ events, selected, onSelect, schoolGrades }: Props) {
   );
 }
 
+type WeekProps = {
+  days: (string | null)[];
+  byDate: Map<string, CalendarEvent[]>;
+  schoolByDate: Map<string, SchoolSchedule[]>;
+  selected: string;
+  today: string;
+  onSelect: (key: string) => void;
+};
+
+// 한 주: 칸(버튼)은 주 전체 높이, 그 위에 학사일정 띠와 칩을 겹쳐 놓음 (띠/칩은 눌러도 아래 칸이 눌림)
+function Week({ days, byDate, schoolByDate, selected, today, onSelect }: WeekProps) {
+  const { segs, lanes, hiddenByCol } = layoutSchool(days, schoolByDate);
+
+  // 칩이 몇 개 들어가는지 (화면 높이에 따라 달라서 직접 잼, 0이면 칩 대신 점)
+  // 줄 높이(숫자 줄 / 띠 줄 / 칩 줄)와 칩 하나 높이를 재 두고, 날마다 띠가 없는 줄부터 칩을 채움
+  const weekRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const probeRef = useRef<HTMLSpanElement>(null);
+  const [fit, setFit] = useState<{ tracks: number[]; chipH: number; gap: number; pad: number } | null>(null);
+  useLayoutEffect(() => {
+    const week = weekRef.current;
+    const row = rowRef.current;
+    const probe = probeRef.current;
+    if (!week || !row || !probe) return;
+    const narrow = window.matchMedia("(max-width: 600px)");
+    const measure = () => {
+      if (narrow.matches) return setFit(null);
+      const css = getComputedStyle(row);
+      setFit({
+        tracks: getComputedStyle(week).gridTemplateRows.split(" ").map((x) => parseFloat(x) || 0),
+        chipH: probe.offsetHeight,
+        gap: parseFloat(css.rowGap) || 0,
+        pad: parseFloat(css.paddingTop) || 0,
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(week);
+    narrow.addEventListener("change", measure);
+    return () => {
+      observer.disconnect();
+      narrow.removeEventListener("change", measure);
+    };
+  }, [lanes]);
+
+  // startTrack번째 줄(0 = 숫자 줄)부터 칸 끝까지 들어가는 칩 수
+  const capFrom = (startTrack: number) => {
+    if (!fit || fit.chipH <= 0) return 0;
+    const room = fit.tracks.slice(startTrack).reduce((sum, h) => sum + h, 0) - fit.pad;
+    return Math.max(0, Math.floor((room + fit.gap) / (fit.chipH + fit.gap)));
+  };
+  // 날마다 보이는 띠 바로 아래 줄 (띠가 없으면 숫자 줄 바로 아래)
+  const firstFree = days.map((_, col) =>
+    segs.reduce((n, s) => (s.lane < MAX_LANES && s.start <= col && col <= s.end ? Math.max(n, s.lane + 1) : n), 0)
+  );
+
+  const chipRow = lanes + 2;
+  const style = {
+    gridTemplateRows: `var(--cal-num-row) ${"var(--cal-lane-row) ".repeat(lanes)}minmax(0, 1fr)`,
+  } as CSSProperties;
+
+  return (
+    <div ref={weekRef} className="cal-week" style={style}>
+      {days.map((key, col) => {
+        const place = { gridColumn: col + 1, gridRow: "1 / -1" };
+        if (key === null) return <span key={`blank-${col}`} className="cal-cell blank" style={place} />;
+        const dayNum = Number(key.slice(-2));
+        const school = schoolByDate.get(key) ?? [];
+        const items = byDate.get(key) ?? [];
+        const deadlines = items.filter((e) => e.bar).length;
+        const todos = items.length - deadlines;
+        const label = [
+          `${dayNum}일`,
+          school.length > 0 && school.map((x) => x.title).join(", "),
+          deadlines > 0 && `수행평가 마감 ${deadlines}개`,
+          todos > 0 && `할 일 ${todos}개`,
+        ].filter(Boolean);
+        return (
+          <button
+            key={key}
+            type="button"
+            className={[
+              "cal-cell",
+              key === selected && "selected",
+              key === today && "today",
+              (col === 0 || school.some((x) => x.holiday)) && "red",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            style={place}
+            onClick={() => onSelect(key)}
+            aria-label={label.join(", ")}
+            aria-pressed={key === selected}
+          >
+            <span className="cal-num">{dayNum}</span>
+          </button>
+        );
+      })}
+
+      {/* 학사일정 띠: 같은 이름이 이어지는 날은 한 띠로 (주가 바뀌면 끊김) */}
+      {segs
+        .filter((s) => s.lane < MAX_LANES)
+        .map((s) => (
+          <span
+            key={`${s.title}-${s.start}`}
+            className={`cal-school${s.holiday ? " holiday" : ""}`}
+            style={{ gridColumn: `${s.start + 1} / ${s.end + 2}`, gridRow: s.lane + 2 }}
+            aria-hidden="true"
+          >
+            {s.title}
+          </span>
+        ))}
+
+      {/* 칩 줄 높이 재는 자리 (보이지 않음) */}
+      <div ref={rowRef} className="cal-chip-row" style={{ gridColumn: "1 / -1", gridRow: chipRow }} aria-hidden="true">
+        <span ref={probeRef} className="cal-chip cal-probe">가</span>
+      </div>
+
+      {days.map((key, col) =>
+        key === null ? null : (
+          <DayChips
+            key={`chips-${key}`}
+            items={byDate.get(key) ?? []}
+            extra={hiddenByCol[col]}
+            cap={capFrom(firstFree[col] + 1)}
+            col={col}
+            fromRow={firstFree[col] + 2}
+          />
+        )
+      )}
+    </div>
+  );
+}
+
+// 하루 칸의 칩: 들어가는 만큼만 보이고 나머지 개수는 날짜 숫자 줄 오른쪽에 "+N" (칸이 너무 낮으면 색 점으로)
+type DayChipsProps = { items: CalendarEvent[]; extra: number; cap: number; col: number; fromRow: number };
+function DayChips({ items, extra, cap, col, fromRow }: DayChipsProps) {
+  const style = { gridColumn: col + 1, gridRow: `${fromRow} / -1` };
+  const deadlines = items.filter((e) => e.bar);
+  const todos = items.filter((e) => !e.bar);
+  if (deadlines.length + todos.length + extra === 0) return null;
+
+  if (cap === 0) {
+    return (
+      <div className="cal-dots" style={style} aria-hidden="true">
+        {deadlines.slice(0, MAX_DOTS).map((e) => (
+          <span key={e.id} className="cal-dot" style={chipColor(e)} />
+        ))}
+        {todos.length > 0 && <span className="cal-dot todo" />}
+      </div>
+    );
+  }
+
+  const chips = [
+    ...deadlines.map((e) => (
+      <span key={`a-${e.id}`} className={`cal-chip${e.done ? " done" : ""}`} style={chipColor(e)}>
+        <span className="cal-chip-text">{e.chip ?? e.title}</span>
+      </span>
+    )),
+    ...(todos.length > 0
+      ? [
+          <span key="todo" className={`cal-chip todo${todos.every((t) => t.done) ? " done" : ""}`}>
+            <span className="cal-chip-text">할 일 {todos.length}</span>
+          </span>,
+        ]
+      : []),
+  ];
+  const shown = chips.slice(0, cap);
+  const more = chips.length + extra - shown.length;
+
+  return (
+    <>
+      {shown.length > 0 && (
+        <div className="cal-chips" style={style} aria-hidden="true">
+          {shown}
+        </div>
+      )}
+      {more > 0 && (
+        <span className="cal-more" style={{ gridColumn: col + 1, gridRow: 1 }} aria-hidden="true">
+          +{more}
+        </span>
+      )}
+    </>
+  );
+}
+
+// 한 주의 학사일정 띠 자리 잡기: 이어지는 같은 이름은 한 띠로, 겹치면 아랫줄로
+type Seg = { title: string; holiday: boolean; start: number; end: number; lane: number };
+const layoutSchool = (days: (string | null)[], schoolByDate: Map<string, SchoolSchedule[]>) => {
+  const segs: Seg[] = [];
+  let open = new Map<string, Seg>();
+  days.forEach((key, col) => {
+    const next = new Map<string, Seg>();
+    for (const x of key ? schoolByDate.get(key) ?? [] : []) {
+      const prev = open.get(x.title);
+      const seg = prev ?? { title: x.title, holiday: x.holiday, start: col, end: col, lane: -1 };
+      if (prev) {
+        prev.end = col;
+        prev.holiday ||= x.holiday;
+      } else {
+        segs.push(seg);
+      }
+      next.set(x.title, seg);
+    }
+    open = next;
+  });
+
+  // 먼저 시작하는 띠부터, 같으면 긴 띠부터 빈 줄에
+  const laneEnds: number[] = [];
+  segs
+    .slice()
+    .sort((a, b) => a.start - b.start || b.end - b.start - (a.end - a.start))
+    .forEach((s) => {
+      let lane = laneEnds.findIndex((end) => end < s.start);
+      if (lane === -1) lane = laneEnds.length;
+      laneEnds[lane] = s.end;
+      s.lane = lane;
+    });
+
+  // 줄이 모자라서 못 보인 띠는 그 날 "+N"에 더함
+  const hiddenByCol = days.map(() => 0);
+  segs.filter((s) => s.lane >= MAX_LANES).forEach((s) => {
+    for (let c = s.start; c <= s.end; c++) hiddenByCol[c] += 1;
+  });
+
+  return { segs, lanes: Math.min(laneEnds.length, MAX_LANES), hiddenByCol };
+};
+
 // 학사일정을 날짜별로 (같은 날 같은 이름은 한 번만, 학년을 고르면 그 학년 일정만)
 const groupSchool = (list: SchoolSchedule[], grades?: number[]) => {
   const byDate = new Map<string, SchoolSchedule[]>();
@@ -220,14 +420,14 @@ const groupSchool = (list: SchoolSchedule[], grades?: number[]) => {
   return byDate;
 };
 
-// 고른 색이 있으면 그 색으로 (다크 모드에서도 고른 색 그대로)
-const colorStyle = (e: CalendarEvent) => (e.color ? { backgroundColor: e.color } : undefined);
+// 칩 / 점 색: 고른 방 색이 있으면 그 색, 없으면 기본 노랑 (CSS에서 --chip-c로 받음)
+const chipColor = (e: CalendarEvent) => (e.color ? ({ "--chip-c": e.color } as CSSProperties) : undefined);
 
-// 고른 날 목록의 수행평가 한 줄: 색 표시 + 제목 + 제출 상태
+// 고른 날 목록의 수행평가 한 줄: "마감" 표시(반 색) + 제목 + 제출 상태
 function ScheduleRow({ item }: { item: CalendarEvent }) {
   return (
     <>
-      <span className={`detail-tone${item.color ? " custom" : ""}`} style={colorStyle(item)} aria-hidden="true" />
+      <span className="detail-tag deadline" style={chipColor(item)}>마감</span>
       <span className="detail-schedule-title">{item.title}</span>
       {item.status && <span className="detail-schedule-status">{item.status}</span>}
     </>
