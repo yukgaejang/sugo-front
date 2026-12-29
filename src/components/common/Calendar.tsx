@@ -21,6 +21,7 @@ export type CalendarEvent = {
 
 const MAX_LANES = 2; // 한 주에 학사일정 띠는 2줄까지 (넘치면 "+N"에 더함, 목록에는 다 보임)
 const MAX_DOTS = 3; // 점으로 보일 때(좁은 칸, 휴대폰) 수행평가 점은 3개까지
+const SCHOOL_KEY = "sugo-calendar-school"; // 학사일정 보기 켜기/끄기 (이 브라우저에 기억, 기본은 켜짐)
 
 type Props = {
   events: CalendarEvent[];
@@ -46,10 +47,18 @@ function Calendar({ events, selected, onSelect, schoolGrades }: Props) {
     setViewMonth(new Date(year, month + diff, 1));
   };
 
+  // 학사일정 보기 (끄면 띠 / 쉬는 날 빨간 숫자 / 목록의 학사일정이 다 빠지고, 서버에도 안 물어봄)
+  const [showSchool, setShowSchool] = useState(() => localStorage.getItem(SCHOOL_KEY) !== "off");
+  const toggleSchool = () => {
+    localStorage.setItem(SCHOOL_KEY, showSchool ? "off" : "on");
+    setShowSchool(!showSchool);
+  };
+
   // 보고 있는 달의 학사일정 (달을 넘기면 그 달 것을 받음, 못 받으면 학사일정만 빠짐)
   const monthKey = `${year}-${month + 1}`;
   const [school, setSchool] = useState<{ key: string; list: SchoolSchedule[] } | null>(null);
   useEffect(() => {
+    if (!showSchool) return;
     let alive = true;
     getSchoolSchedules(year, month + 1).then(
       (list) => alive && setSchool({ key: `${year}-${month + 1}`, list }),
@@ -58,8 +67,8 @@ function Calendar({ events, selected, onSelect, schoolGrades }: Props) {
     return () => {
       alive = false;
     };
-  }, [year, month]);
-  const schoolByDate = groupSchool(school?.key === monthKey ? school.list : [], schoolGrades);
+  }, [year, month, showSchool]);
+  const schoolByDate = groupSchool(showSchool && school?.key === monthKey ? school.list : [], schoolGrades);
 
   // 1일 앞의 빈칸 + 1일~말일 + 마지막 주 뒤 빈칸 → 7칸씩 주로 나눔
   const firstWeekday = viewMonth.getDay();
@@ -108,11 +117,30 @@ function Calendar({ events, selected, onSelect, schoolGrades }: Props) {
           </button>
         </div>
 
-        <ul className="cal-legend" aria-label="범례">
-          <li><span className="cal-legend-mark school" />학사일정</li>
-          <li><span className="cal-legend-mark holiday" />공휴일</li>
-          <li><span className="cal-legend-mark todo" />할 일</li>
-        </ul>
+        <div className="cal-header-side">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showSchool}
+            className={`cal-school-toggle${showSchool ? " on" : ""}`}
+            onClick={toggleSchool}
+          >
+            <span className="cal-switch" aria-hidden="true">
+              <span className="cal-switch-knob" />
+            </span>
+            학사일정 보기
+          </button>
+
+          <ul className="cal-legend" aria-label="범례">
+            {showSchool && (
+              <>
+                <li><span className="cal-legend-mark school" />학사일정</li>
+                <li><span className="cal-legend-mark holiday" />공휴일</li>
+              </>
+            )}
+            <li><span className="cal-legend-mark todo" />할 일</li>
+          </ul>
+        </div>
       </div>
 
       {/* 요일 */}
