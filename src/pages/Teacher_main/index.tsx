@@ -79,7 +79,8 @@ function TeacherMain() {
               id: a.assessmentId,
               date: toKey(new Date(a.dueAt)),
               title: `${a.className} ${a.subject} ${a.title} 마감`,
-              bar: true, // 점 대신 막대 (기본 노란색)
+              chip: a.title, // 날짜 칸 칩에는 수행평가 이름만 (반은 칩 색으로)
+              bar: true, // 수행평가 마감 칩 (기본 노란색)
               color: roomColors[a.roomId], // 고른 색이 있으면 그 색
               href: `/teacher/room/${a.roomId}`,
             })),

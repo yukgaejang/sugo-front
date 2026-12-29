@@ -14,40 +14,86 @@ html[data-theme="dark"] .month-button {
 html[data-theme="dark"] .month-button:hover {
   background-color: var(--bg-yellow-soft);
 }
-html[data-theme="dark"] .calendar-grid.weekdays {
+html[data-theme="dark"] .cal-school-toggle {
   color: var(--text-sub);
 }
-html[data-theme="dark"] .day {
-  color: var(--text-darker);
+html[data-theme="dark"] .cal-school-toggle:focus-visible {
+  outline-color: var(--color-primary);
 }
-html[data-theme="dark"] .day:hover {
+html[data-theme="dark"] .cal-switch {
+  background-color: var(--border-dark);
+}
+html[data-theme="dark"] .cal-school-toggle.on .cal-switch {
+  background-color: var(--color-primary);
+}
+html[data-theme="dark"] .cal-switch-knob {
+  background-color: var(--bg-card);
+}
+html[data-theme="dark"] .cal-legend {
+  color: var(--text-sub);
+}
+html[data-theme="dark"] .cal-legend-mark.school {
+  background-color: var(--bg-school);
+}
+html[data-theme="dark"] .cal-legend-mark.holiday {
+  background-color: var(--bg-holiday);
+}
+html[data-theme="dark"] .cal-legend-mark.todo {
+  background-color: var(--bg-chip-hover);
+}
+html[data-theme="dark"] .cal-weekdays {
+  color: var(--text-sub-warm);
+}
+html[data-theme="dark"] .cal-weekdays .sun {
+  color: var(--text-holiday);
+}
+html[data-theme="dark"] .cal-cell {
+  color: var(--text-brown-dark);
+}
+html[data-theme="dark"] .cal-cell.blank {
+  background-color: var(--bg-page);
+}
+html[data-theme="dark"] .cal-cell:not(.blank):hover {
   background-color: var(--bg-yellow-soft);
 }
-html[data-theme="dark"] .day.today {
-  color: #BD951F;
+html[data-theme="dark"] .cal-cell.selected,
+html[data-theme="dark"] .cal-cell.selected:hover {
+  background-color: var(--bg-yellow-light);
 }
-html[data-theme="dark"] .day.selected,
-html[data-theme="dark"] .day.selected:hover {
+html[data-theme="dark"] .cal-cell.red .cal-num {
+  color: var(--text-holiday);
+}
+html[data-theme="dark"] .cal-cell.today .cal-num {
   background-color: var(--color-primary);
   color: #111113;
 }
-html[data-theme="dark"] .day-dot {
-  background-color: var(--color-primary);
+html[data-theme="dark"] .cal-school {
+  background-color: var(--bg-school);
+  color: var(--text-sub-dark);
 }
-html[data-theme="dark"] .day.selected .day-dot {
-  background-color: var(--bg-card);
+html[data-theme="dark"] .cal-school.holiday {
+  background-color: var(--bg-holiday);
+  color: var(--text-holiday);
 }
-html[data-theme="dark"] .day-bar {
-  background-color: var(--color-primary);
+html[data-theme="dark"] .cal-chip {
+  background-color: color-mix(in srgb, var(--chip-c) 22%, var(--bg-card));
+  color: var(--text-main);
 }
-html[data-theme="dark"] .day-bar-dot {
-  background-color: var(--color-primary);
+html[data-theme="dark"] .cal-chip.todo {
+  background-color: var(--bg-chip);
+  color: var(--text-sub-dark);
 }
-html[data-theme="dark"] .day.selected .day-bar-dot {
-  background-color: var(--bg-card);
+html[data-theme="dark"] .cal-chip.todo::before {
+  background-color: var(--text-muted);
 }
-html[data-theme="dark"] .day.selected .day-bar:not(.custom) {
-  background-color: var(--bg-card);
+html[data-theme="dark"] .cal-more {
+  color: var(--text-sub);
+}
+html[data-theme="dark"] .cal-dot.todo {
+  background-color: var(--text-muted);
+}
+html[data-theme="dark"] .cal-dot-more {
+  color: var(--text-sub);
 }
 html[data-theme="dark"] .calendar-detail {
   border-top-color: #36363B;
@@ -59,14 +105,39 @@ html[data-theme="dark"] .detail-list li,
 html[data-theme="dark"] .detail-empty {
   color: var(--text-muted);
 }
-html[data-theme="dark"] .calendar-detail .detail-list li.detail-schedule {
+html[data-theme="dark"] .calendar-detail .detail-list li.detail-school,
+html[data-theme="dark"] .calendar-detail .detail-list li.detail-schedule,
+html[data-theme="dark"] .calendar-detail .detail-list li.detail-todo {
   color: var(--text-main);
 }
-html[data-theme="dark"] .detail-tone {
-  background-color: var(--color-primary);
+html[data-theme="dark"] .detail-list li.done .detail-schedule-title {
+  color: var(--text-muted);
+}
+html[data-theme="dark"] .detail-tag {
+  background-color: var(--bg-school);
+  color: var(--text-sub-dark);
+}
+html[data-theme="dark"] .detail-tag.holiday {
+  background-color: var(--bg-holiday);
+  color: var(--text-holiday);
+}
+html[data-theme="dark"] .detail-tag.deadline {
+  background-color: color-mix(in srgb, var(--chip-c) 30%, var(--bg-card));
+  color: var(--text-main);
+}
+html[data-theme="dark"] .detail-tag.todo {
+  background-color: var(--bg-chip);
 }
 html[data-theme="dark"] .detail-schedule-status {
   color: var(--text-muted);
+}
+@media (max-width: 600px) {
+  html[data-theme="dark"] .cal-school {
+    background-color: var(--text-muted);
+  }
+  html[data-theme="dark"] .cal-school.holiday {
+    background-color: var(--text-holiday);
+  }
 }
 
 /* components/common/deleteConfirmModal.css */
@@ -1152,32 +1223,6 @@ html[data-theme="dark"] .student-home .month-button {
 html[data-theme="dark"] .student-home .month-label {
   color: var(--text-main);
 }
-html[data-theme="dark"] .student-home .calendar-grid.weekdays {
-  color: var(--text-sub-warm);
-}
-html[data-theme="dark"] .student-home .day {
-  color: var(--text-brown-dark);
-}
-html[data-theme="dark"] .student-home .day.today {
-  color: var(--text-black);
-}
-html[data-theme="dark"] .student-home .day.selected,
-html[data-theme="dark"] .student-home .day.selected:hover {
-  background-color: var(--color-primary);
-  color: #111113;
-}
-html[data-theme="dark"] .student-home .day-dot {
-  background-color: var(--color-primary-deep);
-}
-html[data-theme="dark"] .student-home .day.selected .day-dot {
-  background-color: var(--bg-card);
-}
-html[data-theme="dark"] .student-home .day-bar-dot {
-  background-color: var(--color-primary-deep);
-}
-html[data-theme="dark"] .student-home .day.selected .day-bar-dot {
-  background-color: var(--bg-card);
-}
 html[data-theme="dark"] .student-home .calendar-detail {
   border-top-color: #37373B;
 }
@@ -1842,26 +1887,6 @@ html[data-theme="dark"] .teacher-main .month-button {
 html[data-theme="dark"] .teacher-main .month-label {
   color: var(--text-main);
 }
-html[data-theme="dark"] .teacher-main .calendar-grid.weekdays {
-  color: var(--text-sub-warm);
-}
-html[data-theme="dark"] .teacher-main .day {
-  color: var(--text-brown-dark);
-}
-html[data-theme="dark"] .teacher-main .day.today {
-  color: var(--text-black);
-}
-html[data-theme="dark"] .teacher-main .day.selected,
-html[data-theme="dark"] .teacher-main .day.selected:hover {
-  background-color: var(--color-primary);
-  color: #111113;
-}
-html[data-theme="dark"] .teacher-main .day-dot {
-  background-color: var(--color-primary-deep);
-}
-html[data-theme="dark"] .teacher-main .day.selected .day-dot {
-  background-color: var(--bg-card);
-}
 html[data-theme="dark"] .teacher-main .calendar-detail {
   border-top-color: #37373B;
 }
@@ -1993,12 +2018,6 @@ html[data-theme="dark"] .teacher-class-card .room-rows .class-open-count.none {
 }
 html[data-theme="dark"] .teacher-class-card .room-color {
   background-color: var(--color-primary);
-}
-html[data-theme="dark"] .teacher-main .day-bar-dot {
-  background-color: var(--color-primary-deep);
-}
-html[data-theme="dark"] .teacher-main .day.selected .day-bar-dot {
-  background-color: var(--bg-card);
 }
 
 /* pages/Teacher_room/teacherPage.css */
@@ -2318,6 +2337,9 @@ html[data-theme="dark"] {
   --text-orange: #C29763;
   --text-success: #AFAFB6;
   --text-reject: #AA5E4F;
+  --text-holiday: #C4615E;
+  --bg-school: #2F2A1F;
+  --bg-holiday: #251817;
   --text-reject-muted: #A3A3AB;
   --text-white: #FFFFFF;
 }

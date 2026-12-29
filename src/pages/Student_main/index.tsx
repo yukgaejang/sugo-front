@@ -59,6 +59,9 @@ function StudentMain() {
   }
 
   const { todos } = data;
+  // 학사일정은 내 학년 것만 (참여한 방 이름 "2학년 1반 수학"에서 학년, 방이 없으면 전체)
+  // 방 이름 형식이 바뀌면 학년을 못 찾아서 전체가 보임 → 백엔드가 방에 학년을 따로 주면 그 값으로 바꾸기
+  const myGrades = [...new Set(data.rooms.flatMap((room) => room.title.match(/(\d)학년/)?.[1] ?? []).map(Number))];
 
   // 마감 지났는데 안 냈으면 "마감"
   const scheduleStatus = (s: Schedule) => (s.submitted ? "제출 완료" : isPastDue(s.dueAt) ? "마감" : "미제출");
@@ -102,7 +105,8 @@ function StudentMain() {
               date: toKey(new Date(s.dueAt)),
               // 제목에 과목이 이미 있으면("사회 보고서") 과목을 또 붙이지 않음
               title: `${s.title.startsWith(s.subject) ? "" : `${s.subject} · `}${s.title} 마감`,
-              bar: true, // 점 대신 막대 (기본 노란색)
+              chip: s.title, // 날짜 칸 칩에는 수행평가 이름만 (반은 칩 색으로)
+              bar: true, // 수행평가 마감 칩 (기본 노란색)
               color: roomColors[s.roomId], // 학생이 고른 색이 있으면 그 색
               href: `/student/room/${s.roomId}`,
               status: scheduleStatus(s),
@@ -116,6 +120,7 @@ function StudentMain() {
           ]}
           selected={selectedDate}
           onSelect={setSelectedDate}
+          schoolGrades={myGrades}
         />
 
         <div className="student-side">
