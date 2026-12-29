@@ -14,6 +14,21 @@ html[data-theme="dark"] .month-button {
 html[data-theme="dark"] .month-button:hover {
   background-color: var(--bg-yellow-soft);
 }
+html[data-theme="dark"] .cal-school-toggle {
+  color: var(--text-sub);
+}
+html[data-theme="dark"] .cal-school-toggle:focus-visible {
+  outline-color: var(--color-primary);
+}
+html[data-theme="dark"] .cal-switch {
+  background-color: var(--border-dark);
+}
+html[data-theme="dark"] .cal-school-toggle.on .cal-switch {
+  background-color: var(--color-primary);
+}
+html[data-theme="dark"] .cal-switch-knob {
+  background-color: var(--bg-card);
+}
 html[data-theme="dark"] .cal-legend {
   color: var(--text-sub);
 }
