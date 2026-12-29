@@ -255,6 +255,12 @@
     background-color: var(--bg-yellow-soft);
 }
 
+/* 고른 날: 칸 배경만 연노랑 (올렸을 때보다 조금 진하게) */
+.cal-cell.selected,
+.cal-cell.selected:hover {
+    background-color: var(--bg-yellow-light);
+}
+
 .cal-num {
     display: inline-flex;
     align-items: center;
@@ -273,28 +279,16 @@
     color: var(--text-holiday);
 }
 
-/* 오늘 / 고른 날: 숫자에 동그라미 (오늘은 노랗게 칠하고, 고른 날은 노란 테두리) */
-.cal-cell.today .cal-num,
-.cal-cell.selected .cal-num {
+/* 오늘: 숫자에 노란 동그라미 */
+.cal-cell.today .cal-num {
     height: auto;
     aspect-ratio: 1;
     margin-top: calc((var(--cal-num-row) - max(18px, calc(26 * var(--cal-px)))) / 2);
 
     border-radius: 50%;
-}
-
-.cal-cell.today .cal-num {
     background-color: var(--color-primary);
+
     color: var(--text-brown-dark);
-}
-
-.cal-cell.selected .cal-num {
-    box-shadow: inset 0 0 0 max(1.5px, calc(2.5 * var(--cal-px))) var(--color-primary);
-}
-
-/* 오늘을 고르면: 노란 동그라미 바깥에 한 겹 더 */
-.cal-cell.today.selected .cal-num {
-    box-shadow: 0 0 0 max(1.5px, calc(2 * var(--cal-px))) var(--bg-card), 0 0 0 max(3px, calc(4.5 * var(--cal-px))) var(--color-primary);
 }
 
 /* 학사일정 띠 (여러 날이면 이어서 한 줄) */
@@ -623,8 +617,7 @@
         font-size: 14px;
     }
 
-    .cal-cell.today .cal-num,
-    .cal-cell.selected .cal-num {
+    .cal-cell.today .cal-num {
         margin-top: calc((var(--cal-num-row) - 22px) / 2);
     }
 
