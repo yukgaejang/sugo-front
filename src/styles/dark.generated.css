@@ -49,6 +49,26 @@ html[data-theme="dark"] .day.selected .day-bar-dot {
 html[data-theme="dark"] .day.selected .day-bar:not(.custom) {
   background-color: var(--bg-card);
 }
+html[data-theme="dark"] .day-school {
+  color: var(--text-muted);
+}
+html[data-theme="dark"] .calendar-grid .day.holiday,
+html[data-theme="dark"] .calendar-grid .day.holiday .day-school {
+  color: var(--text-holiday);
+}
+html[data-theme="dark"] .day.selected .day-school {
+  color: rgba(213, 213, 217, 0.75);
+}
+html[data-theme="dark"] .calendar-detail .detail-list li.detail-school {
+  color: var(--text-main);
+}
+html[data-theme="dark"] .detail-school-tag {
+  background-color: var(--bg-school-tag);
+  color: var(--text-sub);
+}
+html[data-theme="dark"] .detail-school-tag.holiday {
+  color: var(--text-holiday);
+}
 html[data-theme="dark"] .calendar-detail {
   border-top-color: #36363B;
 }
@@ -67,6 +87,14 @@ html[data-theme="dark"] .detail-tone {
 }
 html[data-theme="dark"] .detail-schedule-status {
   color: var(--text-muted);
+}
+@media (max-width: 600px) {
+  html[data-theme="dark"] .day-school {
+    background-color: var(--text-muted);
+  }
+  html[data-theme="dark"] .day.holiday .day-school {
+    background-color: var(--text-holiday);
+  }
 }
 
 /* components/common/deleteConfirmModal.css */
@@ -2318,6 +2346,8 @@ html[data-theme="dark"] {
   --text-orange: #C29763;
   --text-success: #AFAFB6;
   --text-reject: #AA5E4F;
+  --text-holiday: #C4615E;
+  --bg-school-tag: #232326;
   --text-reject-muted: #A3A3AB;
   --text-white: #FFFFFF;
 }
