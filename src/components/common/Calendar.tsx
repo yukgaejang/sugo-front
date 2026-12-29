@@ -356,6 +356,8 @@ function DayChips({ items, extra, cap, col, fromRow }: DayChipsProps) {
           <span key={e.id} className="cal-dot" style={chipColor(e)} />
         ))}
         {todos.length > 0 && <span className="cal-dot todo" />}
+        {/* 점으로 못 보인 것(3개 넘는 마감, 띠 줄이 모자란 학사일정)이 있으면 회색 "+" 하나 */}
+        {(deadlines.length > MAX_DOTS || extra > 0) && <span className="cal-dot-more">+</span>}
       </div>
     );
   }
