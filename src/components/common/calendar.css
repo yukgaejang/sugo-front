@@ -16,16 +16,23 @@
 }
 
 .calendar-header {
+    position: relative;
+
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 8px 18px;
+    gap: 12px;
 
     min-height: 30px;
     margin-bottom: 28px;
 }
 
+/* 월 이동: 제목 / 스위치 길이와 상관없이 달력 카드 정가운데 */
 .month-nav {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+
     display: flex;
     align-items: center;
     gap: 8px;
@@ -60,22 +67,13 @@
     font-weight: 700;
 }
 
-/* 오른쪽 끝: 학사일정 보기 스위치 + 범례 (자리가 모자라면 다음 줄로) */
-.cal-header-side {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px max(12px, calc(20 * var(--cal-px)));
-
-    margin-left: auto;
-}
-
+/* 학사일정 보기 스위치: 오른쪽 끝 */
 .cal-school-toggle {
     display: flex;
     align-items: center;
     gap: 6px;
 
+    margin-left: auto;
     padding: 0;
 
     border: none;
@@ -133,15 +131,19 @@
     transform: translateX(13px);
 }
 
+/* 범례: 달력 아래 오른쪽에 작게 */
 .cal-legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px max(10px, calc(16 * var(--cal-px)));
+    justify-content: flex-end;
+    gap: 4px max(10px, calc(14 * var(--cal-px)));
+
+    margin-top: max(6px, calc(10 * var(--cal-px)));
 
     list-style: none;
 
-    font-size: max(11px, calc(14 * var(--cal-px)));
+    font-size: max(10.5px, calc(13 * var(--cal-px)));
     font-weight: 600;
     color: var(--text-sub);
 }
@@ -582,16 +584,24 @@
 
 @media (max-width: 600px) {
 
-    /* 좁은 화면: 제목 아래로 월 이동 / 범례 */
+    /* 좁은 화면: 제목 → 월 이동 → 학사일정 보기 순서로 가운데 */
     .calendar-header {
         flex-direction: column;
         align-items: center;
         gap: 12px;
     }
 
-    .cal-header-side {
-        justify-content: center;
+    .month-nav {
+        position: static;
+        transform: none;
+    }
+
+    .cal-school-toggle {
         margin-left: 0;
+    }
+
+    .cal-legend {
+        justify-content: center;
     }
 
     .cal-week {

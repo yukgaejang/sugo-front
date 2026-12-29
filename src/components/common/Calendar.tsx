@@ -91,7 +91,7 @@ function Calendar({ events, selected, onSelect, schoolGrades }: Props) {
   return (
     <section className="card calendar-card">
 
-      {/* 제목 + 월 이동 + 범례 */}
+      {/* 제목(왼쪽) + 월 이동(가운데) + 학사일정 보기(오른쪽) */}
       <div className="calendar-header">
         <h2 className="card-title">수행평가 달력</h2>
 
@@ -117,30 +117,18 @@ function Calendar({ events, selected, onSelect, schoolGrades }: Props) {
           </button>
         </div>
 
-        <div className="cal-header-side">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={showSchool}
-            className={`cal-school-toggle${showSchool ? " on" : ""}`}
-            onClick={toggleSchool}
-          >
-            <span className="cal-switch" aria-hidden="true">
-              <span className="cal-switch-knob" />
-            </span>
-            학사일정 보기
-          </button>
-
-          <ul className="cal-legend" aria-label="범례">
-            {showSchool && (
-              <>
-                <li><span className="cal-legend-mark school" />학사일정</li>
-                <li><span className="cal-legend-mark holiday" />공휴일</li>
-              </>
-            )}
-            <li><span className="cal-legend-mark todo" />할 일</li>
-          </ul>
-        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={showSchool}
+          className={`cal-school-toggle${showSchool ? " on" : ""}`}
+          onClick={toggleSchool}
+        >
+          <span className="cal-switch" aria-hidden="true">
+            <span className="cal-switch-knob" />
+          </span>
+          학사일정 보기
+        </button>
       </div>
 
       {/* 요일 */}
@@ -164,6 +152,17 @@ function Calendar({ events, selected, onSelect, schoolGrades }: Props) {
           />
         ))}
       </div>
+
+      {/* 범례: 달력 아래 오른쪽에 작게 */}
+      <ul className="cal-legend" aria-label="범례">
+        {showSchool && (
+          <>
+            <li><span className="cal-legend-mark school" />학사일정</li>
+            <li><span className="cal-legend-mark holiday" />공휴일</li>
+          </>
+        )}
+        <li><span className="cal-legend-mark todo" />할 일</li>
+      </ul>
 
       {/* 선택한 날짜의 일정 */}
       <div className="calendar-detail">
