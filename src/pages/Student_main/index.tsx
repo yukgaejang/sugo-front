@@ -59,6 +59,8 @@ function StudentMain() {
   }
 
   const { todos } = data;
+  // 학사일정은 내 학년 것만 (참여한 방 이름 "2학년 1반 수학"에서 학년, 방이 없으면 전체)
+  const myGrades = [...new Set(data.rooms.flatMap((room) => room.title.match(/(\d)학년/)?.[1] ?? []).map(Number))];
 
   // 마감 지났는데 안 냈으면 "마감"
   const scheduleStatus = (s: Schedule) => (s.submitted ? "제출 완료" : isPastDue(s.dueAt) ? "마감" : "미제출");
@@ -116,6 +118,7 @@ function StudentMain() {
           ]}
           selected={selectedDate}
           onSelect={setSelectedDate}
+          schoolGrades={myGrades}
         />
 
         <div className="student-side">
