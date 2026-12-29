@@ -56,7 +56,7 @@ html[data-theme="dark"] .calendar-grid .day.holiday,
 html[data-theme="dark"] .calendar-grid .day.holiday .day-school {
   color: var(--text-holiday);
 }
-html[data-theme="dark"] .day.selected .day-school {
+html[data-theme="dark"] .calendar-grid .day.selected .day-school {
   color: rgba(213, 213, 217, 0.75);
 }
 html[data-theme="dark"] .calendar-detail .detail-list li.detail-school {
