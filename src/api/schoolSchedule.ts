@@ -32,6 +32,7 @@ const MOCK_SCHEDULES: SchoolSchedule[] = [
 const pad = (n: number) => String(n).padStart(2, "0");
 
 // 한 번 받은 달은 다시 부르지 않음 (달을 왔다 갔다 해도 요청 한 번), 실패하면 다음에 다시 시도
+// 새로고침 전까지 그대로라 학교가 중간에 일정을 바꾸면 늦게 반영됨 (학사일정은 자주 안 바뀌어서 일부러 이렇게 둠)
 const cache = new Map<string, Promise<SchoolSchedule[]>>();
 
 export const getSchoolSchedules = (year: number, month: number): Promise<SchoolSchedule[]> => {

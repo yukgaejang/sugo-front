@@ -60,6 +60,7 @@ function StudentMain() {
 
   const { todos } = data;
   // 학사일정은 내 학년 것만 (참여한 방 이름 "2학년 1반 수학"에서 학년, 방이 없으면 전체)
+  // 방 이름 형식이 바뀌면 학년을 못 찾아서 전체가 보임 → 백엔드가 방에 학년을 따로 주면 그 값으로 바꾸기
   const myGrades = [...new Set(data.rooms.flatMap((room) => room.title.match(/(\d)학년/)?.[1] ?? []).map(Number))];
 
   // 마감 지났는데 안 냈으면 "마감"
