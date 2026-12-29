@@ -144,14 +144,13 @@ function Calendar({ events, selected, onSelect, schoolGrades }: Props) {
               onClick={() => onSelect(key)}
               aria-label={label.length > 0 ? `${dayNum}일, ${label.join(", ")}` : undefined}
             >
-              {dayNum}
-              {/* 학사일정: 날짜 위에 작은 글씨 (여러 개면 첫 번째 + 개수, 좁은 화면은 점) */}
-              {school.length > 0 && (
-                <span className="day-school" aria-hidden="true">
-                  <span className="day-school-text">{school[0].title}</span>
-                  {school.length > 1 && <span className="day-school-more">+{school.length - 1}</span>}
-                </span>
-              )}
+              <span className="day-num">{dayNum}</span>
+              {/* 학사일정: 날짜 아래 작은 글씨 (여러 개면 첫 번째 + 개수, 좁은 화면은 점)
+                  일정이 없는 날도 빈 자리를 둬서 같은 줄 숫자 높이를 맞춤 */}
+              <span className={`day-school${school.length > 0 ? "" : " empty"}`} aria-hidden="true">
+                {school.length > 0 && <span className="day-school-text">{school[0].title}</span>}
+                {school.length > 1 && <span className="day-school-more">+{school.length - 1}</span>}
+              </span>
               {/* 막대가 있으면 할 일 점도 막대 줄 끝에 (숫자와 겹치지 않게 한 줄로) */}
               {bars.length > 0 ? (
                 <span className="day-bars" aria-hidden="true">

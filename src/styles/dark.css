@@ -65,7 +65,7 @@ html[data-theme="dark"] .due-day.selected:hover {
   color: #000000;
 }
 /* 고른 날 위 학사일정 글씨도 검정 쪽으로 (자동 변환은 밝은 회색이라 노란 칸에서 안 보임) */
-html[data-theme="dark"] .day.selected .day-school {
+html[data-theme="dark"] .calendar-grid .day.selected .day-school {
   color: rgba(0, 0, 0, 0.7);
 }
 
