@@ -92,6 +92,9 @@ html[data-theme="dark"] .cal-more {
 html[data-theme="dark"] .cal-dot.todo {
   background-color: var(--text-muted);
 }
+html[data-theme="dark"] .cal-dot-more {
+  color: var(--text-sub);
+}
 html[data-theme="dark"] .calendar-detail {
   border-top-color: #36363B;
 }
