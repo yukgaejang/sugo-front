@@ -56,6 +56,10 @@ html[data-theme="dark"] .cal-cell.blank {
 html[data-theme="dark"] .cal-cell:not(.blank):hover {
   background-color: var(--bg-yellow-soft);
 }
+html[data-theme="dark"] .cal-cell.selected,
+html[data-theme="dark"] .cal-cell.selected:hover {
+  background-color: var(--bg-yellow-light);
+}
 html[data-theme="dark"] .cal-cell.red .cal-num {
   color: var(--text-holiday);
 }
