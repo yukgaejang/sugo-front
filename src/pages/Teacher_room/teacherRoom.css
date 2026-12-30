@@ -1,0 +1,298 @@
+/* 방 상세 레이아웃은 styles/common.css, Q&A는 components/common/qna.css를 쓰고,
+   선생님 방에서 따로 필요한 것만 여기에 둠 (수행평가 등록 / 채점 페이지에서도 사용) */
+
+/* =========================
+   제목 + 수행평가 등록 버튼
+========================= */
+
+.teacher-room-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.invite-inline {
+    padding: 0;
+
+    border: none;
+    background: none;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-olive);
+    text-decoration: underline;
+
+    cursor: pointer;
+}
+
+.copied-text {
+    color: var(--text-success);
+}
+
+.register-button {
+    padding: 12px 24px;
+
+    border: none;
+    border-radius: 14px;
+
+    background-color: var(--color-primary);
+
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-white);
+
+    cursor: pointer;
+}
+
+.register-button:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.teacher-room-layout {
+    grid-template-columns: 2fr 1fr;
+    align-items: start;
+}
+
+
+/* =========================
+   공통 버튼
+========================= */
+
+.yellow-button,
+.outline-button {
+    padding: 10px 24px;
+
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.yellow-button {
+    border: none;
+    background-color: var(--color-primary);
+    color: var(--text-white);
+}
+
+.yellow-button:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.yellow-button:disabled {
+    background-color: #E0E0E0;
+    cursor: default;
+}
+
+.outline-button {
+    border: var(--line-1-5) solid var(--border-beige);
+    background-color: var(--bg-card);
+    color: var(--text-dark);
+}
+
+.outline-button:hover {
+    background-color: var(--bg-yellow-soft);
+}
+
+
+/* =========================
+   수행평가 관리
+========================= */
+
+.manage-card {
+    min-height: 600px;
+    padding: 32px;
+}
+
+.manage-title {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    margin: 16px 0 26px;
+}
+
+.filter-chip {
+    padding: 8px 18px;
+
+    border: none;
+    border-radius: 999px;
+
+    background-color: #EEEEEE;
+
+    font-size: 13px;
+    color: var(--text-gray);
+
+    cursor: pointer;
+}
+
+.filter-chip.selected {
+    background-color: var(--color-primary);
+
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.manage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    list-style: none;
+}
+
+.manage-item {
+    padding: 14px 24px 22px;
+
+    border: var(--line-2) solid var(--border-light);
+    border-radius: 14px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 3px 10px;
+
+    border-radius: 999px;
+
+    font-size: 10px;
+}
+
+.status-badge::before {
+    content: "";
+
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+}
+
+.status-badge.open {
+    background-color: var(--bg-yellow-pale);
+    color: var(--text-gold);
+}
+
+.status-badge.open::before {
+    background-color: var(--color-primary);
+}
+
+.status-badge.closed {
+    background-color: #EEEEEE;
+    color: #666666;
+}
+
+.status-badge.closed::before {
+    background-color: #666666;
+}
+
+.manage-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+
+    margin: 10px 0 12px;
+}
+
+.manage-heading h3 {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.manage-heading span {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.manage-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.manage-stats {
+    display: flex;
+}
+
+.manage-stats > div {
+    padding-right: 34px;
+}
+
+.manage-stats > div + div {
+    padding-left: 34px;
+    padding-right: 0;
+
+    border-left: var(--line-2) solid #DDDDDD;
+}
+
+.manage-stats dt {
+    margin-bottom: 8px;
+
+    font-size: 14px;
+    color: var(--text-dark);
+}
+
+.manage-stats dd {
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.manage-actions {
+    display: flex;
+    gap: 20px;
+}
+
+
+/* =========================
+   태블릿 / 모바일 화면
+========================= */
+
+@media (max-width: 960px) {
+
+    .teacher-room-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .manage-card {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .manage-card {
+        padding: 22px 18px;
+    }
+
+    .manage-heading h3,
+    .manage-title {
+        font-size: 24px;
+    }
+
+    .manage-actions {
+        width: 100%;
+    }
+
+    .manage-actions button {
+        flex: 1;
+    }
+}
+
+

@@ -1,0 +1,84 @@
+/* =========================================================
+   선생님 페이지 공통 틀 (.teacher-page)
+   선생님 방(클래스 페이지)과 수행평가 등록/수정 페이지가 같이 씀.
+   페이지마다 다른 스타일은 각자 파일에 둠
+     - 선생님 방: teacherRoomPage.css (.teacher-room)
+     - 수행평가 등록/수정: Assessment_form/assessmentForm.css (.assessment-form-page)
+   → 선생님 방 스타일을 고쳐도 등록 페이지는 바뀌지 않음
+
+   --px = 디자인(1728px 화면)의 1px. 크기는 calc(디자인 숫자 * var(--px)) 로 씀
+     = 화면 너비 / 1728 (0.75px ~ 1px)
+========================================================= */
+
+.room-page.teacher-page {
+    --px: clamp(0.75px, calc(100vw / 1728), 1px);
+
+    max-width: var(--wide-page-max); /* 선생님 메인과 같은 좌우 폭 (index.css) */
+    padding-top: calc(var(--page-top) * var(--px));
+    padding-bottom: calc(var(--page-bottom) * var(--px)); /* 페이지 아래 여백 (index.css) */
+}
+
+
+/* =========================
+   제목
+========================= */
+
+.teacher-page .room-title h1 {
+    font-size: calc(var(--page-title) * var(--px)); /* 제목 크기 (index.css) */
+    font-weight: 700;
+    line-height: 1.19;
+    color: var(--text-main);
+}
+
+.teacher-page .room-title p {
+    margin-top: calc(15 * var(--px));
+
+    font-size: calc(18 * var(--px));
+    color: var(--text-beige);
+}
+
+
+/* =========================
+   카드
+========================= */
+
+.teacher-page .card {
+    border: var(--line-2) solid var(--border-main);
+    border-radius: calc(30 * var(--px));
+}
+
+
+/* =========================
+   좁은 화면 (휴대폰)
+========================= */
+
+@media (max-width: 600px) {
+    .teacher-page .room-title h1 {
+        font-size: 30px;
+    }
+}
+
+
+/* =========================
+   한 화면 맞춤 - 바깥 틀 (넓고 너무 낮지 않은 화면)
+   페이지 높이 = 화면 높이 - 헤더(--header-h), 세로로 쌓음
+   제목 위 / 카드 위 같은 큰 여백은 화면 높이에 따라 줄어듦
+   (안쪽 카드가 남는 높이에 맞추는 건 각 페이지 파일에서)
+========================= */
+
+@media (min-width: 961px) and (min-height: 560px) {
+    .room-page.teacher-page.fit-screen {
+        --head-gap: min(calc(48 * var(--px)), 4.3vh);
+
+        display: flex;
+        flex-direction: column;
+
+        height: calc(100dvh - var(--header-h));
+        padding-top: min(calc(var(--page-top) * var(--px)), 4.3vh);
+        padding-bottom: min(calc(var(--page-bottom) * var(--px)), var(--page-bottom-max));
+    }
+
+    .teacher-page.fit-screen > .room-title {
+        flex: none;
+    }
+}

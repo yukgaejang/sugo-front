@@ -1,0 +1,707 @@
+/* =========================
+   알림 페이지
+========================= */
+
+.noti-page {
+    width: min(726px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 28px 0 40px;
+
+    font-family: var(--font-sans);
+}
+
+.noti-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    font-size: 13px;
+    color: var(--text-gray);
+    text-decoration: none;
+}
+
+.noti-back:hover {
+    color: var(--text-black);
+}
+
+.noti-back svg {
+    width: 14px;
+    height: 14px;
+}
+
+.noti-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin: 14px 0 18px;
+}
+
+.noti-head h1 {
+    margin: 0;
+
+    font-size: 28px;
+    font-weight: 700;
+    color: #111111;
+}
+
+.noti-head p {
+    margin: 8px 0 0;
+
+    font-size: 13px;
+    color: #666666;
+}
+
+.noti-read-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 6px 4px;
+
+    border: none;
+    background: none;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dark);
+
+    cursor: pointer;
+}
+
+.noti-read-all svg {
+    width: 16px;
+    height: 16px;
+}
+
+.noti-read-all:hover:not(:disabled) {
+    color: var(--text-black);
+}
+
+.noti-read-all:disabled {
+    color: #B5B1A6;
+    cursor: default;
+}
+
+.noti-error {
+    margin: 0 0 12px;
+
+    font-size: 13px;
+    color: var(--color-danger);
+}
+
+
+/* 카드 (칩 + 목록) */
+.noti-card {
+    display: flex;
+    flex-direction: column;
+
+    max-height: calc(100vh - var(--header-h) - 170px);
+    min-height: 320px;
+    overflow: hidden;
+
+    border: 1px solid #ECE8DA;
+    border-radius: 16px;
+
+    background-color: var(--bg-card);
+}
+
+.noti-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    padding: 16px 18px;
+
+    border-bottom: 1px solid #F0ECE0;
+}
+
+.noti-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    height: 30px;
+    padding: 0 12px;
+
+    border: none;
+    border-radius: 999px;
+
+    background-color: #F4F1E8;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dark);
+
+    cursor: pointer;
+}
+
+.noti-chip:hover {
+    background-color: #ECE7D8;
+}
+
+.noti-chip.active {
+    background-color: #222222;
+    color: var(--text-white);
+}
+
+.noti-chip-count {
+    font-weight: 500;
+    color: #8C877A;
+}
+
+.noti-chip-count.unread {
+    font-weight: 700;
+    color: #D9534F;
+}
+
+.noti-chip.active .noti-chip-count {
+    color: #FFE27A;
+}
+
+.noti-list {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.noti-group ul {
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.noti-day {
+    margin: 0;
+    padding: 18px 40px 10px;
+
+    font-size: 12px;
+    font-weight: 600;
+    color: #777777;
+}
+
+
+/* 알림 한 건 */
+.noti-item {
+    position: relative;
+
+    display: flex;
+    gap: 12px;
+
+    padding: 14px 22px 14px 32px;
+
+    border-bottom: 1px solid #F3F0E6;
+}
+
+.noti-item.unread {
+    background-color: #FFFCF0;
+}
+
+.noti-dot {
+    position: absolute;
+    top: 29px;
+    left: 15px;
+
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+}
+
+.noti-item.unread .noti-dot {
+    background-color: #D9534F;
+}
+
+.noti-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    border-radius: 9px;
+
+    background-color: #F3F1EA;
+    color: var(--text-gray);
+}
+
+.noti-item.unread .noti-icon {
+    background-color: #FFF1C9;
+    color: #7A5C10;
+}
+
+.noti-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+.noti-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.noti-body p {
+    margin: 0;
+}
+
+.noti-meta {
+    font-size: 11px;
+    color: #888888;
+}
+
+.noti-meta b {
+    font-weight: 700;
+    color: #7A5C10;
+}
+
+.noti-title {
+    margin-top: 4px !important;
+
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--text-darker);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+.noti-item.unread .noti-title {
+    font-weight: 700;
+    color: #111111;
+}
+
+.noti-text {
+    margin-top: 5px !important;
+
+    font-size: 13px;
+    color: var(--text-gray);
+}
+
+.noti-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+
+    margin-top: 10px;
+    padding: 0;
+
+    border: none;
+    background: none;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    color: #5C4A12;
+
+    cursor: pointer;
+}
+
+.noti-link:hover {
+    text-decoration: underline;
+}
+
+.noti-link svg {
+    width: 12px;
+    height: 12px;
+}
+
+.noti-side {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.noti-side time {
+    font-size: 11px;
+    color: #888888;
+    white-space: nowrap;
+}
+
+/* 지우기(×)는 마우스를 올리거나 키보드로 갔을 때만 보임 */
+.noti-delete {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 24px;
+    height: 24px;
+    padding: 0;
+
+    border: none;
+    border-radius: 6px;
+
+    background: none;
+    color: #9A968B;
+
+    opacity: 0;
+    cursor: pointer;
+}
+
+.noti-delete svg {
+    width: 15px;
+    height: 15px;
+}
+
+.noti-item:hover .noti-delete,
+.noti-delete:focus-visible {
+    opacity: 1;
+}
+
+.noti-delete:hover {
+    background-color: #F3F0E6;
+    color: var(--color-danger);
+}
+
+.noti-empty {
+    margin: 0;
+    padding: 70px 0;
+
+    font-size: 14px;
+    color: #999999;
+    text-align: center;
+}
+
+.noti-more {
+    display: block;
+
+    width: 100%;
+    padding: 14px 0;
+
+    border: none;
+    background: none;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #5C4A12;
+
+    cursor: pointer;
+}
+
+.noti-more:disabled {
+    color: #AAAAAA;
+    cursor: default;
+}
+
+
+/* =========================
+   모바일 화면
+========================= */
+
+@media (max-width: 600px) {
+
+    .noti-page {
+        padding-top: 18px;
+    }
+
+    .noti-head h1 {
+        font-size: 24px;
+    }
+
+    .noti-card {
+        max-height: none;
+    }
+
+    .noti-chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+
+        padding: 12px 14px;
+    }
+
+    .noti-chip {
+        flex-shrink: 0;
+    }
+
+    .noti-day {
+        padding-left: 30px;
+    }
+
+    .noti-item {
+        padding: 14px 14px 14px 26px;
+    }
+
+    .noti-dot {
+        left: 11px;
+    }
+
+    .noti-title {
+        font-size: 14px;
+    }
+
+    /* 터치 화면엔 마우스 올리기가 없어서 항상 보이게 */
+    .noti-delete {
+        opacity: 1;
+    }
+}
+
+
+/* =========================
+   디스코드 알림 카드 (DiscordSettings): 알림 목록 위
+========================= */
+
+.discord-card {
+    margin: 0 0 16px;
+    padding: 16px 18px;
+
+    border: 1px solid var(--border-main);
+    border-radius: 16px;
+
+    background-color: var(--bg-card);
+}
+
+.discord-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 10px;
+}
+
+.discord-head h2 {
+    margin: 0;
+
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.discord-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+
+    border-radius: 8px;
+    background-color: var(--color-discord); /* 디스코드 보라 바탕 + 흰 얼굴 */
+    color: var(--text-white);
+}
+
+.discord-logo svg {
+    width: 18px;
+    height: 18px;
+}
+
+.discord-badge {
+    padding: 2px 8px;
+
+    border-radius: 999px;
+    background-color: var(--bg-beige);
+
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sub-dark);
+}
+
+.discord-badge.linked {
+    background-color: var(--bg-yellow-chip);
+    color: var(--text-yellow-dark);
+}
+
+.discord-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.discord-desc {
+    margin: 0;
+
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-sub-dark);
+}
+
+.discord-desc-error {
+    color: var(--color-danger);
+}
+
+.discord-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-top: 12px;
+}
+
+.discord-button {
+    flex-shrink: 0;
+
+    height: 34px;
+    padding: 0 14px;
+
+    border: 1px solid var(--border-dark);
+    border-radius: 8px;
+    background-color: var(--bg-card);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+
+    cursor: pointer;
+}
+
+.discord-button:hover:not(:disabled) {
+    background-color: var(--bg-yellow-soft);
+}
+
+.discord-button.primary {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--text-white);
+}
+
+.discord-button.primary:hover:not(:disabled) {
+    border-color: var(--color-primary-hover);
+    background-color: var(--color-primary-hover);
+}
+
+.discord-button.danger {
+    color: var(--color-danger);
+}
+
+.discord-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* 알림 DM 켜기 / 끄기 */
+.discord-switch {
+    position: relative;
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 24px;
+    padding: 0;
+
+    border: none;
+    border-radius: 999px;
+    background-color: var(--border-dark);
+
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.discord-switch.on {
+    background-color: var(--color-primary);
+}
+
+.discord-switch:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.discord-switch:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.discord-switch-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+
+    width: 18px;
+    height: 18px;
+
+    border-radius: 50%;
+    background-color: var(--bg-card);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+
+    transition: transform 0.15s;
+}
+
+.discord-switch.on .discord-switch-knob {
+    transform: translateX(20px);
+}
+
+.discord-note {
+    margin: 12px 0 0;
+    padding-top: 10px;
+
+    border-top: 1px solid var(--border-light);
+
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.discord-note a {
+    font-weight: 700;
+    white-space: nowrap; /* 좁은 화면에서 "서버 참가하기"가 중간에 끊기지 않게 */
+    color: var(--color-discord);
+}
+
+/* 안내 (몇 초 뒤 사라짐): 화면 아래 가운데 */
+.discord-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 32px;
+    z-index: 1000;
+
+    max-width: calc(100% - 40px);
+    padding: 12px 18px;
+
+    border-radius: 10px;
+    background-color: #2B2B2B; /* 다크모드 색은 dark.css에서 따로 */
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text-white);
+    text-align: center;
+
+    transform: translateX(-50%);
+    animation: discord-toast-in 0.2s ease-out;
+}
+
+.discord-toast.error {
+    background-color: var(--color-danger);
+}
+
+@keyframes discord-toast-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 8px);
+    }
+}
+
+@media (max-width: 600px) {
+    .discord-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .discord-row:has(.discord-switch) {
+        flex-direction: row;
+        align-items: center;
+    }
+}
+
+/* 디스코드 칩: 칩 안 작은 디스코드 로고 */
+.noti-chip-discord {
+    width: 14px;
+    height: 14px;
+
+    color: currentColor; /* 칩 글씨와 같은 색 (검정, 선택하면 흰색) */
+}
+
+/* 알림 카드 안(디스코드 칩)에 들어갈 때는 바깥 테두리 없이 목록 자리를 채움 */
+.noti-list .discord-card {
+    margin: 0;
+    padding: 22px 24px;
+
+    border: none;
+    border-radius: 0;
+}

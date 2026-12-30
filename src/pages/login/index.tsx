@@ -1,24 +1,67 @@
-import { Link } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import logo from "../../assets/su-go 로고.png";
 import openEye from "../../assets/open_eye.png";
 import closeEye from "../../assets/close_eye.png";
 import { login } from "../../api/auth";
+import { ApiError } from "../../api/client";
+import {
+  SPACE_ERROR,
+  getUser,
+  hasSpace,
+  homePathFor,
+  isDevGuest,
+  normalizeRole,
+  saveAuth,
+} from "../../utils/auth";
 import "./login.css";
+import { useBlurCheck } from "../../hooks/useBlurCheck";
 
-const NETWORK_ERROR = "서버에 연결할 수 없습니다";
-const DEFAULT_ERROR = "로그인에 실패했습니다";
+const NETWORK_ERROR = "서버에 연결할 수 없습니다. 인터넷 연결을 확인해주세요";
+const DEFAULT_ERROR = "로그인에 실패했습니다. 잠시 후 다시 시도해주세요";
 
-// catch로 넘어온 에러에서 화면에 보여줄 문구를 뽑아냄
-const errorMessage = (e: unknown) => {
+type LoginError = { field: "email" | "password"; message: string };
+
+// 로그인 실패 이유에 따라 어느 칸 아래에 어떤 문구를 띄울지 정함
+const loginErrorOf = (e: unknown): LoginError => {
   // fetch가 서버에 닿지 못하면 TypeError ("Failed to fetch")
-  if (e instanceof TypeError) return NETWORK_ERROR;
-  // request()가 던진 서버 메시지 ("존재하지 않는 계정입니다" 등)
-  if (e instanceof Error && e.message) return e.message;
-  return DEFAULT_ERROR;
+  if (e instanceof TypeError) return { field: "password", message: NETWORK_ERROR };
+  if (!(e instanceof ApiError)) {
+    return { field: "password", message: e instanceof Error && e.message ? e.message : DEFAULT_ERROR };
+  }
+
+  const { status, code, message } = e;
+
+  // 가입하지 않은 이메일: 이메일 칸 아래에 회원가입 안내
+  // (서버: 400 "존재하지 않는 계정입니다." / 나중에 404 USER_NOT_FOUND로 바뀌어도 같은 문구)
+  if (status === 404 || code === "USER_NOT_FOUND" || /존재하지 않|가입되지 않/.test(message)) {
+    return { field: "email", message: "존재하지 않는 계정입니다. 회원가입 해주세요" };
+  }
+
+  // 비밀번호 틀림 (이메일이 틀린 것과 나누지 않고 한 문구)
+  if (
+    status === 401 ||
+    /이메일 또는 비밀번호|비밀번호가 (일치하지 않|틀렸|잘못)/.test(message)
+  ) {
+    return { field: "password", message: "이메일 또는 비밀번호가 일치하지 않습니다" };
+  }
+
+  // 입력값 검증 실패: 서버가 알려 준 칸 아래에
+  if (code === "VALIDATION_FAILED") {
+    return { field: message.includes("이메일") ? "email" : "password", message };
+  }
+
+  if (status === 429) {
+    return { field: "password", message: "로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요" };
+  }
+  if (status >= 500) {
+    return { field: "password", message: "서버에 문제가 생겼습니다. 잠시 후 다시 시도해주세요" };
+  }
+  return { field: "password", message: message || DEFAULT_ERROR };
 };
 
 function Login() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -30,9 +73,20 @@ function Login() {
 
   const [loading, setLoading] = useState(false);
 
+  // 공백 검사: 다 쓰고 다음 칸으로 넘어갔을 때(또는 로그인 버튼을 눌렀을 때) 문구 표시
+  const blur = useBlurCheck<"email" | "password">();
+  const emailSpace = hasSpace(email);
+  const passwordSpace = hasSpace(password);
+  const showEmailSpace = blur.isShown("email") && emailSpace;
+  const showPasswordSpace = blur.isShown("password") && passwordSpace;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return; // 요청 중에 또 누르는 것 방지
+    if (emailSpace || passwordSpace) {
+      blur.show("email", "password"); // 요청하지 않고 공백 문구만 보여 줌
+      return;
+    }
 
     // 이메일 형식 검사 (도메인 상관없이 이메일 형식이면 통과)
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -61,21 +115,37 @@ function Login() {
     try {
       const result = await login(email, password);
 
-      // 로그인 성공: 토큰과 사용자 정보 저장
-      const { token, userId, name, role } = result.data;
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify({ userId, email, name, role }));
+      // 학생 / 선생님이 아닌 계정이면 들어갈 화면이 없으므로 저장하지 않음
+      if (!normalizeRole(result.data.role)) {
+        setPasswordError(true);
+        setPasswordErrorMessage("학생 또는 선생님 계정으로 로그인해주세요");
+        return;
+      }
 
-      // TODO: 메인 페이지로 이동 (navigate("/..."))
-      console.log("로그인 성공!", result.data);
+      // 로그인 성공: 토큰과 사용자 정보 저장 후 역할에 맞는 메인으로 (선생님 → /teacher, 학생 → /student)
+      saveAuth({ ...result.data, email: result.data.email || email });
+      navigate(homePathFor(result.data.role), { replace: true });
     } catch (err) {
-      // 서버 메시지("계정이 없습니다" 등) 또는 네트워크 오류 문구
-      setPasswordError(true);
-      setPasswordErrorMessage(errorMessage(err));
+      // 없는 계정 / 이메일 형식 오류는 이메일 칸, 그 밖에는 비밀번호 칸 아래에 문구
+      const { field, message } = loginErrorOf(err);
+      if (field === "email") {
+        setEmailError(true);
+        setEmailErrorMessage(message);
+      } else {
+        setPasswordError(true);
+        setPasswordErrorMessage(message);
+      }
     } finally {
       setLoading(false);
     }
   };
+
+  // 이미 로그인한 상태로 로그인 화면에 오면 (뒤로가기 등) 자기 메인으로
+  // (개발용 게스트는 진짜 로그인을 해볼 수 있게 그대로 둠)
+  const currentUser = getUser();
+  if (currentUser?.role && !isDevGuest()) {
+    return <Navigate to={homePathFor(currentUser.role)} replace />;
+  }
 
   return (
     <div className="page">
@@ -107,19 +177,22 @@ function Login() {
               </label>
 
               <input
-                type="email"
+                type="text"
+                inputMode="email"
                 id="email"
                 placeholder="이메일을 입력하세요"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
                   setEmailError(false);
+                  blur.hide("email");
                 }}
+                onBlur={() => blur.show("email")}
               />
 
-              {emailError && (
+              {(showEmailSpace || emailError) && (
                 <p className="error-message">
-                  {emailErrorMessage}
+                  {showEmailSpace ? SPACE_ERROR : emailErrorMessage}
                 </p>
               )}
             </div>
@@ -139,7 +212,9 @@ function Login() {
                   onChange={(e) => {
                     setPassword(e.target.value);
                     setPasswordError(false);
+                    blur.hide("password");
                   }}
+                  onBlur={() => blur.show("password")}
                 />
 
                 {password.length > 0 && (
@@ -157,9 +232,9 @@ function Login() {
                 )}
               </div>
 
-              {passwordError && (
+              {(showPasswordSpace || passwordError) && (
                 <p className="error-message">
-                  {passwordErrorMessage}
+                  {showPasswordSpace ? SPACE_ERROR : passwordErrorMessage}
                 </p>
               )}
             </div>

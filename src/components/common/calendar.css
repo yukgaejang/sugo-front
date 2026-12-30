@@ -1,0 +1,656 @@
+/* =========================================================
+   수행평가 달력 (Calendar.tsx - 학생 메인 / 선생님 메인 공용)
+   - 크기는 화면 크기 변수 --px(studentHome.css / teacherMain.css)에 맞춰 줄어듦
+   - 제목 / 월 이동 / 고른 날 목록 글씨 크기는 화면별 CSS에서 덮어씀
+========================================================= */
+
+.calendar-card {
+    --cal-px: var(--px, 1px);
+    --cal-line: var(--border-beige);
+    --cal-num-row: max(20px, calc(30 * var(--cal-px))); /* 날짜 숫자 줄 */
+    --cal-lane-row: max(16px, calc(22 * var(--cal-px))); /* 학사일정 띠 한 줄 */
+    --cal-chip-gap: max(2px, calc(3 * var(--cal-px)));
+
+    display: flex;
+    flex-direction: column;
+}
+
+.calendar-header {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 30px;
+    margin-bottom: 28px;
+}
+
+/* 월 이동: 제목 / 스위치 길이와 상관없이 달력 카드 정가운데 */
+.month-nav {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.month-button {
+    width: 26px;
+    height: 26px;
+
+    border: var(--line-1-5) solid var(--border-beige);
+    border-radius: 7px;
+
+    background-color: var(--bg-card);
+
+    font-size: 14px;
+    line-height: 1;
+    color: var(--text-sub);
+
+    cursor: pointer;
+}
+
+.month-button:hover {
+    background-color: var(--bg-yellow-soft);
+}
+
+.month-label {
+    min-width: 92px;
+
+    text-align: center;
+
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* 학사일정 보기 스위치: 오른쪽 끝 */
+.cal-school-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    margin-left: auto;
+    padding: 0;
+
+    border: none;
+    background: none;
+
+    font: inherit;
+    font-size: max(11px, calc(14 * var(--cal-px)));
+    font-weight: 700;
+    color: var(--text-sub);
+    white-space: nowrap;
+
+    cursor: pointer;
+}
+
+.cal-school-toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+/* 작은 켜기/끄기 스위치 (알림 페이지 디스코드 스위치를 작게) */
+.cal-switch {
+    position: relative;
+    flex-shrink: 0;
+
+    width: 30px;
+    height: 17px;
+
+    border-radius: 999px;
+    background-color: var(--border-dark);
+
+    transition: background-color 0.15s;
+}
+
+.cal-school-toggle.on .cal-switch {
+    background-color: var(--color-primary);
+}
+
+.cal-switch-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+
+    width: 13px;
+    height: 13px;
+
+    border-radius: 50%;
+    background-color: var(--bg-card);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+
+    transition: transform 0.15s;
+}
+
+.cal-school-toggle.on .cal-switch-knob {
+    transform: translateX(13px);
+}
+
+/* 범례: 달력 아래 오른쪽에 작게 */
+.cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px max(10px, calc(14 * var(--cal-px)));
+
+    margin-top: max(6px, calc(10 * var(--cal-px)));
+
+    list-style: none;
+
+    font-size: max(10.5px, calc(13 * var(--cal-px)));
+    font-weight: 600;
+    color: var(--text-sub);
+}
+
+.cal-legend li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    white-space: nowrap;
+}
+
+.cal-legend-mark {
+    width: max(10px, calc(14 * var(--cal-px)));
+    height: max(8px, calc(10 * var(--cal-px)));
+
+    border-radius: 3px;
+}
+
+.cal-legend-mark.school {
+    background-color: var(--bg-school);
+}
+
+.cal-legend-mark.holiday {
+    background-color: var(--bg-holiday);
+}
+
+.cal-legend-mark.todo {
+    background-color: var(--bg-chip-hover);
+}
+
+
+/* 요일 줄 */
+.cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+
+    padding-bottom: max(6px, calc(10 * var(--cal-px)));
+
+    text-align: center;
+
+    font-size: max(11px, calc(15 * var(--cal-px)));
+    font-weight: 700;
+    color: var(--text-sub-warm);
+}
+
+.cal-weekdays .sun {
+    color: var(--text-holiday);
+}
+
+
+/* 주 묶음: 남는 높이를 주마다 똑같이 나눔 */
+.cal-weeks {
+    flex: 1 1 auto;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    border: var(--line-1-5) solid var(--cal-line);
+    border-radius: max(8px, calc(14 * var(--cal-px)));
+
+    overflow: hidden;
+}
+
+.cal-week {
+    flex: 1 1 0;
+    min-height: calc(104 * var(--cal-px));
+
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+/* 날짜 칸 (주 전체 높이의 버튼, 띠 / 칩은 그 위에 겹쳐서 보이기만 함) */
+.cal-cell {
+    display: flex;
+    align-items: flex-start;
+
+    min-width: 0;
+    padding: 0 max(4px, calc(8 * var(--cal-px)));
+
+    border: none;
+    border-right: var(--line-1-5) solid var(--cal-line);
+    border-bottom: var(--line-1-5) solid var(--cal-line);
+
+    background: none;
+
+    font: inherit;
+    text-align: left;
+    color: var(--text-brown-dark);
+
+    cursor: pointer;
+}
+
+.cal-cell:nth-child(7) {
+    border-right: none;
+}
+
+.cal-week:last-child .cal-cell {
+    border-bottom: none;
+}
+
+.cal-cell.blank {
+    background-color: var(--bg-page);
+    cursor: default;
+}
+
+.cal-cell:not(.blank):hover {
+    background-color: var(--bg-yellow-soft);
+}
+
+/* 고른 날: 칸 배경만 연노랑 (올렸을 때보다 조금 진하게) */
+.cal-cell.selected,
+.cal-cell.selected:hover {
+    background-color: var(--bg-yellow-light);
+}
+
+.cal-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: max(18px, calc(26 * var(--cal-px)));
+    height: var(--cal-num-row);
+
+    font-size: max(12px, calc(16 * var(--cal-px)));
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* 일요일 / 쉬는 날(공휴일, 방학): 빨간 숫자 */
+.cal-cell.red .cal-num {
+    color: var(--text-holiday);
+}
+
+/* 오늘: 숫자에 노란 동그라미 */
+.cal-cell.today .cal-num {
+    height: auto;
+    aspect-ratio: 1;
+    margin-top: calc((var(--cal-num-row) - max(18px, calc(26 * var(--cal-px)))) / 2);
+
+    border-radius: 50%;
+    background-color: var(--color-primary);
+
+    color: var(--text-brown-dark);
+}
+
+/* 학사일정 띠 (여러 날이면 이어서 한 줄) */
+.cal-school {
+    z-index: 1;
+    align-self: center;
+
+    min-width: 0;
+    height: calc(var(--cal-lane-row) - 3px);
+    margin: 0 max(2px, calc(4 * var(--cal-px)));
+    padding: 0 max(4px, calc(7 * var(--cal-px)));
+
+    border-radius: max(4px, calc(6 * var(--cal-px)));
+    background-color: var(--bg-school);
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    font-size: max(10px, calc(13 * var(--cal-px)));
+    font-weight: 700;
+    line-height: calc(var(--cal-lane-row) - 3px);
+    color: var(--text-sub-dark);
+
+    pointer-events: none;
+}
+
+.cal-school.holiday {
+    background-color: var(--bg-holiday);
+    color: var(--text-holiday);
+}
+
+/* 칩 줄 (높이를 재는 자리, 보이지 않음) */
+.cal-chip-row {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--cal-chip-gap);
+
+    min-height: 0;
+    padding-top: max(2px, calc(3 * var(--cal-px)));
+
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.cal-probe {
+    position: absolute;
+}
+
+/* 하루 칸의 수행평가 칩 */
+.cal-chips {
+    z-index: 1;
+
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--cal-chip-gap);
+
+    min-width: 0;
+    min-height: 0;
+    padding: max(2px, calc(3 * var(--cal-px))) max(2px, calc(4 * var(--cal-px))) 0;
+
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.cal-chip {
+    --chip-c: var(--color-primary);
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    gap: max(3px, calc(5 * var(--cal-px)));
+
+    min-width: 0;
+    height: max(16px, calc(22 * var(--cal-px)));
+    padding: 0 max(4px, calc(6 * var(--cal-px)));
+
+    border-radius: max(4px, calc(6 * var(--cal-px)));
+    background-color: color-mix(in srgb, var(--chip-c) 22%, var(--bg-card));
+
+    font-size: max(10.5px, calc(13 * var(--cal-px)));
+    font-weight: 600;
+    line-height: 1;
+    color: var(--text-main);
+}
+
+/* 칩 앞 반 색 점 */
+.cal-chip::before {
+    content: "";
+    flex-shrink: 0;
+
+    width: max(5px, calc(7 * var(--cal-px)));
+    height: max(5px, calc(7 * var(--cal-px)));
+
+    border-radius: 50%;
+    background-color: var(--chip-c);
+}
+
+.cal-chip-text {
+    min-width: 0;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cal-chip.todo {
+    background-color: var(--bg-chip);
+    color: var(--text-sub-dark);
+}
+
+.cal-chip.todo::before {
+    background-color: var(--text-muted);
+}
+
+.cal-chip.done .cal-chip-text {
+    text-decoration: line-through;
+    opacity: 0.7;
+}
+
+/* 칩이 다 안 들어간 날: 날짜 숫자 줄 오른쪽에 남은 개수 */
+.cal-more {
+    z-index: 1;
+    align-self: center;
+    justify-self: end;
+
+    padding-right: max(4px, calc(8 * var(--cal-px)));
+
+    font-size: max(10.5px, calc(13 * var(--cal-px)));
+    font-weight: 700;
+    color: var(--text-sub);
+
+    pointer-events: none;
+}
+
+/* 칸이 낮거나 좁을 때: 칩 대신 색 점 */
+.cal-dots {
+    z-index: 1;
+    align-self: start;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+
+    padding: 2px max(4px, calc(8 * var(--cal-px))) 0;
+
+    pointer-events: none;
+}
+
+.cal-dot {
+    --chip-c: var(--color-primary);
+
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+    background-color: var(--chip-c);
+}
+
+.cal-dot.todo {
+    background-color: var(--text-muted);
+}
+
+/* 점으로 다 못 보인 게 더 있을 때 */
+.cal-dot-more {
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 6px;
+    color: var(--text-sub);
+}
+
+
+/* =========================
+   고른 날 목록
+========================= */
+
+.calendar-detail {
+    margin-top: 16px;
+    padding-top: 18px;
+
+    border-top: var(--line-2) dashed #E5E5E5;
+}
+
+.detail-date {
+    margin-bottom: 14px;
+
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+}
+
+.detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    list-style: none;
+}
+
+.detail-list li,
+.detail-empty {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* "학사" / "쉬는 날" / "마감" / "할 일" 표시 + 이름 (화면별 연한 목록 글씨보다 진하게) */
+.calendar-detail .detail-list li.detail-school,
+.calendar-detail .detail-list li.detail-schedule,
+.calendar-detail .detail-list li.detail-todo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.calendar-detail .detail-list li.detail-todo {
+    font-weight: 500;
+}
+
+.detail-list li.done .detail-schedule-title {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.detail-tag {
+    --chip-c: var(--color-primary);
+
+    flex-shrink: 0;
+
+    padding: 1px 7px;
+
+    border-radius: 999px;
+    background-color: var(--bg-school);
+
+    font-size: 0.8em;
+    font-weight: 700;
+    color: var(--text-sub-dark);
+}
+
+.detail-tag.holiday {
+    background-color: var(--bg-holiday);
+    color: var(--text-holiday);
+}
+
+.detail-tag.deadline {
+    background-color: color-mix(in srgb, var(--chip-c) 30%, var(--bg-card));
+    color: var(--text-main);
+}
+
+.detail-tag.todo {
+    background-color: var(--bg-chip);
+}
+
+/* 고른 날 목록의 수행평가 마감: 누르면 그 방으로 */
+.detail-schedule-link {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: inherit;
+    text-decoration: none;
+}
+
+.detail-schedule-link:hover .detail-schedule-title {
+    text-decoration: underline;
+}
+
+.detail-schedule-title {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.detail-schedule-status {
+    flex-shrink: 0;
+
+    font-size: 0.85em;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+
+/* 한 화면 맞춤(넓은 화면): 주 높이는 남는 만큼만 (모자라면 칩 대신 점) */
+@media (min-width: 961px) and (min-height: 560px) {
+    .fit-screen .cal-week {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 600px) {
+
+    /* 좁은 화면: 제목 → 월 이동 → 학사일정 보기 순서로 가운데 */
+    .calendar-header {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .month-nav {
+        position: static;
+        transform: none;
+    }
+
+    .cal-school-toggle {
+        margin-left: 0;
+    }
+
+    .cal-legend {
+        justify-content: center;
+    }
+
+    .cal-week {
+        min-height: 58px;
+    }
+
+    .cal-cell {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .cal-num {
+        min-width: 22px;
+        font-size: 14px;
+    }
+
+    .cal-cell.today .cal-num {
+        margin-top: calc((var(--cal-num-row) - 22px) / 2);
+    }
+
+    /* 학사일정 띠: 글씨 없이 얇은 막대 */
+    .calendar-card {
+        --cal-lane-row: 6px;
+    }
+
+    .cal-school {
+        height: 4px;
+        margin: 0 1px;
+        padding: 0;
+
+        border-radius: 2px;
+        background-color: var(--text-muted);
+
+        font-size: 0;
+    }
+
+    .cal-school.holiday {
+        background-color: var(--text-holiday);
+    }
+
+    .cal-dots {
+        justify-content: center;
+        padding: 3px 2px 0;
+    }
+}

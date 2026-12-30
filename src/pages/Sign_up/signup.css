@@ -102,11 +102,11 @@
     border: none;
     border-radius: 5px;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     color: white;
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     font-size: 13px;
     font-weight: 600;
 
@@ -114,7 +114,7 @@
 }
 
 .side-button:hover {
-    background-color: #f5bd00;
+    background-color: var(--color-primary-hover);
 }
 
 .side-button:disabled,
@@ -133,7 +133,7 @@
     position: relative;
 }
 
-.code-input {
+.signup-code-input {
     padding-right: 60px !important;
 }
 
@@ -143,10 +143,15 @@
     top: 50%;
     transform: translateY(-50%);
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     font-size: 16px;
 
-    color: #BDBDBD;
+    color: var(--text-faint);
+}
+
+/* 인증을 마친 뒤 (2단계에서 돌아와도 유지) */
+.timer.verified {
+    color: var(--color-primary);
 }
 
 .resend-button {
@@ -160,11 +165,11 @@
     border: none;
     background: none;
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     font-size: 12px;
     font-weight: 400;
 
-    color: #333;
+    color: var(--text-dark);
 
     text-decoration: underline;
 
@@ -184,7 +189,7 @@
 
     margin-top: 17px;
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     font-size: 16px;
     line-height: 20px;
 }
@@ -212,7 +217,7 @@
     width: 18px;
     height: 18px;
 
-    border: 1.5px solid #333;
+    border: var(--line-1-5) solid #333;
     border-radius: 3px;
 
     background-color: white;
@@ -239,7 +244,7 @@
 }
 
 .agree-check input:focus-visible + .agree-box {
-    outline: 2px solid #FFCE01;
+    outline: var(--line-2) solid var(--color-primary);
 }
 
 .agree-link {
@@ -248,12 +253,12 @@
     border: none;
     background: none;
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     font-size: 16px;
     font-weight: 600;
     line-height: 20px;
 
-    color: #000;
+    color: var(--text-darker);
 
     text-decoration: underline;
 
@@ -263,7 +268,7 @@
 .agree-suffix {
     font-weight: 400;
 
-    color: #BDBDBD;
+    color: var(--text-faint);
 }
 
 
@@ -308,17 +313,17 @@
 
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     font-size: 16px;
     font-weight: 600;
 
-    color: #000;
+    color: var(--text-darker);
 
     cursor: pointer;
 }
 
 .role-button.selected {
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     color: white;
 }
@@ -330,7 +335,8 @@
 ========================= */
 
 .signup-box.step-account {
-    height: 720px;
+    /* 기본 720 / 오류 문구가 여러 줄 뜨면 그만큼 늘어남 (버튼이 카드 밖으로 안 나가게) */
+    min-height: 720px;
 
     padding-bottom: 48px;
 }
@@ -358,16 +364,17 @@
 
     border: none;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     color: white;
 
     font-size: 20px;
-    font-weight: 500;
+    font-weight: 450; /* 로그인 버튼과 같게 */
+    letter-spacing: 0.015em;
 }
 
 .signup-box.step-account .login-button:hover {
-    background-color: #f5bd00;
+    background-color: var(--color-primary-hover);
 }
 
 /* 비활성 */
@@ -418,9 +425,9 @@
 
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
 
-    color: #222;
+    color: var(--text-darker);
 
     animation: policy-pop 0.18s ease-out;
 }
@@ -441,7 +448,7 @@
     font-weight: 700;
     text-align: center;
 
-    color: #111;
+    color: var(--text-darker);
 }
 
 .policy-close {
@@ -463,7 +470,7 @@
 
     background: transparent;
 
-    color: #555;
+    color: var(--text-gray);
 
     cursor: pointer;
 }
@@ -495,7 +502,7 @@
     font-size: 15px;
     font-weight: 700;
 
-    color: #111;
+    color: var(--text-darker);
 }
 
 .policy-num {
@@ -509,12 +516,12 @@
 
     border-radius: 50%;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     font-size: 12px;
     font-weight: 700;
 
-    color: #000;
+    color: var(--text-darker);
 }
 
 .policy-list {
@@ -549,7 +556,7 @@
 
     border-radius: 50%;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 }
 
 .policy-note {
@@ -580,19 +587,19 @@
     border: none;
     border-radius: 12px;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     font-size: 15px;
     font-weight: 700;
 
-    color: #000;
+    color: var(--text-darker);
 
     cursor: pointer;
 }
 
 .policy-confirm:hover {
-    background-color: #f5bd00;
+    background-color: var(--color-primary-hover);
 }
 
 @keyframes policy-fade {

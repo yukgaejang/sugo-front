@@ -1,0 +1,158 @@
+/* =========================================================
+   다크모드에서 직접 맞추는 곳 (자동으로 만든 dark.generated.css보다 뒤에 불러옴)
+========================================================= */
+
+/* 비활성 버튼(등록하기 / 다음 등): 밝은 화면에선 흰 글씨가 회색 칸에 묻혀 흐려 보이는데,
+   어두운 칸에선 흰 글씨가 또렷해서 눌리는 버튼처럼 보임 → 글씨를 흐리게
+   (버튼마다 규칙이 달라서 우선순위를 맞추기 어려워 !important) */
+html[data-theme="dark"] button:disabled {
+  color: #6E6E73 !important;
+}
+
+/* 헤더 다크모드 버튼: 어두울 때 해 아이콘은 노랗게 */
+html[data-theme="dark"] .theme-toggle svg {
+  color: #FFCE01;
+}
+
+/* 로고(그림 파일)도 다른 노란색처럼 덜 쨍하게 */
+html[data-theme="dark"] img[alt^="SU-GO"] {
+  filter: saturate(0.75) brightness(0.94);
+}
+
+/* 비밀번호 보기 눈 아이콘(그림 파일, 진한 회색)이 어두운 칸에서 안 보임 → 흰색으로
+   (로그인 / 회원가입 / 비밀번호 찾기 공용 .eye-button) */
+html[data-theme="dark"] .eye-button img {
+  filter: brightness(0) invert(0.92);
+}
+
+/* TSX에 바로 적힌 노란 선(회원가입 / 비밀번호 찾기 뒤로가기 화살표)도 같은 탁한 노랑으로 */
+html[data-theme="dark"] [stroke="#FFCE01"] {
+  stroke: #D8B523;
+}
+
+/* 학생 메인 방 카드 "제출": 초록 대신 메인 색(노랑) */
+html[data-theme="dark"] .room-status.submitted {
+  color: #D8B523;
+}
+
+/* TSX 그림(SVG)에 바로 적힌 색: 자동 변환(CSS만 읽음)에 안 걸려서 직접 맞춤
+   - 흰 칠(빈 화면 클립보드 아이콘의 집게 등) → 카드 배경색
+   - 검은 선(답글 화살표, 채점 팝업 뒤로가기) → 밝은 회색
+   - 연회색 선(빈 화면 아이콘) → 밝은 화면에서처럼 은은하게 */
+html[data-theme="dark"] [fill="#FFFFFF"] {
+  fill: #1C1C1E;
+}
+
+html[data-theme="dark"] [stroke="#000000"] {
+  stroke: #D4D4D7;
+}
+
+html[data-theme="dark"] [stroke="#C4C4C4"],
+html[data-theme="dark"] [stroke="#BDBDBD"] {
+  stroke: #6E6E76;
+}
+
+/* 마감일 고르는 달력(수행평가 등록)에서 고른 날(노란 칸): 글씨를 검정으로 (어두운 화면에선 흰 / 회색 글씨가 노란 칸에서 잘 안 보임) */
+html[data-theme="dark"] .due-day.selected,
+html[data-theme="dark"] .due-day.selected:hover {
+  color: #000000;
+}
+
+/* Q&A "답변 완료": 자동 변환에서 초록이 회색으로 빠져서 다시 초록으로 */
+html[data-theme="dark"] .qna-status.done {
+  color: #6FBF78;
+}
+
+/* Q&A 답변 상자: 카드 배경(#1C1C1E)과 구분되게 조금 밝게, 선생님 답변은 초록빛 */
+html[data-theme="dark"] .qna-answer {
+  background-color: #29292D;
+}
+
+html[data-theme="dark"] .qna-answer.teacher {
+  background-color: #1F2E23;
+}
+
+/* 배경색을 안 정한 입력칸은 브라우저 기본 회색(밝음)이 나와서, 카드보다 살짝 어둡게 통일 */
+html[data-theme="dark"] .qna-form input,
+html[data-theme="dark"] .qna-ask-input,
+html[data-theme="dark"] .submit-link {
+  background-color: #131315;
+}
+
+/* 선생님 방 "채점하기": 노란 버튼 위 연회색 글씨가 안 보여서 검정으로 (달력의 고른 날과 같게) */
+html[data-theme="dark"] .teacher-room .yellow-button:not(:disabled) {
+  color: #000000;
+}
+
+/* 알림 페이지 칩: 고른 칩(밝을 땐 검은 칩)은 어두운 화면에서 노란 칩 + 검은 글씨, 나머지 칩은 카드보다 조금 밝게 */
+html[data-theme="dark"] .noti-chip {
+  background-color: #2A2A2E;
+}
+html[data-theme="dark"] .noti-chip:hover {
+  background-color: #34343A;
+}
+html[data-theme="dark"] .noti-chip.active {
+  background-color: #D8B523;
+  color: #111113;
+}
+html[data-theme="dark"] .noti-chip.active .noti-chip-count {
+  color: #3A2E05;
+}
+
+/* 방 카드 색 동그라미: 흰 테두리 대신 카드 배경색 + 카드 테두리색 */
+html[data-theme="dark"] .student-home .room-color,
+html[data-theme="dark"] .teacher-class-card .room-color {
+  box-shadow: 0 0 0 2px #1C1C1E, 0 0 0 3px #36363A;
+}
+
+/* 선생님 방 학생 목록 제출 상태: 자동 변환하면 초록(제출)이 회색이 돼서 직접 (제출 초록 / 작성 중 노랑 / 미제출 빨강) */
+html[data-theme="dark"] .teacher-room .student-status.submitted {
+  background-color: #1C2A1E;
+  color: #6CC47A;
+}
+html[data-theme="dark"] .teacher-room .student-status.draft {
+  background-color: #35301C;
+  color: #D8B523;
+}
+html[data-theme="dark"] .teacher-room .student-status.none {
+  background-color: #2E1C1C;
+  color: #E06B6B;
+}
+
+/* 디스코드 알림 안내: 어두운 화면에서도 진한 바탕 + 밝은 글씨 (자동 변환은 배경을 밝게 바꿔서 흰 글씨가 안 보임) */
+html[data-theme="dark"] .discord-toast {
+  background-color: #3A3A3F;
+  color: #F4F4F5;
+}
+
+/* 채점 페이지 기각 안내: 디스코드 안내처럼 진한 바탕 + 밝은 글씨 (자동 변환은 밝은 회색이 됨) */
+html[data-theme="dark"] .grading-toast {
+  background-color: #3A3A3F;
+  color: #F4F4F5;
+}
+
+/* 기각 색 변수: 자동 변환은 안내 상자가 카드와 거의 같은 색이고 빨강 글씨가 어두워서
+   붉은 기가 도는 어두운 바탕 + 조금 밝은 빨강 글씨로 (기각 버튼 / 배지 / 학생 안내 같이) */
+html[data-theme="dark"] {
+  --bg-reject-soft: #2A1C19;
+  --text-reject: #E07A66;
+  --text-reject-muted: #C49488;
+}
+
+/* 수행평가 제출 방식 알약 버튼 색 변수 (자동 변환은 안 고른 버튼이 카드와 거의 같고, 고른 버튼이 밝은 회색에 흰 글씨가 됨)
+   - 안 고른 것: 카드보다 조금 밝게 / 고른 것: 알림 칩처럼 노랑 + 검정 글씨 */
+html[data-theme="dark"] {
+  --bg-chip: #2C2C31;
+  --bg-chip-hover: #38383E;
+  --bg-chip-selected: #D8B523;
+}
+/* 고른 버튼은 노랑 위 검정 글씨 */
+html[data-theme="dark"] .assessment-form-page .submit-type.selected {
+  color: #111113;
+}
+
+/* 달력 학사일정 / 쉬는 날 띠: 자동 변환 색은 카드 배경과 거의 같아서 조금 밝게 */
+html[data-theme="dark"] {
+  --bg-school: #3A3529;
+  --bg-holiday: #43292A;
+}

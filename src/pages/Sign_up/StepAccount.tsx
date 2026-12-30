@@ -4,6 +4,9 @@ import openEye from "../../assets/open_eye.png";
 import closeEye from "../../assets/close_eye.png";
 import type { SignupForm } from "./types";
 import { sendSignupCode, resendSignupCode, verifySignup } from "../../api/auth";
+import { getErrorMessage } from "../../utils/error";
+import { SPACE_ERROR, hasSpace } from "../../utils/auth";
+import { useBlurCheck } from "../../hooks/useBlurCheck";
 
 type Props = {
   form: SignupForm;
@@ -44,7 +47,6 @@ function formatTime(sec: number) {
 function StepAccount({ form, setForm, onNext }: Props) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [agree, setAgree] = useState(false);
   const [showPolicy, setShowPolicy] = useState(false);
 
   const [codeSent, setCodeSent] = useState(false);
@@ -71,7 +73,9 @@ function StepAccount({ form, setForm, onNext }: Props) {
   }, [showPolicy]);
 
   const update = (key: TextKey, value: string) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
+    // 이메일이나 인증번호를 고치면 인증을 다시 해야 함
+    const resetVerified = key === "email" || key === "code";
+    setForm((prev) => ({ ...prev, [key]: value, ...(resetVerified ? { verified: false } : {}) }));
   };
 
   // 독립된 이메일 인증번호 발송 / 재발송 API 연동
@@ -91,22 +95,33 @@ function StepAccount({ form, setForm, onNext }: Props) {
       alert("인증번호가 발송되었습니다. 이메일을 확인해 주세요!");
       setCodeSent(true);
       setSecondsLeft(CODE_SECONDS);
-    } catch (error: any) {
+    } catch (error) {
       console.error("인증번호 발송 오류:", error);
-      alert(error.message || "인증번호 발송에 실패했습니다.");
+      alert(getErrorMessage(error, "인증번호 발송에 실패했습니다."));
     } finally {
       setLoading(false);
     }
   };
 
   // 인증번호를 이미 발송했으면 발송 버튼 비활성화 (재발송은 아래 "인증번호 재발송" 버튼 사용)
-  const canSendCode = EMAIL_REGEX.test(form.email) && !loading && !codeSent;
+  // 인증을 마친 뒤(2단계에서 돌아온 경우 포함)에도 비활성화
+  // 공백 검사: 버튼은 바로 막고, 문구는 다 쓰고 다음 칸으로 넘어갔을 때 표시
+  const blur = useBlurCheck<TextKey>();
+  const emailSpace = hasSpace(form.email);
+  const codeSpace = hasSpace(form.code);
+  const passwordSpace = hasSpace(form.password);
+  const confirmSpace = hasSpace(form.passwordConfirm);
+  const anySpace = emailSpace || codeSpace || passwordSpace || confirmSpace;
+  const showSpace = (key: TextKey) => blur.isShown(key) && hasSpace(form[key]);
+
+  const canSendCode = EMAIL_REGEX.test(form.email) && !loading && !codeSent && !form.verified;
   const canNext =
     EMAIL_REGEX.test(form.email) &&
     form.code.trim() !== "" &&
     form.password !== "" &&
     form.passwordConfirm !== "" &&
-    agree &&
+    form.agree &&
+    !anySpace &&
     !loading;
 
   // 다음 버튼 클릭 시 인증번호 검증 API 호출
@@ -119,14 +134,21 @@ function StepAccount({ form, setForm, onNext }: Props) {
       return;
     }
 
+    // 이미 인증한 이메일 + 인증번호면 다시 검증하지 않고 넘어감 (2단계에서 돌아온 경우)
+    if (form.verified) {
+      onNext();
+      return;
+    }
+
     setLoading(true);
     try {
       // 인증번호 코드 검증 API 호출
       await verifySignup(form.email, form.code);
+      setForm((prev) => ({ ...prev, verified: true }));
       onNext();
-    } catch (error: any) {
+    } catch (error) {
       console.error("인증번호 검증 오류:", error);
-      alert(error.message || "인증번호가 올바르지 않습니다.");
+      alert(getErrorMessage(error, "인증번호가 올바르지 않습니다."));
     } finally {
       setLoading(false);
     }
@@ -212,21 +234,24 @@ function StepAccount({ form, setForm, onNext }: Props) {
           <div className="input-row">
             <div className="field">
               <input
-                type="email"
+                type="text"
+                inputMode="email"
                 id="email"
                 className="email-input"
                 placeholder="이메일을 입력하세요"
                 autoComplete="off"
                 value={form.email}
                 onChange={(e) => {
-                  update("email", e.target.value.replace(/\s/g, ""));
-                  // 이메일을 고치면 발송 상태 초기화 → 발송 버튼 다시 활성화
-                  if (codeSent) {
+                  update("email", e.target.value);
+                  blur.hide("email");
+                  // 이메일을 고치면 발송 / 인증 상태 초기화 → 발송 버튼 다시 활성화
+                  if (codeSent || form.verified) {
                     setCodeSent(false);
                     setSecondsLeft(CODE_SECONDS);
                     update("code", "");
                   }
                 }}
+                onBlur={() => blur.show("email")}
               />
             </div>
             <button
@@ -238,6 +263,7 @@ function StepAccount({ form, setForm, onNext }: Props) {
               인증번호 발송
             </button>
           </div>
+          {showSpace("email") && <p className="error-message">{SPACE_ERROR}</p>}
         </div>
 
         {/* 인증번호 */}
@@ -247,17 +273,24 @@ function StepAccount({ form, setForm, onNext }: Props) {
             <input
               type="text"
               id="code"
-              className="code-input"
+              className="signup-code-input"
               placeholder="인증번호를 입력하세요"
               autoComplete="off"
               value={form.code}
-              onChange={(e) => update("code", e.target.value)}
+              onChange={(e) => {
+                update("code", e.target.value);
+                blur.hide("code");
+              }}
+              onBlur={() => blur.show("code")}
             />
-            {codeSent && (
-              <span className="timer">{formatTime(secondsLeft)}</span>
+            {form.verified ? (
+              <span className="timer verified">인증 완료</span>
+            ) : (
+              codeSent && <span className="timer">{formatTime(secondsLeft)}</span>
             )}
           </div>
-          {codeSent && (
+          {showSpace("code") && <p className="error-message">{SPACE_ERROR}</p>}
+          {codeSent && !form.verified && (
             <button
               type="button"
               className="resend-button"
@@ -281,7 +314,9 @@ function StepAccount({ form, setForm, onNext }: Props) {
               onChange={(e) => {
                 update("password", e.target.value);
                 setConfirmError(false);
+                blur.hide("password");
               }}
+              onBlur={() => blur.show("password")}
             />
             {form.password.length > 0 && (
               <button
@@ -294,6 +329,7 @@ function StepAccount({ form, setForm, onNext }: Props) {
               </button>
             )}
           </div>
+          {showSpace("password") && <p className="error-message">{SPACE_ERROR}</p>}
         </div>
 
         {/* 비밀번호 확인 */}
@@ -308,7 +344,9 @@ function StepAccount({ form, setForm, onNext }: Props) {
               onChange={(e) => {
                 update("passwordConfirm", e.target.value);
                 setConfirmError(false);
+                blur.hide("passwordConfirm");
               }}
+              onBlur={() => blur.show("passwordConfirm")}
             />
             {form.passwordConfirm.length > 0 && (
               <button
@@ -321,8 +359,12 @@ function StepAccount({ form, setForm, onNext }: Props) {
               </button>
             )}
           </div>
-          {confirmError && (
-            <p className="error-message">비밀번호가 일치하지 않습니다</p>
+          {showSpace("passwordConfirm") ? (
+            <p className="error-message">{SPACE_ERROR}</p>
+          ) : (
+            confirmError && (
+              <p className="error-message">비밀번호가 일치하지 않습니다</p>
+            )
           )}
         </div>
 
@@ -331,8 +373,8 @@ function StepAccount({ form, setForm, onNext }: Props) {
           <label className="agree-check">
             <input
               type="checkbox"
-              checked={agree}
-              onChange={(e) => setAgree(e.target.checked)}
+              checked={form.agree}
+              onChange={(e) => setForm((prev) => ({ ...prev, agree: e.target.checked }))}
             />
             <span className="agree-box" />
           </label>

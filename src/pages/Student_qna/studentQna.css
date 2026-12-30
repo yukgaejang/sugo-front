@@ -1,0 +1,1055 @@
+/* =========================================================
+   학생 Q&A 페이지 (Student_qna)
+   틀(폭 / 제목 / "< 방 이름")은 학생 방(studentRoomPage.css)의 .student-room 그대로,
+   크기는 같은 반응형 단위 --px (디자인 1728px 기준의 1px)
+   왼쪽 질문 목록 540 / 오른쪽 새 질문 나머지
+========================================================= */
+
+.qna-page .qna-layout {
+    grid-template-columns: 1fr;
+    gap: calc(56 * var(--px));
+}
+
+@media (min-width: 961px) {
+    .qna-page .qna-layout {
+        grid-template-columns: calc(540 * var(--px)) 1fr; /* 왼쪽 칸 폭: 숫자만 바꾸면 됨 */
+    }
+}
+
+.qna-page .card {
+    display: flex;
+    flex-direction: column;
+
+    padding: calc(36 * var(--px)) calc(34 * var(--px));
+
+    border-radius: calc(20 * var(--px));
+}
+
+.qna-card-title {
+    flex: none;
+
+    font-size: max(calc(20 * var(--px)), 17px);
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.qna-ask-card .qna-card-title {
+    font-size: max(calc(24 * var(--px)), 19px);
+}
+
+
+/* =========================
+   왼쪽: 질문 목록
+========================= */
+
+/* 전체 / 답변 완료 / 답변 대기 */
+.qna-tabs {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(4 * var(--px));
+
+    margin-top: calc(28 * var(--px));
+    padding: calc(4 * var(--px));
+
+    border-radius: calc(12 * var(--px));
+    background-color: #EFEBDD;
+}
+
+.qna-tabs button {
+    height: max(calc(38 * var(--px)), 32px);
+
+    border: none;
+    border-radius: calc(9 * var(--px));
+    background: none;
+
+    font-family: inherit;
+    font-size: max(calc(13 * var(--px)), 12px);
+    color: var(--text-sub-dark);
+
+    cursor: pointer;
+}
+
+.qna-tabs button:hover:not(.active) {
+    color: var(--text-dark);
+}
+
+.qna-tabs button.active {
+    background-color: var(--bg-card);
+    box-shadow: 0 1px 3px rgba(71, 67, 67, 0.12);
+
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.qna-list-empty {
+    margin-top: calc(48 * var(--px));
+
+    font-size: max(calc(14 * var(--px)), 13px);
+    text-align: center;
+    color: var(--text-beige);
+}
+
+.qna-questions {
+    margin-top: calc(18 * var(--px));
+    padding: 0;
+
+    list-style: none;
+}
+
+.qna-question + .qna-question {
+    border-top: 1px solid #F4F1E7;
+}
+
+.qna-question-head {
+    display: flex;
+    align-items: center;
+    gap: calc(16 * var(--px));
+
+    width: 100%;
+    padding: calc(20 * var(--px)) calc(6 * var(--px));
+
+    border: none;
+    border-radius: calc(10 * var(--px));
+    background: none;
+
+    font-family: inherit;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.qna-question-head:hover {
+    background-color: #FCFAF3;
+}
+
+.qna-question-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: calc(4 * var(--px));
+
+    min-width: 0;
+}
+
+.qna-question-title {
+    overflow: hidden;
+
+    font-size: max(calc(16 * var(--px)), 14px);
+    font-weight: 500;
+    color: var(--text-darker);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.qna-question-time {
+    font-size: max(calc(11 * var(--px)), 10px);
+    color: #B8B4AA;
+}
+
+/* ● 답변 완료 (초록) / ● 답변 대기 (노랑) */
+.qna-status {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: calc(6 * var(--px));
+
+    font-size: max(calc(12 * var(--px)), 11px);
+    font-weight: 600;
+}
+
+.qna-status::before {
+    content: "";
+
+    width: max(calc(8 * var(--px)), 7px);
+    height: max(calc(8 * var(--px)), 7px);
+
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.qna-status.done {
+    color: #2F6B34;
+}
+
+.qna-status.waiting {
+    color: #E0B43C;
+}
+
+/* "내 질문" 표시 / 누른 질문은 오른쪽에서 크게 보고 있는 동안 노란 배경 */
+.qna-mine-tag {
+    margin-right: calc(6 * var(--px));
+
+    font-weight: 600;
+    color: #B08A00;
+}
+
+.qna-question.selected .qna-question-head {
+    border-radius: calc(10 * var(--px));
+    background-color: #FFF8DC;
+}
+
+.qna-no-answer {
+    font-size: max(calc(13 * var(--px)), 12px);
+    color: var(--text-beige);
+}
+
+.qna-answer {
+    padding: calc(12 * var(--px)) calc(14 * var(--px));
+
+    border-radius: calc(10 * var(--px));
+    background-color: #F8F7F3;
+}
+
+.qna-answer.teacher {
+    background-color: #F1F6EE; /* 선생님 답변은 초록빛 */
+}
+
+.qna-answer-meta {
+    font-size: max(calc(11 * var(--px)), 10px);
+    color: var(--text-sub-gray);
+}
+
+.qna-answer-content {
+    margin-top: calc(4 * var(--px));
+
+    font-size: max(calc(14 * var(--px)), 13px);
+    line-height: 1.6;
+    color: var(--text-dark);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================
+   오른쪽: 새 질문 + AI
+========================= */
+
+/* 입력칸 + 오른쪽 아래 "완료" */
+.qna-ask-field {
+    position: relative;
+    flex: none;
+
+    margin-top: calc(26 * var(--px));
+}
+
+.qna-ask-input {
+    display: block;
+
+    width: 100%;
+    /* 높이는 AskCard가 글 길이에 맞춰 정함 (짧으면 두 줄 정도, 길면 max-height까지 늘다가 안에서 스크롤) */
+    min-height: max(calc(120 * var(--px)), 104px);
+    max-height: max(calc(236 * var(--px)), 180px);
+    overflow-y: auto;
+    padding: calc(22 * var(--px)) calc(22 * var(--px)) max(calc(54 * var(--px)), 46px);
+
+    border: var(--line-1-5) solid var(--border-light);
+    border-radius: calc(14 * var(--px));
+
+    font-family: inherit;
+    font-size: max(calc(15 * var(--px)), 14px);
+    line-height: 1.6;
+    color: var(--text-dark);
+
+    resize: none;
+}
+
+.qna-ask-input::placeholder {
+    color: var(--text-beige-light);
+}
+
+.qna-ask-input:focus {
+    border-color: var(--color-primary-soft);
+    outline: none;
+}
+
+/* "완료": 다 쓰고 누르면 비슷한 질문 찾기 */
+/* 입력칸 오른쪽 아래: 비밀댓글 토글 + "완료" */
+.qna-ask-tools {
+    position: absolute;
+    right: calc(16 * var(--px));
+    bottom: calc(14 * var(--px));
+
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--px));
+}
+
+.similar-check {
+    height: max(calc(24 * var(--px)), 24px);
+    padding: 0 calc(16 * var(--px));
+
+    border: none;
+    border-radius: calc(7 * var(--px));
+    background-color: #F5D24B;
+
+    font-family: inherit;
+    font-size: max(calc(12 * var(--px)), 12px);
+    font-weight: 600;
+    color: var(--text-white);
+
+    cursor: pointer;
+}
+
+.similar-check:hover:not(:disabled) {
+    background-color: #EBC531;
+}
+
+.similar-check:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+/* 비슷한 질문이 이미 있어요 */
+.similar-panel + .ai-panel {
+    margin-top: calc(18 * var(--px));
+}
+
+.similar-label {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--px));
+
+    font-size: max(calc(13 * var(--px)), 12px);
+    color: #6F6B62;
+}
+
+.similar-wait {
+    color: var(--text-beige-light);
+}
+
+.similar-wait::before {
+    content: "· ";
+}
+
+.similar-label.error {
+    color: #C0392B;
+}
+
+.similar-list {
+    display: flex;
+    flex-direction: column;
+    gap: calc(10 * var(--px));
+
+    margin: calc(12 * var(--px)) 0 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.similar-item {
+    display: flex;
+    align-items: center;
+    gap: calc(16 * var(--px));
+
+    width: 100%;
+    padding: calc(18 * var(--px)) calc(20 * var(--px));
+
+    border: var(--line-1-5) solid var(--border-light);
+    border-radius: calc(12 * var(--px));
+    background-color: var(--bg-card);
+
+    font-family: inherit;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.similar-item:hover {
+    background-color: var(--bg-yellow-soft);
+}
+
+.similar-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: calc(8 * var(--px));
+
+    min-width: 0;
+}
+
+.similar-title {
+    overflow: hidden;
+
+    font-size: max(calc(14 * var(--px)), 13px);
+    font-weight: 600;
+    color: var(--text-dark);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.similar-answer {
+    overflow: hidden;
+
+    font-size: max(calc(12 * var(--px)), 11px);
+    color: var(--text-sub-gray);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.similar-tag {
+    flex: none;
+
+    font-size: max(calc(12 * var(--px)), 11px);
+    font-weight: 600;
+    color: #2F6B34;
+}
+
+/* 입력칸 아래 ~ 버튼 위 (AI 답변이 길면 이 안에서 스크롤) */
+.qna-ask-body {
+    flex: 1 1 auto;
+
+    margin-top: calc(24 * var(--px));
+}
+
+.qna-ask-done {
+    margin-top: calc(12 * var(--px));
+
+    font-size: max(calc(13 * var(--px)), 12px);
+    color: #2F6B34;
+}
+
+/* AI가 참고할 수행평가 (버튼 줄 바로 위, 오른쪽 정렬) */
+.ai-scope {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(8 * var(--px));
+
+    margin-top: calc(16 * var(--px));
+
+    font-size: max(calc(13 * var(--px)), 12px);
+    color: var(--text-sub);
+}
+
+.ai-scope select {
+    min-width: 0;
+    max-width: 60%;
+    height: max(calc(34 * var(--px)), 32px);
+    padding: 0 calc(10 * var(--px));
+
+    border: var(--line-1-5) solid var(--border-light);
+    border-radius: calc(8 * var(--px));
+    background-color: var(--bg-card);
+
+    font-family: inherit;
+    font-size: max(calc(14 * var(--px)), 13px);
+    color: var(--text-main);
+
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.ai-scope select:focus {
+    border-color: var(--color-primary);
+    outline: none;
+}
+
+.qna-ask-footer {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    gap: calc(10 * var(--px));
+
+    margin-top: calc(20 * var(--px));
+    padding-top: calc(22 * var(--px));
+
+    border-top: 1px solid var(--border-light);
+}
+
+.ai-ask-button,
+.qna-ask-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(6 * var(--px));
+
+    height: max(calc(42 * var(--px)), 36px);
+    padding: 0 calc(18 * var(--px));
+
+    border-radius: calc(8 * var(--px));
+
+    font-family: inherit;
+    font-size: max(calc(13 * var(--px)), 12px);
+
+    cursor: pointer;
+}
+
+.ai-ask-button {
+    min-width: calc(140 * var(--px));
+
+    border: var(--line-1-5) solid var(--border-light);
+    background-color: var(--bg-card);
+
+    color: var(--text-main);
+}
+
+.ai-ask-button:hover:not(:disabled) {
+    background-color: var(--bg-yellow-light);
+}
+
+.qna-ask-submit {
+    min-width: calc(96 * var(--px));
+
+    border: none;
+    background-color: var(--color-primary);
+
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.qna-ask-submit:hover:not(:disabled) {
+    background-color: #F5C400;
+}
+
+.ai-ask-button:disabled,
+.qna-ask-submit:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+/* 기다리는 동안은 흐리게 하지 않고 돌아가는 표시 */
+.ai-ask-button[aria-busy="true"] {
+    opacity: 1;
+
+    color: var(--text-sub-gray);
+}
+
+.ai-button-spinner {
+    width: 13px;
+    height: 13px;
+
+    border: var(--line-2) solid #EEE3B8;
+    border-top-color: #E0B43C;
+    border-radius: 50%;
+
+    animation: ai-spin 0.8s linear infinite;
+}
+
+
+/* =========================
+   AI 답변 칸 (로딩 / 답변 / 횟수 초과 / 실패)
+========================= */
+
+.ai-panel {
+    padding: calc(26 * var(--px)) calc(30 * var(--px));
+
+    border-radius: calc(12 * var(--px));
+    background-color: #FCF8E8;
+}
+
+.ai-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ai-label {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(6 * var(--px));
+
+    font-size: max(calc(16 * var(--px)), 14px);
+    font-weight: 600;
+    color: var(--text-sub-dark);
+}
+
+.ai-close {
+    padding: 2px 4px;
+
+    border: none;
+    background: none;
+
+    font-family: inherit;
+    font-size: max(calc(14 * var(--px)), 13px);
+    color: var(--text-beige-light);
+
+    cursor: pointer;
+}
+
+.ai-close:hover {
+    color: var(--text-sub-dark);
+}
+
+.ai-question {
+    margin-top: calc(10 * var(--px));
+    overflow: hidden;
+
+    font-size: max(calc(14 * var(--px)), 13px);
+    color: var(--text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ai-answer {
+    margin-top: calc(14 * var(--px));
+
+    font-size: max(calc(17 * var(--px)), 15px);
+    line-height: 1.75;
+    color: var(--text-main);
+}
+
+.ai-notice {
+    margin-top: calc(14 * var(--px));
+
+    font-size: max(calc(13 * var(--px)), 12px);
+    color: var(--text-muted);
+}
+
+.ai-error-title {
+    margin-top: calc(12 * var(--px));
+
+    font-size: max(calc(16 * var(--px)), 14px);
+    font-weight: 600;
+    color: #C0392B;
+}
+
+.ai-error-desc {
+    margin-top: calc(6 * var(--px));
+
+    font-size: max(calc(15 * var(--px)), 14px);
+    line-height: 1.6;
+    color: var(--text-sub-dark);
+}
+
+.ai-retry {
+    padding: 0;
+
+    border: none;
+    background: none;
+
+    font: inherit;
+    font-weight: 600;
+    color: var(--text-main);
+    text-decoration: underline;
+
+    cursor: pointer;
+}
+
+/* --- 로딩 --- */
+
+.ai-step {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--px));
+
+    margin-top: calc(16 * var(--px));
+
+    font-size: max(calc(16 * var(--px)), 14px);
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+/* ● ● ● 차례로 튀는 점 */
+.ai-dots {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.ai-dots i {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+    background-color: #E0B43C;
+
+    animation: ai-bounce 1.2s ease-in-out infinite;
+}
+
+.ai-dots i:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.ai-dots i:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+/* 진행 막대 (15초쯤 90%) */
+.ai-progress {
+    height: 4px;
+    margin-top: calc(14 * var(--px));
+    overflow: hidden;
+
+    border-radius: 2px;
+    background-color: #F1EAD0;
+}
+
+.ai-progress span {
+    display: block;
+
+    height: 100%;
+
+    border-radius: inherit;
+    background-color: var(--color-primary);
+
+    transform-origin: left;
+    transition: transform 0.25s linear;
+}
+
+/* 답변이 들어올 자리 (반짝이는 회색 줄) */
+.ai-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: calc(10 * var(--px));
+
+    margin-top: calc(20 * var(--px));
+}
+
+.ai-skeleton span {
+    height: max(calc(11 * var(--px)), 10px);
+
+    border-radius: 6px;
+    background: linear-gradient(90deg, #F3EDD6 0%, #FBF7E8 50%, #F3EDD6 100%);
+    background-size: 200% 100%;
+
+    animation: ai-shimmer 1.6s ease-in-out infinite;
+}
+
+.ai-skeleton span:nth-child(2) {
+    width: 86%;
+}
+
+.ai-skeleton span:nth-child(3) {
+    width: 62%;
+}
+
+.ai-wait {
+    margin-top: calc(16 * var(--px));
+
+    font-size: max(calc(13 * var(--px)), 12px);
+    color: var(--text-beige-light);
+}
+
+@keyframes ai-bounce {
+    0%, 80%, 100% {
+        opacity: 0.35;
+        transform: translateY(0);
+    }
+
+    40% {
+        opacity: 1;
+        transform: translateY(-4px);
+    }
+}
+
+@keyframes ai-shimmer {
+    from {
+        background-position: 100% 0;
+    }
+
+    to {
+        background-position: -100% 0;
+    }
+}
+
+@keyframes ai-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* 움직임 줄이기 설정이면 애니메이션 끔 (단계 문구 / 막대 / 초는 그대로 바뀜) */
+@media (prefers-reduced-motion: reduce) {
+    .ai-dots i,
+    .ai-skeleton span,
+    .ai-button-spinner {
+        animation: none;
+    }
+
+    .ai-dots i {
+        opacity: 0.7;
+    }
+}
+
+
+/* =========================
+   한 화면 맞춤 (넓은 화면): 두 카드가 화면 높이를 채우고, 안에서 스크롤
+========================= */
+
+@media (min-width: 961px) and (min-height: 560px) {
+    .qna-page .qna-layout > .card {
+        min-height: 0;
+    }
+
+    .qna-page .qna-questions {
+        flex: 1 1 auto;
+
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .qna-page .qna-ask-input {
+        max-height: max(min(calc(236 * var(--px)), 26vh), 104px);
+    }
+
+    .qna-page .qna-ask-body {
+        min-height: 0;
+        overflow-y: auto;
+    }
+}
+
+
+/* =========================
+   비밀댓글 토글 (친구들에게는 익명, 선생님에게는 실명)
+========================= */
+
+.secret-toggle {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    gap: calc(6 * var(--px));
+
+    font-size: max(calc(12 * var(--px)), 12px);
+    font-weight: 600;
+    color: var(--text-sub);
+
+    cursor: pointer;
+    user-select: none;
+}
+
+/* 진짜 체크박스는 투명하게 겹쳐 둠 (키보드 / 화면 읽기는 그대로) */
+.secret-toggle input {
+    position: absolute;
+    inset: 0;
+
+    opacity: 0;
+    cursor: pointer;
+}
+
+.secret-switch {
+    position: relative;
+
+    width: 30px;
+    height: 18px;
+
+    border-radius: 999px;
+    background-color: #E2DDCE;
+
+    transition: background-color 0.15s;
+}
+
+.secret-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+
+    width: 14px;
+    height: 14px;
+
+    border-radius: 50%;
+    background-color: var(--bg-card);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+
+    transition: transform 0.15s;
+}
+
+.secret-toggle input:checked + .secret-switch {
+    background-color: #F5C400;
+}
+
+.secret-toggle input:checked + .secret-switch::after {
+    transform: translateX(12px);
+}
+
+.secret-toggle:has(input:checked) {
+    color: var(--text-yellow-dark);
+}
+
+.secret-toggle input:focus-visible + .secret-switch {
+    outline: 2px solid var(--color-primary-soft);
+    outline-offset: 2px;
+}
+
+.secret-hint {
+    flex: none;
+
+    margin-top: calc(8 * var(--px));
+
+    font-size: max(calc(12 * var(--px)), 12px);
+    color: var(--text-yellow-dark);
+}
+
+
+/* =========================
+   오른쪽: 질문 크게 보기 (QuestionDetailCard) - 답변 / 답글, 내 질문은 수정 / 삭제
+========================= */
+
+/* 질문을 보는 동안 질문 쓰는 칸은 숨기기만 (.qna-page .card의 display보다 우선) */
+.qna-page .card.is-hidden {
+    display: none;
+}
+
+.my-question-top {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.my-question-back {
+    padding: max(calc(7 * var(--px)), 5px) max(calc(16 * var(--px)), 12px);
+
+    border: none;
+    border-radius: 999px;
+    background-color: #FFF4C7;
+
+    font-family: inherit;
+    font-size: max(calc(14 * var(--px)), 12px);
+    font-weight: 600;
+    color: var(--text-yellow-dark);
+
+    cursor: pointer;
+}
+
+.my-question-back:hover {
+    background-color: #FFE88A;
+}
+
+.my-question-meta {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(12 * var(--px));
+
+    margin-top: calc(22 * var(--px));
+
+    font-size: max(calc(13 * var(--px)), 12px);
+    color: var(--text-muted);
+}
+
+.my-question-secret {
+    color: var(--text-yellow-dark);
+}
+
+.my-question-content {
+    flex: none;
+
+    max-height: max(calc(236 * var(--px)), 180px);
+    margin-top: calc(16 * var(--px));
+    overflow-y: auto;
+
+    font-size: max(calc(18 * var(--px)), 16px);
+    line-height: 1.6;
+    color: var(--text-dark);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.my-question-input {
+    flex: none;
+
+    margin-top: calc(16 * var(--px));
+    padding-bottom: calc(22 * var(--px));
+}
+
+.my-question-actions {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    gap: calc(10 * var(--px));
+
+    margin-top: calc(16 * var(--px));
+}
+
+.my-question-button {
+    height: max(calc(38 * var(--px)), 34px);
+    padding: 0 calc(20 * var(--px));
+
+    border: var(--line-1-5) solid #E5E0D2;
+    border-radius: calc(10 * var(--px));
+    background-color: var(--bg-card);
+
+    font-family: inherit;
+    font-size: max(calc(14 * var(--px)), 13px);
+    font-weight: 600;
+    color: var(--text-sub-dark);
+
+    cursor: pointer;
+}
+
+/* 호버: 테두리는 그대로, 배경이 진해짐 (다른 버튼과 같게) */
+.my-question-button:hover:not(:disabled) {
+    background-color: var(--bg-yellow-soft);
+}
+
+/* 클릭 뒤 남는 브라우저 기본 검은 테두리 대신, 키보드로 올 때만 노란 테두리 */
+.my-question-button:focus {
+    outline: none;
+}
+
+.my-question-button:focus-visible {
+    outline: 2px solid var(--color-primary-soft);
+    outline-offset: 2px;
+}
+
+.my-question-button.primary {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--text-white);
+}
+
+.my-question-button.danger {
+    border-color: #F3C9C9;
+    color: var(--color-danger);
+}
+
+.my-question-button.primary:hover:not(:disabled) {
+    border-color: var(--color-primary-hover);
+    background-color: var(--color-primary-hover);
+}
+
+.my-question-button.danger:hover:not(:disabled) {
+    background-color: #FBE6E4;
+}
+
+.my-question-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* 답변: 남는 높이를 다 쓰고 길면 이 안에서 스크롤 */
+.my-question-answers {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: calc(10 * var(--px));
+
+    min-height: 0;
+    margin-top: calc(24 * var(--px));
+    padding-top: calc(20 * var(--px));
+    overflow-y: auto;
+
+    border-top: 1px solid #EEE8D8;
+}
+
+.my-question-answers-title {
+    flex: none;
+
+    font-size: max(calc(15 * var(--px)), 14px);
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+/* 답글 쓰기: 답변 칸 아래에 고정 (입력칸 / 버튼 모양은 방 Q&A의 .student-room .qna-form) */
+.qna-page .my-question-reply {
+    flex: none;
+
+    margin-top: calc(16 * var(--px));
+}
+
+/* 답변 "수정" / 고치는 칸 */
+.qna-delete.qna-edit:hover {
+    color: var(--text-main);
+}
+
+.qna-answer-input {
+    min-height: max(calc(80 * var(--px)), 72px);
+    margin-top: calc(10 * var(--px));
+    padding-bottom: calc(22 * var(--px));
+
+    background-color: var(--bg-card);
+}

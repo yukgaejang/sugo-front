@@ -1,0 +1,1093 @@
+/* =========================
+   수행평가 등록 / 수정 폼
+========================= */
+
+.assessment-form {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 60px;
+
+    max-width: 914px;
+    margin: 48px auto 0;
+    padding: 40px 50px;
+}
+
+.form-left,
+.form-right {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.form-left {
+    gap: 30px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+
+    border: none;
+}
+
+.form-label {
+    margin-bottom: 20px;
+    padding: 0;
+
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-sub-dark);
+}
+
+.form-field input[type="text"] {
+    width: 100%;
+    height: 32px;
+    padding: 0;
+
+    border: none;
+    border-bottom: var(--line-2) solid var(--border-dark);
+
+    outline: none;
+
+    background-color: transparent;
+
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text-black);
+}
+
+.form-field input::placeholder {
+    color: var(--text-faint);
+}
+
+.form-field input.empty {
+    color: var(--text-faint);
+}
+
+.form-field input:focus {
+    border-bottom-color: var(--color-primary);
+}
+
+.form-content {
+    flex: 1;
+}
+
+.form-content textarea {
+    flex: 1;
+
+    min-height: 360px;
+    padding: 22px 24px;
+
+    border: var(--line-1-5) solid var(--border-light);
+    border-radius: 16px;
+
+    outline: none;
+    resize: vertical;
+
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-dark);
+}
+
+.form-content textarea::placeholder {
+    font-size: 13px;
+    color: var(--text-faint);
+}
+
+.form-content textarea:focus {
+    border-color: var(--color-primary);
+}
+
+/* 내용: 라벨 + 마크다운 사용법 버튼 한 줄 */
+.content-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.form-right .inline-error {
+    margin: 12px 0 0;
+}
+
+.form-submit {
+    height: 54px;
+    margin-top: 24px;
+
+    border: none;
+    border-radius: 16px;
+
+    background-color: var(--color-primary);
+
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-white);
+
+    cursor: pointer;
+}
+
+.form-submit:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.form-submit:disabled {
+    background-color: #E0E0E0;
+    cursor: default;
+}
+
+
+/* =========================
+   태블릿 / 모바일 화면
+========================= */
+
+@media (max-width: 860px) {
+
+    .assessment-form {
+        grid-template-columns: 1fr;
+        gap: 36px;
+
+        padding: 30px 22px;
+    }
+
+    .form-content textarea {
+        min-height: 260px;
+    }
+}
+
+
+/* =========================================================
+   선생님 수행평가 등록 / 수정 (디자인 스크린샷 기준, 1728px)
+   제목 / 반응형 단위(--px) / 카드 테두리 / 한 화면 맞춤의 바깥 틀은
+   Teacher_room/teacherPage.css의 .teacher-page 규칙을 같이 씀 (선생님 방 스타일과는 분리). 위치·색은 스크린샷 픽셀을 재서 맞춤.
+     카드 1060 × 700 (가운데) / 왼쪽 302 + 간격 71 + 오른쪽 570
+========================================================= */
+
+.assessment-form-page .assessment-form {
+    grid-template-columns: calc(302 * var(--px)) 1fr;
+    gap: calc(71 * var(--px));
+
+    max-width: calc(1060 * var(--px));
+    margin-top: calc(53 * var(--px));
+    padding: calc(54 * var(--px)) calc(58 * var(--px)) calc(30 * var(--px));
+
+    border-radius: calc(20 * var(--px));
+}
+
+.assessment-form-page .form-left {
+    gap: calc(40 * var(--px));
+}
+
+/* 라벨: 과목명 / 수행평가 제목 / 마감일시 / 대상 반 / 내용 (디자인 24는 입력 글씨에 비해 커 보여서 20) */
+.assessment-form-page .form-label {
+    margin-bottom: calc(29 * var(--px));
+
+    font-size: calc(20 * var(--px));
+    font-weight: 600;
+    line-height: 1.2;
+    color: #7A6F5C;
+}
+
+.assessment-form-page .form-content .form-label {
+    margin-bottom: calc(21 * var(--px));
+
+    font-weight: 500;
+}
+
+/* 밑줄 입력칸 (마감일시 칸과 같은 글씨 크기, 좁은 화면에서도 15px 아래로는 안 줄어듦) */
+.assessment-form-page .form-field input[type="text"] {
+    height: calc(34 * var(--px));
+
+    border-bottom: var(--line-2) solid var(--border-dark);
+
+    font-size: max(calc(17 * var(--px)), 15px);
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+.assessment-form-page .form-field input::placeholder,
+.assessment-form-page .form-field input.empty {
+    color: var(--text-faint);
+}
+
+.assessment-form-page .form-field input:focus {
+    border-bottom-color: var(--color-primary);
+}
+
+/* =========================
+   마감일시 선택 (DueDatePicker.tsx) - 입력칸은 다른 칸과 같은 밑줄 모양,
+   누르면 아래에 달력(왼쪽) + 시간(오른쪽) 창
+========================= */
+
+.due-picker {
+    position: relative;
+}
+
+.due-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    width: 100%;
+    min-height: calc(34 * var(--px)); /* 좁은 칸에서 날짜가 두 줄이 되면 높이가 늘어나서 밑줄과 안 겹침 */
+    padding: calc(4 * var(--px)) 0;
+
+    border: none;
+    border-bottom: var(--line-2) solid var(--border-dark);
+    background: none;
+
+    font-family: inherit;
+    font-size: max(calc(17 * var(--px)), 15px);
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: left;
+    color: var(--text-main);
+
+    cursor: pointer;
+}
+
+.due-trigger > span {
+    min-width: 0;
+}
+
+.due-trigger.empty {
+    color: var(--text-faint);
+}
+
+.due-trigger svg {
+    flex: none;
+
+    color: var(--text-gold-light);
+}
+
+.due-trigger:hover svg,
+.due-trigger.open svg {
+    color: #E0A800;
+}
+
+.due-trigger.open,
+.due-trigger:focus-visible {
+    border-bottom-color: var(--color-primary);
+    outline: none;
+}
+
+.due-popover {
+    position: fixed; /* 위치는 DueDatePicker.tsx가 입력칸 아래(자리가 없으면 위)로 정함 */
+    top: 0;
+    left: 0;
+    z-index: 50;
+
+    visibility: hidden; /* 위치를 정하기 전 한 순간 */
+
+    display: flex;
+    gap: calc(20 * var(--px));
+
+    padding: calc(22 * var(--px));
+
+    border: var(--line-2) solid var(--border-main);
+    border-radius: calc(20 * var(--px));
+    background-color: var(--bg-card);
+    box-shadow: 0 12px 32px rgba(71, 67, 67, 0.12);
+}
+
+/* 달력 */
+.due-calendar {
+    display: flex;
+    flex-direction: column;
+
+    width: calc(300 * var(--px));
+    min-width: 252px;
+}
+
+.due-month {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: calc(14 * var(--px));
+
+    font-size: max(calc(18 * var(--px)), 15px);
+    color: var(--text-main);
+}
+
+.due-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+    padding: 0 0 2px;
+
+    border: none;
+    border-radius: 7px;
+    background-color: var(--bg-yellow-chip);
+
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-gold-alt);
+
+    cursor: pointer;
+}
+
+.due-nav:hover:not(:disabled) {
+    background-color: #FFE27A;
+    color: #8A6A10;
+}
+
+.due-nav:disabled {
+    background-color: #F6F3EA;
+    color: #DDD6C4;
+
+    cursor: default;
+}
+
+.due-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+
+    text-align: center;
+}
+
+.due-weekdays {
+    margin-bottom: 6px;
+    padding: 6px 0;
+
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub-warm);
+}
+
+.due-weekdays > :first-child,
+.due-days > :nth-child(7n + 1):not(:disabled):not(.selected) {
+    color: #D9826B;
+}
+
+.due-weekdays > :last-child,
+.due-days > :nth-child(7n):not(:disabled):not(.selected) {
+    color: #7F9CC4;
+}
+
+.due-day {
+    aspect-ratio: 1;
+
+    border: var(--line-2) solid transparent;
+    border-radius: 7px;
+    background: none;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main);
+
+    cursor: pointer;
+}
+
+.due-day:hover:not(:disabled) {
+    background-color: var(--bg-yellow-light);
+}
+
+.due-day.today {
+    border-color: var(--color-primary);
+}
+
+.due-day.selected,
+.due-day.selected:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--text-main);
+}
+
+.due-day:disabled {
+    color: #D8D3C6;
+
+    cursor: default;
+}
+
+.due-footer {
+    display: flex;
+    justify-content: space-between;
+
+    margin-top: 10px;
+}
+
+.due-link {
+    padding: 4px 6px;
+
+    border: none;
+    border-radius: 7px;
+    background: none;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-gold-alt);
+
+    cursor: pointer;
+}
+
+.due-link:hover {
+    background-color: var(--bg-yellow-chip);
+}
+
+/* 시간: 오전/오후 · 시 · 분 세 줄, 고른 것은 노란 칸 */
+.due-time {
+    display: flex;
+    flex-direction: column;
+
+    padding-left: calc(20 * var(--px));
+
+    border-left: var(--line-2) dashed var(--border-main);
+}
+
+.due-time-label {
+    margin-bottom: 10px;
+
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub-warm);
+}
+
+.time-cols {
+    flex: 1 1 0;
+    display: flex;
+    gap: 6px;
+
+    min-height: 0;
+}
+
+.time-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    width: 62px;
+    max-height: 250px;
+    padding: 2px;
+    overflow-y: auto;
+}
+
+.time-col button {
+    flex: none;
+
+    height: 34px;
+
+    border: none;
+    border-radius: 7px;
+    background: none;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-sub-dark);
+
+    cursor: pointer;
+}
+
+.time-col button:hover:not(:disabled) {
+    background-color: var(--bg-yellow-light);
+}
+
+/* 오늘을 골랐을 때 이미 지난 시각 */
+.time-col button:disabled {
+    color: #D8D3C6;
+
+    cursor: default;
+}
+
+.time-col button.selected {
+    background-color: var(--color-primary);
+    color: var(--text-main);
+}
+
+.due-done {
+    height: 36px;
+    margin-top: 12px;
+
+    border: none;
+    border-radius: 7px;
+    background-color: var(--color-primary);
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-white);
+
+    cursor: pointer;
+}
+
+.due-done:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+}
+
+.due-done:disabled {
+    background-color: var(--bg-beige);
+
+    cursor: default;
+}
+
+/* 좁은 화면: 시간은 달력 아래로 */
+@media (max-width: 600px) {
+    .due-popover {
+        flex-direction: column;
+
+        width: min(calc(100vw - 16px), 340px);
+    }
+
+    .due-calendar {
+        width: auto;
+        min-width: 0;
+    }
+
+    .due-time {
+        padding: 14px 0 0;
+
+        border-top: var(--line-2) dashed var(--border-main);
+        border-left: none;
+    }
+
+    .time-cols {
+        flex: none;
+    }
+
+    .time-col {
+        flex: 1 1 0;
+
+        width: auto;
+        max-height: 150px;
+    }
+}
+
+/* 내용 (570 × 472) */
+.assessment-form-page .form-content {
+    flex: none;
+}
+
+.assessment-form-page .form-content textarea {
+    flex: none;
+
+    height: calc(300 * var(--px)); /* 디자인 472에서 아래 미리보기 몫만큼 줄임 */
+    min-height: 0;
+    padding: calc(24 * var(--px)) calc(28 * var(--px));
+
+    border: var(--line-2) solid var(--border-main);
+    border-radius: calc(20 * var(--px));
+
+    resize: none;
+
+    font-size: calc(18 * var(--px));
+    line-height: 1.6;
+    color: var(--text-main);
+}
+
+.assessment-form-page .content-head .form-label {
+    margin-bottom: calc(21 * var(--px));
+}
+
+.assessment-form-page .form-content textarea::placeholder {
+    font-size: calc(18 * var(--px));
+    color: var(--text-faint);
+}
+
+.assessment-form-page .form-content textarea:focus {
+    border-color: var(--color-primary);
+}
+
+/* 제출 방식: 링크 / 파일 / 둘 다 (알약 버튼 3개, 고른 것은 진한 색) + 아래 안내 한 줄 */
+.assessment-form-page .submit-types {
+    display: flex;
+    gap: calc(10 * var(--px));
+}
+
+.assessment-form-page .submit-type {
+    flex: 1 1 0;
+
+    height: calc(48 * var(--px));
+    min-height: 34px;
+    min-width: 0;
+
+    border: none;
+    border-radius: 999px;
+    background-color: var(--bg-chip);
+
+    font-family: inherit;
+    font-size: max(calc(17 * var(--px)), 13px);
+    font-weight: 700;
+    color: var(--text-main);
+
+    cursor: pointer;
+}
+
+.assessment-form-page .submit-type:hover:not(.selected):not(:disabled) {
+    background-color: var(--bg-chip-hover);
+}
+
+.assessment-form-page .submit-type.selected {
+    background-color: var(--bg-chip-selected);
+    color: var(--text-white);
+}
+
+/* 파일 제출이 꺼진 환경의 [파일] */
+.assessment-form-page .submit-type:disabled {
+    color: var(--text-faint);
+    cursor: default;
+}
+
+/* "여러 개 고를 수 있어요" (제출 방식 제목 옆, 작게) */
+.assessment-form-page .submit-type-multi {
+    margin-left: 6px;
+
+    font-size: max(calc(14 * var(--px)), 11px);
+    font-weight: 500;
+    color: var(--text-sub);
+}
+
+.assessment-form-page .submit-type-hint {
+    margin: calc(14 * var(--px)) 0 0;
+
+    font-size: max(calc(15 * var(--px)), 12px);
+    color: var(--text-sub);
+}
+
+/* 미리보기: 쓰는 대로 학생 화면 모양으로 (입력칸 아래)
+   글자 크기 / 색은 학생 수행평가 상세(.student-room .detail-desc)와 같게 */
+.assessment-form-page .content-preview {
+    display: flex;
+    flex-direction: column;
+
+    height: calc(220 * var(--px));
+    margin-top: calc(14 * var(--px));
+    overflow: hidden;
+
+    border: var(--line-2) dashed var(--border-main);
+    border-radius: calc(20 * var(--px));
+
+    background-color: #FFFDF6;
+}
+
+.assessment-form-page .content-preview-title {
+    flex: none;
+
+    padding: calc(12 * var(--px)) calc(28 * var(--px)) calc(8 * var(--px));
+
+    font-size: max(calc(13 * var(--px)), 11px);
+    font-weight: 600;
+    color: #B4AC93;
+}
+
+.assessment-form-page .content-preview-body {
+    flex: 1 1 0;
+
+    min-height: 0;
+    padding: 0 calc(28 * var(--px)) calc(18 * var(--px));
+    overflow-y: auto;
+
+    font-size: calc(18 * var(--px));
+    line-height: 1.5;
+    color: #9A9A9A;
+}
+
+.assessment-form-page .content-preview-empty {
+    color: #C9C4B5;
+}
+
+/* 내용 글자 수 (거의 다 찼을 때만 보임) */
+.assessment-form-page .content-count {
+    flex: none;
+
+    margin: calc(8 * var(--px)) 0 0;
+
+    text-align: right;
+    font-size: max(calc(13 * var(--px)), 10px);
+    color: var(--text-beige);
+}
+
+.assessment-form-page .content-count.full {
+    color: var(--color-danger);
+}
+
+/* 등록하기 (570 × 64) */
+.assessment-form-page .form-submit {
+    height: calc(64 * var(--px));
+    margin-top: calc(29 * var(--px));
+
+    border-radius: calc(20 * var(--px));
+
+    font-size: calc(20 * var(--px));
+    font-weight: 700;
+}
+
+@media (max-width: 860px) {
+    .assessment-form-page .assessment-form {
+        grid-template-columns: 1fr;
+        gap: 36px;
+
+        padding: 30px 22px;
+    }
+
+    .assessment-form-page .form-content textarea {
+        height: 300px;
+    }
+
+    .assessment-form-page .content-preview {
+        height: auto;
+        max-height: 320px;
+    }
+
+    .assessment-form-page .content-preview-body {
+        flex: 1 1 auto;
+
+        font-size: 16px;
+    }
+}
+
+
+/* =========================
+   한 화면 맞춤 - 수행평가 등록 / 수정 (넓고 너무 낮지 않은 화면)
+   바깥 틀(페이지 높이, 위아래 여백)은 teacherPage.css
+   - 폼 카드가 남는 높이에 맞춰 줄어들고, 내용 입력칸 / 대상 반 목록이 그 안에서 맞춰짐
+========================= */
+
+@media (min-width: 961px) and (min-height: 560px) {
+    .assessment-form-page.fit-screen .assessment-form {
+        flex: 0 1 calc(700 * var(--px));
+        grid-template-rows: minmax(0, 1fr);
+
+        width: 100%;
+        min-height: 0;
+        margin-top: min(calc(53 * var(--px)), 5.2vh);
+        padding-top: min(calc(54 * var(--px)), 5.3vh);
+        padding-bottom: min(calc(30 * var(--px)), 2.9vh);
+    }
+
+    .assessment-form-page.fit-screen .form-left,
+    .assessment-form-page.fit-screen .form-right {
+        min-height: 0;
+    }
+
+    .assessment-form-page.fit-screen .form-left {
+        gap: min(calc(40 * var(--px)), 3.9vh);
+    }
+
+    .assessment-form-page.fit-screen .form-label {
+        margin-bottom: min(calc(29 * var(--px)), 2.8vh);
+    }
+
+    .assessment-form-page.fit-screen .form-content .form-label {
+        margin-bottom: min(calc(21 * var(--px)), 2vh);
+    }
+
+    /* 그래도 안 들어가는 아주 낮은 화면이면 왼쪽 칸 안에서 스크롤 */
+    .assessment-form-page.fit-screen .form-left {
+        overflow-y: auto;
+    }
+
+    /* 내용 입력칸이 남는 높이를 다 씀 */
+    .assessment-form-page.fit-screen .form-content {
+        flex: 1 1 0;
+
+        min-height: 0;
+    }
+
+    .assessment-form-page.fit-screen .form-content textarea {
+        flex: 1 1 0;
+
+        height: auto;
+        min-height: 0;
+    }
+
+    .assessment-form-page.fit-screen .content-preview {
+        flex: 1 1 0;
+
+        height: auto;
+        min-height: 0;
+    }
+
+    .assessment-form-page.fit-screen .content-head {
+        flex: none;
+    }
+
+    .assessment-form-page.fit-screen .form-submit {
+        flex: none;
+
+        margin-top: min(calc(29 * var(--px)), 2.8vh);
+    }
+}
+
+
+/* =========================================================
+   마크다운 사용법 (MarkdownHelp.tsx) - "내용" 오른쪽 위 버튼 + 안내 팝업
+   디자인 1728px 기준 값 × --px (팝업 352 폭, 줄 높이 38)
+========================================================= */
+
+.md-help {
+    position: relative;
+
+    align-self: flex-start;
+}
+
+/* ? 마크다운 사용법 (노란 밑줄) */
+.md-help-button {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--px, 1px));
+
+    height: calc(29 * var(--px, 1px)); /* "내용" 라벨 한 줄 높이와 맞춤 */
+    padding: 0;
+
+    border: none;
+    background: none;
+
+    font-family: inherit;
+    font-size: max(calc(14 * var(--px, 1px)), 12px);
+    font-weight: 500;
+    color: #968F7B;
+
+    cursor: pointer;
+}
+
+.md-help-button svg {
+    flex-shrink: 0;
+
+    width: calc(20 * var(--px, 1px));
+    height: calc(20 * var(--px, 1px));
+}
+
+.md-help-label {
+    padding-bottom: calc(2 * var(--px, 1px));
+
+    border-bottom: calc(3 * var(--px, 1px)) solid #EFCF48;
+}
+
+.md-help-button:hover .md-help-label,
+.md-help-button[aria-expanded="true"] .md-help-label {
+    color: var(--text-sub-dark);
+}
+
+/* 팝업: 버튼 아래, 오른쪽 끝을 내용 입력칸에 맞춤 */
+.md-help-popup {
+    position: absolute;
+    top: calc(100% + 9 * var(--px, 1px));
+    right: calc(-6 * var(--px, 1px));
+    z-index: 20;
+
+    width: calc(352 * var(--px, 1px));
+    min-width: 260px;
+    overflow: hidden;
+
+    border: 1px solid #EEECE1;
+    border-radius: calc(14 * var(--px, 1px));
+
+    background-color: #FFFEFD;
+    box-shadow: 0 calc(10 * var(--px, 1px)) calc(28 * var(--px, 1px)) rgba(71, 67, 67, 0.12);
+
+    text-align: left;
+}
+
+.md-help-head {
+    position: relative;
+
+    padding: calc(17 * var(--px, 1px)) calc(24 * var(--px, 1px)) calc(14 * var(--px, 1px));
+
+    background-color: #FFF9E0; /* 디자인 색 (예전 #FCF9E3는 초록빛이 돌았음) */
+}
+
+.md-help-title {
+    font-size: max(calc(17 * var(--px, 1px)), 14px);
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.md-help-desc {
+    margin-top: calc(6 * var(--px, 1px));
+
+    font-size: max(calc(11 * var(--px, 1px)), 10px);
+    color: #7F795F;
+}
+
+.md-help-close {
+    position: absolute;
+    top: calc(8 * var(--px, 1px));
+    right: calc(8 * var(--px, 1px));
+
+    display: flex;
+
+    padding: calc(4 * var(--px, 1px));
+
+    border: none;
+    background: none;
+
+    color: #686561;
+
+    cursor: pointer;
+}
+
+.md-help-close svg {
+    width: calc(12 * var(--px, 1px));
+    height: calc(12 * var(--px, 1px));
+}
+
+/* 이렇게 쓰면 / 이렇게 보여요 표 */
+.md-help-table {
+    max-height: min(60vh, calc(520 * var(--px, 1px)));
+    margin: 0;
+    padding: calc(14 * var(--px, 1px)) calc(24 * var(--px, 1px)) calc(36 * var(--px, 1px));
+
+    overflow-y: auto; /* 항목이 많아서 넘치면 팝업 안에서 스크롤 */
+}
+
+.md-help-cols,
+.md-help-row {
+    display: grid;
+    grid-template-columns: calc(159 * var(--px, 1px)) 1fr;
+    align-items: center;
+}
+
+.md-help-cols {
+    margin-bottom: calc(4 * var(--px, 1px));
+
+    font-size: max(calc(11 * var(--px, 1px)), 10px);
+    color: var(--text-sub-gray);
+}
+
+.md-help-row {
+    min-height: calc(38 * var(--px, 1px));
+
+    border-bottom: 1px solid #F2EAD7;
+}
+
+.md-help-row dt,
+.md-help-row dd {
+    margin: 0;
+}
+
+.md-help-row code {
+    display: inline-block;
+
+    padding: calc(3 * var(--px, 1px)) calc(7 * var(--px, 1px));
+
+    border-radius: calc(5 * var(--px, 1px));
+
+    background-color: #FDF2C2;
+
+    font-family: inherit;
+    font-size: max(calc(11 * var(--px, 1px)), 10px);
+    color: #A69E87;
+}
+
+.md-help-row dd {
+    font-size: max(calc(14 * var(--px, 1px)), 12px);
+    color: var(--text-black);
+}
+
+.md-help-row strong {
+    font-weight: 700;
+}
+
+.md-help-h1 {
+    font-size: max(calc(20 * var(--px, 1px)), 16px);
+}
+
+/* 소제목: 제목과 본문 사이 크기 (굵게와 구별되게) */
+.md-help-h2 {
+    font-size: max(calc(17 * var(--px, 1px)), 14px);
+}
+
+/* 목록 점 (디자인처럼 굵은 점) */
+.md-help-item::before {
+    content: "";
+
+    display: inline-block;
+
+    width: calc(5 * var(--px, 1px));
+    height: calc(5 * var(--px, 1px));
+    margin: 0 calc(9 * var(--px, 1px)) 0 calc(2 * var(--px, 1px));
+
+    border-radius: 50%;
+
+    background-color: #000000;
+
+    vertical-align: middle;
+}
+
+/* 번호 목록: 앞에 "1." */
+.md-help-num::before {
+    content: "1.";
+
+    margin: 0 calc(7 * var(--px, 1px)) 0 calc(1 * var(--px, 1px));
+}
+
+/* 링크: 학생 화면처럼 밑줄 */
+.md-help-link {
+    color: #3B6FB6;
+    text-decoration: underline;
+}
+
+/* 코드: 학생 화면처럼 회색 칸 + 고정폭 글꼴 */
+.md-help-row .md-help-code {
+    padding: calc(2 * var(--px, 1px)) calc(6 * var(--px, 1px));
+
+    background-color: #F1EFEA;
+
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: max(calc(13 * var(--px, 1px)), 11px);
+    color: var(--text-main);
+}
+
+.md-help-quote {
+    display: inline-block;
+
+    padding-left: calc(10 * var(--px, 1px));
+
+    border-left: calc(3 * var(--px, 1px)) solid #F1D651;
+}
+
+
+/* 사용법 팝업: 새로 넣은 항목들의 "이렇게 보여요" */
+.md-help-del {
+    color: var(--text-faint);
+}
+
+.md-help-check::before {
+    content: "";
+
+    display: inline-block;
+
+    width: 0.85em;
+    height: 0.85em;
+    margin-right: 0.4em;
+
+    border: 1.5px solid #C9C2AE;
+    border-radius: 3px;
+
+    vertical-align: -0.1em;
+}
+
+.md-help-hr {
+    display: block;
+
+    width: 80%;
+    height: 0;
+
+    border-top: 1px solid #DCD3BD;
+}
+
+.md-help-note {
+    font-size: 0.86em;
+    color: var(--text-sub);
+}
+
+.md-help-mark {
+    padding: 0 0.15em;
+
+    border-radius: 3px;
+
+    background-color: #FFEB99;
+    color: inherit;
+}

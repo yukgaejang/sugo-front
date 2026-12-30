@@ -1,0 +1,862 @@
+/* 레이아웃 / 카드 / 방 카드 / 팝업 기본 스타일은 styles/common.css, 달력은 components/common/calendar.css를 쓰고,
+   선생님 메인에서 따로 필요한 것만 여기에 둠.
+   치수/색은 Figma "메인 페이지(선생님)" 디자인(1728px 기준) 값을 따름.
+   모든 덮어쓰기는 .teacher-main 안에서만 적용돼서 학생 메인에는 영향 없음 */
+
+/* =========================
+   반응형 크기 단위
+   --px = 디자인(1728 × 1025 화면)의 1px. 크기는 calc(디자인 숫자 * var(--px)) 로 씀.
+   화면 너비 / 1728 과 (화면 높이 - 헤더) / 956 중 작은 값 (최대 1px, 최소 0.6px)
+   → 화면이 디자인보다 낮으면 가로도 같은 비율로 줄어서 디자인 비율이 유지됨
+     (너비로만 맞추면 가로는 그대로인데 세로만 눌려서 달력이 납작해짐)
+   학생 메인(Student_main/studentHome.css)과 같은 방식
+
+   스크롤 없이 한 화면에 넣는 건 아래 "한 화면 맞춤"에서
+   큰 요소(달력 날짜 칸, 오른쪽 카드 2개)의 높이와 큰 여백만 조절해서 처리
+========================= */
+
+.student-main.teacher-main {
+    --px: clamp(0.6px, min(100vw / 1728, (100dvh - var(--header-h)) / 956), 1px);
+}
+
+
+/* =========================
+   전체 레이아웃
+   왼쪽 달력 / 오른쪽 592 (채점 대기 + 내 클래스)
+========================= */
+
+.student-main.teacher-main {
+    /* 전체 콘텐츠 너비 (디자인 1520, 달력을 조금 넓히려고 1580). 줄이면 달력 가로만 좁아짐, 오른쪽 카드(592)는 그대로 */
+    --content-width: 1580;
+
+    /* 달력 ↔ 오른쪽 카드 사이 간격 (디자인 38, 학생 메인과 같은 값)
+       늘린 만큼 전체 너비도 같이 늘어나서 카드 크기는 그대로 */
+    --center-gap: 60;
+
+    column-gap: calc(var(--center-gap) * var(--px));
+
+    max-width: calc((var(--content-width) + var(--center-gap) - 38) * var(--px) + 80px); /* 콘텐츠 + 좌우 여백 40px씩 */
+    padding-top: calc(67 * var(--px));
+    padding-bottom: calc(var(--page-bottom) * var(--px)); /* 페이지 아래 여백 (index.css) */
+}
+
+.teacher-main .student-side {
+    gap: calc(47 * var(--px));
+}
+
+@media (min-width: 961px) {
+    .student-main.teacher-main {
+        grid-template-columns: 1fr calc(592 * var(--px));
+    }
+}
+
+.teacher-main .card {
+    border: var(--line-2) solid var(--border-main);
+    border-radius: calc(30 * var(--px));
+}
+
+.teacher-main .card-title {
+    font-size: calc(26 * var(--px));
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+
+/* =========================
+   수행평가 달력
+========================= */
+
+.teacher-main .calendar-card {
+    padding: calc(37 * var(--px)) calc(40 * var(--px));
+}
+
+.teacher-main .calendar-header {
+    min-height: calc(36 * var(--px));
+    margin-bottom: calc(40 * var(--px));
+}
+
+.teacher-main .month-nav {
+    gap: calc(16 * var(--px));
+}
+
+.teacher-main .month-button {
+    width: calc(36 * var(--px));
+    height: calc(35 * var(--px));
+
+    border: var(--line-2) solid #EAE2D2;
+    border-radius: calc(10 * var(--px));
+
+    font-size: calc(20 * var(--px));
+    color: var(--text-sub-brown);
+}
+
+.teacher-main .month-label {
+    min-width: 0;
+
+    font-size: calc(24 * var(--px));
+    color: var(--text-main);
+}
+
+
+.teacher-main .calendar-detail {
+    margin-top: calc(20 * var(--px));
+    padding-top: calc(20 * var(--px));
+
+    border-top: var(--line-2) dashed #EFE7D8;
+}
+
+.teacher-main .detail-date {
+    margin-bottom: calc(20 * var(--px));
+
+    font-size: calc(18 * var(--px));
+    color: var(--text-sub-warm);
+}
+
+.teacher-main .detail-list li,
+.teacher-main .detail-empty {
+    font-size: calc(18 * var(--px));
+    color: var(--text-beige);
+}
+
+/* 일정이 많아도 달력이 길어지지 않게 3줄 정도까지만 보이고 스크롤 */
+.teacher-main .detail-list {
+    max-height: calc(80 * var(--px));
+    overflow-y: auto;
+}
+
+/* 달력 높이 맞추기 (넓은 화면)
+   달력 카드는 오른쪽 카드 2개 높이에 맞추고, 남는/모자란 높이는 주(calendar.css .cal-week)마다 나눠 가짐 */
+@media (min-width: 961px) {
+    .teacher-main .calendar-card {
+        display: flex;
+        flex-direction: column;
+
+        min-height: 0;
+    }
+}
+
+
+/* =========================
+   채점 대기
+========================= */
+
+.grading-card {
+    min-height: calc(416 * var(--px));
+    padding: calc(41 * var(--px)) calc(46 * var(--px)) calc(30 * var(--px));
+}
+
+.grading-title {
+    margin-bottom: calc(10 * var(--px));
+}
+
+.grading-groups {
+    display: flex;
+    flex-direction: column;
+    gap: calc(18 * var(--px));
+
+    max-height: calc(300 * var(--px));
+    overflow-y: auto;
+}
+
+.grading-group-label {
+    margin-bottom: calc(4 * var(--px));
+
+    font-size: max(calc(15 * var(--px)), 10px);
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+.grading-list {
+    list-style: none;
+}
+
+.grading-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: calc(22 * var(--px)) 0 calc(17 * var(--px));
+
+    border-bottom: 1px solid var(--border-dark);
+}
+
+.grading-class {
+    font-size: calc(18 * var(--px));
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.grading-count {
+    margin-top: calc(6 * var(--px));
+
+    font-size: max(calc(12 * var(--px)), 10px);
+    font-weight: 500;
+    color: var(--text-gold-light);
+}
+
+/* 채점할 게 없을 때: 아이콘 + 문구를 제목 아래 가운데에 */
+.grading-queue-empty {
+    justify-content: flex-start;
+    gap: calc(30 * var(--px));
+
+    padding: calc(43 * var(--px)) 0 0;
+}
+
+.grading-empty-icon {
+    width: calc(104 * var(--px));
+    height: auto;
+}
+
+.grading-queue-empty p {
+    font-size: calc(20 * var(--px));
+    font-weight: 500;
+    color: var(--text-faint);
+}
+
+/* 작은 노란 버튼 (채점하기 등) */
+.small-yellow-button {
+    flex-shrink: 0;
+
+    width: calc(80 * var(--px, 1px));
+    height: calc(36 * var(--px, 1px));
+
+    border: none;
+    border-radius: calc(10 * var(--px, 1px));
+
+    background-color: var(--color-primary);
+
+    font-size: max(calc(13 * var(--px, 1px)), 10px);
+    font-weight: 700;
+    color: var(--text-white);
+
+    cursor: pointer;
+}
+
+.small-yellow-button:hover {
+    background-color: var(--color-primary-hover);
+}
+
+
+/* =========================
+   내 클래스
+========================= */
+
+.teacher-class-card {
+    min-height: calc(416 * var(--px));
+    padding: calc(42 * var(--px)) calc(30 * var(--px)) calc(30 * var(--px));
+}
+
+.teacher-class-card .room-header {
+    margin-bottom: calc(14 * var(--px));
+}
+
+.room-header-buttons {
+    display: flex;
+    gap: calc(10 * var(--px, 1px));
+}
+
+.teacher-class-card .room-join {
+    height: calc(36 * var(--px));
+    padding: 0 calc(17 * var(--px));
+
+    border-radius: calc(20 * var(--px));
+
+    background-color: var(--bg-yellow-chip);
+
+    font-size: max(calc(15 * var(--px)), 12px); /* 디자인 12 → 작아 보여서 키움 */
+    font-weight: 600;
+    color: var(--text-orange);
+}
+
+.teacher-class-card .room-join:hover {
+    background-color: #F5E8B4;
+}
+
+.teacher-class-card .room-grid {
+    gap: calc(16 * var(--px));
+
+    max-height: calc(296 * var(--px)); /* 두 줄까지 보이고 넘치면 스크롤 */
+    overflow-y: auto;
+}
+
+.teacher-class-card .room-item {
+    justify-content: center;
+
+    height: calc(140 * var(--px));
+    padding: 0 calc(32 * var(--px));
+
+    border: var(--line-2) solid var(--border-main);
+    border-radius: calc(10 * var(--px));
+}
+
+.teacher-class-card .room-item:hover {
+    background-color: var(--bg-yellow-soft);
+}
+
+.teacher-class-card .room-subject {
+    margin-bottom: calc(9 * var(--px));
+
+    font-size: calc(28 * var(--px));
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.teacher-class-card .room-due {
+    font-size: max(calc(15 * var(--px)), 12px); /* 학생 n명 (디자인 12 → 키움) */
+    font-weight: 500;
+    color: var(--text-faint);
+}
+
+/* 방이 없을 때: 문 아이콘 + 문구 (채점 대기 빈 화면과 같은 방식) */
+.class-list-empty {
+    justify-content: flex-start;
+    gap: calc(38 * var(--px));
+
+    padding: calc(67 * var(--px)) 0 0;
+}
+
+.class-list-empty-icon {
+    width: calc(100 * var(--px));
+    height: auto;
+}
+
+.class-list-empty p {
+    font-size: calc(20 * var(--px));
+    font-weight: 500;
+    color: var(--text-faint);
+}
+
+.class-open-count {
+    margin-top: calc(6 * var(--px, 1px));
+
+    font-size: max(calc(15 * var(--px, 1px)), 12px); /* 진행중 n개 (디자인 12 → 키움) */
+    font-weight: 600;
+    color: var(--text-orange);
+}
+
+
+/* =========================
+   좁은 화면 (휴대폰)
+========================= */
+
+@media (max-width: 600px) {
+    .teacher-main .calendar-card,
+    .grading-card,
+    .teacher-class-card {
+        padding: 24px 18px;
+    }
+
+    .teacher-class-card .room-item {
+        height: 110px;
+        padding: 0 18px;
+    }
+
+    .teacher-class-card .room-subject {
+        font-size: 22px;
+    }
+}
+
+
+/* =========================
+   방 만들기 팝업
+========================= */
+
+.grade-options {
+    display: flex;
+    gap: 10px;
+
+    margin-bottom: 26px;
+}
+
+.grade-option {
+    flex: 1;
+
+    height: 40px;
+
+    border: var(--line-1-5) solid var(--border-beige);
+    border-radius: 10px;
+
+    background-color: var(--bg-card);
+
+    font-size: 14px;
+    color: var(--text-sub);
+
+    cursor: pointer;
+}
+
+.grade-option:hover {
+    background-color: var(--bg-yellow-soft);
+}
+
+.grade-option.selected {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+
+    font-weight: 600;
+    color: var(--text-white);
+}
+
+.modal-underline-input {
+    display: block;
+
+    width: 100%;
+    height: 36px;
+    margin-bottom: 26px;
+    padding: 0;
+
+    border: none;
+    border-bottom: var(--line-2) solid var(--border-dark);
+
+    outline: none;
+
+    background-color: transparent;
+
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text-black);
+}
+
+.modal-underline-input::placeholder {
+    color: var(--text-faint);
+}
+
+.modal-underline-input:focus {
+    border-bottom-color: var(--color-primary);
+}
+
+
+/* =========================
+   한 화면 맞춤 (넓고 너무 낮지 않은 화면)
+   페이지 높이 = 화면 높이 - 헤더(--header-h)로 고정하고
+   - 위/아래/카드 사이 큰 여백은 화면 높이에 따라 줄어듦 (min(디자인값, 화면 높이 %))
+   - 달력은 날짜 칸이, 오른쪽 카드 2개는 반씩 나눠서 남는 높이에 맞춤
+   - 카드 안 목록이 길면 카드 안에서 스크롤
+   (아주 낮은 화면 / 좁은 화면은 그대로 페이지 스크롤)
+========================= */
+
+@media (min-width: 961px) and (min-height: 560px) {
+    .student-main.teacher-main.fit-screen {
+        grid-template-rows: minmax(0, 1fr);
+
+        height: calc(100dvh - var(--header-h));
+        padding-top: min(calc(67 * var(--px)), 6.0vh);
+        padding-bottom: min(calc(var(--page-bottom) * var(--px)), var(--page-bottom-max));
+    }
+
+    .teacher-main.fit-screen .calendar-card {
+        padding-top: min(calc(37 * var(--px)), 3.3vh);
+        padding-bottom: min(calc(37 * var(--px)), 3.3vh);
+    }
+
+    .teacher-main.fit-screen .calendar-header {
+        margin-bottom: min(calc(40 * var(--px)), 3.6vh);
+    }
+
+    .teacher-main.fit-screen .calendar-detail {
+        margin-top: min(calc(20 * var(--px)), 1.8vh);
+        padding-top: min(calc(20 * var(--px)), 1.8vh);
+    }
+
+    .teacher-main.fit-screen .detail-date {
+        margin-bottom: min(calc(20 * var(--px)), 1.8vh);
+    }
+
+    /* 오른쪽: 채점 대기 / 내 클래스가 남는 높이를 반씩 */
+    .teacher-main.fit-screen .student-side {
+        gap: min(calc(47 * var(--px)), 4.2vh);
+
+        min-height: 0;
+    }
+
+    .teacher-main.fit-screen .grading-card,
+    .teacher-main.fit-screen .teacher-class-card {
+        flex: 1 1 0;
+
+        min-height: 0;
+        padding-top: min(calc(41 * var(--px)), 3.7vh);
+        padding-bottom: min(calc(30 * var(--px)), 2.7vh);
+    }
+
+    .teacher-main.fit-screen .grading-groups,
+    .teacher-main.fit-screen .teacher-class-card .room-grid {
+        flex: 1 1 0;
+
+        min-height: 0;
+        max-height: none;
+    }
+
+    .teacher-main.fit-screen .teacher-class-card .room-grid {
+        overflow-y: auto;
+    }
+
+    /* 빈 화면 그림은 남는 공간 안에서 가운데 */
+    .teacher-main.fit-screen .grading-queue-empty,
+    .teacher-main.fit-screen .class-list-empty {
+        justify-content: center;
+
+        min-height: 0;
+        padding-top: 0;
+    }
+}
+
+
+/* =========================
+   채점 대기 / 오늘의 할 일 넘기는 카드 (SidePager)
+   카드 테두리는 바깥(.side-pager)에만, 안의 두 페이지는 테두리 없이 같은 여백
+========================= */
+
+.teacher-main .side-pager {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    min-height: calc(416 * var(--px));
+    padding: 0;
+
+    overflow: hidden;
+}
+
+/* 오른쪽 위 ‹ ● ○ › (제목 줄 높이에 맞춤) */
+.pager-nav {
+    position: absolute;
+    top: calc(41 * var(--px));
+    right: calc(40 * var(--px));
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+    gap: calc(6 * var(--px));
+}
+
+.pager-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: max(calc(30 * var(--px)), 24px);
+    height: max(calc(30 * var(--px)), 24px);
+    padding: 0;
+
+    border: 1px solid var(--border-main);
+    border-radius: 50%;
+
+    background-color: var(--bg-card);
+    color: #8A7F5F;
+
+    cursor: pointer;
+}
+
+.pager-arrow:hover {
+    border-color: var(--color-primary);
+}
+
+.pager-arrow svg {
+    width: 55%;
+    height: 55%;
+}
+
+.pager-dots {
+    display: flex;
+    align-items: center;
+    gap: calc(6 * var(--px));
+
+    padding: 0 calc(4 * var(--px));
+}
+
+.pager-dot {
+    width: max(calc(9 * var(--px)), 7px);
+    height: max(calc(9 * var(--px)), 7px);
+    padding: 0;
+
+    border: none;
+    border-radius: 999px;
+
+    background-color: #E5E0CC;
+
+    cursor: pointer;
+
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.pager-dot:hover {
+    background-color: #C2B9A0;
+}
+
+/* 지금 보는 페이지는 노란 긴 동그라미 */
+.pager-dot.active {
+    width: max(calc(22 * var(--px)), 16px);
+
+    background-color: var(--color-primary);
+}
+
+.pager-viewport {
+    display: flex;
+    flex: 1 1 auto;
+
+    min-height: 0;
+    overflow: hidden;
+
+    touch-action: pan-y; /* 세로 스크롤은 그대로, 가로 밀기는 페이지 넘기기 */
+}
+
+.pager-track {
+    display: flex;
+    flex: 1 1 auto;
+
+    min-width: 0;
+
+    transition: transform 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pager-track,
+    .pager-dot {
+        transition: none;
+    }
+}
+
+.pager-page {
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: column;
+
+    min-width: 0;
+}
+
+.pager-page > .pager-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+
+    min-height: 0;
+}
+
+/* 할 일 페이지: 채점 대기와 같은 여백, 학생 메인 할 일과 같은 크기 */
+.teacher-main .todo-card.pager-content {
+    min-height: 0;
+    padding: calc(41 * var(--px)) calc(46 * var(--px)) calc(30 * var(--px));
+}
+
+.teacher-main .todo-form {
+    gap: calc(16 * var(--px));
+
+    margin: calc(18 * var(--px)) 0 calc(24 * var(--px));
+}
+
+.teacher-main .todo-form input {
+    height: calc(48 * var(--px));
+    padding: 0 calc(14 * var(--px));
+
+    border: var(--line-2) solid var(--border-main);
+    border-radius: calc(10 * var(--px));
+
+    font-size: max(calc(15 * var(--px)), 12px);
+}
+
+.teacher-main .todo-form input:focus {
+    border-color: var(--color-primary);
+}
+
+.teacher-main .todo-add {
+    width: calc(48 * var(--px));
+    height: calc(48 * var(--px));
+
+    border-radius: calc(10 * var(--px));
+
+    font-size: calc(24 * var(--px));
+}
+
+.teacher-main .todo-list {
+    gap: calc(36 * var(--px));
+
+    max-height: calc(220 * var(--px));
+    overflow-y: auto;
+}
+
+.teacher-main .todo-check {
+    gap: calc(12 * var(--px));
+}
+
+.teacher-main .todo-list .checkbox {
+    width: calc(34 * var(--px));
+    height: calc(34 * var(--px));
+
+    border: var(--line-2) solid var(--border-main);
+    border-radius: calc(8 * var(--px));
+}
+
+.teacher-main .todo-text {
+    gap: calc(4 * var(--px));
+}
+
+.teacher-main .todo-title {
+    font-size: calc(16 * var(--px));
+    color: var(--text-main);
+}
+
+.teacher-main .todo-due {
+    font-size: max(calc(12 * var(--px)), 10px);
+    font-weight: 500;
+    color: var(--text-gold-light);
+}
+
+@media (max-width: 600px) {
+    .teacher-main .todo-card.pager-content {
+        padding: 24px 18px;
+    }
+
+    .pager-nav {
+        top: 22px;
+        right: 16px;
+    }
+}
+
+/* 큰 화면 한 화면 맞춤: 넘기는 카드가 채점 대기 자리(남는 높이의 반)를 그대로 차지 */
+@media (min-width: 961px) and (min-height: 560px) {
+    .teacher-main.fit-screen .side-pager {
+        flex: 1 1 0;
+
+        min-height: 0;
+    }
+
+    .teacher-main.fit-screen .pager-nav {
+        top: min(calc(41 * var(--px)), 3.7vh);
+    }
+
+    .teacher-main.fit-screen .todo-card.pager-content {
+        padding-top: min(calc(41 * var(--px)), 3.7vh);
+        padding-bottom: min(calc(30 * var(--px)), 2.7vh);
+    }
+
+    .teacher-main.fit-screen .todo-card.pager-content .todo-list {
+        flex: 1 1 0;
+
+        min-height: 0;
+        max-height: none;
+    }
+}
+
+/* 할 일 빈 화면: 입력칸 아래 남는 공간에 맞게 작게 (학생 메인 크기 그대로면 카드 밖으로 넘침) */
+.teacher-main .todo-card.pager-content .empty-state {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: calc(14 * var(--px));
+
+    min-height: 0;
+    padding: 0;
+}
+
+.teacher-main .todo-card.pager-content .empty-state svg {
+    width: calc(80 * var(--px));
+    height: auto;
+    max-height: 55%;
+}
+
+.teacher-main .todo-card.pager-content .empty-state p {
+    font-size: max(calc(16 * var(--px)), 13px);
+    font-weight: 500;
+    color: var(--text-faint);
+}
+
+/* 할 일을 못 불러왔을 때: 페이지 전체용 여백(위아래 80px) 대신 카드 안 남는 공간 가운데에 (리뷰 반영) */
+.teacher-main .todo-card.pager-content .page-status {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: calc(12 * var(--px));
+
+    min-height: 0;
+    padding: 0;
+}
+
+/* =========================
+   내 클래스: 카드 대신 한 줄씩 (마감 빠른 순, ClassList의 sorted) - 학생 메인 방 목록과 같은 모양
+   [색 동그라미] 2학년 1반 ........ 학생 3명  [진행중 2개]
+========================= */
+
+.teacher-class-card .room-rows {
+    display: flex;
+    flex-direction: column;
+    gap: calc(10 * var(--px));
+}
+
+.teacher-class-card .room-rows li {
+    position: relative;
+}
+
+.teacher-class-card .room-rows .room-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: calc(16 * var(--px));
+
+    height: auto;
+    min-height: max(calc(60 * var(--px)), 48px);
+    padding: calc(12 * var(--px)) calc(12 * var(--px)) calc(12 * var(--px)) calc(46 * var(--px));
+
+    border: 1px solid var(--border-main); /* 반마다 테두리 */
+    border-radius: calc(10 * var(--px));
+}
+
+.teacher-class-card .room-rows .room-subject {
+    display: block;
+    overflow: hidden;
+
+    margin: 0;
+
+    font-size: max(calc(18 * var(--px)), 15px);
+    line-height: 1.3;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.teacher-class-card .room-rows .room-due {
+    color: #7A7059; /* 학생 메인 마감일과 같은 색 (흰 배경 대비 4.9:1) */
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* 진행중 수행평가 수는 작은 칩 */
+.teacher-class-card .room-rows .class-open-count {
+    justify-self: end;
+
+    min-width: calc(76 * var(--px));
+    margin: 0;
+    padding: calc(3 * var(--px)) calc(10 * var(--px));
+
+    border-radius: 999px;
+    background-color: var(--bg-yellow-chip);
+
+    font-size: max(calc(13 * var(--px)), 12px);
+    color: #93611F; /* 노란 칩 위에서도 읽히게 (대비 4.7:1) */
+    text-align: center;
+    white-space: nowrap;
+}
+
+.teacher-class-card .room-rows .class-open-count.none {
+    background-color: #F3F1EC;
+    color: #736A4E; /* 회색 칩 위 대비 4.8:1 */
+}
+
+/* 색 동그라미 (누르면 색 고르는 창, 고른 색 = 달력 막대 색): 줄 왼쪽 가운데 */
+.teacher-class-card .room-color {
+    position: absolute;
+    top: 50%;
+    left: calc(16 * var(--px));
+
+    width: calc(18 * var(--px));
+    height: calc(18 * var(--px));
+
+    border-radius: 50%;
+    background-color: var(--color-primary); /* 안 고른 반: 시그니처 노란색 */
+    box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3px #E5DDCB;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: transform 0.15s;
+}
+
+.teacher-class-card .room-color:hover {
+    transform: translateY(-50%) scale(1.15);
+}

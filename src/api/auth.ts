@@ -1,22 +1,21 @@
-// 백엔드 주소 (.env 파일의 VITE_API_BASE_URL). 프록시를 쓰면 비워둬도 됨
-// 백엔드 클라우드타입 실제 주소를 직접 넣어 테스트
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { request, type ApiResponse } from "./client";
 
-// 서버가 대부분의 응답에 공통으로 쓰는 모양
-export type ApiResponse<T> = {
-  success: boolean;
-  code: string;
-  message: string;
-  data: T;
-};
+// ApiResponse는 기존처럼 auth에서도 가져다 쓸 수 있게 다시 내보냄
+export type { ApiResponse };
+
+// ※ 로그인 / 회원가입 / 비밀번호 재설정은 이미 실제 서버와 연동되어 있어서 USE_MOCK과 상관없이 항상 서버로 요청함
+
+/* =========================
+   타입
+========================= */
 
 // 로그인 / 회원가입 완료 시 data 안에 담겨 오는 값
 export type LoginData = {
   userId: number;
   email: string;
   name: string;
-  role: string; // "STUDENT" 등
-  token: string;
+  role: string; // "STUDENT" | "TEACHER"
+  token: string; // JWT
   message: string;
 };
 
@@ -27,93 +26,95 @@ export type MessageData = {
   expiresInSeconds?: number; // 인증번호 유효시간(초)
 };
 
-// 모든 API가 공통으로 쓰는 요청 함수 (R = 서버 응답 전체의 모양)
-async function request<R>(
-  method: "GET" | "POST" | "PUT",
-  path: string,
-  body?: unknown
-): Promise<R> {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-
-  const json = await res.json().catch(() => null);
-  if (!res.ok || (json && json.success === false)) {
-    const errorMsg = json?.message || json?.data?.message || `요청 실패 (${res.status})`;
-    throw new Error(errorMsg);
-  }
-
-  return json as R;
-}
-
-/* =========================
-   로그인
-========================= */
-
-// POST /api/auth/login
-export const login = (email: string, password: string) =>
-  request<ApiResponse<LoginData>>("POST", "/api/auth/login", {
-    email,
-    password,
-  });
-
-/* =========================
-   비밀번호 재설정
-========================= */
-
-// POST /api/auth/password/request : 인증번호 발송
-export const requestPasswordReset = (email: string) =>
-  request<ApiResponse<MessageData>>("POST", "/api/auth/password/request", {
-    email,
-  });
-
-// POST /api/auth/password/verify : 인증번호 검증
-export const verifyPasswordCode = (email: string, code: string) =>
-  request<ApiResponse<MessageData>>("POST", "/api/auth/password/verify", {
-    email,
-    code,
-  });
-
-// PUT /api/auth/password/reset : 새 비밀번호로 변경
-export const resetPassword = (email: string, newPassword: string) =>
-  request<ApiResponse<MessageData>>("PUT", "/api/auth/password/reset", {
-    email,
-    newPassword,
-  });
-
-/* =========================
-   회원가입
-========================= */
-
 export type SignupBody = {
   email: string;
   password: string;
   name: string;
   role: string; // "STUDENT", "TEACHER"
-  studentNum?: number; // string -> number로 수정
+  studentNum?: number; // 학생만
+  teacherCode?: string; // 선생님만
 };
 
-// POST /api/auth/signup/send-code : 이메일 중복 체크 후 인증번호 6자리 발송
+/* =========================
+   로그인
+========================= */
+
+/**
+ * 로그인
+ * POST /api/auth/login
+ * Request : { email: string, password: string }
+ * Response: ApiResponse<LoginData>
+ */
+export const login = (email: string, password: string) =>
+  request<ApiResponse<LoginData>>("POST", "/api/auth/login", { email, password });
+
+/* =========================
+   비밀번호 재설정
+========================= */
+
+/**
+ * 인증번호 발송
+ * POST /api/auth/password/request
+ * Request : { email: string }
+ * Response: ApiResponse<MessageData>
+ */
+export const requestPasswordReset = (email: string) =>
+  request<ApiResponse<MessageData>>("POST", "/api/auth/password/request", { email });
+
+/**
+ * 인증번호 검증
+ * POST /api/auth/password/verify
+ * Request : { email: string, code: string }
+ * Response: ApiResponse<MessageData>
+ */
+export const verifyPasswordCode = (email: string, code: string) =>
+  request<ApiResponse<MessageData>>("POST", "/api/auth/password/verify", { email, code });
+
+/**
+ * 새 비밀번호로 변경
+ * PUT /api/auth/password/reset
+ * Request : { email: string, newPassword: string }
+ * Response: ApiResponse<MessageData>
+ */
+export const resetPassword = (email: string, newPassword: string) =>
+  request<ApiResponse<MessageData>>("PUT", "/api/auth/password/reset", { email, newPassword });
+
+/* =========================
+   회원가입
+========================= */
+
+/**
+ * 이메일 중복 체크 후 인증번호 6자리 발송
+ * POST /api/auth/signup/send-code
+ * Request : { email: string }
+ * Response: ApiResponse<MessageData>
+ */
 export const sendSignupCode = (email: string) =>
-  request<ApiResponse<MessageData>>("POST", "/api/auth/signup/send-code", {
-    email,
-  });
+  request<ApiResponse<MessageData>>("POST", "/api/auth/signup/send-code", { email });
 
-// POST /api/auth/signup/resend-code : 인증번호 재발송 (3분에 한 번만 가능)
+/**
+ * 인증번호 재발송 (3분에 한 번만 가능)
+ * POST /api/auth/signup/resend-code
+ * Request : { email: string }
+ * Response: ApiResponse<MessageData>
+ */
 export const resendSignupCode = (email: string) =>
-  request<ApiResponse<MessageData>>("POST", "/api/auth/signup/resend-code", {
-    email,
-  });
+  request<ApiResponse<MessageData>>("POST", "/api/auth/signup/resend-code", { email });
 
-// POST /api/auth/signup/verify : 이메일 인증번호 6자리 검증
+/**
+ * 이메일 인증번호 6자리 검증
+ * POST /api/auth/signup/verify
+ * Request : { email: string, code: string }
+ * Response: ApiResponse<MessageData>
+ */
 export const verifySignup = (email: string, code: string) =>
-  request<ApiResponse<MessageData>>("POST", "/api/auth/signup/verify", {
-    email,
-    code,
-  });
+  request<ApiResponse<MessageData>>("POST", "/api/auth/signup/verify", { email, code });
 
-// POST /api/auth/signup : 최종 회원가입 완료 + JWT 발급
+/**
+ * 최종 회원가입 완료 + JWT 발급
+ * POST /api/auth/signup
+ * Request : SignupBody
+ * Response: ApiResponse<LoginData>
+ */
 export const signup = (body: SignupBody) =>
   request<ApiResponse<LoginData>>("POST", "/api/auth/signup", body);

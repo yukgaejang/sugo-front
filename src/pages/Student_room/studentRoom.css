@@ -1,0 +1,780 @@
+/* =========================================================
+   학생 방 기본 스타일 - 수행평가 / 제출하기 / 점수 확인 / 제출 확인 팝업
+   (페이지 틀 / 카드 / 팝업 기본은 styles/common.css, Q&A는 components/common/qna.css)
+   디자인 크기는 studentRoomPage.css(.student-room)에서 덮어씀
+========================================================= */
+
+/* =========================
+   수행평가 카드
+========================= */
+
+/* 넘기기 버튼(여러 개일 때) + 카드 한 장
+   넘기기 버튼은 카드 바로 위 여백에 띄움 → 카드 윗선은 오른쪽 Q&A와 그대로 맞음 */
+.assessment-wrap {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+}
+
+/* 한 번에 한 장: 위 배지 / 제목 / 마감일, 아래 설명 */
+.assessment-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    padding: 20px 24px;
+}
+
+/* 마감된 수행평가는 흐리게 */
+.assessment-card.closed {
+    opacity: 0.6;
+}
+
+.assessment-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.assessment-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.badge {
+    padding: 4px 10px;
+
+    border-radius: 999px;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.badge-dday {
+    background-color: #FBE3E1;
+    color: #B3261E;
+}
+
+.badge-closed {
+    background-color: #EEEEEE;
+    color: #888888;
+}
+
+.badge-submitted {
+    background-color: #E3F2E1;
+    color: var(--text-success);
+}
+
+/* 선생님이 기각해서 다시 내야 함 (마감이 지났어도 시한까지) */
+.badge-rejected {
+    background-color: var(--bg-reject);
+    color: var(--text-reject);
+}
+
+.assessment-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.assessment-due {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.assessment-desc {
+    min-width: 0;
+
+    font-size: 14px;
+    line-height: 1.25;
+    color: #9A9A9A;
+}
+
+.assessment-desc p {
+    white-space: pre-line;
+}
+
+/* 마크다운 내용: 접었을 때 6줄 높이까지만 보이고 나머지는 숨김
+   (제목 / 목록 등 여러 블록이라 줄 수 대신 높이로 자름) */
+.assessment-desc .markdown.clamped {
+    max-height: 7.5em; /* line-height 1.25 × 6줄 (lh 단위 미지원 브라우저용) */
+    max-height: 6lh;
+
+    overflow: hidden;
+}
+
+.more-button {
+    display: block;
+
+    margin-left: auto;
+    padding: 0;
+
+    border: none;
+    background: none;
+
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-gold);
+
+    cursor: pointer;
+}
+
+.assessment-empty {
+    min-height: 314px;
+}
+
+
+/* =========================
+   수행평가 넘기기 (‹ ● ○ ○ ›, 카드 위)
+========================= */
+
+.assessment-pager {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 6px;
+}
+
+.pager-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 22px;
+    height: 22px;
+    padding: 0;
+
+    border: none;
+    border-radius: 50%;
+    background: none;
+
+    color: var(--text-gold-light);
+
+    cursor: pointer;
+}
+
+.pager-arrow:hover:not(:disabled) {
+    background-color: var(--bg-yellow-chip);
+}
+
+.pager-arrow:disabled {
+    color: #E5E0D3;
+
+    cursor: default;
+}
+
+.pager-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+}
+
+.pager-dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+
+    border: none;
+    border-radius: 50%;
+    background-color: #E5E0D3;
+
+    cursor: pointer;
+}
+
+.pager-dot:hover {
+    background-color: #D9C99A;
+}
+
+.pager-dot.active {
+    background-color: var(--color-primary);
+}
+
+
+/* =========================
+   수행평가 전체 페이지 (더보기 → ?assessment=id)
+   왼쪽 전체 설명 / 오른쪽 제출하기 (크기는 studentRoomPage.css)
+========================= */
+
+.detail-back {
+    padding: 0;
+
+    border: none;
+    background: none;
+
+    font: inherit;
+    color: inherit;
+
+    cursor: pointer;
+}
+
+.detail-back:hover {
+    text-decoration: underline;
+}
+
+.detail-card {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+
+    min-width: 0;
+    padding: 24px 28px;
+}
+
+.detail-desc {
+    color: var(--text-main);
+}
+
+.submit-card.submit-side {
+    display: flex;
+    flex-direction: column;
+}
+
+.submit-side form {
+    flex: 1 1 auto;
+}
+
+.submit-side .submit-link {
+    height: auto;
+    padding: 8px 10px;
+
+    line-height: 1.4;
+
+    resize: none;
+}
+
+.submit-side .file-box {
+    flex: 1 1 auto;
+
+    min-height: 160px;
+}
+
+
+/* =========================
+   제출하기
+========================= */
+
+.submit-card {
+    padding: 22px 26px;
+}
+
+.submit-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-bottom: 14px;
+}
+
+/* 기각 안내: 제출하기 제목 아래, 사유 + 다시 낼 수 있는 시한 */
+.reject-notice {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+
+    border-radius: 12px;
+    background-color: var(--bg-reject-soft);
+}
+
+.reject-notice p {
+    margin: 0;
+}
+
+.reject-notice-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-reject);
+}
+
+.reject-notice-reason {
+    margin-top: 4px !important;
+
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--text-dark);
+}
+
+.reject-notice-until {
+    margin-top: 6px !important;
+
+    font-size: 12px;
+    color: var(--text-reject-muted);
+}
+
+.submit-target {
+    padding: 3px 10px;
+
+    border-radius: 999px;
+
+    background-color: var(--bg-yellow-pale);
+
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-olive);
+}
+
+.submit-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.submit-link {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+
+    border: var(--line-1-5) solid var(--border-beige);
+    border-radius: 6px;
+
+    outline: none;
+
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.submit-link::placeholder {
+    color: var(--text-faint);
+}
+
+.submit-link:focus {
+    border-color: var(--color-primary);
+}
+
+.file-input {
+    display: none;
+}
+
+.file-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    height: 60px;
+    padding: 0 16px;
+
+    border: 1px dashed #F3EFE2;
+    border-radius: 6px;
+
+    background-color: #FDFBF3;
+
+    font-size: 15px;
+    color: #A3A3A3;
+
+    cursor: pointer;
+}
+
+/* 호버: 테두리는 그대로, 배경이 진해짐 (막혔거나 파일 목록일 땐 그대로) */
+.file-box:not(.disabled):not(.has-files):hover {
+    background-color: var(--bg-yellow-light);
+}
+
+.file-box.disabled {
+    cursor: default;
+}
+
+/* 고른 파일이 있으면: 파일 목록 + 아래 "+ 파일 추가" */
+.file-box.has-files {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 8px;
+
+    height: auto;
+    padding: 10px;
+
+    border-style: solid;
+    background-color: var(--bg-card);
+
+    cursor: default;
+}
+
+.file-list-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 4px;
+}
+
+.file-add {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-gold-alt);
+
+    cursor: pointer;
+}
+
+.file-add:hover {
+    text-decoration: underline;
+}
+
+.file-limit {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* 수기(종이로 직접 냄)만 받는 수행평가: 첨부 칸 대신 안내 (아래 [제출했어요]만 누름) */
+.paper-notice {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+
+    min-height: 96px;
+    padding: 16px 18px;
+
+    border: 1px dashed var(--border-beige);
+    border-radius: 6px;
+
+    background-color: var(--bg-yellow-pale);
+
+    text-align: center;
+}
+
+.paper-notice-title {
+    margin: 0;
+
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.paper-notice-text {
+    margin: 0;
+
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-sub);
+}
+
+.paper-notice.disabled .paper-notice-title {
+    color: var(--text-faint);
+}
+
+/* 링크·파일과 같이 수기도 받을 때: 첨부 칸 아래 한 줄 */
+.paper-hint {
+    margin: 0;
+
+    font-size: 12px;
+    color: var(--text-sub);
+}
+
+.submit-side .paper-notice {
+    flex: 1 1 auto;
+}
+
+/* 30MB가 넘어서 뺀 파일 안내 */
+.file-skip {
+    font-size: 12px;
+    color: #D9826B;
+}
+
+/* 실제 서버 파일 "내려받기" (누를 때 주소를 받음) - 링크와 같은 모양 */
+button.file-action {
+    padding: 0;
+
+    border: none;
+    background: none;
+
+    font: inherit;
+
+    cursor: pointer;
+}
+
+
+/* =========================
+   파일 / 링크 한 줄 (FileRow.tsx) - 고른 파일, 제출한 내용 미리보기에서 같이 씀
+   [PDF] 보고서.pdf             다운로드 / ✕
+         PDF 문서 · 1.2MB
+========================= */
+
+.file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    min-height: 0;
+}
+
+.file-row {
+    flex: none; /* 목록이 좁아져도 줄이 찌그러지지 않고 목록이 스크롤됨 */
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+    padding: 10px 12px;
+
+    border-radius: 8px;
+    background-color: #F6F2E8;
+}
+
+/* 흰 칸에 종류 색 글자 (PDF / PNG / Docs / Git ...) */
+.file-tile {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 8px;
+    background-color: var(--bg-card);
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.file-info {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    min-width: 0;
+}
+
+.file-row-name {
+    overflow: hidden;
+
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--text-main);
+}
+
+.file-meta {
+    overflow: hidden;
+
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--text-muted);
+}
+
+.file-action {
+    flex: none;
+
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-gold-alt);
+    text-decoration: none;
+}
+
+.file-action:hover {
+    text-decoration: underline;
+}
+
+.file-row-remove {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+    padding: 0;
+
+    border: none;
+    border-radius: 50%;
+    background: none;
+
+    color: #9E9E9E;
+
+    cursor: pointer;
+}
+
+.file-row-remove:hover {
+    background-color: #EAE3D2;
+    color: var(--text-main);
+}
+
+/* 제출 확인 팝업: 파일 이름 한 줄씩 */
+.submit-summary-file {
+    display: block;
+
+    overflow: hidden;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.submit-button {
+    height: 32px;
+
+    border: none;
+    border-radius: 6px;
+
+    background-color: var(--color-primary);
+
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-white);
+
+    cursor: pointer;
+}
+
+.submit-button:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.submit-button:disabled {
+    background-color: var(--bg-beige);
+    cursor: default;
+}
+
+
+
+/* =========================
+   제출한 내용 미리보기 (SubmissionPreview.tsx) - 입력칸 / 파일 선택 자리에 들어감
+========================= */
+
+.submission-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    min-height: 0;
+}
+
+.file-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.preview-message {
+    padding: 24px 0;
+
+    font-size: 13px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.preview-retry {
+    margin-left: 8px;
+    padding: 0;
+
+    border: none;
+    background: none;
+
+    font: inherit;
+    font-weight: 700;
+    color: var(--text-gold-alt);
+
+    cursor: pointer;
+}
+
+
+/* =========================
+   점수 확인
+========================= */
+
+.score-card {
+    min-height: 176px;
+    padding: 22px 22px 26px;
+}
+
+.score-list {
+    margin-top: 8px;
+
+    list-style: none;
+}
+
+.score-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 12px 6px;
+
+    border-bottom: 1px solid #DDDDDD;
+}
+
+.score-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.score-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.score-pending {
+    font-size: 12px;
+    color: var(--text-faint);
+}
+
+
+/* =========================
+   제출 확인 팝업
+========================= */
+
+.submit-modal .modal-title {
+    margin-bottom: 28px;
+}
+
+
+.submit-modal-warning {
+    margin-bottom: 16px;
+
+    text-align: center;
+
+    font-size: 12px;
+    color: var(--text-gold);
+}
+
+.submit-done-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 60px;
+    height: 60px;
+    margin: 4px auto 18px;
+
+    border-radius: 50%;
+
+    background-color: var(--color-primary);
+}
+
+.submit-modal-text {
+    margin: -16px 0 28px;
+
+    text-align: center;
+
+    font-size: 14px;
+    color: var(--text-gray);
+}
+
+
+/* =========================
+   모바일 화면
+========================= */
+
+@media (max-width: 600px) {
+
+    .assessment-card {
+        grid-template-columns: 1fr;
+    }
+}

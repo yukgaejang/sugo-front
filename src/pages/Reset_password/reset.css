@@ -12,16 +12,17 @@
 
     border: none;
 
-    background-color: #FFCE01;
+    background-color: var(--color-primary);
 
     color: white;
 
     font-size: 20px;
-    font-weight: 500;
+    font-weight: 450; /* 로그인 버튼과 같게 */
+    letter-spacing: 0.015em;
 }
 
 .reset-box .login-button:hover {
-    background-color: #f5bd00;
+    background-color: var(--color-primary-hover);
 }
 
 /* 비활성 */

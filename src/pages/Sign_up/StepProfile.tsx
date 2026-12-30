@@ -2,6 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Role, SignupForm } from "./types";
 import { signup } from "../../api/auth";
+import { getErrorMessage } from "../../utils/error";
+import { SPACE_ERROR, hasSpace } from "../../utils/auth";
+import { useBlurCheck } from "../../hooks/useBlurCheck";
 
 type Props = {
   form: SignupForm;
@@ -16,18 +19,29 @@ const ROLES: { value: Exclude<Role, "">; label: string }[] = [
 function StepProfile({ form, setForm }: Props) {
   const navigate = useNavigate();
   const [studentId, setStudentId] = useState("");
+  const [teacherCode, setTeacherCode] = useState("");
   const [loading, setLoading] = useState(false);
 
   const isStudent = form.role === "STUDENT";
+  const isTeacher = form.role === "TEACHER";
+
+  // 공백 검사: 버튼은 바로 막고, 문구는 다 쓰고 다음 칸으로 넘어갔을 때 표시
+  const blur = useBlurCheck<"name" | "teacherCode">();
+  const nameSpace = hasSpace(form.name);
+  const codeSpace = isTeacher && hasSpace(teacherCode);
 
   const canSubmit =
     form.name.trim() !== "" &&
+    !nameSpace &&
+    !codeSpace &&
     form.role !== "" &&
-    (!isStudent || studentId.trim() !== "");
+    (!isStudent || studentId.trim() !== "") &&
+    (!isTeacher || teacherCode.trim() !== "");
 
   const selectRole = (role: Exclude<Role, "">) => {
     setForm({ ...form, role });
     if (role === "TEACHER") setStudentId("");
+    else setTeacherCode("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -44,15 +58,16 @@ function StepProfile({ form, setForm }: Props) {
         name: form.name,
         role: form.role,
         ...(isStudent && studentId ? { studentNum: Number(studentId) } : {}),
+        ...(isTeacher ? { teacherCode: teacherCode.trim() } : {}),
       });
 
       // 1. 성공 팝업 띄우기
       alert("회원가입이 완료되었습니다!");
       // 2. 로그인 페이지로 이동
       navigate("/login");
-    } catch (error: any) {
+    } catch (error) {
       console.error("회원가입 완료 오류:", error);
-      alert(error.message || "회원가입 중 오류가 발생했습니다.");
+      alert(getErrorMessage(error, "회원가입 중 오류가 발생했습니다."));
     } finally {
       setLoading(false);
     }
@@ -69,14 +84,19 @@ function StepProfile({ form, setForm }: Props) {
           placeholder="이름을 입력하세요"
           autoComplete="off"
           value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          onChange={(e) => {
+            setForm({ ...form, name: e.target.value });
+            blur.hide("name");
+          }}
+          onBlur={() => blur.show("name")}
         />
+        {blur.isShown("name") && nameSpace && <p className="error-message">{SPACE_ERROR}</p>}
       </div>
 
       {/* 역할 선택 */}
       <div
         className="input-group role-group"
-        style={isStudent ? { marginBottom: 32 } : undefined}
+        style={form.role !== "" ? { marginBottom: 32 } : undefined}
       >
         <label>역할 선택</label>
         <div className="role-buttons">
@@ -107,6 +127,26 @@ function StepProfile({ form, setForm }: Props) {
             value={studentId}
             onChange={(e) => setStudentId(e.target.value.replace(/\D/g, ""))}
           />
+        </div>
+      )}
+
+      {/* 선생님 코드 */}
+      {isTeacher && (
+        <div className="input-group" style={{ marginBottom: 14 }}>
+          <label htmlFor="teacherCode">코드</label>
+          <input
+            type="text"
+            id="teacherCode"
+            placeholder="코드를 입력하세요"
+            autoComplete="off"
+            value={teacherCode}
+            onChange={(e) => {
+              setTeacherCode(e.target.value);
+              blur.hide("teacherCode");
+            }}
+            onBlur={() => blur.show("teacherCode")}
+          />
+          {blur.isShown("teacherCode") && codeSpace && <p className="error-message">{SPACE_ERROR}</p>}
         </div>
       )}
 

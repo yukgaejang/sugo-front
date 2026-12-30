@@ -1,0 +1,211 @@
+/* =========================================================
+   Q&A (QnA.tsx - 학생 방 / 선생님 방 공용)
+   화면별 크기는 studentRoomPage.css(.student-room) / teacherRoomPage.css(.teacher-room)에서 덮어씀
+========================================================= */
+
+.qna-card {
+    min-height: 290px;
+    padding: 24px 22px;
+}
+
+/* 오른쪽 위 "전체 보기 ›" (학생 방 → Q&A 페이지) */
+.qna-card {
+    position: relative;
+}
+
+/* "전체보기 ›": 새 질문은 Q&A 페이지에서 (노란 알약 버튼) */
+.qna-more {
+    position: absolute;
+    top: 26px;
+    right: 28px;
+
+    padding: 6px 14px;
+
+    border-radius: 999px;
+    background-color: #FFF4C7;
+
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-yellow-dark);
+    text-decoration: none;
+}
+
+.qna-more:hover {
+    background-color: #FFE88A;
+}
+
+.qna-title {
+    margin-bottom: 18px;
+
+    font-size: 20px;
+}
+
+.qna-list {
+    flex: 1;
+
+    max-height: 320px;
+    overflow-y: auto;
+
+    list-style: none;
+}
+
+.qna-thread {
+    padding: 8px 0;
+
+    border-bottom: 1px solid #DDDDDD;
+}
+
+.qna-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 6px 0;
+}
+
+.qna-content {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.qna-meta {
+    margin-top: 2px;
+
+    font-size: 10px;
+    color: var(--text-gold);
+}
+
+/* 비밀글 표시 (작성자와 선생님에게만 보이는 질문) */
+.qna-secret {
+    color: var(--text-sub);
+}
+
+.qna-reply {
+    flex-shrink: 0;
+
+    display: flex;
+
+    padding: 4px 8px;
+
+    border: none;
+    background: none;
+
+    cursor: pointer;
+}
+
+.qna-form {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 24px;
+}
+
+.qna-form.reply {
+    margin: 4px 0 6px;
+}
+
+.qna-form input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 0 10px;
+
+    border: var(--line-1-5) solid var(--border-light);
+    border-radius: 6px;
+
+    outline: none;
+
+    font-family: inherit;
+    font-size: 11px;
+}
+
+.qna-form input::placeholder {
+    color: var(--text-faint);
+}
+
+.qna-form input:focus {
+    border-color: var(--color-primary);
+}
+
+.qna-form button {
+    flex-shrink: 0;
+
+    width: 50px;
+    height: 32px;
+
+    border: none;
+    border-radius: 8px;
+
+    background-color: var(--color-primary);
+
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-white);
+
+    cursor: pointer;
+}
+
+.qna-form button:hover {
+    background-color: var(--color-primary-hover);
+}
+
+
+/* =========================
+   선생님 모드 (답변할 질문 표시)
+========================= */
+
+.qna-thread.answering {
+    margin: 0 -10px;
+    padding: 8px 10px;
+
+    border-radius: 8px;
+
+    background-color: var(--bg-yellow-soft);
+}
+
+.qna-target {
+    /* 질문이 많아 카드 높이가 모자라도 이 줄은 눌리지 않게 (목록만 줄어들고 스크롤) */
+    flex-shrink: 0;
+
+    margin-top: 16px;
+
+    overflow: hidden;
+
+    font-size: 11px;
+    color: var(--text-sub);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.qna-target + .qna-form {
+    margin-top: 8px;
+}
+
+.qna-form input:disabled {
+    background-color: #FAFAFA;
+}
+
+.qna-form button:disabled {
+    background-color: var(--bg-beige);
+    cursor: default;
+}
+
+/* 내 질문 "삭제" (작성자 · 시간 옆 작은 글자 버튼) */
+.qna-delete {
+    padding: 0;
+
+    border: none;
+    background: none;
+
+    font: inherit;
+    color: var(--text-beige-light);
+    text-decoration: underline;
+
+    cursor: pointer;
+}
+
+.qna-delete:hover {
+    color: var(--color-danger);
+}

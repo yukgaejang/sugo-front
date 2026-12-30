@@ -1,15 +1,3 @@
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    background-color: #FFFEF9;
-    font-family: "Pretendard", sans-serif;
-}
-
-
 /* =======================
    전체 화면
 ========================= */
@@ -20,7 +8,7 @@ body {
 
     margin: 0;
 
-    background-color: #FFFEF9;
+    background-color: var(--bg-page);
 
     position: relative;
 }
@@ -89,11 +77,11 @@ body {
 
     text-align: center;
 
-    color: #FFCE01;
+    color: var(--color-primary);
 
-    font-family: "Pretendard", sans-serif;
-    font-size: 30px;
-    font-weight: 500;
+    font-family: var(--font-sans);
+    font-size: 36px; /* 디자인: 회원가입 "Sign Up"과 같은 크기 */
+    font-weight: 700; /* 디자인: 굵게 */
     line-height: 43px;
 }
 
@@ -124,12 +112,12 @@ body {
 
     transform: translateY(5px);
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 600; /* 디자인: 세미볼드 */
     line-height: 19px;
 
-    color: #000000;
+    color: var(--text-darker);
 }
 
 
@@ -147,18 +135,18 @@ body {
     padding: 0;
 
     border: none;
-    border-bottom: 2px solid #DBD5C2;
+    border-bottom: var(--line-2) solid var(--border-dark);
 
     outline: none;
 
     background-color: transparent;
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     font-size: 16px;
     font-weight: 400;
     line-height: 19px;
 
-    color: #000000;
+    color: var(--text-darker);
 }
 
 
@@ -177,7 +165,7 @@ body {
 ========================= */
 
 .input-group input:focus {
-    border-bottom-color: #FFCE01;
+    border-bottom-color: var(--color-primary);
 }
 
 
@@ -188,7 +176,7 @@ body {
 .error-message {
     margin-top: 8px;
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     font-size: 14px;
     font-weight: 400;
     line-height: 19px;
@@ -211,13 +199,14 @@ body {
     border: none;
     border-radius: 9px;
 
-    background-color: #ffc800;
+    background-color: var(--color-primary); /* 디자인 색 (회원가입 / 비밀번호 찾기 버튼과 같게) */
 
     color: white;
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 450; /* 350은 너무 가늘어서 조금 굵게 */
+    letter-spacing: 0.015em;
 
     cursor: pointer;
 }
@@ -228,7 +217,7 @@ body {
 ========================= */
 
 .login-button:hover {
-    background-color: #f5bd00;
+    background-color: var(--color-primary-hover);
 }
 
 
@@ -241,7 +230,7 @@ body {
 
     text-align: center;
 
-    font-family: "Pretendard", sans-serif;
+    font-family: var(--font-sans);
     font-size: 16px;
 
     line-height: 23px;
@@ -249,14 +238,14 @@ body {
 
 
 .bottom-menu span {
-    color: #BDBDBD;
+    color: var(--text-faint);
 
     font-weight: 400;
 }
 
 
 .bottom-menu a {
-    color: #474343;
+    color: var(--text-main);
 
     font-weight: 600;
 
@@ -320,4 +309,20 @@ body {
         width: calc(100% - 40px);
         max-width: 520px;
     }
+}
+
+
+/* =========================
+   한 화면 맞춤 (낮은 화면)
+   로그인 카드는 공간이 있으면 디자인 높이(544px), 낮은 화면에서는 내용 높이까지 줄어듦
+   로고 아래 여백도 화면 높이에 따라 줄어듦
+========================= */
+
+.login-wrapper > img {
+    margin-bottom: min(33px, 3vh);
+}
+
+.login-box {
+    height: auto;
+    min-height: min(544px, calc(100vh - 140px));
 }
